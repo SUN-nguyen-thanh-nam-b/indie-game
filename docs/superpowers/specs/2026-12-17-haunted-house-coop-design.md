@@ -19,6 +19,7 @@ Lý do: chủ dự án thích cách board game dùng xúc xắc khi khám phá v
 - Nói chuyện là một phần của game: voice theo khoảng cách và bộ đàm có thể bị mất.
 - Nhóm bạn chơi được mà không ai phải dựng hay trả tiền server riêng.
 - Có lý do chơi lâu dài nhờ mở khóa dần giữa các ván.
+- Chơi được bằng tiếng Việt hoặc tiếng Anh (xem 5.11).
 
 **Ngoài phạm vi (hiện tại)**
 - Ghép trận với người lạ, phòng công khai, chống gian lận.
@@ -121,6 +122,13 @@ Thời gian thực, góc nhìn thứ nhất: chạy, né, đánh, dùng vật ph
 ### 5.10 Độ dài ván [đã chốt]
 Không đặt giờ cố định. Nhịp ván theo luật như board game (Haunt kích hoạt bằng haunt roll, ván kết thúc khi một phe đạt mục tiêu kịch bản). Di chuyển tự do sẽ làm cả phần khám phá lẫn Haunt ngắn hơn board game; chỉnh qua chơi thử chứ không nhắm một số phút cụ thể.
 
+### 5.11 Ngôn ngữ [đã chốt]
+- Game có hai ngôn ngữ: **tiếng Việt** và **tiếng Anh**. Người chơi chọn trong phần cài đặt; áp dụng cho toàn bộ chữ trong game (menu, giao diện, nội dung Event/Item/Omen, mục tiêu kịch bản Haunt).
+- Lời thoại thu âm sẵn trong game (nếu có) **chỉ bằng tiếng Anh**, luôn có **phụ đề tiếng Anh hoặc tiếng Việt** theo lựa chọn của người chơi.
+- Voice chat giữa người chơi không có phụ đề **[đề xuất]**.
+- Mỗi người chơi chọn ngôn ngữ riêng trên máy mình; trong cùng một ván người này tiếng Việt, người kia tiếng Anh vẫn được **[đề xuất]**. Vì vậy dữ liệu gửi qua mạng chỉ mang mã nội dung, không mang chữ đã dịch **[đề xuất]**.
+- Mọi chữ hiển thị phải đi qua hệ thống bản dịch ngay từ màn hình đầu tiên, không viết chữ cứng trong code hay prefab **[đề xuất]**.
+
 ## 6. Các phương án đã cân nhắc
 
 | Quyết định | Các lựa chọn | Đã chọn | Lý do |
@@ -144,5 +152,6 @@ Con số chỉ số, thiết kế và xác suất xúc xắc, công thức haunt
 - Một ít sự kiện (một số có xúc xắc), vật phẩm có bộ đàm, 3–4 Omen.
 - 2 kịch bản Haunt: một có kẻ phản bội lộ mặt, một cả nhóm đánh boss.
 - Mở khóa: chưa có trong bản chơi thử đầu tiên.
+- Đủ hai ngôn ngữ Việt/Anh cho mọi chữ có trong bản chơi thử.
 - Thứ tự làm: mạng và voice trước, chạy trên phòng dựng tạm bằng khối hộp (Relay/Lobby, voice gần của Vivox, bộ đàm); sau đó đến phòng, sự kiện, xúc xắc; rồi đến Haunt. Model Blender làm song song, xong cái nào thay khối hộp cái đó.
 - Đội làm: chủ dự án và Claude (AI) **[đã chốt]**. Claude viết code và script Blender; chủ dự án chạy Unity/Blender, chơi thử và quyết định.
