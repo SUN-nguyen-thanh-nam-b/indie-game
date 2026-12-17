@@ -1,147 +1,148 @@
-# Haunted House Co-op — Game Design
+# Nhà ma co-op — Thiết kế game
 
-Working title: `indie-game` (folder name; real title TBD).
-Status: draft for approval. Date: 2026-12-17.
+Tên tạm: `indie-game` (tên thư mục, tên thật chưa đặt).
+Trạng thái: đã duyệt. Ngày: 2026-12-17.
 
-Legend: **[decided]** = the owner chose it. **[proposal]** = Claude's call, stated in the discussion, not objected to. **[builder]** = left to the builder.
+Ký hiệu: **[đã chốt]** = chủ dự án chọn. **[đề xuất]** = Claude quyết, đã nêu trong lúc bàn và không bị phản đối. **[để người làm]** = để người làm tự quyết khi xây dựng.
 
-## 1. Intent
+## 1. Ý tưởng
 
-A first-person multiplayer horror game for a **group of friends who already know each other**, inspired by the *mechanics* of the board game *Betrayal at House on the Hill*: explore a haunted house that is revealed room by room, roll dice when events happen, and at some point a "haunt" starts and one player turns traitor.
+Game kinh dị nhiều người chơi, góc nhìn thứ nhất, dành cho **một nhóm bạn quen nhau**. Lấy cảm hứng từ *cơ chế* của board game *Betrayal at House on the Hill*: khám phá một căn nhà ma ám mở ra từng phòng một, tung xúc xắc khi gặp sự kiện, và đến một lúc thì "Haunt" bắt đầu, một người chơi trở thành kẻ phản bội.
 
-Why: the owner loves the board game's dice-driven exploration and the betrayal twist, but a faithful turn-based port would leave players idle while others take their turn. This game keeps the dice and the betrayal, removes the waiting, and uses first-person view plus in-game proximity voice to make it scary.
+Lý do: chủ dự án thích cách board game dùng xúc xắc khi khám phá và cú lật mặt của kẻ phản bội. Nhưng làm y nguyên kiểu chơi theo lượt thì người khác phải ngồi chờ. Game này giữ xúc xắc và kẻ phản bội, bỏ phần chờ lượt, dùng góc nhìn thứ nhất và voice chat theo khoảng cách trong game để tạo cảm giác sợ.
 
-## 2. Goals / non-goals / anti-goals
+## 2. Mục tiêu / ngoài phạm vi / điều phải tránh
 
-**Goals**
-- Every match feels different (random house, random haunt, random traitor).
-- No waiting: everyone moves freely and in real time at all times.
-- Talking is part of the game: proximity voice plus a walkie-talkie that can be lost.
-- Friends can play without anyone running or paying for a dedicated server.
-- Long-term pull through unlocks between matches.
+**Mục tiêu**
+- Mỗi ván một khác: nhà ngẫu nhiên, Haunt ngẫu nhiên, kẻ phản bội ngẫu nhiên.
+- Không ai phải chờ: mọi người luôn di chuyển tự do theo thời gian thực.
+- Nói chuyện là một phần của game: voice theo khoảng cách và bộ đàm có thể bị mất.
+- Nhóm bạn chơi được mà không ai phải dựng hay trả tiền server riêng.
+- Có lý do chơi lâu dài nhờ mở khóa dần giữa các ván.
 
-**Non-goals (for now)**
-- Matchmaking with strangers, public lobbies, anti-cheat.
-- Host migration (the match ends if the host leaves).
-- Level-based campaign with hand-designed levels.
-- Console / mobile.
+**Ngoài phạm vi (hiện tại)**
+- Ghép trận với người lạ, phòng công khai, chống gian lận.
+- Chuyển host giữa ván (host thoát thì ván kết thúc).
+- Chế độ chơi theo level thiết kế sẵn.
+- Console, điện thoại.
 
-**Anti-goals (would be a failure even if it works)**
-- Players standing still waiting on someone else's dice roll.
-- Copying Betrayal's IP: names, character names/art, haunt scenario texts, card texts, room art. Mechanics only; all content is original.
-- Voice that lags or breaks so badly the walkie mechanic is pointless.
+**Điều phải tránh (có chạy được vẫn coi là thất bại)**
+- Người chơi đứng yên chờ người khác tung xúc xắc.
+- Sao chép nội dung của Betrayal: tên, tên và hình nhân vật, nội dung kịch bản Haunt, chữ trên lá bài, hình ảnh phòng. Chỉ lấy cơ chế; toàn bộ nội dung là của mình.
+- Voice trễ hoặc rè đến mức cơ chế bộ đàm mất ý nghĩa.
 
-## 3. Constraints [decided]
+## 3. Ràng buộc [đã chốt]
 
-| Area | Choice |
+| Hạng mục | Lựa chọn |
 |---|---|
 | Engine | Unity, Netcode for GameObjects |
-| Topology | Host mode: one player is host (server + client) |
-| Connection | Unity Relay + Lobby: host creates a lobby, friends join with a code |
-| Voice | Unity Vivox: positional (3D) channel for proximity + a separate walkie channel |
-| 3D models | Blender |
-| Players | 3–5 per match **[proposal]** |
-| Platform | PC (Windows first) **[proposal]** |
+| Mô hình mạng | Host mode: một người chơi làm host (vừa là server vừa là client) |
+| Kết nối | Unity Relay + Lobby: host tạo phòng, bạn bè nhập mã để vào |
+| Voice | Unity Vivox: kênh theo vị trí (3D) cho nói chuyện gần + một kênh riêng cho bộ đàm |
+| Model 3D | Blender |
+| Số người chơi | 3–5 người mỗi ván **[đề xuất]** |
+| Nền tảng | PC, Windows trước **[đề xuất]** |
 
-## 4. Core loop
+## 4. Vòng chơi
 
-1. **Lobby** — host creates a room, friends join by code, each picks a character.
-2. **Exploration** — first-person, free movement. Opening a door with nothing behind it places a new random room. Rooms may hold an Event, Item or Omen.
-3. **Events** — some events require a dice roll based on a trait; only that player rolls, others keep playing.
-4. **Haunt trigger** — whenever anyone picks up an Omen, the game makes a haunt roll; the more Omens the group holds, the likelier the haunt starts **[proposal]**. Exact formula **[builder]**, tuned by playtest.
-5. **Haunt** — a random scenario is chosen. The traitor (if the scenario has one) is **revealed openly to everyone** **[decided]**. Each side gets its own goal.
-6. **End** — win or lose, everyone earns points to unlock content.
+1. **Phòng chờ** — host tạo phòng, bạn bè vào bằng mã, mỗi người chọn một nhân vật.
+2. **Khám phá** — góc nhìn thứ nhất, đi lại tự do. Mở một cánh cửa chưa có gì phía sau thì một phòng ngẫu nhiên được đặt vào. Phòng có thể có Event, Item hoặc Omen.
+3. **Sự kiện** — một số sự kiện yêu cầu tung xúc xắc theo chỉ số; chỉ người gặp sự kiện tung, những người khác vẫn chơi tiếp.
+4. **Kích hoạt Haunt** — mỗi khi có người nhặt Omen, game tung haunt roll; nhóm càng giữ nhiều Omen thì Haunt càng dễ bắt đầu **[đề xuất]**. Công thức cụ thể **[để người làm]**, chỉnh qua chơi thử.
+5. **Haunt** — chọn ngẫu nhiên một kịch bản. Kẻ phản bội (nếu kịch bản có) **lộ mặt ngay với mọi người** **[đã chốt]**. Mỗi phe có mục tiêu riêng.
+6. **Kết thúc** — thắng hay thua đều được điểm để mở khóa nội dung.
 
-## 5. Systems
+## 5. Các hệ thống
 
-### 5.1 House
-- Rooms are **modular prefabs on a shared grid with doors at fixed positions** **[decided]**. One modelled room in Blender = one prefab.
-- When a player opens an unconnected door, the **host** picks a random valid room (fits the grid, matching doors, right floor) and spawns it for everyone.
-- Floors: ground / upper / basement as in the board game is fine; exact connection rules **[builder]**.
-- Room pool size for the first demo: see §8.
+### 5.1 Căn nhà
+- Phòng là **prefab dựng sẵn trên cùng một lưới ô, cửa ở vị trí cố định** **[đã chốt]**. Một phòng làm trong Blender = một prefab.
+- Khi người chơi mở cánh cửa chưa nối với phòng nào, **host** chọn ngẫu nhiên một phòng hợp lệ (vừa lưới, khớp cửa, đúng tầng) rồi tạo phòng đó cho mọi người.
+- Tầng: tầng trệt / tầng trên / tầng hầm như board game là được; luật nối tầng cụ thể **[để người làm]**.
+- Số phòng cho bản chơi thử đầu tiên: xem mục 8.
 
-### 5.2 Characters and traits
-Four traits, each also driving real-time stats **[decided]**:
+### 5.2 Nhân vật và chỉ số
+Bốn chỉ số, mỗi chỉ số đồng thời quyết định sức mạnh khi chơi thời gian thực **[đã chốt]**:
 
-| Trait | Effect |
+| Chỉ số | Ảnh hưởng |
 |---|---|
-| Might | Melee damage, damage taken |
-| Speed | Move speed, stamina |
-| Sanity | Low sanity → hallucinations, fake sounds |
-| Knowledge | Puzzles, rituals in haunt scenarios |
+| Might | Sát thương cận chiến, khả năng chịu đòn |
+| Speed | Tốc độ chạy, thể lực |
+| Sanity | Sanity thấp → thấy ảo giác, nghe tiếng động giả |
+| Knowledge | Giải câu đố, làm nghi thức trong kịch bản Haunt |
 
-**Before the haunt nobody dies** **[decided]**. A trait stops at its minimum; further losses are tracked as a negative debt. Gains first pay off the debt, and only then raise the trait above its minimum.
+**Trước Haunt không ai chết** **[đã chốt]**. Chỉ số tụt đến mức thấp nhất thì dừng; phần bị trừ thêm được ghi thành số âm. Khi được tăng chỉ số, phải trả hết số âm trước rồi chỉ số mới tăng lên khỏi mức thấp nhất.
 
-**After the haunt starts**, a trait reaching its minimum kills the character, who becomes a **ghost** **[decided]**:
-- can move freely and watch;
-- hears living players (proximity rules apply to what the ghost hears **[proposal]**);
-- living players cannot hear ghosts;
-- ghosts talk to each other on a shared ghost channel, regardless of distance or walkie.
+**Sau khi Haunt bắt đầu**, chỉ số chạm mức thấp nhất thì nhân vật chết và thành **hồn ma** **[đã chốt]**:
+- đi lại tự do và quan sát được;
+- nghe được người sống (theo cùng quy tắc khoảng cách **[đề xuất]**);
+- người sống không nghe được hồn ma;
+- các hồn ma nói chuyện với nhau qua một kênh chung, không phụ thuộc khoảng cách hay bộ đàm.
 
-Value ranges, starting values per character **[builder]**.
+Khoảng giá trị và chỉ số khởi đầu của từng nhân vật **[để người làm]**.
 
-### 5.3 Dice
-- Dice are rolled **for exploration events only**, not for combat **[decided]**.
-- A roll is shown as physical dice (in-hand or on-screen); the roller is not frozen but should not be in danger during exploration.
-- Number of dice = the relevant trait value vs a target number. Dice faces and probabilities **[builder]** (original design, tuned).
+### 5.3 Xúc xắc
+- Chỉ tung xúc xắc **khi gặp sự kiện lúc khám phá**, không dùng khi đánh nhau **[đã chốt]**.
+- Hiển thị bằng xúc xắc thật (trên tay hoặc trên màn hình); người tung không bị khóa di chuyển, nhưng lúc khám phá không nên bị nguy hiểm.
+- Số xúc xắc = giá trị chỉ số liên quan, so với một ngưỡng mục tiêu. Mặt xúc xắc và xác suất **[để người làm]** (tự thiết kế, chỉnh qua chơi thử).
 
-### 5.4 Events, Items, Omens
-- Event: something happens; may require a trait roll; outcome raises/lowers traits, gives/takes items, may break or lose the walkie-talkie.
-- Item: usable object (weapon, light, healing, **walkie-talkie**).
-- Omen: special item; picking it up triggers the haunt roll.
-- Content (how many, which) **[builder]**, original texts only.
+### 5.4 Event, Item, Omen
+- Event: có chuyện xảy ra; có thể phải tung xúc xắc theo chỉ số; kết quả tăng/giảm chỉ số, cho/lấy vật phẩm, có thể làm hỏng hoặc mất bộ đàm.
+- Item: vật dùng được (vũ khí, đèn, đồ hồi máu, **bộ đàm**).
+- Omen: vật phẩm đặc biệt; nhặt lên thì game tung haunt roll.
+- Nội dung (bao nhiêu, gồm những gì) **[để người làm]**, chữ tự viết hoàn toàn.
 
-### 5.5 Combat [decided]
-Real-time first-person: run, dodge, hit, use items. Traits modify the numbers (see 5.2). No dice in combat.
+### 5.5 Đánh nhau [đã chốt]
+Thời gian thực, góc nhìn thứ nhất: chạy, né, đánh, dùng vật phẩm. Chỉ số ảnh hưởng đến các con số (xem 5.2). Không dùng xúc xắc khi đánh nhau.
 
-### 5.6 Haunt scenarios
-- Two kinds **[decided]**: scenarios with a traitor (revealed to all) and scenarios with no traitor where everyone faces a boss together.
-- In traitor scenarios the traitor **stays a first-person character**; monsters act on their own AI and are on the traitor's side **[decided]**. Monster/boss AI is therefore built once and reused by co-op boss scenarios.
-- Which scenario runs: chosen randomly, may depend on the Omen/room that triggered it **[builder]**.
+### 5.6 Kịch bản Haunt
+- Hai loại **[đã chốt]**: kịch bản có kẻ phản bội (lộ mặt với mọi người) và kịch bản không có kẻ phản bội, cả nhóm cùng đối đầu một con boss.
+- Trong kịch bản có kẻ phản bội, kẻ phản bội **vẫn là nhân vật góc nhìn thứ nhất**; quái tự hành động theo AI và đứng về phe kẻ phản bội **[đã chốt]**. Vì vậy AI quái/boss chỉ làm một lần, dùng lại cho kịch bản đánh boss.
+- Chọn kịch bản nào: ngẫu nhiên, có thể phụ thuộc vào Omen hoặc phòng đã kích hoạt Haunt **[để người làm]**.
 
-### 5.7 Voice and walkie-talkie [decided]
-- In-game voice only; the group agrees not to run Discord/Zalo during play (house rule, not enforced).
-- **Proximity**: Vivox positional channel, distance only, no wall occlusion **[decided]**. Audible range ≈ the next room over; farther than that is silent **[decided]**. Exact distance tuned to the room grid **[builder]**.
-- **Walkie-talkie**: **every player starts with one** **[decided]**. Holders are in a separate non-positional "radio" channel with a radio-crackle filter. Talking on the radio uses its own push-to-talk key; normal speech goes to proximity only **[proposal]**.
-- Losing/breaking it (via an event) leaves the radio channel; you can only talk by getting close to friends. A spare walkie can be found in some rooms **[proposal]**.
-- The traitor keeps their walkie and can **listen in** on the radio after the reveal **[proposal]**.
-- **Ghost channel**: see 5.2.
+### 5.7 Voice và bộ đàm [đã chốt]
+- Chỉ dùng voice trong game; cả nhóm thống nhất không mở Discord/Zalo khi chơi (luật của nhóm, game không ép được).
+- **Nói chuyện gần**: kênh theo vị trí của Vivox, chỉ tính khoảng cách, không tính tường **[đã chốt]**. Đứng ở phòng bên cạnh còn nghe được, xa hơn thì không **[đã chốt]**. Khoảng cách cụ thể chỉnh theo lưới phòng **[để người làm]**.
+- **Bộ đàm**: **ai cũng có sẵn từ đầu** **[đã chốt]**. Người cầm bộ đàm ở trong một kênh "radio" riêng, không theo vị trí, có lọc tiếng rè rè. Nói qua bộ đàm phải bấm một nút riêng; nói bình thường chỉ người đứng gần nghe **[đề xuất]**.
+- Mất hoặc hỏng bộ đàm (do sự kiện) thì rời kênh radio; chỉ nói chuyện được khi đến gần bạn bè. Có thể nhặt bộ đàm dự phòng ở một số phòng **[đề xuất]**.
+- Kẻ phản bội vẫn giữ bộ đàm và **nghe lén** được kênh radio sau khi lộ mặt **[đề xuất]**.
+- **Kênh hồn ma**: xem 5.2.
 
-### 5.8 Match structure and progression [decided]
-- Each match is independent and random (house, omens, haunt, traitor).
-- Between matches, players earn points to unlock characters, haunt scenarios, items, and later new house themes.
-- Progress is saved locally per player **[proposal]** (no server of our own).
-- In a match, haunt scenarios and items come from the **host's** unlocks; each player picks from **their own** unlocked characters **[proposal]**.
+### 5.8 Cấu trúc ván và mở khóa [đã chốt]
+- Mỗi ván độc lập và ngẫu nhiên (nhà, Omen, Haunt, kẻ phản bội).
+- Giữa các ván, người chơi được điểm để mở khóa nhân vật, kịch bản Haunt, vật phẩm, sau này là căn nhà với chủ đề mới.
+- Tiến trình lưu trên máy từng người **[đề xuất]** (không có server riêng).
+- Trong một ván, kịch bản Haunt và vật phẩm lấy theo phần đã mở của **host**; mỗi người chọn trong các nhân vật **mình** đã mở **[đề xuất]**.
 
-### 5.10 Match length [decided]
-No fixed timer. Pacing follows the board game's rules (haunt triggered by the haunt roll, scenario goals end the match). Free movement should make both exploration and haunt shorter than the board game; tune by playtest rather than to a target minute count.
+### 5.9 Quy tắc mạng
+- Host quyết định cuối cùng về: đặt phòng, kết quả xúc xắc, haunt roll, chọn kịch bản và kẻ phản bội, đòn đánh trúng.
+- Host biết hết bí mật; giữa bạn bè thì chấp nhận được.
+- Host thoát → ván kết thúc. Một người chơi khác mất kết nối thì nhân vật xử lý ra sao **[để người làm]**.
 
-### 5.9 Networking rules
-- Host is authoritative for: room placement, dice results, haunt roll and scenario/traitor choice, combat hits.
-- Host knows all secrets; acceptable among friends.
-- Host leaves → match ends. A client disconnect: what happens to their character **[builder]**.
+### 5.10 Độ dài ván [đã chốt]
+Không đặt giờ cố định. Nhịp ván theo luật như board game (Haunt kích hoạt bằng haunt roll, ván kết thúc khi một phe đạt mục tiêu kịch bản). Di chuyển tự do sẽ làm cả phần khám phá lẫn Haunt ngắn hơn board game; chỉnh qua chơi thử chứ không nhắm một số phút cụ thể.
 
-## 6. Approaches considered
+## 6. Các phương án đã cân nhắc
 
-| Decision | Options | Chosen | Why |
+| Quyết định | Các lựa chọn | Đã chọn | Lý do |
 |---|---|---|---|
-| Turn system | Turn-based vs free movement + dice on events | Free movement | No waiting in multiplayer |
-| Camera | Isometric / third-person / first-person | **First-person** | Horror, chaotic fun with voice; more modelling work accepted |
-| Traitor | Keep traitor vs co-op boss only | Both kinds of scenario | Traitor is the signature; boss scenarios add variety and need the same AI |
-| Traitor reveal | Revealed at haunt vs hidden until exposed | **Revealed** | Owner's choice; clearer rules, easier balance |
-| Match structure | Independent random matches vs levels | **Random matches + unlocks** | Replayable, fits friend nights, less content than hand-made levels |
-| Combat | Dice / real-time / hybrid | **Hybrid**: dice for events, real-time combat | Dice where nobody is chasing you; control when being chased |
-| Connection | Unity Relay+Lobby vs Steam networking | **Relay + Lobby** | Works during development without a Steam app; swap later if publishing on Steam |
-| Voice | Vivox vs custom voice over Netcode | **Vivox** | Built-in 3D positional channels; free tier (5000 PCU/month per Unity support, to re-check) |
-| House | Modular room prefabs vs procedural geometry | **Modular rooms** | Matches the board game's tiles; rooms can be art-directed and tied to events |
+| Lượt chơi | Theo lượt vs di chuyển tự do + xúc xắc khi gặp sự kiện | Di chuyển tự do | Chơi nhiều người không phải chờ |
+| Góc nhìn | Chéo từ trên xuống / góc thứ ba / góc thứ nhất | **Góc thứ nhất** | Đáng sợ, hỗn loạn vui khi có voice; chấp nhận làm nhiều model hơn |
+| Kẻ phản bội | Giữ kẻ phản bội vs chỉ đánh boss chung | Cả hai loại kịch bản | Kẻ phản bội là điểm đặc trưng; kịch bản boss thêm đa dạng và dùng chung AI |
+| Lộ mặt kẻ phản bội | Lộ ngay khi Haunt vs giấu đến khi bị phát hiện | **Lộ ngay** | Chủ dự án chọn; luật rõ ràng, dễ cân bằng |
+| Cấu trúc ván | Ván ngẫu nhiên độc lập vs theo level | **Ván ngẫu nhiên + mở khóa** | Chơi lại nhiều lần, hợp với tối rảnh của nhóm bạn, ít nội dung phải làm hơn level thiết kế tay |
+| Đánh nhau | Xúc xắc / thời gian thực / kết hợp | **Kết hợp**: xúc xắc cho sự kiện, đánh nhau thời gian thực | Tung xúc xắc lúc không ai rượt; bị rượt thì người chơi tự điều khiển |
+| Kết nối | Unity Relay+Lobby vs mạng Steam | **Relay + Lobby** | Dùng được ngay khi đang làm, không cần app Steam; đổi sau nếu phát hành trên Steam |
+| Voice | Vivox vs tự làm voice qua Netcode | **Vivox** | Có sẵn kênh 3D theo vị trí; có gói miễn phí (5000 PCU/tháng theo trang hỗ trợ Unity, cần kiểm tra lại) |
+| Căn nhà | Prefab phòng ghép vs sinh hình học bằng thuật toán | **Phòng ghép** | Giống ô phòng của board game; dàn dựng được không khí từng phòng và gắn sự kiện |
 
-## 7. Left to the builder
-Trait numbers, dice design and probabilities, haunt-roll formula, room/door grid size, Unity version and render pipeline, input scheme, UI layout, monster AI approach, save format, art style details within "haunted house".
+## 7. Để người làm tự quyết
+Con số chỉ số, thiết kế và xác suất xúc xắc, công thức haunt roll, kích thước lưới phòng/cửa, phiên bản Unity và render pipeline, cách điều khiển, bố cục giao diện, cách làm AI quái, định dạng lưu tiến trình, chi tiết phong cách hình ảnh trong khuôn khổ "nhà ma ám".
 
-## 8. First playable demo [proposal]
-- 3–5 players via Relay + Lobby join code; Vivox proximity + walkie.
-- ~10–15 rooms across 2 floors.
-- A handful of events (some with dice), items including the walkie, 3–4 omens.
-- 2 haunt scenarios: one with a revealed traitor, one co-op boss.
-- Unlocks: not in the first demo.
-- Build order: networking + voice first on greybox rooms (Relay/Lobby, Vivox proximity, walkie), then rooms/events/dice, then haunts. Blender models replace greybox as they are ready, in parallel. Team: the owner plus Claude (AI) **[decided]**; Claude writes code and Blender scripts, the owner runs Unity/Blender, playtests and decides.
+## 8. Bản chơi thử đầu tiên [đề xuất]
+- 3–5 người vào bằng mã phòng qua Relay + Lobby; voice gần và bộ đàm qua Vivox.
+- Khoảng 10–15 phòng trên 2 tầng.
+- Một ít sự kiện (một số có xúc xắc), vật phẩm có bộ đàm, 3–4 Omen.
+- 2 kịch bản Haunt: một có kẻ phản bội lộ mặt, một cả nhóm đánh boss.
+- Mở khóa: chưa có trong bản chơi thử đầu tiên.
+- Thứ tự làm: mạng và voice trước, chạy trên phòng dựng tạm bằng khối hộp (Relay/Lobby, voice gần của Vivox, bộ đàm); sau đó đến phòng, sự kiện, xúc xắc; rồi đến Haunt. Model Blender làm song song, xong cái nào thay khối hộp cái đó.
+- Đội làm: chủ dự án và Claude (AI) **[đã chốt]**. Claude viết code và script Blender; chủ dự án chạy Unity/Blender, chơi thử và quyết định.
