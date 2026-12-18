@@ -197,6 +197,7 @@ GameObject:
   - component: {fileID: 5229336625072950560}
   - component: {fileID: 8346220835903008111}
   - component: {fileID: 1616767031472905894}
+  - component: {fileID: 51502405259418225}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -258,7 +259,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 70732066
+  GlobalObjectIdHash: 1117172994
   InScenePlacedSourceGlobalObjectIdHash: 0
   GhostObject: {fileID: 0}
   HasGhost: 0
@@ -367,3 +368,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Player::Game.Player.PlayerWalkie
   ShowTopMostFoldoutHeaderGroup: 1
   controls: {fileID: -944628639613478452, guid: 74dc6adfafc3c40339b8201e1c9c18c5, type: 3}
+--- !u!114 &51502405259418225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4089942236388304911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ecdd5076095c453a833fbf648d10264, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.House::Game.House.DoorInteractor
+  ShowTopMostFoldoutHeaderGroup: 1
+  controls: {fileID: -944628639613478452, guid: 74dc6adfafc3c40339b8201e1c9c18c5, type: 3}
+  eyes: {fileID: 6826316735349803684}

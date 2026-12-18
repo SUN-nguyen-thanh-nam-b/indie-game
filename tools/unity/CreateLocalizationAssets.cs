@@ -28,6 +28,8 @@ public static class CreateLocalizationAssets
         ("hud.walkie_ready", "Bộ đàm: giữ V để nói", "Walkie: hold V to talk"),
         ("hud.walkie_talking", "Đang nói qua bộ đàm", "Talking on walkie"),
         ("hud.walkie_lost", "Mất bộ đàm", "Walkie lost"),
+        ("hud.door_open", "E: Mở cửa", "E: Open door"),
+        ("hud.door_sealed", "Cửa không mở được", "The door won't open"),
     };
 
     public static string Run()

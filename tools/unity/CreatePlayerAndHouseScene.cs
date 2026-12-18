@@ -75,6 +75,11 @@ public static class CreatePlayerAndHouseScene
         walkie.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
         walkie.ApplyModifiedPropertiesWithoutUndo();
 
+        var doors = new SerializedObject(root.AddComponent<DoorInteractor>());
+        doors.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
+        doors.FindProperty("eyes").objectReferenceValue = eyes.transform;
+        doors.ApplyModifiedPropertiesWithoutUndo();
+
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
         return prefab;
