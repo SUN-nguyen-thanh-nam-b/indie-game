@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 namespace Game.Net
 {
     [RequireComponent(typeof(NetworkManager))]
-    public sealed class SessionService : MonoBehaviour
+    public sealed partial class SessionService : MonoBehaviour
     {
         public const int MaxPlayers = 5;
         public const string MenuScene = "MainMenu";
@@ -43,7 +43,9 @@ namespace Game.Net
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            GetComponent<NetworkManager>().OnClientStopped += OnClientStopped;
+            var manager = GetComponent<NetworkManager>();
+            manager.OnClientStopped += OnClientStopped;
+            WatchMembers(manager);
         }
 
         void OnDestroy()
@@ -53,7 +55,9 @@ namespace Game.Net
                 return;
             }
 
-            GetComponent<NetworkManager>().OnClientStopped -= OnClientStopped;
+            var manager = GetComponent<NetworkManager>();
+            manager.OnClientStopped -= OnClientStopped;
+            StopWatchingMembers(manager);
             Instance = null;
         }
 
@@ -130,6 +134,7 @@ namespace Game.Net
                     return null;
                 }
 
+                PrepareMembers();
                 var code = await action();
                 SessionStarted?.Invoke(Current.Id);
                 return code;

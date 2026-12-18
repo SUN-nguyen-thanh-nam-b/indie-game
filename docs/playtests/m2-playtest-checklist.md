@@ -10,7 +10,7 @@ Dùng file này trong buổi chơi thử. Chơi xong, chép sang `docs/playtests
   - macOS: `IndieGame-m2-macos.zip` → giải nén → `xattr -dr com.apple.quarantine <đường dẫn>/IndieGame.app` rồi mở app.
 - Phím: WASD đi, Shift chạy, chuột nhìn, **E** mở cửa, giữ **V** nói bộ đàm, **Esc** nhả chuột, **F9** giả lập mất/nhặt lại bộ đàm.
 - Căn nhà bắt đầu với 3 phòng: sảnh (nơi mọi người xuất hiện), phòng cầu thang ở phía Bắc sảnh, và phòng trên đầu cầu thang ở tầng trên. Có thêm 12 phòng bốc ngẫu nhiên khi mở cửa.
-- **Lỗi đã biết:** người chơi bị văng game (hoặc tắt game bằng cách buộc thoát) thì **không vào lại được bằng cùng tài khoản** cho tới khi host tạo phòng mới. Gặp thì ghi lại, đừng thử mãi.
+- Người bị văng game cần chờ khoảng **30 giây** (host mới nhận ra là mất kết nối) rồi mới vào lại được bằng mã cũ.
 
 ## Thông tin buổi chơi
 
@@ -43,6 +43,7 @@ Ghi **Đạt / Không đạt** và ghi chú ngắn (lỗi gì, ai gặp).
 | 7 | Mở 4–5 phòng, rồi một người mới vào phòng (hoặc người chưa vào lần nào) → thấy đúng căn nhà, cửa nào mở/khóa giống mọi người | |
 | 8 | Cửa ở rìa căn nhà (đi thẳng một hướng 3 phòng liền) → cửa phía ngoài cùng bị khóa | |
 | 9 | Mở hết cửa cho tới khi hết phòng (tối đa 15 phòng) → các cửa còn lại đều bị khóa, không ai bị kẹt | |
+| 9b | Một người buộc thoát game (Alt+F4 / Cmd+Q khi đang chơi), mở lại, chờ khoảng 30 giây rồi nhập mã cũ → vào lại được, thấy đúng căn nhà (#14) | |
 
 ### Cầu thang (#10)
 
