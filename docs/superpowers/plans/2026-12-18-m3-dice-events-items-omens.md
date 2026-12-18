@@ -91,7 +91,7 @@ Kết quả ghi theo tổng điểm xúc xắc. Chữ (tên, mô tả, câu kế
   HouseGrid.ToCell(Vector3 world) -> GridCell                // x, z = làm tròn world/16; floor = floor((y + 1) / 4), kẹp vào [0, FloorCount - 1]
   ```
 
-- [ ] **Bước 1: Viết test hỏng**:
+- [x] **Bước 1: Viết test hỏng**:
   - `TraitValueTests`:
     - `Losing_within_range_lowers_level`: (4,0) −2 → (2,0).
     - `Losing_past_minimum_records_debt`: (2,0) −3 → (1,2).
@@ -106,10 +106,10 @@ Kết quả ghi theo tổng điểm xúc xắc. Chữ (tên, mô tả, câu kế
     - (7,9; 0,08; −8,1) → (0,−1,0).
     - (0; 4,08; 16) → (0,1,1).
     - (0; 2; 16) → (0,1,0) (giữa dốc).
-- [ ] **Bước 2:** Viết khung rỗng để biên dịch được, chạy test. Kỳ vọng: FAIL ở assert.
-- [ ] **Bước 3:** Viết code thật.
-- [ ] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
-- [ ] **Bước 5:** Commit: `feat: add traits with debt below the minimum`.
+- [x] **Bước 2:** Viết khung rỗng để biên dịch được, chạy test. Kỳ vọng: FAIL ở assert.
+- [x] **Bước 3:** Viết code thật.
+- [x] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
+- [x] **Bước 5:** Commit: `feat: add traits with debt below the minimum`.
 
 ---
 
@@ -147,7 +147,7 @@ Kết quả ghi theo tổng điểm xúc xắc. Chữ (tên, mô tả, câu kế
   ```
 - Tung bao nhiêu viên: `traits.Get(card.RollTrait).Level`. Thẻ không tung thì `faces` rỗng, tổng = 0, lấy kết quả 0.
 
-- [ ] **Bước 1: Viết test hỏng**:
+- [x] **Bước 1: Viết test hỏng**:
   - `DiceTests`:
     - `Faces_are_zero_zero_one_one_two_three`.
     - `Roll_returns_count_faces_from_the_die`.
@@ -169,10 +169,10 @@ Kết quả ghi theo tổng điểm xúc xắc. Chữ (tên, mô tả, câu kế
     - `Losing_a_walkie_twice_changes_nothing`.
     - `Card_without_dice_applies_its_only_outcome`: `still_air`.
   - `RoomVisitsTests.Cell_is_visited_only_once`.
-- [ ] **Bước 2:** Viết khung rỗng, chạy test. Kỳ vọng: FAIL ở assert.
-- [ ] **Bước 3:** Viết code thật.
-- [ ] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
-- [ ] **Bước 5:** Commit: `feat: add dice, cards and card resolution rules`.
+- [x] **Bước 2:** Viết khung rỗng, chạy test. Kỳ vọng: FAIL ở assert.
+- [x] **Bước 3:** Viết code thật.
+- [x] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
+- [x] **Bước 5:** Commit: `feat: add dice, cards and card resolution rules`.
 
 ---
 
