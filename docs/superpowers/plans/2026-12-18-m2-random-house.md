@@ -269,7 +269,7 @@
 **Files:**
 - Tạo: `docs/playtests/m2-playtest-checklist.md` (cùng khuôn với checklist M1)
 
-- [ ] **Bước 1:** Build bản Windows và macOS (Universal) Development, nén như M1.
-- [ ] **Bước 2:** Viết checklist M2: mở cửa ra phòng mới; mọi người thấy cùng căn nhà; người vào sau thấy đúng nhà; hai người cùng mở cửa vào một ô; cửa sát mép lưới và cửa hết phòng bị khóa; lên xuống cầu thang; voice giữa hai tầng (đứng ngay trên/dưới nhau có nghe không, có nên giảm `audibleDistance` không).
+- [x] **Bước 1:** Build bản Windows và macOS (Universal) Development, nén như M1.
+- [x] **Bước 2:** Viết checklist M2: mở cửa ra phòng mới; mọi người thấy cùng căn nhà; người vào sau thấy đúng nhà; hai người cùng mở cửa vào một ô; cửa sát mép lưới và cửa hết phòng bị khóa; lên xuống cầu thang; voice giữa hai tầng (đứng ngay trên/dưới nhau có nghe không, có nên giảm `audibleDistance` không).
 - [ ] **Bước 3 (bạn + bạn bè):** Chơi thử, điền checklist; Claude viết biên bản `docs/playtests/<ngày>-m2-playtest.md`.
 - [ ] **Bước 4:** Commit: `docs: add M2 playtest notes`.
