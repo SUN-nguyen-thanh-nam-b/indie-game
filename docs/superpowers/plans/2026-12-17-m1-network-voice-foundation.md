@@ -108,7 +108,9 @@
 - Tạo: `Assets/Game/Scripts/Core/JoinCode.cs`, `Assets/Game/Tests/EditMode/JoinCodeTests.cs`
 - Tạo: `Assets/Game/Scripts/Net/Game.Net.asmdef`, `Assets/Game/Scripts/Net/SessionService.cs`
 - Tạo: `Assets/Game/Scripts/UI/MainMenuController.cs`, `Assets/Game/UI/MainMenu.uxml`, `Assets/Game/UI/MainMenu.uss`
-- Tạo: `Assets/Game/Scenes/MainMenu.unity` (có `NetworkManager` + `UnityTransport`, đánh dấu không bị hủy khi đổi scene), `Assets/Game/Scenes/GreyboxHouse.unity`
+- Tạo: `Assets/Game/Resources/NetworkRoot.prefab` (`NetworkManager` + `UnityTransport` + `SessionService`), sinh ra một lần lúc khởi động bởi `NetworkRootBootstrap` để không bị nhân đôi khi quay về menu
+- Tạo: `Assets/Game/Scenes/MainMenu.unity`, `Assets/Game/Scenes/GreyboxHouse.unity` (sinh bằng `tools/unity/CreateMenuAndNetworkAssets.cs`)
+- Tạo: `Assets/Game/Scripts/Core/CommandLineArgs.cs` + test (đọc `-authProfile`), sửa `Assets/PlayerAuthentication/PlayerAuthentication.cs`
 
 **Interfaces:**
 - Produces: `JoinCode.TryNormalize(string raw, out string code) -> bool`.
@@ -129,7 +131,7 @@
 - [ ] **Bước 3:** Viết `JoinCode.TryNormalize` (bỏ mọi khoảng trắng, viết hoa).
 - [ ] **Bước 4:** Chạy test. Kỳ vọng: PASS.
 - [ ] **Bước 5:** Viết `SessionService` và menu: ô nhập mã, nút Tạo phòng/Vào phòng/Ngôn ngữ/Thoát, dòng trạng thái. Mọi exception khi tạo/vào phòng đều bắt lại, phát `Failed` với khóa tương ứng, giữ nguyên menu. Khi client bị ngắt vì host thoát (`NetworkManager.OnClientStopped` mà không phải tự rời), về `MainMenu` và hiện `status.host_left`. Mã phòng hiện ở góc màn hình của host trong `GreyboxHouse` (`status.room_code`).
-- [ ] **Bước 6: Kiểm tra tay** với 2 bản chạy trên cùng máy (Editor + một bản build macOS). Mỗi bản phải dùng một profile đăng nhập khác nhau (đặt profile qua `InitializationOptions` trước khi khởi tạo Unity Services; xác nhận đúng tên API khi làm). Đạt khi:
+- [ ] **Bước 6: Kiểm tra** với 2 bản chạy trên cùng máy: Editor (host) + bản build macOS Development chạy với `-authProfile p2` (`PlayerAuthentication` đọc tham số này rồi gọi `InitializationOptions.SetProfile`). Bản build bật Pipeline runtime (`settings.runtime_pipeline` → `enable-in-development-builds`) để điều khiển bằng `unity command --runtime IndieGame`. Đạt khi:
   - Bản A tạo phòng, thấy mã. Bản B gõ mã chữ thường kèm khoảng trắng, vào được.
   - Bản B gõ mã sai → thấy `status.join_failed` đúng ngôn ngữ đang chọn, vẫn ở menu.
   - Bản A thoát game → bản B về menu với `status.host_left`.

@@ -39,7 +39,7 @@ public static class PlayerAuthentication
             // call waits for that initialization instead of starting one.
             if (UnityServices.State != ServicesInitializationState.Initialized)
             {
-                await UnityServices.InitializeAsync();
+                await UnityServices.InitializeAsync(CreateInitializationOptions());
             }
             if (!AuthenticationService.Instance.IsSignedIn)
             {
@@ -55,5 +55,14 @@ public static class PlayerAuthentication
             Debug.LogWarning($"Anonymous sign-in failed: {e.Message}");
             return false;
         }
+    }
+
+    // Two copies of the game on one machine share the cached sign-in unless
+    // each runs under its own profile, e.g. `-authProfile p2`.
+    static InitializationOptions CreateInitializationOptions()
+    {
+        var options = new InitializationOptions();
+        var profile = Game.Core.CommandLineArgs.ValueOf(Environment.GetCommandLineArgs(), "-authProfile");
+        return string.IsNullOrEmpty(profile) ? options : options.SetProfile(profile);
     }
 }

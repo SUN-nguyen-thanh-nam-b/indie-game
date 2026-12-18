@@ -16,6 +16,10 @@
   - Editor đang mở: `unity command test run --mode editor --filter Game.Tests.EditMode --filter-type Assembly`
   - Editor đã đóng: `unity test . --mode EditMode -o .test-results/editmode.xml`
 - Kiểm tra lỗi biên dịch khi Editor đang mở: `unity recompile .`
+- Thử nhiều người chơi trên một máy: Editor làm host (Play Mode), bản build macOS Development làm client:
+  - Build: `unity command build run --output-path Builds/mac/IndieGame.app --options '["Development"]' --confirm`, rồi chờ `unity command build status`
+  - Chạy client với profile đăng nhập riêng: `open -n Builds/mac/IndieGame.app --args -authProfile p2`
+  - Điều khiển client: `unity command --runtime IndieGame script eval --code '...'` (Pipeline runtime đã bật cho bản Development)
 
 ## Tài liệu chính
 
