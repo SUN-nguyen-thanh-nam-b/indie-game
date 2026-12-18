@@ -67,14 +67,14 @@
   }
   ```
 
-- [ ] **Bước 1: Viết test hỏng.**
+- [x] **Bước 1: Viết test hỏng.**
   - `DoorsTests`: `Opposite(North) == South`, `Opposite(East) == West`; `Rotate(North, 1) == East`, `Rotate(West, 1) == North`, `Rotate(North, -1) == West`, `Rotate(South, 4) == South`; `Rotate(North | East, 1) == East | South`, `Rotate(None, 2) == None`, `Rotate(North | East | South | West, 3)` giữ nguyên.
   - `DoorsTests.Neighbor_moves_one_cell_on_the_same_floor`: `new GridCell(0, 0, 1).Neighbor(North) == new GridCell(0, 1, 1)`, `.Neighbor(East) == new GridCell(1, 0, 1)`.
   - `HouseGridTests`: `InBounds(3, -3, 1)` đúng; `(4, 0, 0)`, `(0, 0, 2)`, `(0, 0, -1)` sai. `ToWorld(new GridCell(1, -2, 1)) == (8, 4, -16)`. `DoorWorldPosition(new GridCell(0, 0, 0), East) == (4, 1.1, 0)`. `ToFloorMask(0) == Ground`, `ToFloorMask(1) == Upper`.
-- [ ] **Bước 2:** Viết khung rỗng để biên dịch được, chạy test. Kỳ vọng: FAIL ở assert.
-- [ ] **Bước 3:** Viết code thật.
-- [ ] **Bước 4:** Chạy test. Kỳ vọng: PASS.
-- [ ] **Bước 5:** Commit: `feat: add house grid and door math`.
+- [x] **Bước 2:** Viết khung rỗng để biên dịch được, chạy test. Kỳ vọng: FAIL ở assert.
+- [x] **Bước 3:** Viết code thật.
+- [x] **Bước 4:** Chạy test. Kỳ vọng: PASS.
+- [x] **Bước 5:** Commit: `feat: add house grid and door math`.
 
 ---
 
@@ -107,7 +107,7 @@
 - Luật `GetDoorState(cell, side)`, xét theo thứ tự: không có phòng ở `cell` hoặc phòng không có cửa phía `side` → `NoDoor`; ô bên kia ngoài lưới → `Sealed`; ô bên kia có phòng → `Open` nếu phòng đó có cửa phía `Opposite(side)`, không thì `Sealed`; cửa đã `Seal` → `Sealed`; còn lại → `Unexplored`.
 - Luật `OpenDoor`: `NoDoor` → `Rejected`; `Open` → `AlreadyOpen`; `Sealed` → `Sealed`; `Unexplored` → lọc trong bộ bài các phòng có `Floors` chứa tầng của ô đích và có ít nhất một hướng xoay có cửa phía `Opposite(side)`; chọn ngẫu nhiên đều một phòng, rồi chọn ngẫu nhiên đều một hướng xoay hợp lệ, đặt phòng, bỏ phòng khỏi bộ bài → `Placed`. Không phòng nào hợp lệ → `Seal(cell, side)` → `Sealed`. Ngẫu nhiên dùng `System.Random(seed)`.
 
-- [ ] **Bước 1: Viết test hỏng** `HouseLayoutTests` (tự tạo `RoomSpec` trong test):
+- [x] **Bước 1: Viết test hỏng** `HouseLayoutTests` (tự tạo `RoomSpec` trong test):
   - `Door_into_empty_cell_is_unexplored`
   - `Side_without_doorway_is_NoDoor`
   - `Door_facing_grid_edge_is_sealed`: phòng ở `(3, 0, 0)` có cửa East → `Sealed`.
@@ -116,7 +116,7 @@
   - `Rotated_room_uses_rotated_doors`: phòng chỉ có cửa North, đặt với `rotation 1` → East có cửa, North là `NoDoor`.
   - `Placing_on_occupied_or_out_of_bounds_cell_throws`
   - `Sealed_door_opens_when_a_matching_room_arrives_from_elsewhere`: `Seal((0,0,0), East)` rồi đặt phòng có cửa West ở `(1, 0, 0)` → `Open`.
-- [ ] **Bước 2: Viết test hỏng** `HouseExplorerTests` (seed cố định `42`):
+- [x] **Bước 2: Viết test hỏng** `HouseExplorerTests` (seed cố định `42`):
   - `Opening_an_unexplored_door_places_a_room_that_connects_back`: kết quả `Placed`, có phòng ở ô bên kia, `GetDoorState` của cửa vừa mở là `Open`.
   - `Each_room_is_drawn_once`: bộ bài 2 phòng, mở 2 cửa → 2 id khác nhau.
   - `Door_is_sealed_when_deck_is_empty`: mở cửa thứ ba → `Sealed`, `GetDoorState` là `Sealed`, mở lại vẫn `Sealed`.
@@ -125,10 +125,10 @@
   - `Second_door_into_filled_cell_opens_when_room_has_a_door_there`: như trên nhưng phòng trong bộ bài có cả 4 cửa → B nhận `AlreadyOpen`.
   - `Same_seed_builds_the_same_house`: hai explorer cùng seed, cùng chuỗi thao tác → cùng danh sách `PlacedRoom`.
   - `Rejects_a_door_that_does_not_exist`: ô không có phòng → `Rejected`; phía không có cửa → `Rejected`.
-- [ ] **Bước 3:** Viết khung rỗng, chạy test. Kỳ vọng: FAIL ở assert.
-- [ ] **Bước 4:** Viết code thật.
-- [ ] **Bước 5:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
-- [ ] **Bước 6:** Commit: `feat: add house layout and room drawing rules`.
+- [x] **Bước 3:** Viết khung rỗng, chạy test. Kỳ vọng: FAIL ở assert.
+- [x] **Bước 4:** Viết code thật.
+- [x] **Bước 5:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
+- [x] **Bước 6:** Commit: `feat: add house layout and room drawing rules`.
 
 ---
 
@@ -182,17 +182,19 @@
 - Prefab khối hộp, gốc ở tâm sàn của ô: sàn `8 × 0,2 × 8` (mặt trên y = 0); tường cao 3 m, dày 0,2 m, lùi vào trong 0,1 m (tâm tường cách tâm ô 3,9 m) để tường hai phòng cạnh nhau không chồng lên nhau; phía có cửa thì tường chừa lỗ 1,2 × 2,2 m kèm một tấm cửa `1,2 × 2,2 × 0,1` gắn `DoorView`; trần `8 × 0,2 × 8` ở y = 3 (trừ `stairs_lower`); một point light ở y = 2,6, range 10; mỗi phòng một màu sàn riêng để phân biệt. `stairs_lower`: dốc rộng 2 m, chạy từ z = −3 (y = 0) lên z = +3 (y = 4), dốc khoảng 34°. `stairs_upper`: sàn khoét lỗ `2,4 × 6,4` m ở giữa, đúng phía trên dốc.
 - `DoorView.Apply`: `Unexplored` → tấm cửa màu gỗ, có collider; `Open` → tắt tấm cửa và collider; `Sealed` → tấm cửa màu tối, có collider.
 
-- [ ] **Bước 1: Viết test hỏng** `RoomCatalogTests`: nạp `Assets/Game/House/RoomCatalog.asset` bằng `AssetDatabase` (đường dẫn chưa có → test FAIL vì catalog null):
+- [x] **Bước 1: Viết test hỏng** `RoomCatalogTests`: nạp `Assets/Game/House/RoomCatalog.asset` bằng `AssetDatabase` (đường dẫn chưa có → test FAIL vì catalog null):
   - `Room_ids_are_unique`
   - `Every_room_has_a_prefab_and_a_door`
   - `House_has_15_rooms`: số phòng cố định + số phòng trong bộ bài = 15.
   - `Starting_rooms_fit_and_connect`: đặt các phòng cố định vào `HouseLayout` không lỗi; cửa North của `hall` là `Open`.
   - `Both_floors_have_at_least_four_rooms_to_draw`
   - `Every_prefab_door_matches_its_definition`: các `DoorView.LocalSide` trong prefab khớp đúng `Doors` của definition.
-- [ ] **Bước 2:** Chạy test. Kỳ vọng: FAIL ở assert.
-- [ ] **Bước 3:** Viết `RoomDefinition`, `RoomCatalog`, `DoorView` và generator; chạy `unity command script run --file tools/unity/CreateRoomPrefabs.cs --entry CreateRoomPrefabs.Run`. Generator chạy lại được nhiều lần (ghi đè prefab, giữ GUID).
-- [ ] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
-- [ ] **Bước 5:** Commit: `feat: add greybox room prefabs and room catalog`.
+- [x] **Bước 2:** Chạy test. Kỳ vọng: FAIL ở assert.
+- [x] **Bước 3:** Viết `RoomDefinition`, `RoomCatalog`, `DoorView` và generator; chạy `unity command script run --file tools/unity/CreateRoomPrefabs.cs --entry CreateRoomPrefabs.Run`. Generator chạy lại được nhiều lần (ghi đè prefab, giữ GUID).
+- [x] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
+- [x] **Bước 5:** Commit: `feat: add greybox room prefabs and room catalog`.
+
+**Ghi chú khi làm:** phần dựng hình tách sang `Assets/Game/Editor/GreyboxRoomBuilder.cs` (assembly `Game.Editor`, chỉ chạy trong Editor) để file generator dưới 200 dòng, vì `script run` chỉ nhận một file. Thêm test `Rooms_are_found_by_id` cho `RoomCatalog.Find`.
 
 ---
 
@@ -219,13 +221,18 @@
 - Phía host khi spawn: đặt các phòng cố định của catalog, tạo `HouseExplorer` với bộ bài = `Deck`, seed = `Environment.TickCount`, rồi ghi vào `NetworkList<PlacedRoomData>`. Khi nhận `RequestOpenDoorRpc`: bỏ qua nếu `PlayerObject` của người gửi cách `HouseGrid.DoorWorldPosition(...)` quá **3 m**; nếu không thì gọi `OpenDoor`: `Placed` → thêm vào danh sách phòng; `Sealed` → thêm vào danh sách cửa khóa (nếu chưa có). Đây là chỗ duy nhất đổi bố cục.
 - Mọi máy: mỗi lần một trong hai `NetworkList` đổi (kể cả lúc mới vào), dựng lại `Layout` từ danh sách rồi phát `LayoutChanged`. `HouseView` tạo prefab cho phòng chưa có tại `ToWorld(cell)` với `Quaternion.Euler(0, 90 * rotation, 0)`, gọi `DoorView.Bind`, rồi `Apply(Layout.GetDoorState(Cell, WorldSide))` cho mọi cửa.
 
-- [ ] **Bước 1:** Viết code và chạy lại generator. Biên dịch sạch; toàn bộ EditMode vẫn PASS.
-- [ ] **Bước 2:** Build bản macOS Development (lệnh trong `CLAUDE.md`).
-- [ ] **Bước 3: Kiểm tra** với 2 bản chạy (Editor host + bản build client, script `unity command ... script eval` như M1): host vào phòng, thấy đủ 3 phòng cố định; cả hai đứng ở sảnh.
-- [ ] **Bước 4:** Client gọi `RequestOpenDoorRpc` cho cửa East của `hall`. Đạt khi: host và client có cùng danh sách phòng (so chuỗi `id@x,z,floor,rot` của cả hai bên); cửa East của `hall` là `Open` trên cả hai máy.
-- [ ] **Bước 5:** Lên tầng trên bằng dốc (dịch chuyển hoặc đi bằng phím giả lập) và mở một cửa của `stairs_upper` → phòng mới xuất hiện ở tầng 1.
-- [ ] **Bước 6:** Kiểm tra "Điểm cần soi kỹ" 1, 4, 5: (a) gửi liền hai yêu cầu vào cùng một ô trống từ hai cửa khác nhau → chỉ một phòng mới; (b) client yêu cầu mở cửa ở xa hơn 3 m → không có gì đổi; (c) mở 4–5 phòng rồi cho client thứ hai vào sau (hoặc client thoát rồi vào lại) → danh sách phòng và trạng thái cửa giống host.
-- [ ] **Bước 7:** Commit: `feat: sync randomly placed rooms across players`.
+- [x] **Bước 1:** Viết code và chạy lại generator. Biên dịch sạch; toàn bộ EditMode vẫn PASS.
+- [x] **Bước 2:** Build bản macOS Development (lệnh trong `CLAUDE.md`).
+- [x] **Bước 3: Kiểm tra** với 2 bản chạy (Editor host + bản build client, script `unity command ... script eval` như M1): host vào phòng, thấy đủ 3 phòng cố định; cả hai đứng ở sảnh.
+- [x] **Bước 4:** Client gọi `RequestOpenDoorRpc` cho cửa East của `hall`. Đạt khi: host và client có cùng danh sách phòng (so chuỗi `id@x,z,floor,rot` của cả hai bên); cửa East của `hall` là `Open` trên cả hai máy.
+- [x] **Bước 5:** Lên tầng trên bằng dốc (dịch chuyển hoặc đi bằng phím giả lập) và mở một cửa của `stairs_upper` → phòng mới xuất hiện ở tầng 1.
+- [x] **Bước 6:** Kiểm tra "Điểm cần soi kỹ" 1, 4, 5: (a) gửi liền hai yêu cầu vào cùng một ô trống từ hai cửa khác nhau → chỉ một phòng mới; (b) client yêu cầu mở cửa ở xa hơn 3 m → không có gì đổi; (c) mở 4–5 phòng rồi cho client thứ hai vào sau (hoặc client thoát rồi vào lại) → danh sách phòng và trạng thái cửa giống host.
+- [x] **Bước 7:** Commit: `feat: sync randomly placed rooms across players`.
+
+**Ghi chú khi làm:**
+- Thêm `HouseSnapshot.Rebuild` (dựng `HouseLayout` từ hai danh sách mạng, bỏ qua id lạ) và `HouseSnapshotTests` (6 test) để phần dựng lại có unit test. `HouseView` lấy catalog qua `HouseNetwork.Catalog`, không giữ tham chiếu riêng.
+- Bước 6a làm bằng 3 yêu cầu cùng một cửa gửi gần như cùng lúc (2 từ client trong một khung hình, 1 từ host) → chỉ một phòng mới. Trường hợp hai cửa khác nhau cùng dẫn vào một ô đã có test `Second_door_into_filled_cell_*`.
+- Bước 6c: người chơi mới (profile khác) vào sau thấy đúng 7 phòng và 16 cửa như host. Client bị tắt đột ngột rồi vào lại bằng **cùng profile** thì bị từ chối: `SessionException: player is already a member of the session` — lỗi phần session của M1, chưa sửa trong M2.
 
 ---
 
