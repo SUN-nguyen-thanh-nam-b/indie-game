@@ -86,10 +86,6 @@ public static class CreateMenuAndNetworkAssets
     static string CreateGreyboxScene(PanelSettings panel)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-        var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        floor.name = "Floor";
-        floor.transform.localScale = new Vector3(3f, 1f, 1f);
-
         var hud = new GameObject("Hud", typeof(UIDocument));
         var document = hud.GetComponent<UIDocument>();
         document.panelSettings = panel;

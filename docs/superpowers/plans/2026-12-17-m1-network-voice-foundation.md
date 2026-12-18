@@ -142,13 +142,15 @@
 ### Task 4: Người chơi góc nhìn thứ nhất trong dãy phòng khối hộp
 
 **Files:**
-- Tạo: `Assets/Game/Scripts/Player/Game.Player.asmdef`, `Assets/Game/Scripts/Player/FirstPersonController.cs`
+- Tạo: `Assets/Game/Scripts/Player/Game.Player.asmdef`, `Assets/Game/Scripts/Player/FirstPersonController.cs`, `Assets/Game/Scripts/Player/PlayerSpawner.cs`
+- Tạo: `Assets/Game/Scripts/Core/PlayerMotion.cs` + `Assets/Game/Tests/EditMode/PlayerMotionTests.cs` (tốc độ đi/chạy, đi chéo không nhanh hơn, giới hạn góc nhìn ±85°)
+- Tạo: `tools/unity/CreatePlayerAndGreyboxRooms.cs` — sinh prefab, vật liệu khối hộp và dựng lại phòng trong scene
 - Tạo: `Assets/Game/Prefabs/Player.prefab` (`NetworkObject`, `NetworkTransform` với quyền của chủ sở hữu, `CharacterController`, camera con chỉ bật cho chủ sở hữu, thân hình capsule)
 - Sửa: `Assets/Game/Scenes/GreyboxHouse.unity` — 3 phòng khối hộp 8 m × 8 m, cao 3 m, nối thẳng hàng bằng cửa rộng 1,2 m; 5 điểm xuất hiện trong phòng giữa
 - Tạo: `Assets/Game/Input/GameControls.inputactions` — Move (WASD), Look (chuột), Sprint (Shift), Walkie (V)
 
 **Interfaces:**
-- Consumes: `NetworkManager` từ Task 3, Player prefab đăng ký làm player prefab mặc định.
+- Consumes: `NetworkManager` từ Task 3. Player prefab chỉ nằm trong `DefaultNetworkPrefabs`, không đặt làm player prefab mặc định (nếu đặt thì người chơi bị tạo ngay ở menu); `PlayerSpawner` trong `GreyboxHouse` tạo người chơi phía server khi client vào xong scene (`SynchronizeComplete` / `LoadComplete`).
 - Produces: `Player.prefab`; `FirstPersonController` (chỉ xử lý input khi `IsOwner`). Phòng 8 m là kích thước tạm cho M1; M2 sẽ chốt lưới phòng.
 
 - [ ] **Bước 1:** Dựng scene và prefab như trên. Tốc độ đi 3 m/s, chạy 5 m/s (tạm, M3 sẽ nối với Speed).
