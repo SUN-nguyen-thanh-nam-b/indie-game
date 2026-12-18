@@ -18,24 +18,28 @@ public static class CreateRoomPrefabs
     const DoorMask E = DoorMask.East;
     const DoorMask S = DoorMask.South;
     const DoorMask W = DoorMask.West;
+    const RoomFeature No = RoomFeature.None;
+    const RoomFeature Ev = RoomFeature.Event;
+    const RoomFeature It = RoomFeature.Item;
+    const RoomFeature Om = RoomFeature.Omen;
 
-    static readonly (string id, FloorMask floors, DoorMask doors)[] Rooms =
+    static readonly (string id, FloorMask floors, DoorMask doors, RoomFeature feature)[] Rooms =
     {
-        ("hall", Ground, N | E | S | W),
-        ("stairs_lower", Ground, S),
-        ("stairs_upper", Upper, E | W | N),
-        ("parlor", Ground, N | S),
-        ("kitchen", Ground, N | E),
-        ("dining_room", Ground, N | E | S | W),
-        ("pantry", Ground, S),
-        ("library", Both, N | E | S),
-        ("study", Both, S | W),
-        ("bathroom", Both, S),
-        ("chapel", Both, N | E | S),
-        ("gallery", Upper, N | S),
-        ("bedroom", Upper, S | E),
-        ("nursery", Upper, S),
-        ("sewing_room", Upper, N | E | S | W),
+        ("hall", Ground, N | E | S | W, No),
+        ("stairs_lower", Ground, S, No),
+        ("stairs_upper", Upper, E | W | N, No),
+        ("parlor", Ground, N | S, Ev),
+        ("kitchen", Ground, N | E, It),
+        ("dining_room", Ground, N | E | S | W, Ev),
+        ("pantry", Ground, S, Ev),
+        ("library", Both, N | E | S, Om),
+        ("study", Both, S | W, It),
+        ("bathroom", Both, S, It),
+        ("chapel", Both, N | E | S, Om),
+        ("gallery", Upper, N | S, Om),
+        ("bedroom", Upper, S | E, It),
+        ("nursery", Upper, S, Om),
+        ("sewing_room", Upper, N | E | S | W, Ev),
     };
 
     static readonly (string id, int x, int z, int floor)[] Starts =
@@ -58,11 +62,11 @@ public static class CreateRoomPrefabs
         var definitions = new RoomDefinition[Rooms.Length];
         for (var i = 0; i < Rooms.Length; i++)
         {
-            var (id, floors, doors) = Rooms[i];
+            var (id, floors, doors, feature) = Rooms[i];
             var floor = Material($"Floor_{id}", Color.HSVToRGB(i / (float)Rooms.Length, 0.45f, 0.5f));
             var path = $"{RoomDir}/{id}.prefab";
             var prefab = builder.SavePrefab(id, doors, floor, id == "stairs_upper", id == "stairs_lower", path);
-            definitions[i] = SaveDefinition(id, floors, doors, prefab);
+            definitions[i] = SaveDefinition(id, floors, doors, feature, prefab);
         }
 
         SaveCatalog(definitions);
@@ -70,7 +74,7 @@ public static class CreateRoomPrefabs
         return $"rooms={definitions.Length} catalog={CatalogPath}";
     }
 
-    static RoomDefinition SaveDefinition(string id, FloorMask floors, DoorMask doors, GameObject prefab)
+    static RoomDefinition SaveDefinition(string id, FloorMask floors, DoorMask doors, RoomFeature feature, GameObject prefab)
     {
         var path = $"{RoomDir}/{id}.asset";
         var definition = AssetDatabase.LoadAssetAtPath<RoomDefinition>(path);
@@ -85,6 +89,7 @@ public static class CreateRoomPrefabs
         serialized.FindProperty("floors").intValue = (int)floors;
         serialized.FindProperty("doors").intValue = (int)doors;
         serialized.FindProperty("prefab").objectReferenceValue = prefab;
+        serialized.FindProperty("feature").intValue = (int)feature;
         serialized.ApplyModifiedPropertiesWithoutUndo();
         return definition;
     }

@@ -21,6 +21,7 @@ namespace Game.House
         public RoomCatalog Catalog => catalog;
         public HouseLayout Layout { get; private set; } = new();
         public event Action LayoutChanged;
+        public event Action<PlacedRoom> RoomPlacedServer;
 
         public override void OnNetworkSpawn()
         {
@@ -58,6 +59,7 @@ namespace Game.House
             {
                 case OpenDoorResult.Placed:
                     rooms.Add(new PlacedRoomData(placed));
+                    RoomPlacedServer?.Invoke(placed);
                     break;
                 case OpenDoorResult.Sealed:
                     var door = new SealedDoorData(cell, side);

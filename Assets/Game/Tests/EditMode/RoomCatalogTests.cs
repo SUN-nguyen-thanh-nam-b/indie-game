@@ -82,5 +82,23 @@ namespace Game.Tests.EditMode
             Assert.That(catalog.Find("hall"), Is.Not.Null);
             Assert.That(catalog.Find("no_such_room"), Is.Null);
         }
+
+        [TestCase(RoomFeature.Event, new[] { "parlor", "dining_room", "pantry", "sewing_room" })]
+        [TestCase(RoomFeature.Item, new[] { "kitchen", "study", "bedroom", "bathroom" })]
+        [TestCase(RoomFeature.Omen, new[] { "chapel", "nursery", "library", "gallery" })]
+        public void Deck_has_four_rooms_of_each_feature(RoomFeature feature, string[] ids)
+        {
+            var rooms = LoadCatalog().Deck.Where(room => room.Feature == feature).Select(room => room.Id);
+            Assert.That(rooms, Is.EquivalentTo(ids));
+        }
+
+        [Test]
+        public void Starting_rooms_have_no_feature()
+        {
+            foreach (var start in LoadCatalog().StartingRooms)
+            {
+                Assert.That(start.Room.Feature, Is.EqualTo(RoomFeature.None), start.Room.Id);
+            }
+        }
     }
 }

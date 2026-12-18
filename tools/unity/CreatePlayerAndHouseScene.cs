@@ -1,4 +1,5 @@
 using System.IO;
+using Game.Exploration;
 using Game.House;
 using Game.Player;
 using Game.Voice;
@@ -108,7 +109,7 @@ public static class CreatePlayerAndHouseScene
             }
         }
 
-        var house = new GameObject("House", typeof(NetworkObject), typeof(HouseNetwork), typeof(HouseView));
+        var house = new GameObject("House", typeof(NetworkObject), typeof(HouseNetwork), typeof(ExplorationNetwork), typeof(HouseView));
         var network = new SerializedObject(house.GetComponent<HouseNetwork>());
         network.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
         network.ApplyModifiedPropertiesWithoutUndo();

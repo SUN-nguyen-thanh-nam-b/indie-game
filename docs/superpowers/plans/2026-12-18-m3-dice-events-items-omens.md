@@ -292,13 +292,21 @@ Bảng chuỗi sắp dài thêm khoảng 60 dòng, nên tách dữ liệu khỏi
 
   Bảng tự ẩn sau 7 giây và không khóa di chuyển.
 
-- [ ] **Bước 1: Viết test hỏng** cho 2 test của `RoomCatalogTests`, chạy, kỳ vọng FAIL ở assert. Sửa `RoomDefinition` và generator, chạy lại generator, test PASS.
-- [ ] **Bước 2:** Viết phần còn lại, chạy lại các generator (menu → phòng → scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy (host tiếng Việt, client tiếng Anh):
+- [x] **Bước 1: Viết test hỏng** cho 2 test của `RoomCatalogTests`, chạy, kỳ vọng FAIL ở assert. Sửa `RoomDefinition` và generator, chạy lại generator, test PASS.
+- [x] **Bước 2:** Viết phần còn lại, chạy lại các generator (menu → phòng → scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy (host tiếng Việt, client tiếng Anh):
   - (a) Host gọi `PlayCardServer(client, "static_burst", {0,1,0,1})` → client thấy bảng tiếng Anh với 4 mặt xúc xắc và "Walkie lost"; HUD bộ đàm của client báo mất. Gọi lại lần nữa → không lỗi.
   - (b) Mở cửa cho tới khi có một phòng Event; client bước vào → bảng hiện, chỉ số đổi đúng theo kết quả; host bước vào sau → không có gì.
   - (c) Đi lại trong lúc bảng đang hiện được.
-- [ ] **Bước 4:** Commit: `feat: trigger dice events when entering a room`.
+- [x] **Bước 4:** Commit: `feat: trigger dice events when entering a room`.
+
+**Ghi chú khi làm:**
+- `CardEffects.Apply(card, faces, traits, walkie)` gọi luôn `CardResolver.Resolve` rồi áp kết quả, trả về `CardResult`. `CardShown` để ở file riêng.
+- Tách phần ghép chữ của bảng thẻ sang `Assets/Game/Scripts/UI/CardPanelText.cs` (dòng xúc xắc, dòng hiệu ứng, danh sách key cần nạp) kèm `CardPanelTextTests`. Test viết sau code; đã chạy với bản cố tình làm sai (bỏ dấu, bỏ tổng, thêm dòng kết quả cho Item) thì 4 test fail ở assert. Test EditMode tham chiếu thêm `Game.UI`.
+- Kiểm tra 2 bản chạy (host tiếng Việt, client tiếng Anh):
+  - (a) `PlayCardServer(1, "static_burst", {0,1,0,1})`: lúc 0,6 giây client thấy mặt xúc xắc đang đổi, sau 2 giây là "Knowledge: 0 1 0 1 = 2", câu kết quả 0, "Walkie lost"; bộ đàm client báo mất; bảng của host không hiện. Gọi lần hai không lỗi, bộ đàm vẫn mất.
+  - (b) Mở 1 cửa ra `pantry` (phòng Event). Client bước vào → "Whispering walls", 4 viên Sanity "3 1 3 3 = 10", Knowledge 4 → 5. Host bước vào sau → không có gì, chỉ số không đổi.
+  - (c) Đi được 5,3 m trong lúc bảng đang hiện; bảng tự ẩn sau 7 giây.
 
 ---
 
