@@ -1,4 +1,5 @@
 using System.IO;
+using Game.House;
 using Game.Player;
 using Game.Voice;
 using Unity.Netcode;
@@ -8,16 +9,12 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public static class CreatePlayerAndGreyboxRooms
+public static class CreatePlayerAndHouseScene
 {
     const string PrefabPath = "Assets/Game/Prefabs/Player.prefab";
     const string MaterialDir = "Assets/Game/Materials";
     const string ScenePath = "Assets/Game/Scenes/GreyboxHouse.unity";
-    const float RoomSize = 8f;
-    const float RoomHeight = 3f;
-    const float Wall = 0.2f;
-    const float DoorWidth = 1.2f;
-    const float DoorHeight = 2.2f;
+    const string CatalogPath = "Assets/Game/House/RoomCatalog.asset";
     const int SpawnCount = 5;
 
     public static string Run()
@@ -96,7 +93,7 @@ public static class CreatePlayerAndGreyboxRooms
     static void BuildScene(GameObject prefab)
     {
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-        foreach (var name in new[] { "Floor", "Main Camera", "Greybox", "PlayerSpawner" })
+        foreach (var name in new[] { "Floor", "Main Camera", "Greybox", "House", "PlayerSpawner" })
         {
             var existing = GameObject.Find(name);
             if (existing != null)
@@ -105,22 +102,10 @@ public static class CreatePlayerAndGreyboxRooms
             }
         }
 
-        var greybox = new GameObject("Greybox").transform;
-        var floor = Material("GreyboxFloor", new Color(0.35f, 0.33f, 0.3f));
-        var wall = Material("GreyboxWall", new Color(0.7f, 0.68f, 0.62f));
-        for (var i = -1; i <= 1; i++)
-        {
-            var x = i * RoomSize;
-            Block(greybox, "Floor", new Vector3(x, -Wall / 2f, 0f), new Vector3(RoomSize, Wall, RoomSize), floor);
-            Block(greybox, "WallNorth", new Vector3(x, RoomHeight / 2f, RoomSize / 2f), new Vector3(RoomSize, RoomHeight, Wall), wall);
-            Block(greybox, "WallSouth", new Vector3(x, RoomHeight / 2f, -RoomSize / 2f), new Vector3(RoomSize, RoomHeight, Wall), wall);
-        }
-
-        var end = RoomSize * 1.5f;
-        Block(greybox, "WallWest", new Vector3(-end, RoomHeight / 2f, 0f), new Vector3(Wall, RoomHeight, RoomSize), wall);
-        Block(greybox, "WallEast", new Vector3(end, RoomHeight / 2f, 0f), new Vector3(Wall, RoomHeight, RoomSize), wall);
-        DoorWall(greybox, -RoomSize / 2f, wall);
-        DoorWall(greybox, RoomSize / 2f, wall);
+        var house = new GameObject("House", typeof(NetworkObject), typeof(HouseNetwork), typeof(HouseView));
+        var network = new SerializedObject(house.GetComponent<HouseNetwork>());
+        network.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
+        network.ApplyModifiedPropertiesWithoutUndo();
 
         var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
         var points = new Transform[SpawnCount];
@@ -145,27 +130,6 @@ public static class CreatePlayerAndGreyboxRooms
         serialized.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-    }
-
-    static void DoorWall(Transform parent, float x, Material material)
-    {
-        var side = (RoomSize - DoorWidth) / 2f;
-        var offset = DoorWidth / 2f + side / 2f;
-        Block(parent, "DoorWallLeft", new Vector3(x, RoomHeight / 2f, offset), new Vector3(Wall, RoomHeight, side), material);
-        Block(parent, "DoorWallRight", new Vector3(x, RoomHeight / 2f, -offset), new Vector3(Wall, RoomHeight, side), material);
-        var lintel = RoomHeight - DoorHeight;
-        Block(parent, "DoorLintel", new Vector3(x, DoorHeight + lintel / 2f, 0f), new Vector3(Wall, lintel, DoorWidth), material);
-    }
-
-    static void Block(Transform parent, string name, Vector3 position, Vector3 size, Material material)
-    {
-        var block = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        block.name = name;
-        block.transform.SetParent(parent, false);
-        block.transform.localPosition = position;
-        block.transform.localScale = size;
-        block.GetComponent<Renderer>().sharedMaterial = material;
-        block.isStatic = true;
     }
 
     static Material Material(string name, Color color)
