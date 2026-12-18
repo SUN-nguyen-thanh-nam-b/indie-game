@@ -41,18 +41,17 @@
 - Tạo: `Assets/Game/Scripts/Core/Game.Core.asmdef`
 - Tạo: `Assets/Game/Tests/EditMode/Game.Tests.EditMode.asmdef` (tham chiếu `Game.Core`, chỉ nền tảng Editor, bật `UNITY_INCLUDE_TESTS`)
 - Tạo: `Assets/Game/Tests/EditMode/SmokeTests.cs`
-- Tạo: `tools/run-editmode-tests.sh`
 
 **Interfaces:**
-- Produces: assembly `Game.Core`; lệnh `tools/run-editmode-tests.sh` (đọc biến môi trường `UNITY` = đường dẫn tới file chạy Unity), thoát mã 0 khi mọi test pass.
+- Produces: assembly `Game.Core`; lệnh chạy test ghi trong `CLAUDE.md`, thoát mã 0 khi mọi test pass.
 
 - [ ] **Bước 1 (bạn):** Cài Unity Hub, rồi Unity 6 LTS mới nhất kèm module *Windows Build Support (Mono)*. Cài Git LFS: `brew install git-lfs && git lfs install`.
 - [ ] **Bước 2 (bạn):** Trong Unity Hub tạo dự án **Universal 3D** ngay tại thư mục repo `~/Projects/indie-game` (dự án nằm ở gốc repo, cạnh `docs/`).
 - [ ] **Bước 3 (bạn):** Trong Editor: *Edit → Project Settings → Services*, liên kết với một Unity Cloud project mới. Trên Unity Cloud Dashboard bật **Relay**, **Lobby**, **Vivox**.
 - [ ] **Bước 4:** Thêm package qua Package Manager (để Unity chọn bản mới nhất tương thích, ghi lại vào `manifest.json`): `com.unity.netcode.gameobjects`, `com.unity.services.multiplayer`, `com.unity.services.vivox`, `com.unity.localization`, `com.unity.inputsystem`, `com.unity.test-framework`.
 - [ ] **Bước 5:** Viết `SmokeTests.Core_assembly_is_reachable` khẳng định `typeof(Game.Core.CoreAssemblyMarker).Assembly.GetName().Name == "Game.Core"`; tạo `CoreAssemblyMarker` rỗng trong `Game.Core`.
-- [ ] **Bước 6:** Viết `tools/run-editmode-tests.sh`: gọi `"$UNITY" -runTests -batchmode -projectPath "$(pwd)" -testPlatform EditMode -testResults .test-results/editmode.xml -logFile -`, trả về mã thoát của Unity. Lưu ý: Editor phải đóng khi chạy lệnh này.
-- [ ] **Bước 7:** Chạy `UNITY=/Applications/Unity/Hub/Editor/<phiên-bản>/Unity.app/Contents/MacOS/Unity tools/run-editmode-tests.sh`. Kỳ vọng: mã thoát 0, `editmode.xml` có `result="Passed"`.
+- [ ] **Bước 6:** Không cần script riêng: Unity CLI đã có lệnh chạy test (xem `CLAUDE.md`).
+- [ ] **Bước 7:** Chạy `unity command test run --mode editor --filter Game.Tests.EditMode --filter-type Assembly` (Editor đang mở) hoặc `unity test . --mode EditMode` (Editor đã đóng). Kỳ vọng: mã thoát 0, `SmokeTests` Passed.
 - [ ] **Bước 8:** Commit: `chore: set up Unity project, packages and EditMode test runner`.
 
 ---
@@ -76,7 +75,7 @@
   - `Resolve(null, SystemLanguage.Vietnamese) == "vi"` (chưa lưu → máy tiếng Việt thì tiếng Việt)
   - `Resolve(null, SystemLanguage.Japanese) == "en"` (ngôn ngữ máy khác → tiếng Anh)
   - `Resolve("fr", SystemLanguage.Vietnamese) == "vi"` (mã lưu lạ → bỏ qua, theo ngôn ngữ máy)
-- [ ] **Bước 2:** Chạy `tools/run-editmode-tests.sh`. Kỳ vọng: FAIL ở các assert (không phải lỗi biên dịch — tạo sẵn method trả `null` trước).
+- [ ] **Bước 2:** Chạy test (lệnh trong `CLAUDE.md`). Kỳ vọng: FAIL ở các assert (không phải lỗi biên dịch — tạo sẵn method trả `null` trước).
 - [ ] **Bước 3:** Viết `LanguagePreference.Resolve`.
 - [ ] **Bước 4:** Chạy lại. Kỳ vọng: PASS.
 - [ ] **Bước 5:** Tạo Localization Settings, hai locale, bảng chuỗi `UI` với các khóa sau:
