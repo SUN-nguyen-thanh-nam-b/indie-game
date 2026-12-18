@@ -209,14 +209,14 @@ Bảng chuỗi sắp dài thêm khoảng 60 dòng, nên tách dữ liệu khỏi
   | `effect.lose_walkie` | Mất bộ đàm | Walkie lost |
   | `effect.gain_walkie` | Có lại bộ đàm | Walkie back |
 
-- [ ] **Bước 1: Viết test hỏng** `LocalizationCoverageTests` (đọc collection `UI` bằng `LocalizationEditorSettings`):
+- [x] **Bước 1: Viết test hỏng** `LocalizationCoverageTests` (đọc collection `UI` bằng `LocalizationEditorSettings`):
   - `Every_card_and_trait_key_has_vietnamese_and_english`: mọi key của `CardText.AllKeys()` có chữ vi và en không rỗng.
   - `Hud_keys_exist`: 5 key trong bảng trên.
   - `Keys_are_not_duplicated`.
-- [ ] **Bước 2:** Chạy test. Kỳ vọng: FAIL ở assert (thiếu key).
-- [ ] **Bước 3:** Viết `CardText`. Tạo file TSV với 16 dòng cũ cộng chữ M3 (Claude viết). Sửa generator rồi chạy lại.
-- [ ] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS. Bảng chuỗi giữ nguyên 16 key cũ với chữ không đổi (so `git diff` file `UI_vi.asset`, `UI_en.asset`: chỉ có dòng thêm).
-- [ ] **Bước 5:** Commit: `feat: move UI strings to a data file and add M3 text`.
+- [x] **Bước 2:** Chạy test. Kỳ vọng: FAIL ở assert (thiếu key).
+- [x] **Bước 3:** Viết `CardText`. Tạo file TSV với 16 dòng cũ cộng chữ M3 (Claude viết). Sửa generator rồi chạy lại.
+- [x] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS. Bảng chuỗi giữ nguyên 16 key cũ với chữ không đổi (so `git diff` file `UI_vi.asset`, `UI_en.asset`: chỉ có dòng thêm).
+- [x] **Bước 5:** Commit: `feat: move UI strings to a data file and add M3 text`.
 
 ---
 

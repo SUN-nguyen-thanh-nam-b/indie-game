@@ -12,25 +12,30 @@ public static class CreateLocalizationAssets
     const string Root = "Assets/Game/Localization";
     const string TableName = "UI";
 
-    static readonly (string key, string vi, string en)[] Entries =
+    const string StringsFile = "tools/unity/localization/ui-strings.tsv";
+
+    static List<(string key, string vi, string en)> ReadEntries()
     {
-        ("menu.create", "Tạo phòng", "Create room"),
-        ("menu.join", "Vào phòng", "Join room"),
-        ("menu.code_placeholder", "Nhập mã phòng", "Enter room code"),
-        ("menu.language", "Ngôn ngữ", "Language"),
-        ("menu.quit", "Thoát", "Quit"),
-        ("status.connecting", "Đang kết nối…", "Connecting…"),
-        ("status.room_code", "Mã phòng: {0}", "Room code: {0}"),
-        ("status.join_failed", "Không vào được phòng. Kiểm tra lại mã.", "Could not join. Check the code."),
-        ("status.create_failed", "Không tạo được phòng. Thử lại sau.", "Could not create a room. Try again later."),
-        ("status.host_left", "Host đã thoát.", "The host has left."),
-        ("status.voice_unavailable", "Voice không khả dụng", "Voice unavailable"),
-        ("hud.walkie_ready", "Bộ đàm: giữ V để nói", "Walkie: hold V to talk"),
-        ("hud.walkie_talking", "Đang nói qua bộ đàm", "Talking on walkie"),
-        ("hud.walkie_lost", "Mất bộ đàm", "Walkie lost"),
-        ("hud.door_open", "E: Mở cửa", "E: Open door"),
-        ("hud.door_sealed", "Cửa không mở được", "The door won't open"),
-    };
+        var entries = new List<(string, string, string)>();
+        var lines = File.ReadAllLines(StringsFile, System.Text.Encoding.UTF8);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (lines[i].Length == 0)
+            {
+                continue;
+            }
+
+            var columns = lines[i].Split('\t');
+            if (columns.Length != 3)
+            {
+                throw new InvalidDataException($"{StringsFile}:{i + 1} needs key, vi and en separated by tabs");
+            }
+
+            entries.Add((columns[0], columns[1], columns[2]));
+        }
+
+        return entries;
+    }
 
     public static string Run()
     {
@@ -52,7 +57,7 @@ public static class CreateLocalizationAssets
 
         var vi = (StringTable)collection.GetTable(new LocaleIdentifier("vi"));
         var en = (StringTable)collection.GetTable(new LocaleIdentifier("en"));
-        foreach (var (key, viText, enText) in Entries)
+        foreach (var (key, viText, enText) in ReadEntries())
         {
             vi.AddEntry(key, viText);
             en.AddEntry(key, enText);
