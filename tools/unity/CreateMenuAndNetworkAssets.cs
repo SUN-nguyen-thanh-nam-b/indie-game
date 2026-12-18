@@ -1,6 +1,7 @@
 using System.IO;
 using Game.Net;
 using Game.UI;
+using Game.Voice;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
@@ -14,11 +15,13 @@ public static class CreateMenuAndNetworkAssets
     const string UiDir = "Assets/Game/UI";
     const string SceneDir = "Assets/Game/Scenes";
     const string ResourcesDir = "Assets/Game/Resources";
+    const string VoiceSettingsPath = "Assets/Game/Settings/VoiceSettings.asset";
 
     public static string Run()
     {
         Directory.CreateDirectory(SceneDir);
         Directory.CreateDirectory(ResourcesDir);
+        Directory.CreateDirectory(Path.GetDirectoryName(VoiceSettingsPath));
         AssetDatabase.Refresh();
 
         var panel = CreatePanelSettings();
@@ -62,8 +65,25 @@ public static class CreateMenuAndNetworkAssets
         manager.NetworkConfig.NetworkTransport = transport;
         manager.NetworkConfig.EnableSceneManagement = true;
         go.AddComponent<SessionService>();
+        var voice = new SerializedObject(go.AddComponent<VoiceService>());
+        voice.FindProperty("settings").objectReferenceValue = LoadOrCreateVoiceSettings();
+        voice.ApplyModifiedPropertiesWithoutUndo();
+        PlayerSettings.macOS.microphoneUsageDescription = "Voice chat with the other players.";
         PrefabUtility.SaveAsPrefabAsset(go, path);
         Object.DestroyImmediate(go);
+    }
+
+    static VoiceSettings LoadOrCreateVoiceSettings()
+    {
+        var settings = AssetDatabase.LoadAssetAtPath<VoiceSettings>(VoiceSettingsPath);
+        if (settings != null)
+        {
+            return settings;
+        }
+
+        AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<VoiceSettings>(), VoiceSettingsPath);
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.LoadAssetAtPath<VoiceSettings>(VoiceSettingsPath);
     }
 
     static string CreateMenuScene(PanelSettings panel)
@@ -91,6 +111,7 @@ public static class CreateMenuAndNetworkAssets
         document.panelSettings = panel;
         document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{UiDir}/Hud.uxml");
         hud.AddComponent<RoomCodeHud>();
+        hud.AddComponent<VoiceStatusHud>();
 
         return Save(scene, SessionService.GameScene);
     }

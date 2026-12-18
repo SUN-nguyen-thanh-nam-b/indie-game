@@ -20,6 +20,7 @@
   - Build: `unity command build run --output-path Builds/mac/IndieGame.app --options '["Development"]' --confirm`, rồi chờ `unity command build status`
   - Chạy client với profile đăng nhập riêng: `open -n Builds/mac/IndieGame.app --args -authProfile p2`
   - Điều khiển client: `unity command --runtime IndieGame script eval --code '...'` (Pipeline runtime đã bật cho bản Development)
+  - Thử voice khi máy không có micro: phát file WAV mono 16-bit 48 kHz vào kênh bằng `VivoxService.Instance.StartAudioInjection(path)`, rồi đọc `SpeechDetected` của người kia trong `VivoxService.Instance.ActiveChannels`. Người ngoài tầm nghe sẽ biến khỏi danh sách
 
 ## Tài liệu chính
 

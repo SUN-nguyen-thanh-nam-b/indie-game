@@ -1,5 +1,6 @@
 using System.IO;
 using Game.Player;
+using Game.Voice;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEditor;
@@ -68,6 +69,10 @@ public static class CreatePlayerAndGreyboxRooms
             AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Game/Input/GameControls.inputactions");
         serialized.FindProperty("eyes").objectReferenceValue = camera;
         serialized.ApplyModifiedPropertiesWithoutUndo();
+
+        var voice = new SerializedObject(root.AddComponent<VoicePositionUpdater>());
+        voice.FindProperty("ears").objectReferenceValue = eyes.transform;
+        voice.ApplyModifiedPropertiesWithoutUndo();
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);

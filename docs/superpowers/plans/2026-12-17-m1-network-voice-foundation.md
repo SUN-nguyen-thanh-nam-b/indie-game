@@ -165,6 +165,9 @@
 - Tạo: `Assets/Game/Scripts/Core/VoiceChannelNames.cs`, `Assets/Game/Tests/EditMode/VoiceChannelNamesTests.cs`
 - Tạo: `Assets/Game/Scripts/Voice/Game.Voice.asmdef`, `Assets/Game/Scripts/Voice/VoiceService.cs`, `Assets/Game/Scripts/Voice/VoicePositionUpdater.cs`
 - Tạo: `Assets/Game/Scripts/Voice/VoiceSettings.cs` (ScriptableObject) và asset `Assets/Game/Settings/VoiceSettings.asset`
+- Tạo: `Assets/Game/Scripts/Voice/VoiceState.cs` (`Off`, `Connecting`, `Connected`, `Failed`), `Assets/Game/Scripts/UI/VoiceStatusHud.cs` + nhãn `voice-status` trong `Hud.uxml`
+- Sửa: `tools/unity/CreateMenuAndNetworkAssets.cs` (gắn `VoiceService` vào NetworkRoot, đặt `PlayerSettings.macOS.microphoneUsageDescription`, gắn `VoiceStatusHud`), `tools/unity/CreatePlayerAndGreyboxRooms.cs` (gắn `VoicePositionUpdater` vào Player)
+- Ghi chú khi làm: tên kênh Vivox chỉ nhận chữ, số và `=+-_.!~()%`, tối đa 200 ký tự (`ChannelId.IsValidName` trong package) → ký tự khác đổi thành `_`, quá dài thì cắt. HUD báo `status.voice_unavailable` khi Vivox lỗi hoặc máy không có micro (`Microphone.devices` rỗng); khi đó vẫn nghe được người khác.
 
 **Interfaces:**
 - Consumes: `SessionService.SessionStarted`, `SessionService.CurrentSessionId`.
