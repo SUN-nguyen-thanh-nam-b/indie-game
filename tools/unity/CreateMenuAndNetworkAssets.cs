@@ -113,7 +113,8 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<RoomCodeHud>();
         hud.AddComponent<VoiceStatusHud>();
         hud.AddComponent<WalkieHud>();
-        hud.AddComponent<DoorPromptHud>();
+        hud.AddComponent<InteractPromptHud>();
+        hud.AddComponent<OmenCountHud>();
         hud.AddComponent<TraitsHud>();
         hud.AddComponent<CardPanelHud>();
 

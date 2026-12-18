@@ -1,4 +1,4 @@
-using Game.House;
+using Game.Player;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -6,16 +6,16 @@ using UnityEngine.UIElements;
 namespace Game.UI
 {
     [RequireComponent(typeof(UIDocument))]
-    public sealed class DoorPromptHud : MonoBehaviour
+    public sealed class InteractPromptHud : MonoBehaviour
     {
         Label label;
-        DoorInteractor interactor;
+        PlayerInteractor interactor;
         LocalizedTextBindings bindings;
         string shownKey;
 
         void OnEnable()
         {
-            label = GetComponent<UIDocument>().rootVisualElement.Q<Label>("door-prompt");
+            label = GetComponent<UIDocument>().rootVisualElement.Q<Label>("interact-prompt");
             label.style.display = DisplayStyle.None;
         }
 
@@ -46,14 +46,14 @@ namespace Game.UI
                 return;
             }
 
-            interactor = player.GetComponent<DoorInteractor>();
+            interactor = player.GetComponent<PlayerInteractor>();
             interactor.TargetChanged += Show;
             Show();
         }
 
         void Show()
         {
-            var key = DoorPrompt.KeyFor(interactor.TargetState);
+            var key = interactor.TargetPromptKey;
             if (key == shownKey)
             {
                 return;

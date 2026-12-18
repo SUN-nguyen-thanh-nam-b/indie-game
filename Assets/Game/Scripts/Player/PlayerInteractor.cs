@@ -4,9 +4,9 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Game.House
+namespace Game.Player
 {
-    public sealed class DoorInteractor : NetworkBehaviour
+    public sealed class PlayerInteractor : NetworkBehaviour
     {
         const float Reach = 2.5f;
 
@@ -14,10 +14,9 @@ namespace Game.House
         [SerializeField] Transform eyes;
 
         InputAction interact;
-        DoorState targetState;
 
-        public DoorView Target { get; private set; }
-        public DoorState TargetState => targetState;
+        public Interactable Target { get; private set; }
+        public string TargetPromptKey { get; private set; }
         public event Action TargetChanged;
 
         public override void OnNetworkSpawn()
@@ -34,26 +33,25 @@ namespace Game.House
         void Update()
         {
             var target = FindTarget();
-            var state = target != null ? target.State : DoorState.NoDoor;
-            if (target != Target || state != targetState)
+            var key = target != null ? target.PromptKey : null;
+            if (target != Target || key != TargetPromptKey)
             {
                 Target = target;
-                targetState = state;
+                TargetPromptKey = key;
                 TargetChanged?.Invoke();
             }
 
-            if (interact.WasPressedThisFrame() && DoorPrompt.CanRequestOpen(state) && HouseNetwork.Instance != null)
+            if (interact.WasPressedThisFrame() && target != null && key != null)
             {
-                var cell = target.Cell;
-                HouseNetwork.Instance.RequestOpenDoorRpc(cell.X, cell.Z, cell.Floor, target.WorldSide);
+                target.Interact();
             }
         }
 
-        DoorView FindTarget()
+        Interactable FindTarget()
         {
             var ray = new Ray(eyes.position, eyes.forward);
             return Physics.Raycast(ray, out var hit, Reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                ? hit.collider.GetComponent<DoorView>()
+                ? hit.collider.GetComponentInParent<Interactable>()
                 : null;
         }
     }

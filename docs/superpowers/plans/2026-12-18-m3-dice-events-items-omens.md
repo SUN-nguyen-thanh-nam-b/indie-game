@@ -346,21 +346,34 @@ Cửa và vật trên sàn cùng dùng nút E và cùng một dòng nhắc, nên
 - Vật trên sàn là khối hộp: Item là khối vàng 0,3 m; Omen là khối cầu tím 0,35 m kèm point light tím. Có collider để nhìn trúng.
 - `CardPanelHud` (Task 5) dùng luôn cho Item/Omen, không có dòng xúc xắc.
 
-- [ ] **Bước 1: Viết test hỏng** `PickupPromptTests`:
+- [x] **Bước 1: Viết test hỏng** `PickupPromptTests`:
   - `Spare_walkie_cannot_be_taken_while_holding_one`.
   - `Spare_walkie_can_be_taken_after_losing_one`.
   - `Other_cards_always_ask_to_pick_up`.
 
   Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy lại các generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy:
+- [x] **Bước 2:** Viết code, chạy lại các generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy:
   - (a) Cửa vẫn mở bằng E như M2 (nhắc đúng, cửa khóa vẫn báo).
   - (b) Mở cửa cho tới khi có phòng Item và phòng Omen; nhìn vật → "E: Nhặt lên" / "E: Pick up"; nhặt → bảng thẻ hiện, chỉ số đổi, vật biến mất trên cả hai máy.
   - (c) Nhặt Omen → "Điềm báo: 1" / "Omens: 1" trên cả hai máy.
   - (d) Hai người cùng gửi yêu cầu nhặt một vật trong cùng khung hình → chỉ một người được.
   - (e) Người vào sau (profile khác) thấy đúng vật còn lại và đúng số Omen.
   - (f) Còn bộ đàm thì `spare_walkie` báo "Bạn đã có bộ đàm", bấm E không có gì; sau khi mất bộ đàm (gọi `PlayCardServer` với `static_burst`) thì nhặt được, HUD bộ đàm báo có lại, nói qua bộ đàm được (thử bằng phát file WAV như M1).
-- [ ] **Bước 4:** Commit: `feat: pick up items and omens`.
+- [x] **Bước 4:** Commit: `feat: pick up items and omens`.
+
+**Ghi chú khi làm:**
+- `PickupPrompt` có thêm `CanPickUp(cardId, hasWalkie)`, dùng chung cho lời nhắc, cho `PickupView.Interact` và cho phần kiểm tra trên host.
+- Prefab vật trên sàn do generator mới `tools/unity/CreatePickupPrefabs.cs` tạo (`Assets/Game/Prefabs/PickupItem.prefab`, `PickupOmen.prefab`, vật liệu có phát sáng nhẹ). Thứ tự generator: bảng chuỗi → menu → phòng → vật trên sàn → Player và scene nhà.
+- `ExplorationNetwork` tách phần vật trên sàn sang `ExplorationNetwork.Pickups.cs` (partial) cho file dưới 200 dòng. Nhãn HUD `door-prompt` đổi thành `interact-prompt`. Vật trên sàn đặt ở gốc scene, không làm con của `House`, để con của `House` vẫn chỉ là các phòng.
+- Kiểm tra 2 bản chạy (host tiếng Việt, client tiếng Anh):
+  - (a) Client bấm E ở cửa đông của sảnh: "E: Open door", 3 → 4 phòng. Ở cửa khóa: "The door won't open", bấm E cửa vẫn khóa.
+  - (b) Mở hết cửa → 15 phòng, 8 vật (4 Item, 4 Omen) giống nhau trên cả hai máy. Client nhặt `old_map`: "E: Pick up", bảng "Old map / Knowledge +1", Knowledge 4 → 5, còn 7 vật trên cả hai máy.
+  - (c) Nhặt `black_candle` → "Điềm báo: 1" / "Omens: 1" trên cả hai máy.
+  - (d) Client và host cùng gửi yêu cầu nhặt `chamomile_tea` → chỉ client nhận, vật mất một lần.
+  - (e) Client thoát, profile p3 vào sau → thấy đúng 4 vật còn lại và "Omens: 1".
+  - (f) Còn bộ đàm: "You already have a walkie", bấm E không có gì. Sau `static_burst` mất bộ đàm: "E: Pick up", nhặt → "Walkie back", HUD "Walkie: hold V to talk"; phát file WAV và giữ V → host nghe trên kênh radio (`radio:SPEAKING`).
+- Lưu ý khi test: dịch chuyển tức thời client qua nhiều ô thì host thấy vị trí được nội suy qua các ô ở giữa, nên có thể kích hoạt phòng Event mà client chỉ lướt qua (lần này `dining_room` ra `still_air`, Sanity +1). Đi bộ thật thì không gặp.
 
 ---
 

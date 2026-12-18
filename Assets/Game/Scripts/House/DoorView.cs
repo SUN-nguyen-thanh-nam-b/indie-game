@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Game.House
 {
-    public sealed class DoorView : MonoBehaviour
+    public sealed class DoorView : Interactable
     {
         [SerializeField] DoorSide localSide;
         [SerializeField] Renderer panel;
@@ -15,6 +15,15 @@ namespace Game.House
         public GridCell Cell { get; private set; }
         public DoorSide WorldSide { get; private set; }
         public DoorState State { get; private set; } = DoorState.Unexplored;
+        public override string PromptKey => DoorPrompt.KeyFor(State);
+
+        public override void Interact()
+        {
+            if (DoorPrompt.CanRequestOpen(State) && HouseNetwork.Instance != null)
+            {
+                HouseNetwork.Instance.RequestOpenDoorRpc(Cell.X, Cell.Z, Cell.Floor, WorldSide);
+            }
+        }
 
         public void Bind(GridCell cell, int rotation)
         {

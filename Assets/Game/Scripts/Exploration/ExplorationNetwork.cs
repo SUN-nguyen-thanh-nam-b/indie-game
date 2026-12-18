@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Game.Exploration
 {
     [RequireComponent(typeof(HouseNetwork))]
-    public sealed class ExplorationNetwork : NetworkBehaviour
+    public sealed partial class ExplorationNetwork : NetworkBehaviour
     {
         const float VisitCheckInterval = 0.25f;
 
@@ -29,6 +29,7 @@ namespace Game.Exploration
         public override void OnNetworkSpawn()
         {
             Instance = this;
+            SubscribePickups();
             if (!IsServer)
             {
                 return;
@@ -47,6 +48,7 @@ namespace Game.Exploration
 
         public override void OnNetworkDespawn()
         {
+            UnsubscribePickups();
             if (house != null)
             {
                 house.RoomPlacedServer -= OnRoomPlaced;
@@ -114,6 +116,10 @@ namespace Game.Exploration
             if (feature == RoomFeature.Event && decks[CardKind.Event].TryDraw(out var cardId))
             {
                 pendingEvents[room.Cell] = cardId;
+            }
+            else if (feature is RoomFeature.Item or RoomFeature.Omen)
+            {
+                PlacePickup(room.Cell, feature == RoomFeature.Item ? CardKind.Item : CardKind.Omen);
             }
         }
 
