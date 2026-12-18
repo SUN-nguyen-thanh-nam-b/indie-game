@@ -54,8 +54,6 @@ public static class CreatePickupPrefabs
         }
 
         material.SetColor("_BaseColor", color);
-        material.EnableKeyword("_EMISSION");
-        material.SetColor("_EmissionColor", color * 0.4f);
         EditorUtility.SetDirty(material);
         return material;
     }
