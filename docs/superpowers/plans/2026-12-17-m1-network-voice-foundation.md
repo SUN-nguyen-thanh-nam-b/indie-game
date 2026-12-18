@@ -61,12 +61,12 @@
 **Files:**
 - Tạo: `Assets/Game/Scripts/Core/LanguagePreference.cs`
 - Tạo: `Assets/Game/Tests/EditMode/LanguagePreferenceTests.cs`
-- Tạo: `Assets/Game/Localization/` — Localization Settings, locale `vi` và `en`, bảng chuỗi `UI`
+- Tạo: `Assets/Game/Localization/` — Localization Settings, locale `vi` và `en`, bảng chuỗi `UI` (sinh bằng `tools/unity/CreateLocalizationAssets.cs`, chạy qua `unity command script run`)
 - Tạo: `Assets/Game/Scripts/UI/Game.UI.asmdef`, `Assets/Game/Scripts/UI/LanguageController.cs`
 
 **Interfaces:**
 - Produces: `LanguagePreference.Resolve(string savedCode, SystemLanguage systemLanguage) -> string` trả `"vi"` hoặc `"en"`; hằng `LanguagePreference.Vietnamese = "vi"`, `English = "en"`, `PlayerPrefsKey = "language"`.
-- Produces: `LanguageController.SetLanguage(string code)` — đổi `LocalizationSettings.SelectedLocale`, lưu `PlayerPrefs`; `LanguageController.ApplySavedLanguage()` gọi lúc khởi động.
+- Produces: lớp tĩnh `LanguageController` — `SetLanguage(string code)` đổi `LocalizationSettings.SelectedLocale` và lưu `PlayerPrefs`; `CurrentCode`; tự áp ngôn ngữ đã lưu lúc khởi động (`RuntimeInitializeOnLoadMethod`), không phụ thuộc scene.
 - Produces: bảng chuỗi `UI` với các khóa bên dưới; các task sau chỉ dùng khóa trong bảng này.
 
 - [ ] **Bước 1: Viết test hỏng** trong `LanguagePreferenceTests`:
@@ -97,7 +97,7 @@
 | `hud.walkie_talking` | Đang nói qua bộ đàm | Talking on walkie |
 | `hud.walkie_lost` | Mất bộ đàm | Walkie lost |
 
-- [ ] **Bước 6:** Viết `LanguageController` (MonoBehaviour trong scene `MainMenu`, dùng `LocalizationSettings.AvailableLocales.GetLocale(code)`); thêm nút chọn ngôn ngữ vào menu ở Task 3.
+- [ ] **Bước 6:** Viết `LanguageController` (lớp tĩnh, dùng `LocalizationSettings.AvailableLocales.GetLocale(code)`); nút chọn ngôn ngữ thêm vào menu ở Task 3.
 - [ ] **Bước 7:** Commit: `feat: add Vietnamese/English localization and language preference`.
 
 ---
