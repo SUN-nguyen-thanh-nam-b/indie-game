@@ -255,10 +255,12 @@
   ```
 - Bấm `Interact` khi `Target.State == Unexplored` → gọi `RequestOpenDoorRpc(Target.Cell..., Target.WorldSide)`. `Sealed` hoặc `null` → không gửi gì. `DoorPromptHud` tìm `DoorInteractor` của người chơi local theo cách `WalkieHud` tìm `PlayerWalkie`; hiện `hud.door_open` khi cửa `Unexplored`, `hud.door_sealed` khi `Sealed`, ẩn khi không nhìn cửa nào.
 
-- [ ] **Bước 1:** Viết code, chạy lại các generator liên quan. Kiểm tra bảng chuỗi tăng đúng 2 key, không trùng key cũ.
-- [ ] **Bước 2: Kiểm tra** 2 bản chạy: nhìn cửa chưa mở → HUD "E: Mở cửa" (đúng ngôn ngữ từng máy); bấm E → phòng mới hiện trên cả hai máy; nhìn cửa khóa → "Cửa không mở được", bấm E không đổi gì; quay đi → HUD ẩn.
-- [ ] **Bước 3:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
-- [ ] **Bước 4:** Commit: `feat: open doors with the interact key`.
+- [x] **Bước 1:** Viết code, chạy lại các generator liên quan. Kiểm tra bảng chuỗi tăng đúng 2 key, không trùng key cũ.
+- [x] **Bước 2: Kiểm tra** 2 bản chạy: nhìn cửa chưa mở → HUD "E: Mở cửa" (đúng ngôn ngữ từng máy); bấm E → phòng mới hiện trên cả hai máy; nhìn cửa khóa → "Cửa không mở được", bấm E không đổi gì; quay đi → HUD ẩn.
+- [x] **Bước 3:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
+- [x] **Bước 4:** Commit: `feat: open doors with the interact key`.
+
+**Ghi chú khi làm:** thêm `DoorPrompt` (chọn key HUD theo trạng thái cửa, cửa nào được gửi yêu cầu mở) kèm `DoorPromptTests`. Kiểm tra 2 bản chạy với host tiếng Việt, client tiếng Anh: mở hết bộ bài → 15 phòng, 9 cửa khóa, 35 cửa khớp trạng thái trên cả hai máy.
 
 ---
 
