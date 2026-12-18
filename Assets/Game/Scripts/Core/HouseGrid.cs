@@ -1,0 +1,49 @@
+using System;
+using UnityEngine;
+
+namespace Game.Core
+{
+    [Flags]
+    public enum FloorMask
+    {
+        None = 0,
+        Ground = 1,
+        Upper = 2,
+    }
+
+    public static class HouseGrid
+    {
+        public const float CellSize = 8f;
+        public const float FloorHeight = 4f;
+        public const float RoomHeight = 3f;
+        public const float DoorWidth = 1.2f;
+        public const float DoorHeight = 2.2f;
+        public const int MinCoord = -3;
+        public const int MaxCoord = 3;
+        public const int FloorCount = 2;
+
+        public static bool InBounds(GridCell cell)
+        {
+            return cell.X >= MinCoord && cell.X <= MaxCoord
+                && cell.Z >= MinCoord && cell.Z <= MaxCoord
+                && cell.Floor >= 0 && cell.Floor < FloorCount;
+        }
+
+        public static FloorMask ToFloorMask(int floor)
+        {
+            return floor >= 0 && floor < FloorCount ? (FloorMask)(1 << floor) : FloorMask.None;
+        }
+
+        public static Vector3 ToWorld(GridCell cell)
+        {
+            return new Vector3(cell.X * CellSize, cell.Floor * FloorHeight, cell.Z * CellSize);
+        }
+
+        public static Vector3 DoorWorldPosition(GridCell cell, DoorSide side)
+        {
+            var neighbor = ToWorld(cell.Neighbor(side));
+            var center = ToWorld(cell);
+            return (center + neighbor) / 2f + Vector3.up * (DoorHeight / 2f);
+        }
+    }
+}
