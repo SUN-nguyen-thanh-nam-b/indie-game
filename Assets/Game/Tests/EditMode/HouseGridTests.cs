@@ -30,6 +30,17 @@ namespace Game.Tests.EditMode
             Assert.That(HouseGrid.DoorWorldPosition(new GridCell(1, 0, 1), DoorSide.South), Is.EqualTo(new Vector3(16f, 5.1f, -8f)));
         }
 
+        [TestCase(7.9f, 0.08f, -8.1f, 0, -1, 0)]
+        [TestCase(0f, 4.08f, 16f, 0, 1, 1)]
+        [TestCase(0f, 2f, 16f, 0, 1, 0)]
+        [TestCase(-41f, 0f, 47.9f, -3, 3, 0)]
+        [TestCase(0f, 9f, 0f, 0, 0, 1)]
+        [TestCase(0f, -3f, 0f, 0, 0, 0)]
+        public void World_position_maps_to_its_cell(float x, float y, float z, int cellX, int cellZ, int floor)
+        {
+            Assert.That(HouseGrid.ToCell(new Vector3(x, y, z)), Is.EqualTo(new GridCell(cellX, cellZ, floor)));
+        }
+
         [Test]
         public void Rooms_are_sixteen_metres_square()
         {

@@ -40,6 +40,12 @@ namespace Game.Core
             return new Vector3(cell.X * CellSize, cell.Floor * FloorHeight, cell.Z * CellSize);
         }
 
+        public static GridCell ToCell(Vector3 world)
+        {
+            var floor = Mathf.Clamp(Mathf.FloorToInt((world.y + 1f) / FloorHeight), 0, FloorCount - 1);
+            return new GridCell(Mathf.RoundToInt(world.x / CellSize), Mathf.RoundToInt(world.z / CellSize), floor);
+        }
+
         public static Vector3 DoorWorldPosition(GridCell cell, DoorSide side)
         {
             var neighbor = ToWorld(cell.Neighbor(side));

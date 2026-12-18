@@ -15,6 +15,11 @@ namespace Game.Core
             return Quaternion.Euler(0f, yawDegrees, 0f) * local;
         }
 
+        public static float SprintSpeedFor(int speedLevel)
+        {
+            return 4f + 0.25f * speedLevel;
+        }
+
         public static float ClampPitch(float pitch)
         {
             return Mathf.Clamp(pitch, -MaxPitch, MaxPitch);

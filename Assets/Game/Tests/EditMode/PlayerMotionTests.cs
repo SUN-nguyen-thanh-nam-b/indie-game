@@ -49,6 +49,14 @@ namespace Game.Tests.EditMode
             AssertVector(Vector3.zero, PlayerMotion.PlanarVelocity(Vector2.zero, true, 45f));
         }
 
+        [TestCase(1, 4.25f)]
+        [TestCase(4, 5f)]
+        [TestCase(8, 6f)]
+        public void Sprint_speed_follows_speed_trait(int speedLevel, float expected)
+        {
+            Assert.That(PlayerMotion.SprintSpeedFor(speedLevel), Is.EqualTo(expected).Within(Tolerance));
+        }
+
         [TestCase(120f, 85f)]
         [TestCase(-120f, -85f)]
         [TestCase(30f, 30f)]
