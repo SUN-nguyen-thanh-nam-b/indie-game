@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 namespace Game.Voice
 {
-    public sealed class VoiceService : MonoBehaviour
+    public sealed partial class VoiceService : MonoBehaviour
     {
         public const string UnavailableKey = "status.voice_unavailable";
 
@@ -20,10 +20,12 @@ namespace Game.Voice
         public bool IsAvailable => State == VoiceState.Connected;
         public bool HasMicrophone => Microphone.devices.Length > 0;
         public string ProximityChannel { get; private set; }
+        public string RadioChannel { get; private set; }
 
         public event Action<VoiceState> StateChanged;
 
         bool initialized;
+        string sessionId;
 
         void Awake()
         {
@@ -74,20 +76,21 @@ namespace Game.Voice
                     return;
                 }
 
+                this.sessionId = sessionId;
                 ProximityChannel = channel;
                 SetState(VoiceState.Connected);
             }
             catch (Exception e)
             {
                 Debug.LogWarning($"Voice unavailable: {e.Message}");
-                ProximityChannel = null;
+                ClearChannels();
                 SetState(VoiceState.Failed);
             }
         }
 
         public async Task StopAsync()
         {
-            ProximityChannel = null;
+            ClearChannels();
             SetState(VoiceState.Off);
             try
             {
@@ -143,8 +146,14 @@ namespace Game.Voice
 
         void OnConnectionLost()
         {
-            ProximityChannel = null;
+            ClearChannels();
             SetState(VoiceState.Failed);
+        }
+
+        void ClearChannels()
+        {
+            ProximityChannel = null;
+            RadioChannel = null;
         }
 
         void SetState(VoiceState state)

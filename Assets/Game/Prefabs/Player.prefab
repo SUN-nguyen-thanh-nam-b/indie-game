@@ -196,6 +196,7 @@ GameObject:
   - component: {fileID: 4371368719654869126}
   - component: {fileID: 5229336625072950560}
   - component: {fileID: 8346220835903008111}
+  - component: {fileID: 1616767031472905894}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -257,7 +258,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2529476267
+  GlobalObjectIdHash: 3780096912
   InScenePlacedSourceGlobalObjectIdHash: 0
   GhostObject: {fileID: 0}
   HasGhost: 0
@@ -352,3 +353,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Voice::Game.Voice.VoicePositionUpdater
   ShowTopMostFoldoutHeaderGroup: 1
   ears: {fileID: 6826316735349803684}
+--- !u!114 &1616767031472905894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4089942236388304911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2dee1b6c15ee4c329c320e45c7a9b5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PlayerWalkie
+  ShowTopMostFoldoutHeaderGroup: 1
+  controls: {fileID: -944628639613478452, guid: 74dc6adfafc3c40339b8201e1c9c18c5, type: 3}

@@ -112,6 +112,7 @@ public static class CreateMenuAndNetworkAssets
         document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{UiDir}/Hud.uxml");
         hud.AddComponent<RoomCodeHud>();
         hud.AddComponent<VoiceStatusHud>();
+        hud.AddComponent<WalkieHud>();
 
         return Save(scene, SessionService.GameScene);
     }

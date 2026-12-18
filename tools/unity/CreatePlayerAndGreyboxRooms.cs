@@ -74,6 +74,10 @@ public static class CreatePlayerAndGreyboxRooms
         voice.FindProperty("ears").objectReferenceValue = eyes.transform;
         voice.ApplyModifiedPropertiesWithoutUndo();
 
+        var walkie = new SerializedObject(root.AddComponent<PlayerWalkie>());
+        walkie.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
+        walkie.ApplyModifiedPropertiesWithoutUndo();
+
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
         return prefab;

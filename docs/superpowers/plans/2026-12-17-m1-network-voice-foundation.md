@@ -201,6 +201,8 @@
 - Tạo: `Assets/Game/Scripts/Player/PlayerWalkie.cs` (NetworkBehaviour trên Player prefab)
 - Tạo: `Assets/Game/Scripts/UI/WalkieHud.cs`, `Assets/Game/UI/Hud.uxml`
 - Sửa: `Assets/Game/Scripts/Voice/VoiceService.cs` — thêm `Task SetRadioJoinedAsync(bool joined)` (vào/rời kênh nhóm `Radio(id)` bằng `JoinGroupChannelAsync` / `LeaveChannelAsync`) và `Task SetTransmitAsync(VoiceTarget target)` (gọi `SetChannelTransmissionModeAsync`)
+- Thực tế khi làm: hai method trên nằm trong `VoiceService.Radio.cs` (partial) để file chính dưới 200 dòng; thêm `Assets/Game/Scripts/Player/WalkieStatus.cs` (`Ready`, `Talking`, `Lost`); gắn `PlayerWalkie` vào Player và `WalkieHud` vào HUD qua hai generator trong `tools/unity/`.
+- F9 kiểm tra `Debug.isDebugBuild` lúc chạy (cả phía client lẫn server) vì Unity 6.7 bỏ directive `DEVELOPMENT_BUILD`.
 
 **Interfaces:**
 - Produces trong `Game.Core`:
