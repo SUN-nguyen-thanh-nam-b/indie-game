@@ -364,7 +364,7 @@ Cửa và vật trên sàn cùng dùng nút E và cùng một dòng nhắc, nên
 
 **Ghi chú khi làm:**
 - `PickupPrompt` có thêm `CanPickUp(cardId, hasWalkie)`, dùng chung cho lời nhắc, cho `PickupView.Interact` và cho phần kiểm tra trên host.
-- Prefab vật trên sàn do generator mới `tools/unity/CreatePickupPrefabs.cs` tạo (`Assets/Game/Prefabs/PickupItem.prefab`, `PickupOmen.prefab`, vật liệu có phát sáng nhẹ). Thứ tự generator: bảng chuỗi → menu → phòng → vật trên sàn → Player và scene nhà.
+- Prefab vật trên sàn do generator mới `tools/unity/CreatePickupPrefabs.cs` tạo (`Assets/Game/Prefabs/PickupItem.prefab`, `PickupOmen.prefab`). Ban đầu có bật phát sáng cho vật liệu, nhưng URP bỏ cờ này khi build nên đã gỡ khỏi generator; Omen sáng nhờ point light. Thứ tự generator: bảng chuỗi → menu → phòng → vật trên sàn → Player và scene nhà.
 - `ExplorationNetwork` tách phần vật trên sàn sang `ExplorationNetwork.Pickups.cs` (partial) cho file dưới 200 dòng. Nhãn HUD `door-prompt` đổi thành `interact-prompt`. Vật trên sàn đặt ở gốc scene, không làm con của `House`, để con của `House` vẫn chỉ là các phòng.
 - Kiểm tra 2 bản chạy (host tiếng Việt, client tiếng Anh):
   - (a) Client bấm E ở cửa đông của sảnh: "E: Open door", 3 → 4 phòng. Ở cửa khóa: "The door won't open", bấm E cửa vẫn khóa.
@@ -382,8 +382,8 @@ Cửa và vật trên sàn cùng dùng nút E và cùng một dòng nhắc, nên
 **Files:**
 - Tạo: `docs/playtests/m3-playtest-checklist.md` (cùng khuôn với checklist M2)
 
-- [ ] **Bước 1:** Build bản Windows và macOS (Universal) Development, nén thành `IndieGame-m3-windows.zip`, `IndieGame-m3-macos.zip`.
-- [ ] **Bước 2:** Viết checklist M3:
+- [x] **Bước 1:** Build bản Windows và macOS (Universal) Development, nén thành `IndieGame-m3-windows.zip`, `IndieGame-m3-macos.zip`.
+- [x] **Bước 2:** Viết checklist M3:
   - gặp sự kiện khi bước vào phòng, tung xúc xắc, chỉ số đổi đúng;
   - số âm hiện đúng và được trả trước khi tăng;
   - mất bộ đàm vì sự kiện, nhặt bộ đàm dự phòng rồi nói lại được;
