@@ -114,6 +114,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<VoiceStatusHud>();
         hud.AddComponent<WalkieHud>();
         hud.AddComponent<DoorPromptHud>();
+        hud.AddComponent<TraitsHud>();
 
         return Save(scene, SessionService.GameScene);
     }

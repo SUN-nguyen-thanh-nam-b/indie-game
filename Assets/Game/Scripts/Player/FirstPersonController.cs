@@ -16,6 +16,7 @@ namespace Game.Player
         [SerializeField] float lookSensitivity = 0.1f;
 
         CharacterController body;
+        PlayerTraits traits;
         InputActionMap playerMap;
         InputAction move;
         InputAction look;
@@ -26,6 +27,7 @@ namespace Game.Player
         public override void OnNetworkSpawn()
         {
             body = GetComponent<CharacterController>();
+            traits = GetComponent<PlayerTraits>();
             eyes.enabled = IsOwner;
             eyes.GetComponent<AudioListener>().enabled = IsOwner;
             if (!IsOwner)
@@ -74,7 +76,8 @@ namespace Game.Player
 
         void Move(float deltaTime)
         {
-            var velocity = PlayerMotion.PlanarVelocity(move.ReadValue<Vector2>(), sprint.IsPressed(), transform.eulerAngles.y);
+            var speed = PlayerMotion.MoveSpeed(sprint.IsPressed(), traits.Sheet.Get(Trait.Speed).Level);
+            var velocity = PlayerMotion.PlanarVelocity(move.ReadValue<Vector2>(), speed, transform.eulerAngles.y);
             verticalSpeed = body.isGrounded && verticalSpeed < 0f ? GroundedPush : verticalSpeed + Gravity * deltaTime;
             velocity.y = verticalSpeed;
             body.Move(velocity * deltaTime);

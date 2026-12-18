@@ -241,13 +241,18 @@ Bảng chuỗi sắp dài thêm khoảng 60 dòng, nên tách dữ liệu khỏi
   ```
 - HUD hiện tên chỉ số (đã dịch) và mức, ví dụ "Sức mạnh 4". Có số âm thì thêm ` (−2)` màu đỏ.
 
-- [ ] **Bước 1:** Viết code, chạy lại các generator theo thứ tự như Task 5 của M2: menu → scene nhà. Generator menu tạo lại scene từ đầu nên generator scene nhà phải chạy sau cùng. Trả `MainMenu.unity` về như HEAD nếu chỉ đổi fileID.
-- [ ] **Bước 2:** Chạy toàn bộ EditMode. Kỳ vọng: PASS. Build bản macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy (script như M2). Host gọi `ApplyServer` cho Player của client:
+- [x] **Bước 1:** Viết code, chạy lại các generator theo thứ tự như Task 5 của M2: menu → scene nhà. Generator menu tạo lại scene từ đầu nên generator scene nhà phải chạy sau cùng. Trả `MainMenu.unity` về như HEAD nếu chỉ đổi fileID.
+- [x] **Bước 2:** Chạy toàn bộ EditMode. Kỳ vọng: PASS. Build bản macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy (script như M2). Host gọi `ApplyServer` cho Player của client:
   - Might −5 → HUD client "Might 1 (−2)" ở tiếng Anh, HUD host không đổi.
   - Might +3 → client "Might 2".
   - Speed 8 → client giữ Shift chạy khoảng 6 m/s (đo vị trí sau 2 giây).
-- [ ] **Bước 4:** Commit: `feat: sync traits and show them on the HUD`.
+- [x] **Bước 4:** Commit: `feat: sync traits and show them on the HUD`.
+
+**Ghi chú khi làm:**
+- `TraitSheetData` để ở file riêng `Assets/Game/Scripts/Player/TraitSheetData.cs` thay vì chung với `PlayerTraits.cs`. Thêm `TraitSheetDataTests` (chuyển qua lại không lệch trường). Test EditMode tham chiếu thêm `Game.Player`.
+- `PlayerMotion.PlanarVelocity` đổi sang nhận tốc độ (`float speed`) thay cho `bool sprint`; thêm `PlayerMotion.MoveSpeed(sprint, speedLevel)`. Bỏ hằng `SprintSpeed`.
+- Kiểm tra 2 bản chạy (host tiếng Việt, client tiếng Anh): Might −5 → client "Might 1 (−2)", host vẫn "Sức mạnh 4"; Might +3 → "Might 2". Speed 8: đi bộ 7,1 m, chạy nhanh 12,9 m trong cùng khoảng ~2,2 giây (khoảng 3 và 6 m/s). Lần đo đầu bị nhân vật host chắn đường, phải đổi làn.
 
 ---
 

@@ -60,6 +60,7 @@ public static class CreatePlayerAndHouseScene
         camera.enabled = false;
         eyes.GetComponent<AudioListener>().enabled = false;
 
+        root.AddComponent<PlayerTraits>();
         var controller = root.AddComponent<FirstPersonController>();
         var serialized = new SerializedObject(controller);
         serialized.FindProperty("controls").objectReferenceValue =
