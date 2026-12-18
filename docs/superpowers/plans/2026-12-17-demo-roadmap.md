@@ -7,7 +7,7 @@ Mỗi chặng kết thúc bằng một bản chơi được và kiểm tra đư�
 | Chặng | Nội dung | Chơi thử được gì khi xong | Kế hoạch |
 |---|---|---|---|
 | M1 | Dự án Unity, hai ngôn ngữ, tạo/vào phòng bằng mã, đi lại góc nhìn thứ nhất trong phòng khối hộp, voice gần, bộ đàm | 2–5 người vào chung phòng, đi lại, nói chuyện gần và qua bộ đàm, mất bộ đàm thì chỉ nói gần được | `2026-12-17-m1-network-voice-foundation.md` |
-| M2 | Căn nhà ghép ngẫu nhiên: lưới phòng, cửa, host đặt phòng, 2 tầng, phòng khối hộp | Mở cửa ra phòng mới, mọi người thấy cùng một căn nhà | chưa viết |
+| M2 | Căn nhà ghép ngẫu nhiên: lưới phòng, cửa, host đặt phòng, 2 tầng, phòng khối hộp | Mở cửa ra phòng mới, mọi người thấy cùng một căn nhà | `2026-12-18-m2-random-house.md` |
 | M3 | Chỉ số và số âm, xúc xắc, Event/Item/Omen, sự kiện làm mất bộ đàm, bộ đàm dự phòng | Khám phá có sự kiện, tung xúc xắc, nhặt Omen | chưa viết |
 | M4 | Haunt roll, chọn kịch bản, kẻ phản bội lộ mặt, đánh nhau thời gian thực, AI quái, hồn ma và kênh hồn ma, 2 kịch bản | Một ván trọn vẹn từ khám phá đến hết Haunt | chưa viết |
 | M5 | Model Blender thay khối hộp (phòng, đồ vật, nhân vật, quái), âm thanh, tiếng rè bộ đàm, lời thoại tiếng Anh kèm phụ đề | Bản chơi thử có hình ảnh và âm thanh | chưa viết; phần model có thể bắt đầu song song từ M2 |
