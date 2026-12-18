@@ -66,7 +66,7 @@ Ghi **Đạt / Không đạt** và ghi chú ngắn (lỗi gì, ai gặp).
 | Mục | Ghi lại |
 |---|---|
 | Nghe xuyên tầng có hợp lý không (nên nghe / nên tắt hẳn / nên nhỏ hơn) | |
-| Đề xuất chỉnh `VoiceSettings` (nghe xa 14 m — hai tầng cách nhau 4 m) | |
+| Đề xuất chỉnh `VoiceSettings` (nghe xa 28 m để nghe tới giữa phòng bên cạnh — phòng 16 m, hai tầng cách nhau 4 m) | |
 | Căn nhà có đủ rối để lạc không, phòng có quá giống nhau không | |
 | Lỗi khác, crash, chỗ khó chịu | |
 

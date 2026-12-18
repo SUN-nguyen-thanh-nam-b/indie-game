@@ -12,7 +12,7 @@
 
 ## Ràng buộc chung
 
-- Lưới ô vuông **8 m × 8 m**, phòng cao **3 m**, hai tầng cách nhau **4 m**; cửa rộng **1,2 m**, cao **2,2 m**, nằm giữa bức tường.
+- Lưới ô vuông **16 m × 16 m** (đổi từ 8 m sau khi xong Task 5 để phòng rộng gấp 4), phòng cao **3,8 m**, hai tầng cách nhau **4 m**; sàn và trần dày 0,1 m nên trần tầng dưới và sàn tầng trên lấp kín khoảng giữa hai tầng; cửa rộng **1,2 m**, cao **2,2 m**, nằm giữa bức tường.
 - Tọa độ ô: `x, z ∈ [-3, 3]`; tầng `0` = tầng trệt, `1` = tầng trên. Không có tầng hầm trong M2.
 - Hướng: North = +Z, East = +X. Xoay phòng theo bước 90°, chiều kim đồng hồ nhìn từ trên xuống (North → East → South → West), ứng với góc Y dương của Unity.
 - Căn nhà có **15 phòng**: 3 phòng cố định lúc bắt đầu + 12 phòng bốc ngẫu nhiên, mỗi phòng bốc được tối đa một lần.
@@ -179,7 +179,7 @@
   | `nursery` | trên | S | |
   | `sewing_room` | trên | N E S W | |
 
-- Prefab khối hộp, gốc ở tâm sàn của ô: sàn `8 × 0,2 × 8` (mặt trên y = 0); tường cao 3 m, dày 0,2 m, lùi vào trong 0,1 m (tâm tường cách tâm ô 3,9 m) để tường hai phòng cạnh nhau không chồng lên nhau; phía có cửa thì tường chừa lỗ 1,2 × 2,2 m kèm một tấm cửa `1,2 × 2,2 × 0,1` gắn `DoorView`; trần `8 × 0,2 × 8` ở y = 3 (trừ `stairs_lower`); một point light ở y = 2,6, range 10; mỗi phòng một màu sàn riêng để phân biệt. `stairs_lower`: dốc rộng 2 m, chạy từ z = −3 (y = 0) lên z = +3 (y = 4), dốc khoảng 34°. `stairs_upper`: sàn khoét lỗ `2,4 × 6,4` m ở giữa, đúng phía trên dốc.
+- Prefab khối hộp, gốc ở tâm sàn của ô: sàn `16 × 0,1 × 16` (mặt trên y = 0); tường cao 3,8 m (`stairs_lower` cao 3,9 m để chạm sàn tầng trên), dày 0,2 m, lùi vào trong 0,1 m (tâm tường cách tâm ô 7,9 m) để tường hai phòng cạnh nhau không chồng lên nhau; phía có cửa thì tường chừa lỗ 1,2 × 2,2 m kèm một tấm cửa `1,2 × 2,2 × 0,1` gắn `DoorView`; trần `16 × 0,1 × 16` ở y = 3,8 (trừ `stairs_lower`); một point light ở y = 3,4, range 16; mỗi phòng một màu sàn riêng để phân biệt. `stairs_lower`: dốc rộng 2 m, chạy từ z = −3 (y = 0) lên z = +3 (y = 4), dốc khoảng 34°. `stairs_upper`: sàn khoét lỗ `2,4 × 6,4` m ở giữa, đúng phía trên dốc.
 - `DoorView.Apply`: `Unexplored` → tấm cửa màu gỗ, có collider; `Open` → tắt tấm cửa và collider; `Sealed` → tấm cửa màu tối, có collider.
 
 - [x] **Bước 1: Viết test hỏng** `RoomCatalogTests`: nạp `Assets/Game/House/RoomCatalog.asset` bằng `AssetDatabase` (đường dẫn chưa có → test FAIL vì catalog null):

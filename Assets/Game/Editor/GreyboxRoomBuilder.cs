@@ -11,6 +11,8 @@ namespace Game.Editor
         const float WallCenter = HouseGrid.CellSize / 2f - Wall / 2f;
         const float Size = HouseGrid.CellSize;
         const float Height = HouseGrid.RoomHeight;
+        const float Slab = HouseGrid.SlabThickness;
+        const float LightRange = HouseGrid.CellSize;
         const float StairwellX = 2.4f;
         const float StairwellZ = 6.4f;
         const float RampWidth = 2f;
@@ -36,7 +38,7 @@ namespace Game.Editor
             }
             else
             {
-                Block(root, "Floor", new Vector3(0f, -Wall / 2f, 0f), new Vector3(Size, Wall, Size), floor);
+                Block(root, "Floor", new Vector3(0f, -Slab / 2f, 0f), new Vector3(Size, Slab, Size), floor);
             }
 
             if (ramp)
@@ -45,9 +47,10 @@ namespace Game.Editor
             }
             else
             {
-                Block(root, "Ceiling", new Vector3(0f, Height + Wall / 2f, 0f), new Vector3(Size, Wall, Size), wall);
+                Block(root, "Ceiling", new Vector3(0f, Height + Slab / 2f, 0f), new Vector3(Size, Slab, Size), wall);
             }
 
+            var wallHeight = ramp ? Height + Slab : Height;
             for (var i = 0; i < 4; i++)
             {
                 var side = (DoorSide)i;
@@ -56,35 +59,35 @@ namespace Game.Editor
                 holder.localRotation = Quaternion.Euler(0f, 90f * i, 0f);
                 if ((doors & Doors.ToMask(side)) != 0)
                 {
-                    DoorWall(holder, side);
+                    DoorWall(holder, side, wallHeight);
                 }
                 else
                 {
-                    Block(holder, "Wall", new Vector3(0f, Height / 2f, WallCenter), new Vector3(Size, Height, Wall), wall);
+                    Block(holder, "Wall", new Vector3(0f, wallHeight / 2f, WallCenter), new Vector3(Size, wallHeight, Wall), wall);
                 }
             }
 
             var light = new GameObject("Light").AddComponent<Light>();
             light.transform.SetParent(root, false);
-            light.transform.localPosition = new Vector3(0f, 2.6f, 0f);
+            light.transform.localPosition = new Vector3(0f, Height - 0.4f, 0f);
             light.type = LightType.Point;
-            light.range = 10f;
-            light.intensity = 3f;
+            light.range = LightRange;
+            light.intensity = 6f;
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, path);
             Object.DestroyImmediate(root.gameObject);
             return prefab;
         }
 
-        void DoorWall(Transform holder, DoorSide side)
+        void DoorWall(Transform holder, DoorSide side, float height)
         {
             var width = HouseGrid.DoorWidth;
             var doorHeight = HouseGrid.DoorHeight;
             var piece = (Size - width) / 2f;
             var offset = width / 2f + piece / 2f;
-            Block(holder, "WallLeft", new Vector3(-offset, Height / 2f, WallCenter), new Vector3(piece, Height, Wall), wall);
-            Block(holder, "WallRight", new Vector3(offset, Height / 2f, WallCenter), new Vector3(piece, Height, Wall), wall);
-            var lintel = Height - doorHeight;
+            Block(holder, "WallLeft", new Vector3(-offset, height / 2f, WallCenter), new Vector3(piece, height, Wall), wall);
+            Block(holder, "WallRight", new Vector3(offset, height / 2f, WallCenter), new Vector3(piece, height, Wall), wall);
+            var lintel = height - doorHeight;
             Block(holder, "Lintel", new Vector3(0f, doorHeight + lintel / 2f, WallCenter), new Vector3(width, lintel, Wall), wall);
 
             var panel = Block(holder, "Door", new Vector3(0f, doorHeight / 2f, WallCenter), new Vector3(width, doorHeight, 0.1f), door);
@@ -104,11 +107,11 @@ namespace Game.Editor
             var endDepth = (Size - StairwellZ) / 2f;
             var x = (StairwellX + sideWidth) / 2f;
             var z = (StairwellZ + endDepth) / 2f;
-            var y = -Wall / 2f;
-            Block(root, "FloorWest", new Vector3(-x, y, 0f), new Vector3(sideWidth, Wall, Size), floor);
-            Block(root, "FloorEast", new Vector3(x, y, 0f), new Vector3(sideWidth, Wall, Size), floor);
-            Block(root, "FloorNorth", new Vector3(0f, y, z), new Vector3(StairwellX, Wall, endDepth), floor);
-            Block(root, "FloorSouth", new Vector3(0f, y, -z), new Vector3(StairwellX, Wall, endDepth), floor);
+            var y = -Slab / 2f;
+            Block(root, "FloorWest", new Vector3(-x, y, 0f), new Vector3(sideWidth, Slab, Size), floor);
+            Block(root, "FloorEast", new Vector3(x, y, 0f), new Vector3(sideWidth, Slab, Size), floor);
+            Block(root, "FloorNorth", new Vector3(0f, y, z), new Vector3(StairwellX, Slab, endDepth), floor);
+            Block(root, "FloorSouth", new Vector3(0f, y, -z), new Vector3(StairwellX, Slab, endDepth), floor);
         }
 
         static void Ramp(Transform root, Material material)

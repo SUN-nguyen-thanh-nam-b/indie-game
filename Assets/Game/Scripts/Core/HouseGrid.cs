@@ -13,9 +13,10 @@ namespace Game.Core
 
     public static class HouseGrid
     {
-        public const float CellSize = 8f;
+        public const float CellSize = 16f;
         public const float FloorHeight = 4f;
-        public const float RoomHeight = 3f;
+        public const float SlabThickness = 0.1f;
+        public const float RoomHeight = FloorHeight - 2f * SlabThickness;
         public const float DoorWidth = 1.2f;
         public const float DoorHeight = 2.2f;
         public const int MinCoord = -3;

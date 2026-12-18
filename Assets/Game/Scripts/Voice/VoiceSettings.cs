@@ -6,7 +6,7 @@ namespace Game.Voice
     [CreateAssetMenu(menuName = "Game/Voice Settings")]
     public sealed class VoiceSettings : ScriptableObject
     {
-        [SerializeField] int audibleDistance = 14;
+        [SerializeField] int audibleDistance = 28;
         [SerializeField] int conversationalDistance = 3;
         [SerializeField] float audioFadeIntensity = 1f;
         [SerializeField] AudioFadeModel fadeModel = AudioFadeModel.InverseByDistance;
