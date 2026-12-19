@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using Game.Core;
+using Game.Player;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Game.Haunt
+{
+    [RequireComponent(typeof(Monster), typeof(NavMeshAgent))]
+    public sealed class MonsterBrain : NetworkBehaviour
+    {
+        const float ThinkInterval = 0.25f;
+
+        readonly List<PlayerLife> players = new();
+        readonly List<(Vector3, bool, bool)> candidates = new();
+        Monster monster;
+        NavMeshAgent agent;
+        float nextThink;
+        float nextHitAt;
+
+        public bool Frozen { get; private set; }
+
+        void Awake()
+        {
+            monster = GetComponent<Monster>();
+            agent = GetComponent<NavMeshAgent>();
+            agent.enabled = false;
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (!IsServer)
+            {
+                enabled = false;
+                return;
+            }
+
+            agent.enabled = true;
+            agent.Warp(transform.position);
+            agent.speed = monster.Stats.Speed;
+            agent.stoppingDistance = monster.Stats.Reach * 0.6f;
+        }
+
+        public void FreezeServer()
+        {
+            Frozen = true;
+            if (agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+            }
+        }
+
+        void Update()
+        {
+            if (Frozen || !monster.IsAlive || Time.time < nextThink)
+            {
+                return;
+            }
+
+            nextThink = Time.time + ThinkInterval;
+            var target = ChooseTarget();
+            if (target == null)
+            {
+                if (agent.isOnNavMesh)
+                {
+                    agent.ResetPath();
+                }
+
+                return;
+            }
+
+            if (agent.isOnNavMesh)
+            {
+                agent.SetDestination(target.transform.position);
+            }
+
+            if (Vector3.Distance(transform.position, target.transform.position) <= monster.Stats.Reach && Time.time >= nextHitAt)
+            {
+                nextHitAt = Time.time + monster.Stats.Cooldown;
+                target.TakeHitServer(monster.Stats.Damage);
+                if (target.TryGetComponent<HitFlash>(out var flash))
+                {
+                    flash.FlashServer();
+                }
+            }
+        }
+
+        PlayerLife ChooseTarget()
+        {
+            players.Clear();
+            candidates.Clear();
+            foreach (var clientId in NetworkManager.ConnectedClientsIds)
+            {
+                var player = NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId);
+                if (player != null && player.TryGetComponent<PlayerLife>(out var life))
+                {
+                    players.Add(life);
+                    candidates.Add((life.transform.position, CombatRules.AreHostile(CombatSide.Monster, life.Side), life.IsAlive));
+                }
+            }
+
+            var index = MonsterTargeting.ChooseNearest(transform.position, candidates);
+            return index < 0 ? null : players[index];
+        }
+    }
+}

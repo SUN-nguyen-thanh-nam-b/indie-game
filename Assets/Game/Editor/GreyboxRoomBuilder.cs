@@ -14,9 +14,9 @@ namespace Game.Editor
         const float Slab = HouseGrid.SlabThickness;
         const float LightRange = HouseGrid.CellSize;
         const float StairwellX = 2.4f;
-        const float StairwellZ = 6.4f;
         const float RampWidth = 2f;
         const float RampRun = 6f;
+        const float StairwellZ = RampRun;
 
         readonly Material wall;
         readonly Material door;

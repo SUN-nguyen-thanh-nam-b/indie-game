@@ -359,17 +359,31 @@
 - `MonsterBrain` chỉ chạy trên host, mỗi 0,25 giây chọn mục tiêu bằng `MonsterTargeting` (Hero còn sống), `SetDestination`, trong tầm và hết hồi thì `TakeHitServer(Damage)` + `FlashServer()`. Máu về 0 → `DiedServer`, despawn. Trên client `NavMeshAgent` tắt.
 - Thêm `MonsterSpawner` và `HouseNavMesh` vào object `House` qua generator; đăng ký 2 prefab quái vào danh sách network prefab.
 
-- [ ] **Bước 1: Viết test hỏng:**
+- [x] **Bước 1: Viết test hỏng:**
   - `MonsterTargetingTests`: chọn người gần nhất; bỏ qua người không hostile; bỏ qua người đã chết; danh sách rỗng hoặc toàn hồn ma → −1.
   - `MonsterKindsTests`: Shade máu 3, trừ 1; Boss với 3 Hero máu 18, trừ 2; Boss với 0 Hero vẫn có máu ≥ 6.
   Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy generator (quái → Player và scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy, mở hết cửa rồi `StartHauntServer("walls_hunger", 0)` (chưa sinh boss tự động ở task này):
+- [x] **Bước 2:** Viết code, chạy generator (quái → Player và scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy, mở hết cửa rồi `StartHauntServer("walls_hunger", 0)` (chưa sinh boss tự động ở task này):
   - (a) Trên host: `NavMesh.CalculatePath` từ sảnh tới giữa phòng `stairs_upper` → `PathComplete`; tới phía sau một cửa khóa → không `PathComplete`.
   - (b) Host gọi `SpawnServer(Shade, …)` ở một phòng xa → quái đi qua cửa tới chỗ client trên cả hai máy (vị trí giống nhau), đánh client mất Might mỗi 1,2 giây, client chết thì quái quay sang host.
   - (c) Client là hồn ma đứng cạnh quái → quái không để ý.
   - (d) Host đánh quái 3 lần → quái biến mất trên cả hai máy.
-- [ ] **Bước 4:** Commit: `feat: add monsters that chase and hit heroes`.
+- [x] **Bước 4:** Commit: `feat: add monsters that chase and hit heroes`.
+
+**Ghi chú khi làm:**
+- Khác plan:
+  - NavMesh dựng bằng cài đặt của loại agent mặc định (id 0) nhưng đổi bán kính 0,35, cao 1,9, leo 0,4, dốc 45, thay vì `NavMesh.CreateSettings()`. `NavMeshAgent` trong prefab dùng sẵn loại 0, khỏi phải gán `agentTypeID`.
+  - Vùng dựng NavMesh: y từ −1 tới 7,5 m (dưới trần tầng trên), để không sinh lưới trên nóc nhà.
+  - NavMesh dựng lại ở `LateUpdate` sau `LayoutChanged`, để `HouseView` kịp tạo phòng và bật/tắt collider cửa trước.
+  - `Monster.Prepare(heroCount)` được gọi trước khi spawn (thay cho khởi tạo sau khi spawn), để `MonsterBrain` có tốc độ ngay trong `OnNetworkSpawn`. Máu ghi vào biến mạng trong `OnNetworkSpawn` của host. `NavMeshAgent` tắt sẵn trong prefab, chỉ host bật lên và `Warp`.
+- **Lỗi hình học tìm thấy khi kiểm tra (a):** NavMesh không nối từ dốc lên tầng trên. Lỗ cầu thang trên sàn tầng trên dài 6,4 m nhưng dốc chỉ chạy 6 m, nên giữa đỉnh dốc (z ≈ 19,1) và mép sàn (z = 19,2) có khe 0,1 m thông xuống tầng dưới. NavMesh coi đó là mép vực, gọt 0,35 m mỗi bên nên đứt. Người chơi vẫn bước qua được nên M2 không thấy. Sửa: `StairwellZ = RampRun` trong `GreyboxRoomBuilder`, chạy lại generator phòng; chỉ `stairs_upper.prefab` đổi (`FloorNorth`/`FloorSouth` dài 5 m thay vì 4,8 m). Người chơi vẫn đi lên dốc được: (0; 0,1; 11,5) → (0; 4,08; 23,4) sau 5 giây giữ W.
+- RED: 8 test fail ở assert. Code thật: 264/264 pass; build macOS Development 0 lỗi.
+- Kiểm tra 2 bản chạy (`walls_hunger`, Shade sinh bằng `SpawnServer(..., heroCount: 2)`):
+  - (a) Từ sảnh tới sàn tầng trên (5; 4; 20): `PathComplete`. Phía sau cửa đông của sảnh khi còn đóng (12; 0; 0): không có NavMesh. Mở cửa đó → `dining_room` hiện ra, NavMesh dựng lại, đường tới (12; 0; 0) `PathComplete`. Không còn đỉnh NavMesh nào trên 6 m.
+  - (b) Mở hết nhà (15 phòng). Shade sinh ở phòng xa nhất (0; 0; −32), client ở sảnh, host trên tầng. Shade đi qua cửa tới client trong 8 giây, vị trí hai máy lệch ≤ 0,5 m. Nó đánh client 4 → 2 → 1 rồi client thành hồn ma, quay sang host, lên dốc, đánh host xuống 1. Hết Hero thì đứng yên.
+  - (c) Client hồn ma đứng cách Shade 1,5 m lúc nó sinh ra và bay sát nó 1 m sau đó: Shade bỏ qua, chỉ đuổi host.
+  - (d) Shade đứng yên (`FreezeAllServer`) trước mặt host 1,5 m. Host đánh 3 lần: máu 1,00 → 0,67 → 0,33 → biến mất trên cả hai máy. Lần thử đầu, host đã chết ở bước (c) nên không đánh được; đó là hành vi đúng, không phải lỗi.
 
 ---
 

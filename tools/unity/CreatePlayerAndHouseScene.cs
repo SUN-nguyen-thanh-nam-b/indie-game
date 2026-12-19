@@ -1,4 +1,5 @@
 using System.IO;
+using Game.Editor;
 using Game.Exploration;
 using Game.Haunt;
 using Game.House;
@@ -19,6 +20,8 @@ public static class CreatePlayerAndHouseScene
     const string CatalogPath = "Assets/Game/House/RoomCatalog.asset";
     const string ItemPickupPath = "Assets/Game/Prefabs/PickupItem.prefab";
     const string OmenPickupPath = "Assets/Game/Prefabs/PickupOmen.prefab";
+    const string ShadePath = "Assets/Game/Prefabs/Shade.prefab";
+    const string BossPath = "Assets/Game/Prefabs/Boss.prefab";
     const int SpawnCount = 5;
 
     public static string Run()
@@ -28,7 +31,7 @@ public static class CreatePlayerAndHouseScene
         AssetDatabase.Refresh();
 
         var prefab = CreatePlayerPrefab();
-        RegisterNetworkPrefab(prefab);
+        NetworkPrefabRegistry.Register(prefab);
         BuildScene(prefab);
         AssetDatabase.SaveAssets();
         return $"prefab={PrefabPath} scene={ScenePath}";
@@ -102,16 +105,6 @@ public static class CreatePlayerAndHouseScene
         return prefab;
     }
 
-    static void RegisterNetworkPrefab(GameObject prefab)
-    {
-        var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
-        if (!list.Contains(prefab))
-        {
-            list.Add(new NetworkPrefab { Prefab = prefab });
-            EditorUtility.SetDirty(list);
-        }
-    }
-
     static void BuildScene(GameObject prefab)
     {
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
@@ -124,7 +117,7 @@ public static class CreatePlayerAndHouseScene
             }
         }
 
-        var house = new GameObject("House", typeof(NetworkObject), typeof(HouseNetwork), typeof(ExplorationNetwork), typeof(HauntNetwork), typeof(HouseView));
+        var house = new GameObject("House", typeof(NetworkObject), typeof(HouseNetwork), typeof(ExplorationNetwork), typeof(HauntNetwork), typeof(HouseView), typeof(HouseNavMesh));
         var network = new SerializedObject(house.GetComponent<HouseNetwork>());
         network.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
         network.ApplyModifiedPropertiesWithoutUndo();
@@ -132,6 +125,10 @@ public static class CreatePlayerAndHouseScene
         pickups.FindProperty("itemPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<PickupView>(ItemPickupPath);
         pickups.FindProperty("omenPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<PickupView>(OmenPickupPath);
         pickups.ApplyModifiedPropertiesWithoutUndo();
+        var monsters = new SerializedObject(house.AddComponent<MonsterSpawner>());
+        monsters.FindProperty("shadePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(ShadePath);
+        monsters.FindProperty("bossPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(BossPath);
+        monsters.ApplyModifiedPropertiesWithoutUndo();
 
         var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
         var points = new Transform[SpawnCount];
