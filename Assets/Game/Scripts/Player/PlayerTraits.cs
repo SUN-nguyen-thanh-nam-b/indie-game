@@ -11,6 +11,7 @@ namespace Game.Player
         public TraitSheet Sheet => data.Value.ToSheet();
 
         public event Action Changed;
+        public event Action<TraitSheet, TraitSheet> SheetChangedServer;
 
         public override void OnNetworkSpawn()
         {
@@ -35,7 +36,9 @@ namespace Game.Player
                 throw new InvalidOperationException("Only the server changes traits.");
             }
 
+            var before = Sheet;
             data.Value = new TraitSheetData(sheet);
+            SheetChangedServer?.Invoke(before, sheet);
         }
 
         void OnDataChanged(TraitSheetData previous, TraitSheetData current)

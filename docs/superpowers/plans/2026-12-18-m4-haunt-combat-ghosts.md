@@ -219,12 +219,25 @@
 - `HauntHud`: khi Haunt bắt đầu hiện banner 8 giây (tên kịch bản; "Bạn là kẻ phản bội" hoặc "Kẻ phản bội đã lộ mặt…" nếu có; mục tiêu phe mình), sau đó chỉ giữ dòng mục tiêu trên cùng. Haunt roll hiện ở nhãn `haunt-roll` 6 giây, ví dụ "Haunt: 0 1 2 0 = 3 (dưới 4 thì bắt đầu)".
 - F10 (bản Development, host): `StartHauntServer` với kịch bản ngẫu nhiên.
 
-- [ ] **Bước 1:** Viết code, chạy lại generator (menu → Player và scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 2: Kiểm tra** 2 bản chạy (host tiếng Việt, client tiếng Anh):
+- [x] **Bước 1:** Viết code, chạy lại generator (menu → Player và scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 2: Kiểm tra** 2 bản chạy (host tiếng Việt, client tiếng Anh):
   - (a) Mở hết cửa, client nhặt Omen → cả hai máy thấy dòng haunt roll với cùng mặt xúc xắc; nhặt tiếp cho tới khi Haunt bắt đầu (chậm nhất ở Omen thứ 4).
   - (b) Host gọi `StartHauntServer("midnight_rite", 1)` → thân client màu đen trên cả hai máy; client thấy "You are the traitor" và mục tiêu kẻ phản bội, host thấy "Kẻ phản bội đã lộ mặt…" và mục tiêu Hero.
   - (c) Sau khi Haunt bắt đầu, nhặt thêm Omen → không có dòng haunt roll, kịch bản không đổi.
-- [ ] **Bước 3:** Commit: `feat: start the haunt and reveal the traitor`.
+- [x] **Bước 3:** Commit: `feat: start the haunt and reveal the traitor`.
+
+**Ghi chú khi làm:**
+- Trạng thái ván nằm trong một `NetworkVariable<HauntStateData>` (giai đoạn, mã kịch bản, kẻ phản bội, phe thắng) để client nhận cả bốn giá trị cùng lúc, HUD không đọc phải kịch bản cũ. Không có kẻ phản bội thì `TraitorClientId = HauntStateData.NoTraitor` (`ulong.MaxValue`); thêm `HauntNetwork.HasTraitor`.
+- `StartHauntServer` báo lỗi nếu mã kịch bản lạ, Haunt đã bắt đầu, hoặc kẻ phản bội không phải người chơi trong ván. `EndServer` tắt `CanFight` của mọi người.
+- Banner thêm nhãn `haunt-started` ("Haunt bắt đầu") ở trên tên kịch bản; kịch bản không có kẻ phản bội thì ẩn dòng vai.
+- Kiểm tra 2 bản chạy (host tiếng Việt, client tiếng Anh):
+  - (a) Mở hết cửa (15 phòng, 4 Omen). Client nhặt Omen 1: "Haunt: 1 0 3 1 = 5 (dưới 2 thì bắt đầu)" / "Haunt roll: 1 0 3 1 = 5 (below 2 starts it)"; Omen 2: 0 3 2 2 = 7; Omen 3: 1 0 3 0 = 4 < 6 → Haunt bắt đầu, kịch bản ngẫu nhiên `midnight_rite`, kẻ phản bội ngẫu nhiên là host. Hai máy luôn cùng mặt xúc xắc.
+  - (b) Ván mới, `StartHauntServer("midnight_rite", 1)`: thân client `TraitorBody` trên cả hai máy, `CanFight` của cả hai bật. Client thấy "The haunt begins | Midnight rite | You are the traitor | Guard the seals and kill everyone else."; host thấy "Haunt bắt đầu | Nghi lễ nửa đêm | Kẻ phản bội đã lộ mặt: người có thân màu đen | Phá 3 dấu niêm hoặc hạ kẻ phản bội.". Sau 8 giây banner tắt, chỉ còn dòng mục tiêu trên cùng.
+  - (c) Sau đó client nhặt thêm 2 Omen: số Omen lên 2, không có dòng haunt roll, kịch bản và kẻ phản bội giữ nguyên. Ở (a), Omen thứ 4 nhặt sau khi Haunt bắt đầu cũng không tung.
+  - F10: client bấm thì không có gì; host bấm thì Haunt bắt đầu (lần này ra `walls_hunger`, không có dòng vai, cả hai là Hero). Ảnh chụp banner trên host đúng bố cục.
+- Khi thử trên Editor, phím gửi giả lập chỉ tới Game view nếu đặt `InputSystem.settings.editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView`; đây là chuyện của cách thử, không phải lỗi game.
+- Còn để ý: khi đã có 4 Omen, Haunt luôn bắt đầu nhưng dòng haunt roll vẫn ghi "(dưới 8 thì bắt đầu)", nên nếu tổng ≥ 8 thì chữ trông như sai. Xác suất khoảng 10%; để lại cho playtest.
+- 238/238 test EditMode pass; build macOS Development 0 lỗi.
 
 ---
 

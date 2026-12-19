@@ -195,6 +195,7 @@ GameObject:
   - component: {fileID: 7566195762242662056}
   - component: {fileID: 4371368719654869126}
   - component: {fileID: 6806439236215448126}
+  - component: {fileID: 5242473233955615687}
   - component: {fileID: 5229336625072950560}
   - component: {fileID: 8346220835903008111}
   - component: {fileID: 1616767031472905894}
@@ -260,7 +261,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3224292881
+  GlobalObjectIdHash: 874030687
   InScenePlacedSourceGlobalObjectIdHash: 0
   GhostObject: {fileID: 0}
   HasGhost: 0
@@ -338,6 +339,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Player::Game.Player.PlayerTraits
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &5242473233955615687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4089942236388304911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a840e069e64914dd5aeb7e89310364d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PlayerLife
+  ShowTopMostFoldoutHeaderGroup: 1
+  body: {fileID: 283588954015745104}
+  traitorMaterial: {fileID: 2100000, guid: 2125bab1d663e4bb3a1a458e8b605d43, type: 2}
 --- !u!114 &5229336625072950560
 MonoBehaviour:
   m_ObjectHideFlags: 0

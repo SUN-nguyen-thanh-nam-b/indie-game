@@ -30,6 +30,7 @@ namespace Game.Exploration
 
         public event Action PickupsChanged;
         public event Action OmensChanged;
+        public event Action<ulong> OmenPickedServer;
 
         public static Vector3 PickupPosition(GridCell cell) => HouseGrid.ToWorld(cell);
 
@@ -57,6 +58,7 @@ namespace Game.Exploration
             if (CardLibrary.Find(cardId).Kind == CardKind.Omen)
             {
                 heldOmens.Add(new HeldOmenData(cardId, sender));
+                OmenPickedServer?.Invoke(sender);
             }
         }
 
