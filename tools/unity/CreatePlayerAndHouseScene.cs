@@ -129,6 +129,7 @@ public static class CreatePlayerAndHouseScene
         monsters.FindProperty("shadePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(ShadePath);
         monsters.FindProperty("bossPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(BossPath);
         monsters.ApplyModifiedPropertiesWithoutUndo();
+        house.AddComponent<WallsHungerScenario>();
 
         var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
         var points = new Transform[SpawnCount];

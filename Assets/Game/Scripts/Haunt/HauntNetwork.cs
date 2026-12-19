@@ -106,6 +106,8 @@ namespace Game.Haunt
                 life.SetCanFightServer(false);
             }
 
+            GetComponent<MonsterSpawner>().FreezeAllServer();
+
             var ended = state.Value;
             ended.Phase = HauntPhase.Ended;
             ended.Winner = winner;
@@ -120,6 +122,7 @@ namespace Game.Haunt
             }
 
             GhostLateJoinersServer();
+            EvaluateOutcomeServer();
             if (Debug.isDebugBuild && Phase == HauntPhase.Exploring
                 && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
             {

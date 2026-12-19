@@ -408,13 +408,26 @@
 - `HauntHud` hiện `boss-health` trong kịch bản này (theo `Monster.HealthFraction` đồng bộ bằng `NetworkVariable`).
 - `HauntResultHud`: khi `Phase == Ended` hiện tên phe thắng (`HauntText.WinnerKey`) và nút "Về menu" (mở chuột); bấm thì `SessionService.Instance.LeaveAsync()`.
 
-- [ ] **Bước 1: Viết test hỏng** `HauntRoomsTests`: `Farthest_room_from_the_heroes` (Hero ở giữa ô (0,0,0); phòng (0,0,0), (2,0,0), (−1,1,1) → (−1,1,1), khoảng cách 3), `Tie_takes_the_first_room` (phòng (2,0,0), (−2,0,0) → (2,0,0)), `Seals_prefer_rooms_outside_the_start` (3 phòng đầu + 4 phòng khác, count 3 → không có phòng đầu), `Seals_fall_back_to_start_rooms` (3 phòng đầu + 1 phòng khác, count 3 → đủ 3, có phòng khác đó), `Seals_are_distinct`. Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy:
+- [x] **Bước 1: Viết test hỏng** `HauntRoomsTests`: `Farthest_room_from_the_heroes` (Hero ở giữa ô (0,0,0); phòng (0,0,0), (2,0,0), (−1,1,1) → (−1,1,1), khoảng cách 3), `Tie_takes_the_first_room` (phòng (2,0,0), (−2,0,0) → (2,0,0)), `Seals_prefer_rooms_outside_the_start` (3 phòng đầu + 4 phòng khác, count 3 → không có phòng đầu), `Seals_fall_back_to_start_rooms` (3 phòng đầu + 1 phòng khác, count 3 → đủ 3, có phòng khác đó), `Seals_are_distinct`. Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code, chạy generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy:
   - (a) Mở hết cửa, `StartHauntServer("walls_hunger", 0)` → boss xuất hiện ở phòng xa nhất, thanh "Cơn đói: 100%" trên cả hai máy; boss có 12 máu (2 Hero).
   - (b) Hai người đánh boss tới chết → bảng "Người sống thắng" / "The living win" trên cả hai máy, quái đứng yên, không đánh được nữa; client bấm "Back to menu" → về menu chính, host vẫn ở trong ván.
   - (c) Ván mới: để boss giết cả hai → bảng "Quái thắng" trên cả hai máy.
-- [ ] **Bước 4:** Commit: `feat: add the boss haunt and the end of the game`.
+- [x] **Bước 4:** Commit: `feat: add the boss haunt and the end of the game`.
+
+**Ghi chú khi làm:**
+- `HauntRoomsTests` có 7 test: 5 test của plan, thêm `No_heroes_measures_from_the_hall` (không có Hero thì đo từ ô (0,0,0)) và `Seals_vary_with_the_seed`. Khung rỗng RED 7 test fail ở assert.
+- Khác plan: thanh máu boss nằm ở `BossHealthHud` (Game.UI) riêng vì `HauntHud` đã gần 200 dòng. Thanh chỉ hiện khi đang Haunt `walls_hunger` và có boss; số phần trăm làm tròn lên.
+- Khác plan: việc chấm thắng thua nằm ở `HauntNetwork.Outcome.cs` (host, 4 lần mỗi giây, gọi `HauntOutcome.Evaluate`; số dấu niêm tạm là 0, Task 8 thay). `EndServer` giờ cũng đóng băng mọi quái (`MonsterSpawner.FreezeAllServer`).
+- `HauntResultHud` tắt `FirstPersonController` của người chơi trên máy mình rồi mở chuột, để cú bấm chuột trái không khóa chuột lại.
+- Chữ trên bảng theo bảng dịch đã có từ Task 2: "Những người sống sót đã thắng" / "The survivors win", "Căn nhà đã nuốt chửng tất cả" / "The house swallowed everyone".
+- 271/271 test EditMode pass; build macOS Development 0 lỗi.
+- Kiểm tra 2 bản chạy (host tiếng Việt, client tiếng Anh):
+  - (a) Mở hết cửa (15 phòng), Hero ở hall. `HauntRooms.Farthest` chọn ô (2,1,1); boss sinh ở (32, 4, 16) rồi đi về phía Hero. Máu tối đa 12, sát thương 2. "Cơn đói: 100%" / "The hunger: 100%" trên hai máy; trừ 3 máu → 75% trên cả hai.
+  - (b) Đóng băng boss, kéo tới trước host; thả một Shade ở phòng xa nhất để xem nó có dừng không. Host và client mỗi người chém thật một nhát (67% → 59%), host chém nhát cuối → `Ended`, thắng `Heroes`. Shade đang đuổi bị đóng băng, đứng yên sau 2 giây. Cả hai máy hiện bảng thắng, chuột mở, không đi được; thanh máu ẩn. Client chém host → host không mất Might. Client bấm "Back to menu" → client về `MainMenu`, ngắt kết nối; host vẫn ở `GreyboxHouse`, còn 1 kết nối.
+  - (c) Ván mới, đặt hai Hero cạnh boss: sau khoảng 4 giây cả hai thành hồn ma → `Ended`, thắng `Monsters`; hai máy hiện "Căn nhà đã nuốt chửng tất cả" / "The house swallowed everyone"; boss bị đóng băng.
+  - Lần chạy đầu bị hỏng do script: boss chạy tới giết hai người trước khi kịp làm (b). Kết quả của lần đó giống (c).
 
 ---
 

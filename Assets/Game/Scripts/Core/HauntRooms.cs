@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Game.Core
+{
+    public static class HauntRooms
+    {
+        public static GridCell Farthest(IEnumerable<GridCell> rooms, IReadOnlyList<Vector3> heroPositions)
+        {
+            var center = heroPositions.Count == 0
+                ? new GridCell(0, 0, 0)
+                : HouseGrid.ToCell(heroPositions.Aggregate(Vector3.zero, (sum, position) => sum + position) / heroPositions.Count);
+            var best = center;
+            var bestDistance = -1;
+            foreach (var room in rooms)
+            {
+                var distance = Math.Abs(room.X - center.X) + Math.Abs(room.Z - center.Z) + Math.Abs(room.Floor - center.Floor);
+                if (distance > bestDistance)
+                {
+                    best = room;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        }
+
+        public static IReadOnlyList<GridCell> PickSeals(IEnumerable<GridCell> rooms, IEnumerable<GridCell> startingRooms, int count, System.Random random)
+        {
+            var start = new HashSet<GridCell>(startingRooms);
+            var all = rooms.Distinct().ToList();
+            var picked = Shuffled(all.Where(room => !start.Contains(room)), random).Take(count).ToList();
+            picked.AddRange(Shuffled(all.Where(start.Contains), random).Take(count - picked.Count));
+            return picked;
+        }
+
+        static List<GridCell> Shuffled(IEnumerable<GridCell> cells, System.Random random)
+        {
+            var list = cells.ToList();
+            for (var i = list.Count - 1; i > 0; i--)
+            {
+                var j = random.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+
+            return list;
+        }
+    }
+}
