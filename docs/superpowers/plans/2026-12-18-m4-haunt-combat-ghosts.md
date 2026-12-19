@@ -167,10 +167,16 @@
   | `hud.boss_health` | Cơn đói: {0}% | The hunger: {0}% |
   | `result.leave` | Về menu | Back to menu |
 
-- [ ] **Bước 1: Viết test hỏng:** thêm vào `LocalizationCoverageTests` test `Every_haunt_key_has_vietnamese_and_english` (mọi key của `HauntText.AllKeys()`), và `Haunt_keys_follow_the_naming_scheme` (`TitleKey("walls_hunger") == "haunt.walls_hunger.title"`, `WinnerKey(Traitor) == "result.traitor"`, `AllKeys()` có `haunt.midnight_rite.traitor_goal` nhưng không có `haunt.walls_hunger.traitor_goal`). Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết `HauntText`, thêm dòng vào TSV, chạy lại generator bảng chuỗi.
-- [ ] **Bước 3:** Chạy toàn bộ EditMode. Kỳ vọng: PASS; `git diff` các file bảng chuỗi chỉ có dòng thêm.
-- [ ] **Bước 4:** Commit: `feat: add haunt text`.
+- [x] **Bước 1: Viết test hỏng:** thêm vào `LocalizationCoverageTests` test `Every_haunt_key_has_vietnamese_and_english` (mọi key của `HauntText.AllKeys()`), và `Haunt_keys_follow_the_naming_scheme` (`TitleKey("walls_hunger") == "haunt.walls_hunger.title"`, `WinnerKey(Traitor) == "result.traitor"`, `AllKeys()` có `haunt.midnight_rite.traitor_goal` nhưng không có `haunt.walls_hunger.traitor_goal`). Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết `HauntText`, thêm dòng vào TSV, chạy lại generator bảng chuỗi.
+- [x] **Bước 3:** Chạy toàn bộ EditMode. Kỳ vọng: PASS; `git diff` các file bảng chuỗi chỉ có dòng thêm.
+- [x] **Bước 4:** Commit: `feat: add haunt text`.
+
+**Ghi chú khi làm:**
+- Key HUD có hằng trong `HauntText` (`StartedKey`, `RollKey`, `GhostKey`, `SealsKey`, `SealProgressKey`, `BossHealthKey`, `LeaveKey`…); Task 3–8 dùng các hằng này thay vì viết chuỗi key.
+- Chữ Claude viết: tên kịch bản theo plan; mục tiêu `walls_hunger` "Tìm thứ đang đói trong căn nhà và giết nó…", `midnight_rite` Hero "Phá 3 dấu niêm hoặc hạ kẻ phản bội.", kẻ phản bội "Giữ các dấu niêm và giết hết những người còn lại."; kết quả "Những người sống sót đã thắng" / "Kẻ phản bội đã thắng" / "Căn nhà đã nuốt chửng tất cả".
+- Test kiểm tra không trùng key cũng chạy cho `HauntText.AllKeys()`.
+- Khung rỗng chạy RED: 2 test fail ở assert. Code thật: 238/238 pass; 3 file bảng chuỗi chỉ có dòng thêm (+68 mỗi file).
 
 ---
 

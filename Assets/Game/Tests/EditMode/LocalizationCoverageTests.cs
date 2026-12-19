@@ -47,6 +47,34 @@ namespace Game.Tests.EditMode
         {
             Assert.That(Collection.SharedData.Entries.Select(entry => entry.Key), Is.Unique);
             Assert.That(CardText.AllKeys(), Is.Unique);
+            Assert.That(HauntText.AllKeys(), Is.Unique);
+        }
+
+        [Test]
+        public void Every_haunt_key_has_vietnamese_and_english()
+        {
+            var keys = HauntText.AllKeys().ToList();
+
+            Assert.That(keys, Is.Not.Empty);
+            Assert.That(MissingIn("vi", keys), Is.Empty);
+            Assert.That(MissingIn("en", keys), Is.Empty);
+        }
+
+        [Test]
+        public void Haunt_keys_follow_the_naming_scheme()
+        {
+            var keys = HauntText.AllKeys().ToList();
+
+            Assert.That(HauntText.TitleKey("walls_hunger"), Is.EqualTo("haunt.walls_hunger.title"));
+            Assert.That(HauntText.HeroGoalKey("walls_hunger"), Is.EqualTo("haunt.walls_hunger.hero_goal"));
+            Assert.That(HauntText.TraitorGoalKey("midnight_rite"), Is.EqualTo("haunt.midnight_rite.traitor_goal"));
+            Assert.That(HauntText.WinnerKey(HauntWinner.Heroes), Is.EqualTo("result.heroes"));
+            Assert.That(HauntText.WinnerKey(HauntWinner.Traitor), Is.EqualTo("result.traitor"));
+            Assert.That(HauntText.WinnerKey(HauntWinner.Monsters), Is.EqualTo("result.monsters"));
+            Assert.That(keys, Has.Member("haunt.midnight_rite.traitor_goal"));
+            Assert.That(keys, Has.No.Member("haunt.walls_hunger.traitor_goal"));
+            Assert.That(keys, Has.Member("hud.boss_health"));
+            Assert.That(keys, Has.Member("result.leave"));
         }
 
         [Test]
