@@ -85,6 +85,13 @@ public static class CreatePlayerAndHouseScene
         walkie.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
         walkie.ApplyModifiedPropertiesWithoutUndo();
 
+        var combat = new SerializedObject(root.AddComponent<PlayerCombat>());
+        combat.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
+        combat.ApplyModifiedPropertiesWithoutUndo();
+        var flash = new SerializedObject(root.AddComponent<HitFlash>());
+        flash.FindProperty("body").objectReferenceValue = visual.GetComponent<Renderer>();
+        flash.ApplyModifiedPropertiesWithoutUndo();
+
         var doors = new SerializedObject(root.AddComponent<PlayerInteractor>());
         doors.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
         doors.FindProperty("eyes").objectReferenceValue = eyes.transform;

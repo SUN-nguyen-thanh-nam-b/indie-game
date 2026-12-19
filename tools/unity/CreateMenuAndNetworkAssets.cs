@@ -118,6 +118,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<TraitsHud>();
         hud.AddComponent<CardPanelHud>();
         hud.AddComponent<HauntHud>();
+        hud.AddComponent<HitVignetteHud>();
 
         return Save(scene, SessionService.GameScene);
     }

@@ -314,13 +314,24 @@
 - Host khi nhận `AttackRpc`: bỏ qua nếu người đánh không `CanFight`, đã là hồn ma, hoặc chưa hết hồi 0,7 giây. Tìm mục tiêu bằng `Physics.OverlapSphere(vị trí + up × 1,6 + forward × 1,2, 0,9)`, lấy `GetComponentInParent<IDamageable>()` gần nhất, còn sống, khác chính mình, `CombatRules.AreHostile`. Trúng thì `TakeHitServer(CombatRules.PlayerDamage(Might người đánh))` và `FlashServer()`.
 - `forward` lấy theo hướng xoay ngang của người đánh trên host (NetworkTransform không đồng bộ góc cúi).
 
-- [ ] **Bước 1:** Viết code, chạy lại generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 2: Kiểm tra** 2 bản chạy, kịch bản `midnight_rite` với client là kẻ phản bội (không sinh quái ở task này):
+- [x] **Bước 1:** Viết code, chạy lại generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 2: Kiểm tra** 2 bản chạy, kịch bản `midnight_rite` với client là kẻ phản bội (không sinh quái ở task này):
   - (a) Trước Haunt bấm chuột trái vào nhau → không ai mất Might.
   - (b) Host (Hero) đánh client (kẻ phản bội) đứng cách 1,5 m → Might client 4 → 3, thân client chớp trắng trên cả hai máy, client thấy viền đỏ. Bấm liền 5 lần trong 1 giây → chỉ trúng 2 lần.
   - (c) Đứng cách 3 m → không trúng. Hero đánh Hero (cho host chọn kịch bản boss, không có quái) → không trúng.
   - (d) Đánh tới khi client chết → client thành hồn ma.
-- [ ] **Bước 3:** Commit: `feat: add melee combat between players`.
+- [x] **Bước 3:** Commit: `feat: add melee combat between players`.
+
+**Ghi chú khi làm:**
+- Thêm ngoài plan: `MeleeTargeting.Pick(attacker, candidates)` trong `Game.Core` chọn mục tiêu thù địch gần nhất, còn sống, không phải chính mình. Test `MeleeTargetingTests` (4 test; khung rỗng RED 3 test fail ở assert). Task 6 có thể dùng lại cho quái.
+- Viền đỏ là phần tử `hit-vignette` trong `Hud.uxml`, do `HitVignetteHud` (Game.UI) hiện khi `HitFlash.Flashed` phát trên máy của chính người bị đánh. `HitFlash` chớp trắng bằng `MaterialPropertyBlock` nên không đụng vật liệu kẻ phản bội/hồn ma của `PlayerLife`.
+- Client chỉ gửi đòn khi `CanFight` và chuột đang khóa trong game; host vẫn kiểm tra lại `CanFight`, còn sống và thời gian hồi.
+- 256/256 test EditMode pass; build macOS Development 0 lỗi.
+- Kiểm tra 2 bản chạy (bấm chuột trái thật qua Input System; host đứng ở (0, 2) nhìn về +x):
+  - (a) Trước Haunt host bấm vào client cách 1,5 m → không ai mất Might, không chớp.
+  - (b) `midnight_rite`, client là kẻ phản bội. Host đánh → client M4 → M3; thân client chớp trắng trên cả hai máy; viền đỏ chỉ hiện ở client. Client đánh lại host → host M4 → M3, viền đỏ ở host. Host bấm 5 lần trong 1 giây → client chỉ mất 2 (M3 → M1).
+  - (c) Client đứng cách 3 m → không trúng. Ván `walls_hunger` (cả hai là Hero): đánh qua đánh lại → không trúng, không chớp.
+  - (d) Lần trúng thứ hai của loạt bấm đưa client xuống M1 → client thành hồn ma, `CanFight` tắt.
 
 ---
 
