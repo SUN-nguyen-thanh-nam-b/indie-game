@@ -96,7 +96,7 @@
   }
   ```
 
-- [ ] **Bước 1: Viết test hỏng:**
+- [x] **Bước 1: Viết test hỏng:**
   - `HauntRollTests`:
     - `Threshold_is_twice_the_omen_count`: 1 → 2, 3 → 6.
     - `Low_roll_starts_the_haunt`: {0,0,1,0} với 1 Omen → true (tổng 1 < 2).
@@ -123,10 +123,15 @@
     - `Traitor_gone_means_heroes_win`: `traitorAlive=false`, livingHeroes 2 → Heroes.
     - `Simultaneous_end_favours_heroes`: livingHeroes 0 và bossAlive false → Heroes; livingHeroes 0 và traitorAlive false → Heroes.
     - `Game_goes_on_otherwise`: Hero còn, boss còn → None; 2 dấu niêm → None.
-- [ ] **Bước 2:** Viết khung rỗng để biên dịch được, chạy test. Kỳ vọng: FAIL ở assert.
-- [ ] **Bước 3:** Viết code thật.
-- [ ] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
-- [ ] **Bước 5:** Commit: `feat: add haunt rules`.
+- [x] **Bước 2:** Viết khung rỗng để biên dịch được, chạy test. Kỳ vọng: FAIL ở assert.
+- [x] **Bước 3:** Viết code thật.
+- [x] **Bước 4:** Chạy toàn bộ EditMode. Kỳ vọng: PASS.
+- [x] **Bước 5:** Commit: `feat: add haunt rules`.
+
+**Ghi chú khi làm:**
+- Thêm hằng `HauntOutcome.SealsToWin = 3`; Task 8 dùng hằng này cho số dấu niêm thay vì khai báo lại trong `SealProgress`.
+- Thêm vài test ngoài danh sách: `High_roll_with_three_omens_does_not_start`, `Loss_on_another_trait_while_one_sits_at_minimum_is_safe` (đang ở mức 1 ở một chỉ số mà mất chỉ số khác thì không chết), và hai test bảo đảm điều kiện của kịch bản này không ảnh hưởng kịch bản kia.
+- Khung rỗng chạy RED: 25 test fail ở assert, không có exception. Code thật: 236/236 pass.
 
 ---
 

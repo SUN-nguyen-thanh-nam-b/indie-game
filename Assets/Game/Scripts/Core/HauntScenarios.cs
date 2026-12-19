@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+
+namespace Game.Core
+{
+    public readonly struct HauntScenario
+    {
+        public HauntScenario(string id, bool hasTraitor)
+        {
+            Id = id;
+            HasTraitor = hasTraitor;
+        }
+
+        public string Id { get; }
+        public bool HasTraitor { get; }
+    }
+
+    public static class HauntScenarios
+    {
+        public const string WallsHunger = "walls_hunger";
+        public const string MidnightRite = "midnight_rite";
+
+        public static IReadOnlyList<HauntScenario> All { get; } = new[]
+        {
+            new HauntScenario(WallsHunger, hasTraitor: false),
+            new HauntScenario(MidnightRite, hasTraitor: true),
+        };
+
+        public static HauntScenario? Find(string id)
+        {
+            foreach (var scenario in All)
+            {
+                if (scenario.Id == id)
+                {
+                    return scenario;
+                }
+            }
+
+            return null;
+        }
+
+        public static HauntScenario Pick(int playerCount, System.Random random)
+        {
+            var allowed = new List<HauntScenario>();
+            foreach (var scenario in All)
+            {
+                if (!scenario.HasTraitor || playerCount >= 2)
+                {
+                    allowed.Add(scenario);
+                }
+            }
+
+            return allowed[random.Next(allowed.Count)];
+        }
+    }
+}
