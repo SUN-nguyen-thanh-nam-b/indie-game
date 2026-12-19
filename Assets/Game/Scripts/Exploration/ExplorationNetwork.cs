@@ -90,7 +90,7 @@ namespace Game.Exploration
             foreach (var clientId in NetworkManager.ConnectedClientsIds.OrderBy(id => id))
             {
                 var player = NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId);
-                if (player != null)
+                if (player != null && Living.Is(player))
                 {
                     TriggerEventAt(clientId, HouseGrid.ToCell(player.transform.position), player.GetComponent<PlayerTraits>());
                 }

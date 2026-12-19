@@ -6,22 +6,25 @@ namespace Game.Core
     {
         Proximity,
         ProximityAndRadio,
+        Ghost,
     }
 
     public readonly struct VoiceRoute : IEquatable<VoiceRoute>
     {
-        public VoiceRoute(bool inRadio, VoiceTarget transmit)
+        public VoiceRoute(bool inRadio, bool inGhost, VoiceTarget transmit)
         {
             InRadio = inRadio;
+            InGhost = inGhost;
             Transmit = transmit;
         }
 
         public bool InRadio { get; }
+        public bool InGhost { get; }
         public VoiceTarget Transmit { get; }
 
         public bool Equals(VoiceRoute other)
         {
-            return InRadio == other.InRadio && Transmit == other.Transmit;
+            return InRadio == other.InRadio && InGhost == other.InGhost && Transmit == other.Transmit;
         }
 
         public override bool Equals(object obj)
@@ -31,21 +34,26 @@ namespace Game.Core
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(InRadio, Transmit);
+            return HashCode.Combine(InRadio, InGhost, Transmit);
         }
 
         public override string ToString()
         {
-            return $"radio={InRadio} transmit={Transmit}";
+            return $"radio={InRadio} ghost={InGhost} transmit={Transmit}";
         }
     }
 
     public static class VoiceRouting
     {
-        public static VoiceRoute Resolve(bool hasWalkie, bool pushToTalkHeld)
+        public static VoiceRoute Resolve(bool hasWalkie, bool pushToTalkHeld, bool isGhost)
         {
+            if (isGhost)
+            {
+                return new VoiceRoute(false, true, VoiceTarget.Ghost);
+            }
+
             var talking = hasWalkie && pushToTalkHeld;
-            return new VoiceRoute(hasWalkie, talking ? VoiceTarget.ProximityAndRadio : VoiceTarget.Proximity);
+            return new VoiceRoute(hasWalkie, false, talking ? VoiceTarget.ProximityAndRadio : VoiceTarget.Proximity);
         }
     }
 }

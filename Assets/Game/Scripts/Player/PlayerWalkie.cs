@@ -16,6 +16,7 @@ namespace Game.Player
         public event Action StatusChanged;
 
         InputAction pushToTalk;
+        PlayerLife life;
         bool pushToTalkHeld;
         VoiceRoute appliedRoute;
         bool routeApplied;
@@ -25,11 +26,12 @@ namespace Game.Player
             : CurrentRoute.Transmit == VoiceTarget.ProximityAndRadio ? WalkieStatus.Talking
             : WalkieStatus.Ready;
 
-        VoiceRoute CurrentRoute => VoiceRouting.Resolve(HasWalkie.Value, pushToTalkHeld);
+        VoiceRoute CurrentRoute => VoiceRouting.Resolve(HasWalkie.Value, pushToTalkHeld, life != null && life.IsGhost.Value);
 
         public override void OnNetworkSpawn()
         {
             HasWalkie.OnValueChanged += OnHasWalkieChanged;
+            life = GetComponent<PlayerLife>();
             if (!IsOwner)
             {
                 enabled = false;
@@ -37,6 +39,7 @@ namespace Game.Player
             }
 
             pushToTalk = controls.FindAction("Player/Walkie", true);
+            life.Changed += Refresh;
             if (VoiceService.Instance != null)
             {
                 VoiceService.Instance.StateChanged += OnVoiceStateChanged;
@@ -48,6 +51,11 @@ namespace Game.Player
         public override void OnNetworkDespawn()
         {
             HasWalkie.OnValueChanged -= OnHasWalkieChanged;
+            if (IsOwner)
+            {
+                life.Changed -= Refresh;
+            }
+
             if (IsOwner && VoiceService.Instance != null)
             {
                 VoiceService.Instance.StateChanged -= OnVoiceStateChanged;
@@ -115,6 +123,7 @@ namespace Game.Player
                 {
                     var route = CurrentRoute;
                     await voice.SetRadioJoinedAsync(route.InRadio);
+                    await voice.SetGhostJoinedAsync(route.InGhost);
                     await voice.SetTransmitAsync(route.Transmit);
                     appliedRoute = route;
                     routeApplied = true;

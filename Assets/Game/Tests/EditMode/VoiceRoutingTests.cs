@@ -8,23 +8,25 @@ namespace Game.Tests.EditMode
         [Test]
         public void HasWalkie_NotTalking()
         {
-            var route = VoiceRouting.Resolve(true, false);
+            var route = VoiceRouting.Resolve(true, false, isGhost: false);
             Assert.That(route.InRadio, Is.True);
+            Assert.That(route.InGhost, Is.False);
             Assert.That(route.Transmit, Is.EqualTo(VoiceTarget.Proximity));
         }
 
         [Test]
         public void HasWalkie_HoldingPushToTalk()
         {
-            var route = VoiceRouting.Resolve(true, true);
+            var route = VoiceRouting.Resolve(true, true, isGhost: false);
             Assert.That(route.InRadio, Is.True);
+            Assert.That(route.InGhost, Is.False);
             Assert.That(route.Transmit, Is.EqualTo(VoiceTarget.ProximityAndRadio));
         }
 
         [Test]
         public void NoWalkie_NotTalking()
         {
-            var route = VoiceRouting.Resolve(false, false);
+            var route = VoiceRouting.Resolve(false, false, isGhost: false);
             Assert.That(route.InRadio, Is.False);
             Assert.That(route.Transmit, Is.EqualTo(VoiceTarget.Proximity));
         }
@@ -32,7 +34,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void LosingWalkieWhileHoldingPushToTalk_FallsBackToProximity()
         {
-            var route = VoiceRouting.Resolve(false, true);
+            var route = VoiceRouting.Resolve(false, true, isGhost: false);
             Assert.That(route.InRadio, Is.False);
             Assert.That(route.Transmit, Is.EqualTo(VoiceTarget.Proximity));
         }
@@ -40,8 +42,37 @@ namespace Game.Tests.EditMode
         [Test]
         public void Routes_with_same_values_are_equal()
         {
-            Assert.That(VoiceRouting.Resolve(true, true), Is.EqualTo(new VoiceRoute(true, VoiceTarget.ProximityAndRadio)));
-            Assert.That(VoiceRouting.Resolve(true, true), Is.Not.EqualTo(VoiceRouting.Resolve(true, false)));
+            Assert.That(VoiceRouting.Resolve(true, true, isGhost: false), Is.EqualTo(new VoiceRoute(true, false, VoiceTarget.ProximityAndRadio)));
+            Assert.That(VoiceRouting.Resolve(true, true, isGhost: false), Is.Not.EqualTo(VoiceRouting.Resolve(true, false, isGhost: false)));
+        }
+
+        [Test]
+        public void Ghost_talks_only_to_ghosts()
+        {
+            var route = VoiceRouting.Resolve(true, true, isGhost: true);
+            Assert.That(route.InRadio, Is.False);
+            Assert.That(route.InGhost, Is.True);
+            Assert.That(route.Transmit, Is.EqualTo(VoiceTarget.Ghost));
+        }
+
+        [Test]
+        public void Ghost_ignores_walkie_button()
+        {
+            Assert.That(VoiceRouting.Resolve(false, false, isGhost: true), Is.EqualTo(new VoiceRoute(false, true, VoiceTarget.Ghost)));
+            Assert.That(VoiceRouting.Resolve(true, false, isGhost: true), Is.EqualTo(new VoiceRoute(false, true, VoiceTarget.Ghost)));
+        }
+
+        [Test]
+        public void Living_never_join_the_ghost_channel()
+        {
+            foreach (var walkie in new[] { true, false })
+            {
+                foreach (var held in new[] { true, false })
+                {
+                    Assert.That(VoiceRouting.Resolve(walkie, held, isGhost: false).InGhost, Is.False);
+                    Assert.That(VoiceRouting.Resolve(walkie, held, isGhost: false).Transmit, Is.Not.EqualTo(VoiceTarget.Ghost));
+                }
+            }
         }
     }
 }

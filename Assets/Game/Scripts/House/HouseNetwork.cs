@@ -86,7 +86,7 @@ namespace Game.House
         bool IsWithinReach(ulong clientId, GridCell cell, DoorSide side)
         {
             var player = NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId);
-            return player != null
+            return player != null && Living.Is(player)
                 && Vector3.Distance(player.transform.position, HouseGrid.DoorWorldPosition(cell, side)) <= MaxDoorReach;
         }
 

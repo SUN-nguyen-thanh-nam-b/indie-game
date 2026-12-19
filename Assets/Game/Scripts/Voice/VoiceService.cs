@@ -154,6 +154,7 @@ namespace Game.Voice
         {
             ProximityChannel = null;
             RadioChannel = null;
+            GhostChannel = null;
         }
 
         void SetState(VoiceState state)

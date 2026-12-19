@@ -40,7 +40,7 @@ namespace Game.Exploration
             var sender = rpcParams.Receive.SenderClientId;
             var index = IndexOfPickup(pickupId);
             var player = NetworkManager.SpawnManager.GetPlayerNetworkObject(sender);
-            if (index < 0 || player == null)
+            if (index < 0 || player == null || !Living.Is(player))
             {
                 return;
             }

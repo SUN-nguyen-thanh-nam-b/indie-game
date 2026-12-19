@@ -25,6 +25,19 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Ghost_prefixes_session_id()
+        {
+            Assert.That(VoiceChannelNames.Ghost("abc"), Is.EqualTo("ghost_abc"));
+        }
+
+        [Test]
+        public void Ghost_never_shares_a_channel_with_proximity_or_radio()
+        {
+            Assert.That(VoiceChannelNames.Ghost("abc"), Is.Not.EqualTo(VoiceChannelNames.Proximity("abc")));
+            Assert.That(VoiceChannelNames.Ghost("abc"), Is.Not.EqualTo(VoiceChannelNames.Radio("abc")));
+        }
+
+        [Test]
         public void Characters_vivox_rejects_become_underscores()
         {
             Assert.That(VoiceChannelNames.Proximity("a:b c/d"), Is.EqualTo("prox_a_b_c_d"));
@@ -48,6 +61,7 @@ namespace Game.Tests.EditMode
         {
             Assert.Throws<ArgumentException>(() => VoiceChannelNames.Proximity(sessionId));
             Assert.Throws<ArgumentException>(() => VoiceChannelNames.Radio(sessionId));
+            Assert.Throws<ArgumentException>(() => VoiceChannelNames.Ghost(sessionId));
         }
     }
 }

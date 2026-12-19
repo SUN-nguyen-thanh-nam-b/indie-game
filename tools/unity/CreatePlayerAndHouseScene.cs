@@ -68,6 +68,7 @@ public static class CreatePlayerAndHouseScene
         var life = new SerializedObject(root.AddComponent<PlayerLife>());
         life.FindProperty("body").objectReferenceValue = visual.GetComponent<Renderer>();
         life.FindProperty("traitorMaterial").objectReferenceValue = Material("TraitorBody", new Color(0.03f, 0.03f, 0.035f));
+        life.FindProperty("ghostMaterial").objectReferenceValue = Material("GhostBody", new Color(0.92f, 0.94f, 0.97f));
         life.ApplyModifiedPropertiesWithoutUndo();
         var controller = root.AddComponent<FirstPersonController>();
         var serialized = new SerializedObject(controller);

@@ -73,5 +73,22 @@ namespace Game.Tests.EditMode
         {
             Assert.That(PlayerMotion.ClampPitch(pitch), Is.EqualTo(expected));
         }
+
+        [Test]
+        public void Ghost_flies_along_the_view_direction()
+        {
+            var forward = new Vector3(0f, 0.6f, 0.8f);
+            AssertVector(forward * PlayerMotion.GhostSpeed, PlayerMotion.GhostVelocity(Vector2.up, forward, Vector3.right));
+            AssertVector(Vector3.left * PlayerMotion.GhostSpeed, PlayerMotion.GhostVelocity(Vector2.left, forward, Vector3.right));
+        }
+
+        [Test]
+        public void Ghost_diagonal_is_not_faster_and_no_input_hovers()
+        {
+            var diagonal = PlayerMotion.GhostVelocity(new Vector2(1f, 1f), Vector3.forward, Vector3.right);
+            Assert.That(diagonal.magnitude, Is.EqualTo(PlayerMotion.GhostSpeed).Within(Tolerance));
+            AssertVector(Vector3.zero, PlayerMotion.GhostVelocity(Vector2.zero, Vector3.forward, Vector3.right));
+            Assert.That(PlayerMotion.GhostSpeed, Is.EqualTo(4f));
+        }
     }
 }

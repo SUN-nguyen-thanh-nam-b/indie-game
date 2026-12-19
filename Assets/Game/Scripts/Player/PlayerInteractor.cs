@@ -14,6 +14,7 @@ namespace Game.Player
         [SerializeField] Transform eyes;
 
         InputAction interact;
+        PlayerLife life;
 
         public Interactable Target { get; private set; }
         public string TargetPromptKey { get; private set; }
@@ -28,11 +29,12 @@ namespace Game.Player
             }
 
             interact = controls.FindAction("Player/Interact", true);
+            life = GetComponent<PlayerLife>();
         }
 
         void Update()
         {
-            var target = FindTarget();
+            var target = life.IsAlive ? FindTarget() : null;
             var key = target != null ? target.PromptKey : null;
             if (target != Target || key != TargetPromptKey)
             {

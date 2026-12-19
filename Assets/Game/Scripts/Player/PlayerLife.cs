@@ -10,10 +10,13 @@ namespace Game.Player
     {
         [SerializeField] Renderer body;
         [SerializeField] Material traitorMaterial;
+        [SerializeField] Material ghostMaterial;
 
         public readonly NetworkVariable<CombatSide> SideVar = new(CombatSide.Hero);
         public readonly NetworkVariable<bool> IsGhost = new();
         public readonly NetworkVariable<bool> CanFight = new();
+
+        static event Action LocalGhostChanged;
 
         PlayerTraits traits;
         Material normalMaterial;
@@ -33,17 +36,27 @@ namespace Game.Player
         public override void OnNetworkSpawn()
         {
             SideVar.OnValueChanged += OnSideChanged;
-            IsGhost.OnValueChanged += OnFlagChanged;
+            IsGhost.OnValueChanged += OnGhostChanged;
             CanFight.OnValueChanged += OnFlagChanged;
-            ApplyLook();
+            LocalGhostChanged += ApplyLook;
+            if (IsOwner)
+            {
+                LocalGhostChanged?.Invoke();
+            }
+            else
+            {
+                ApplyLook();
+            }
+
             Changed?.Invoke();
         }
 
         public override void OnNetworkDespawn()
         {
             SideVar.OnValueChanged -= OnSideChanged;
-            IsGhost.OnValueChanged -= OnFlagChanged;
+            IsGhost.OnValueChanged -= OnGhostChanged;
             CanFight.OnValueChanged -= OnFlagChanged;
+            LocalGhostChanged -= ApplyLook;
         }
 
         public void SetSideServer(CombatSide side)
@@ -57,6 +70,7 @@ namespace Game.Player
             RequireServer();
             IsGhost.Value = true;
             CanFight.Value = false;
+            GetComponent<PlayerWalkie>().SetHasWalkieServer(false);
         }
 
         public void SetCanFightServer(bool value)
@@ -88,6 +102,17 @@ namespace Game.Player
             Changed?.Invoke();
         }
 
+        void OnGhostChanged(bool previous, bool current)
+        {
+            if (IsOwner)
+            {
+                LocalGhostChanged?.Invoke();
+            }
+
+            ApplyLook();
+            Changed?.Invoke();
+        }
+
         void OnFlagChanged(bool previous, bool current)
         {
             Changed?.Invoke();
@@ -95,7 +120,15 @@ namespace Game.Player
 
         void ApplyLook()
         {
-            body.sharedMaterial = Side == CombatSide.Traitor ? traitorMaterial : normalMaterial;
+            GetComponent<CharacterController>().enabled = IsAlive;
+            body.enabled = GhostVisibility.IsVisible(LocalIsGhost(), IsGhost.Value);
+            body.sharedMaterial = IsGhost.Value ? ghostMaterial : Side == CombatSide.Traitor ? traitorMaterial : normalMaterial;
+        }
+
+        bool LocalIsGhost()
+        {
+            var local = NetworkManager != null ? NetworkManager.LocalClient?.PlayerObject : null;
+            return local != null && local.TryGetComponent<PlayerLife>(out var life) && life.IsGhost.Value;
         }
     }
 }

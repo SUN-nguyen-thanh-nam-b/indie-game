@@ -6,12 +6,19 @@ namespace Game.Core
     {
         public const float WalkSpeed = 3f;
         public const float MaxPitch = 85f;
+        public const float GhostSpeed = 4f;
 
         public static Vector3 PlanarVelocity(Vector2 moveInput, float speed, float yawDegrees)
         {
             var input = Vector2.ClampMagnitude(moveInput, 1f);
             var local = new Vector3(input.x, 0f, input.y) * speed;
             return Quaternion.Euler(0f, yawDegrees, 0f) * local;
+        }
+
+        public static Vector3 GhostVelocity(Vector2 moveInput, Vector3 viewForward, Vector3 viewRight)
+        {
+            var input = Vector2.ClampMagnitude(moveInput, 1f);
+            return (viewForward * input.y + viewRight * input.x) * GhostSpeed;
         }
 
         public static float MoveSpeed(bool sprint, int speedLevel)

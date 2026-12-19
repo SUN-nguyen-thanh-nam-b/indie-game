@@ -17,6 +17,7 @@ namespace Game.Player
 
         CharacterController body;
         PlayerTraits traits;
+        PlayerLife life;
         InputActionMap playerMap;
         InputAction move;
         InputAction look;
@@ -28,6 +29,7 @@ namespace Game.Player
         {
             body = GetComponent<CharacterController>();
             traits = GetComponent<PlayerTraits>();
+            life = GetComponent<PlayerLife>();
             eyes.enabled = IsOwner;
             eyes.GetComponent<AudioListener>().enabled = IsOwner;
             if (!IsOwner)
@@ -64,7 +66,21 @@ namespace Game.Player
                 Look(look.ReadValue<Vector2>() * lookSensitivity);
             }
 
-            Move(Time.deltaTime);
+            if (life.IsGhost.Value)
+            {
+                Fly(Time.deltaTime);
+            }
+            else
+            {
+                Move(Time.deltaTime);
+            }
+        }
+
+        void Fly(float deltaTime)
+        {
+            var view = eyes.transform;
+            transform.position += PlayerMotion.GhostVelocity(move.ReadValue<Vector2>(), view.forward, view.right) * deltaTime;
+            verticalSpeed = 0f;
         }
 
         void Look(Vector2 delta)

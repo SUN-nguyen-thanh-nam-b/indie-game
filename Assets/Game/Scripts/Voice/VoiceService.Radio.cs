@@ -45,7 +45,11 @@ namespace Game.Voice
 
             try
             {
-                if (target == VoiceTarget.ProximityAndRadio && RadioChannel != null)
+                if (target == VoiceTarget.Ghost)
+                {
+                    await TransmitToGhostsAsync(GhostChannel);
+                }
+                else if (target == VoiceTarget.ProximityAndRadio && RadioChannel != null)
                 {
                     await VivoxService.Instance.SetChannelTransmissionModeAsync(TransmissionMode.All);
                 }

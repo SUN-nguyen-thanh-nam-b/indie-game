@@ -1,6 +1,7 @@
 using System.Linq;
 using Game.Core;
 using Game.Haunt;
+using Game.Player;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -20,10 +21,13 @@ namespace Game.UI
         Label goal;
         Label goalLine;
         Label roll;
+        Label ghost;
         HauntNetwork haunt;
+        PlayerLife localLife;
         HauntPhase shownPhase;
         LocalizedTextBindings stateBindings;
         LocalizedTextBindings rollBindings;
+        LocalizedTextBindings ghostBindings;
         float bannerUntil;
         float rollUntil;
 
@@ -37,7 +41,11 @@ namespace Game.UI
             goal = root.Q<Label>("haunt-goal");
             goalLine = root.Q<Label>("haunt-goal-line");
             roll = root.Q<Label>("haunt-roll");
+            ghost = root.Q<Label>("ghost-status");
+            ghostBindings = new LocalizedTextBindings();
+            ghostBindings.Bind(ghost, HauntText.GhostKey);
             Hide(banner);
+            Hide(ghost);
             Hide(goalLine);
             Hide(roll);
         }
@@ -50,9 +58,16 @@ namespace Game.UI
                 haunt.HauntRolled -= ShowRoll;
             }
 
+            if (localLife != null)
+            {
+                localLife.Changed -= ShowGhost;
+            }
+
             haunt = null;
+            localLife = null;
             stateBindings?.Dispose();
             rollBindings?.Dispose();
+            ghostBindings?.Dispose();
         }
 
         void Update()
@@ -64,6 +79,13 @@ namespace Game.UI
                 haunt.HauntRolled += ShowRoll;
                 shownPhase = HauntPhase.Exploring;
                 ShowState(false);
+            }
+
+            if (localLife == null && FindLocalLife() is { } life)
+            {
+                localLife = life;
+                localLife.Changed += ShowGhost;
+                ShowGhost();
             }
 
             if (bannerUntil > 0f && Time.time >= bannerUntil)
@@ -134,6 +156,17 @@ namespace Game.UI
             text.RefreshString();
             rollUntil = Time.time + RollSeconds;
             Show(roll, true);
+        }
+
+        void ShowGhost()
+        {
+            Show(ghost, localLife.IsGhost.Value);
+        }
+
+        static PlayerLife FindLocalLife()
+        {
+            var player = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClient?.PlayerObject : null;
+            return player != null && player.TryGetComponent<PlayerLife>(out var life) ? life : null;
         }
 
         static void Show(VisualElement element, bool visible) =>

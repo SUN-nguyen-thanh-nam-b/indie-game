@@ -19,6 +19,11 @@ namespace Game.Core
             return Build("radio_", sessionId);
         }
 
+        public static string Ghost(string sessionId)
+        {
+            return Build("ghost_", sessionId);
+        }
+
         static string Build(string prefix, string sessionId)
         {
             if (string.IsNullOrEmpty(sessionId))

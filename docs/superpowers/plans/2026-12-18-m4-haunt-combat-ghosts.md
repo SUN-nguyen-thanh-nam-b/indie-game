@@ -264,18 +264,34 @@
 - Host trong `SheetChangedServer`: Haunt đang diễn ra và `HauntDeath.Kills` → `BecomeGhostServer()`, bỏ bộ đàm. Người vào sau khi Haunt bắt đầu → `BecomeGhostServer()` ngay khi Player spawn.
 - Hồn ma: tắt `CharacterController`, bay theo hướng nhìn 4 m/s; `PlayerInteractor` không nhắc và không làm gì; thân ẩn với người sống, hiện màu trắng với hồn ma (`GhostVisibility`).
 
-- [ ] **Bước 1: Viết test hỏng:**
+- [x] **Bước 1: Viết test hỏng:**
   - `VoiceRoutingTests`: `Ghost_talks_only_to_ghosts` (`Resolve(true, true, true)` → InRadio false, InGhost true, Transmit Ghost), `Ghost_ignores_walkie_button` (`Resolve(false, false, true)` giống trên), sửa các test cũ sang chữ ký 3 tham số với `isGhost: false` và InGhost false.
   - `VoiceChannelNamesTests`: `Ghost_prefixes_session_id`, `Ghost_never_shares_a_channel_with_proximity_or_radio`.
   - `GhostVisibilityTests`: sống nhìn sống true, sống nhìn hồn ma false, hồn ma nhìn hồn ma true, hồn ma nhìn sống true.
   Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy lại generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy:
+- [x] **Bước 2:** Viết code, chạy lại generator. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy:
   - (a) Bắt đầu Haunt, host `ApplyServer(Might, -3)` cho client (4 → 1) → client thành hồn ma: "You died…", bay được xuyên tường, không mở cửa/nhặt đồ được, host không thấy thân client.
   - (b) Sự kiện trong lúc Haunt: client sống, Sanity 1, host `PlayCardServer(client, "cracked_doll", {})` → client chết.
   - (c) Voice (phát file WAV như M1): client hồn ma phát → host sống không nghe (`prox` không SPEAKING, không có kênh `ghost`). Host phát → client hồn ma nghe ở kênh gần khi đứng gần. Cho host chết nốt → host nghe client ở kênh `ghost` dù cách xa.
   - (d) Client thoát, profile p3 vào giữa Haunt → thành hồn ma ngay.
-- [ ] **Bước 4:** Commit: `feat: turn the dead into ghosts with their own voice channel`.
+- [x] **Bước 4:** Commit: `feat: turn the dead into ghosts with their own voice channel`.
+
+**Ghi chú khi làm:**
+- Thêm ngoài plan:
+  - `PlayerMotion.GhostSpeed = 4` và `GhostVelocity(input, viewForward, viewRight)` (test `Ghost_flies_along_the_view_direction`, `Ghost_diagonal_is_not_faster_and_no_input_hovers`).
+  - `Living.Is(Component)` trong `Game.Core`: đọc `IDamageable.IsAlive`, không có thì tính là sống (test `LivingTests`). Host dùng hàm này để bỏ qua yêu cầu mở cửa, nhặt đồ của hồn ma và không cho hồn ma kích hoạt sự kiện phòng.
+  - Test `Living_never_join_the_ghost_channel`.
+- Phần theo dõi người chết nằm ở `HauntNetwork.Deaths.cs` để `HauntNetwork.cs` dưới 200 dòng. Host chỉ theo dõi chỉ số của người có mặt lúc Haunt bắt đầu; người vào sau (clientId mới, kể cả người thoát rồi vào lại) thành hồn ma trong vòng 0,25 giây. Người mất kết nối biến khỏi danh sách người chơi, Task 7 đếm người sống từ danh sách này.
+- Hồn ma: `CharacterController` tắt trên mọi máy; thân dùng vật liệu `GhostBody` (trắng), chỉ hiện với hồn ma (`GhostVisibility`). Khi người chơi trên máy mình thành hồn ma, mọi thân khác được tính lại.
+- Voice hồn ma: không có kênh hồn ma thì tắt phát (`TransmissionMode.None`) chứ không phát vào kênh gần.
+- **Lỗi tìm thấy khi kiểm tra:** chết vì lá bài vẫn giữ bộ đàm. `CardEffects.Apply` đổi chỉ số trước, cái chết làm mất bộ đàm, rồi nó trả lại bộ đàm theo kết quả tính sẵn. Sửa: đặt bộ đàm trước, đổi chỉ số sau. Chạy lại (b) thì đúng.
+- RED: 9 test fail ở assert (`LivingTests`: 1). Code thật: 252/252 pass; build macOS Development 0 lỗi.
+- Kiểm tra 2 bản chạy (`walls_hunger`, host đã ở Sanity 1 trước Haunt và không chết khi Haunt bắt đầu):
+  - (a) Host `ApplyServer(Might, -3)` cho client (M4 → M1) → client hồn ma, "You died. You are a ghost now.", mất bộ đàm, rời radio, vào kênh `ghost`. Host không thấy thân client. Hồn ma đứng trước cửa đông sảnh: không có gợi ý; gửi thẳng yêu cầu mở cửa → số phòng vẫn 3. Bay về phía đông 1,5 giây: x 6,5 → 13,05 (xuyên tường ở x = 8), host thấy cùng vị trí. Gửi thẳng yêu cầu nhặt `bone_whistle` → Omen vẫn trên sàn, số Omen 0.
+  - (b) Host Sanity 1 gặp `cracked_doll` (Sanity −1) → host chết, mất bộ đàm (sau khi sửa lỗi trên).
+  - (c) Client hồn ma phát WAV → host sống nghe `prox:silent`, không có kênh `ghost`. Host phát → client hồn ma nghe `prox:SPEAKING`. Host chết rồi, client cách 80 m phát → host nghe `ghost:SPEAKING`. Hai hồn ma thấy thân trắng của nhau.
+  - (d) Client thoát, p3 vào giữa Haunt → client 2 thành hồn ma ngay, vào kênh `ghost`, thấy host hồn ma.
 
 ---
 

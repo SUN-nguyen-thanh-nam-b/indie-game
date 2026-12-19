@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace Game.Haunt
 {
     [RequireComponent(typeof(ExplorationNetwork))]
-    public sealed class HauntNetwork : NetworkBehaviour
+    public sealed partial class HauntNetwork : NetworkBehaviour
     {
         readonly NetworkVariable<HauntStateData> state = new(HauntStateData.Exploring);
         ExplorationNetwork exploration;
@@ -47,6 +47,7 @@ namespace Game.Haunt
         public override void OnNetworkDespawn()
         {
             state.OnValueChanged -= OnStateChanged;
+            UnwatchDeaths();
             if (exploration != null)
             {
                 exploration.OmenPickedServer -= OnOmenPicked;
@@ -80,6 +81,8 @@ namespace Game.Haunt
                 life.SetCanFightServer(true);
             }
 
+            WatchDeathsServer(players);
+
             state.Value = new HauntStateData
             {
                 Phase = HauntPhase.Haunt,
@@ -111,7 +114,13 @@ namespace Game.Haunt
 
         void Update()
         {
-            if (IsServer && Debug.isDebugBuild && Phase == HauntPhase.Exploring
+            if (!IsServer)
+            {
+                return;
+            }
+
+            GhostLateJoinersServer();
+            if (Debug.isDebugBuild && Phase == HauntPhase.Exploring
                 && Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
             {
                 StartRandomHauntServer();
