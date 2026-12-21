@@ -29,7 +29,7 @@ namespace Game.Exploration
         public override void OnNetworkSpawn()
         {
             Instance = this;
-            SubscribePickups();
+            SubscribeContainers();
             if (!IsServer)
             {
                 return;
@@ -44,14 +44,17 @@ namespace Game.Exploration
 
             house = GetComponent<HouseNetwork>();
             house.RoomPlacedServer += OnRoomPlaced;
+            house.LayoutChanged += PlaceMissingContainers;
+            PlaceMissingContainers();
         }
 
         public override void OnNetworkDespawn()
         {
-            UnsubscribePickups();
+            UnsubscribeContainers();
             if (house != null)
             {
                 house.RoomPlacedServer -= OnRoomPlaced;
+                house.LayoutChanged -= PlaceMissingContainers;
             }
 
             if (Instance == this)
@@ -116,10 +119,6 @@ namespace Game.Exploration
             if (feature == RoomFeature.Event && decks[CardKind.Event].TryDraw(out var cardId))
             {
                 pendingEvents[room.Cell] = cardId;
-            }
-            else if (feature is RoomFeature.Item or RoomFeature.Omen)
-            {
-                PlacePickup(room.Cell, feature == RoomFeature.Item ? CardKind.Item : CardKind.Omen);
             }
         }
 

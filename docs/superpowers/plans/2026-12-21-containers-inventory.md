@@ -190,19 +190,38 @@
   - Xoá thẻ khỏi chỗ chứa khi đã chuyển đi.
 - Prompt: `hud.container_open` (E: Mở / E: Open), `hud.container_take` (E: Lấy / E: Take), `hud.container_swap` (E: Đổi đồ (túi đầy) / E: Swap (bag full)), `hud.container_empty` (Trống / Empty), giữ `hud.pickup_have_walkie`. Xoá `hud.pickup`.
 
-- [ ] **Bước 1: Viết test hỏng.**
+- [x] **Bước 1: Viết test hỏng.**
   - `ContainerOpeningTests`: đủ 7 kết quả; `Open_container_never_repeats_omen` (đã mở + thẻ Omen → `Nothing`); `Open_container_with_item_can_still_be_taken` (đã mở + Item + túi 1 món → `TakeItem`).
   - `ContainerPromptTests`: mỗi kết quả ra đúng khoá; đã mở và trống → `hud.container_empty`.
   - `LocalizationCoverageTests` thêm 4 khoá mới, bỏ `hud.pickup`.
   - Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, xoá phần đồ trên sàn. `ContainersView` gắn trạng thái mạng vào `ContainerView` theo (ô phòng, chỉ số chỗ chứa) và chạy hoạt ảnh mở khi `Open` đổi. Chạy generator bảng chuỗi, phòng, Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy:
+- [x] **Bước 2:** Viết code, xoá phần đồ trên sàn. `ContainersView` gắn trạng thái mạng vào `ContainerView` theo (ô phòng, chỉ số chỗ chứa) và chạy hoạt ảnh mở khi `Open` đổi. Chạy generator bảng chuỗi, phòng, Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy:
   - Mở chỗ chứa trống → "Trống", hai máy thấy nắp mở.
   - Tìm phòng có Item → lấy vào túi, ô túi hiện tên.
   - Phòng có Omen → thẻ hiện, chỉ số đổi, số Omen +1; mở lại không đổi gì.
   - Hai máy gọi `RequestOpenRpc` cùng khung hình vào một chỗ chứa có Item → chỉ một túi nhận.
   - Không còn vật nào giữa sàn.
-- [ ] **Bước 4:** Commit: `feat: hide items and omens in room containers`.
+- [x] **Bước 4:** Commit: `feat: hide items and omens in room containers`.
+
+**Ghi chú khi làm:**
+- Không làm `ContainersView`. Mỗi `ContainerView` tự nghe `ContainersChanged`, tự tìm trạng thái bằng `TryFind(Cell, Spot)` (ô lấy từ vị trí gốc của phòng) và tự chạy hoạt ảnh. Không cần bộ gắn riêng.
+- Phòng có sẵn lúc đầu (sảnh, cầu thang) không đi qua `RoomPlacedServer`. Vì vậy máy chủ tạo chỗ chứa trong `PlaceMissingContainers`, gọi lúc spawn và mỗi lần `LayoutChanged`. `OnRoomPlaced` chỉ còn lo Event.
+- Khoảng cách dùng `house.Layout.TryGet(cell)` để lấy hướng xoay, không giữ bảng xoay riêng.
+- `ContainerPrompt` thêm `SendsOpenRequest(key)`: chỉ "Mở" và "Lấy" gửi yêu cầu lên máy chủ. "Trống", "Đổi đồ", "Bạn đã có bộ đàm" không gửi; Task 4 dùng "Đổi đồ" để mở bảng.
+- Item lấy ra cũng đi qua `PlayCardServer` để hiện thẻ. Hiệu ứng chỉ số của Item đã bị `CardResolver` bỏ qua từ Task 1.
+- Bỏ khoá `hud.bag_full`: không còn chỗ nào dùng sau khi xoá `PickupPrompt`.
+- Hoạt ảnh mở 0,3 s: ngăn kéo trượt ra 0,35 m; chạn và tủ xoay cánh 100°. Rương và thùng lật nắp 75°: mở 100° thì nắp ngả vào trong tường, không thấy.
+- Test: đỏ 17 (đều ở assert) → xanh 332/332. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Hai máy đều gắn đủ 68 chỗ chứa và thấy cùng 8 thẻ trong 8 phòng có đồ.
+  - Client mở thùng trống ở pantry: prompt "E: Open" → hai máy thấy nắp mở, prompt đổi thành "Empty"; bấm lại không gửi gì.
+  - Client mở chạn bếp có `tonic` → vào túi, thẻ hiện, Might 5 (+1), chỗ chứa trống.
+  - Host mở rương có `rusted_key` → thẻ hiện, Might gốc 4 → 5, số Omen 1 trên cả hai máy; gửi mở lại → không đổi gì.
+  - Host và client gửi mở cùng lúc ngăn có `old_map` → chỉ host nhận, túi client giữ nguyên.
+  - Client gửi mở từ cách 4 m → bị bỏ qua.
+  - Bộ đàm dự phòng: host còn bộ đàm mở ra thì nó nằm lại, prompt "Bạn đã có bộ đàm"; client mất bộ đàm thì lấy được, túi không đổi.
+  - Không còn vật nào giữa phòng (0 object `Pickup*`). Đã chụp bếp, nhà nguyện, cánh chạn mở, nắp thùng mở.
 
 ---
 

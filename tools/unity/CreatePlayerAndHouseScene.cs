@@ -18,8 +18,6 @@ public static class CreatePlayerAndHouseScene
     const string MaterialDir = "Assets/Game/Materials";
     const string ScenePath = "Assets/Game/Scenes/GreyboxHouse.unity";
     const string CatalogPath = "Assets/Game/House/RoomCatalog.asset";
-    const string ItemPickupPath = "Assets/Game/Prefabs/PickupItem.prefab";
-    const string OmenPickupPath = "Assets/Game/Prefabs/PickupOmen.prefab";
     const string ShadePath = "Assets/Game/Prefabs/Shade.prefab";
     const string BossPath = "Assets/Game/Prefabs/Boss.prefab";
     const string SealPath = "Assets/Game/Prefabs/Seal.prefab";
@@ -123,10 +121,6 @@ public static class CreatePlayerAndHouseScene
         var network = new SerializedObject(house.GetComponent<HouseNetwork>());
         network.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<RoomCatalog>(CatalogPath);
         network.ApplyModifiedPropertiesWithoutUndo();
-        var pickups = new SerializedObject(house.AddComponent<PickupsView>());
-        pickups.FindProperty("itemPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<PickupView>(ItemPickupPath);
-        pickups.FindProperty("omenPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<PickupView>(OmenPickupPath);
-        pickups.ApplyModifiedPropertiesWithoutUndo();
         var monsters = new SerializedObject(house.AddComponent<MonsterSpawner>());
         monsters.FindProperty("shadePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(ShadePath);
         monsters.FindProperty("bossPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(BossPath);

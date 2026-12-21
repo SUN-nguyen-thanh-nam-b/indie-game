@@ -12,8 +12,8 @@ namespace Game.Tests.EditMode
     {
         static readonly string[] HudKeys =
         {
-            "hud.pickup", "hud.pickup_have_walkie", "hud.omen_count", "effect.lose_walkie", "effect.gain_walkie",
-            "hud.bag_full", "hud.bag_slot_empty",
+            "hud.container_open", "hud.container_take", "hud.container_swap", "hud.container_empty", "hud.pickup_have_walkie", "hud.omen_count", "effect.lose_walkie", "effect.gain_walkie",
+            "hud.bag_slot_empty",
         };
 
         static StringTableCollection Collection => LocalizationEditorSettings.GetStringTableCollection("UI");
