@@ -9,6 +9,10 @@ public static class CreateAtmosphere
     const string ScenePath = "Assets/Game/Scenes/GreyboxHouse.unity";
     const string ProfilePath = "Assets/Game/Art/HouseVolume.asset";
     const string VolumeName = "Atmosphere";
+    const string PlayerPath = "Assets/Game/Prefabs/Player.prefab";
+    const float FogEnd = 18f;
+    const float ViewDistance = 20f;
+    static readonly Color FogColour = new(0.015f, 0.017f, 0.022f);
 
     public static string Run()
     {
@@ -16,13 +20,13 @@ public static class CreateAtmosphere
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.035f, 0.04f, 0.055f);
+        RenderSettings.ambientLight = new Color(0.02f, 0.022f, 0.03f);
         RenderSettings.reflectionIntensity = 0.15f;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;
-        RenderSettings.fogStartDistance = 6f;
-        RenderSettings.fogEndDistance = 28f;
-        RenderSettings.fogColor = new Color(0.015f, 0.017f, 0.022f);
+        RenderSettings.fogStartDistance = 3f;
+        RenderSettings.fogEndDistance = FogEnd;
+        RenderSettings.fogColor = FogColour;
 
         var sun = GameObject.Find("Directional Light");
         if (sun != null)
@@ -37,7 +41,19 @@ public static class CreateAtmosphere
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-        return $"profile={ProfilePath} scene={ScenePath}";
+        PlayerView();
+        return $"profile={ProfilePath} scene={ScenePath} view={ViewDistance}";
+    }
+
+    static void PlayerView()
+    {
+        var root = PrefabUtility.LoadPrefabContents(PlayerPath);
+        var camera = root.GetComponentInChildren<Camera>(true);
+        camera.farClipPlane = ViewDistance;
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = FogColour;
+        PrefabUtility.SaveAsPrefabAsset(root, PlayerPath);
+        PrefabUtility.UnloadPrefabContents(root);
     }
 
     static VolumeProfile Profile()

@@ -7,7 +7,7 @@ namespace Game.Editor
 {
     public static class RoomPropPlacer
     {
-        const string Folder = "Assets/Game/Art/Models/Props";
+        public const string Folder = "Assets/Game/Art/Models/Props";
 
         public static void Place(Transform room, string roomId)
         {

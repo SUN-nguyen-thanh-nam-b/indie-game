@@ -73,9 +73,10 @@ namespace Game.Editor
             var plan = RoomPlans.For(id);
             InteriorWallBuilder.Build(root, plan, wallHeight, wall);
             AreaLightBuilder.Build(root, plan, ramp);
+            RoomDustBuilder.Build(root, plan);
             var meshes = new RoomMeshBundle(id);
             AreaSurfaceDresser.Dress(root, plan, doors, wallHeight, meshes, !stairwell, !ramp);
-            RoomShellDresser.Dress(root, plan.Main.Theme, doors, ramp);
+            RoomShellDresser.Dress(root, id, plan.Main.Theme, doors, ramp);
             WallTrimDresser.Dress(root, plan, doors, ramp);
             ContainerBuilder.Place(root, id, containerBody, containerLid, meshes);
             meshes.RemoveUnused();

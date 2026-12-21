@@ -482,12 +482,41 @@ Lấy nội dung Task 8 của plan nhà chật:
 
 **Files:** `AreaLightBuilder.cs`, `tools/unity/CreateAtmosphere.cs`, `RoomShellDresser.cs`, `AtmosphereTests.cs`, `HauntedLook.cs`.
 
-- [ ] **Step 1:** Test `AtmosphereTests`: giá trị ambient và sương mới; mỗi prefab có đúng 1 `Dust` nằm trong `Usable(Main)`. Chạy, mong đợi: FAIL.
-- [ ] **Step 2:** Cài đặt. Chỉnh đèn parlor và nursery đến khi có vùng tối mà vẫn thấy lối đi; chỉnh thông số `HauntedLook`. Ghi giá trị cuối.
-- [ ] **Step 3:** Cả assembly. Mong đợi: PASS.
-- [ ] **Step 4: Đo** FPS ở parlor, nursery và sảnh. Ghi dung lượng build và dung lượng repo tăng thêm. Chốt trần tam giác: nếu nursery < 60 FPS thì làm theo thứ tự LOD cho `hero` → gộp mesh đồ vụn → hạ texture 1K, cho tới khi đạt.
-- [ ] **Step 5:** Chụp parlor và nursery, mỗi khu 4 góc, ghép `Builds/t-m8/slice.png`. Commit `feat: haunted lighting and atmosphere for the sample rooms (Refs #N)`.
-- [ ] **Step 6: DỪNG.** Gửi bạn ảnh, số FPS, dung lượng. Chưa được duyệt thì sửa theo góp ý, không sang giai đoạn 2.
+- [x] **Step 1:** Test `AtmosphereTests`: giá trị ambient và sương mới; mỗi prefab có đúng 1 `Dust` nằm trong `Usable(Main)`. Chạy, mong đợi: FAIL.
+- [x] **Step 2:** Cài đặt. Chỉnh đèn parlor và nursery đến khi có vùng tối mà vẫn thấy lối đi; chỉnh thông số `HauntedLook`. Ghi giá trị cuối.
+- [x] **Step 3:** Cả assembly. Mong đợi: PASS.
+- [x] **Step 4: Đo** FPS ở parlor, nursery và sảnh. Ghi dung lượng build và dung lượng repo tăng thêm. Chốt trần tam giác: nếu nursery < 60 FPS thì làm theo thứ tự LOD cho `hero` → gộp mesh đồ vụn → hạ texture 1K, cho tới khi đạt.
+- [x] **Step 5:** Chụp parlor và nursery, mỗi khu 4 góc, ghép `Builds/t-m8/slice.png`. Commit `feat: haunted lighting and atmosphere for the sample rooms (Refs #N)`.
+- [ ] **Step 6: DỪNG.** Gửi bạn ảnh, số FPS, dung lượng. Chưa được duyệt thì sửa theo góp ý, không sang giai đoạn 2. *(Đã gửi, đang chờ duyệt.)*
+
+**Ghi chú khi làm (#60):**
+- **Giá trị cuối** (`tools/unity/CreateAtmosphere.cs`):
+  - ambient `(0.02, 0.022, 0.03)`; sương tuyến tính 3–18 m, màu `(0.015, 0.017, 0.022)`;
+  - đèn phòng chính 6, đèn phụ **giữ 2,5** (đã nằm trong khoảng 1,5–3; ambient giảm ~40% đã đủ tạo vùng tối giữa các phòng con, lối đi vẫn thấy);
+  - `HauntedLook` **giữ nguyên** (nhẹ: bụi 0,3, bẩn 0,3; nặng: bụi 0,7, bẩn 0,75, ố 0,6).
+- **Bụi bay** (`RoomDustBuilder.cs`, gọi trong `GreyboxRoomBuilder` sau đèn):
+  - `Dust` ở tâm `Usable(Main)`, đáy cách sàn 0,2 m; hộp phát 5 × 3 × 5 m, thu lại nếu phòng chính hẹp hơn;
+  - tối đa 60 hạt, sống 8–14 s, cỡ 3–6 cm, màu ấm alpha 0,5, có noise nhẹ, mờ dần đầu và cuối đời;
+  - không bóng, không va chạm, không light probe. Cỡ 1–3 cm ban đầu không thấy được ở 720p nên đã tăng.
+  - Vật liệu `Materials/Dust.mat` (URP Particles/Unlit, trong suốt). Texture `Textures/dust/dust_mote.png` tự vẽ bằng code, không dùng `Default-Particle` của Unity, để giữ luật nguồn asset; đã ghi vào `art-credits.md`.
+- **Đèn chùm:** đèn chính của parlor treo trong `chandelier_02` (Poly Haven) thay `pendant_lantern`.
+  - `RoomShellDresser.MainLamps` ghi khu nào dùng đèn chùm; giá treo ở trần, model treo xuống dưới bằng chiều cao của nó.
+  - Test sửa theo: `AtmosphereTests.Parlor_main_light_hangs_in_a_chandelier`; đếm đèn trong `RoomPrefabPlanTests` tính cả giá treo đèn chùm.
+- **Tầm nhìn camera 20 m** (mới, ngoài plan):
+  - đo lần đầu: sảnh 66, parlor 61 khung/giây, sát ngưỡng 60;
+  - thử từng thứ: tầm nhìn 20 m đưa sảnh lên 138, parlor lên 148; giảm khoảng cách bóng 50 → 20 m chỉ lên 93/87 và không cần khi đã cắt tầm nhìn;
+  - sau 18 m sương đã đặc nên không thấy khác. Camera xoá nền bằng màu sương (`SolidColor`) thay cho skybox;
+  - `CreateAtmosphere` sửa `Player.prefab` (chạy sau `CreatePlayerAndHouseScene`). Test `Player_camera_stops_where_the_fog_is_solid`.
+  - Không cần LOD, gộp mesh hay hạ texture.
+- **FPS cuối** (build Development, client 1920×1080, Editor làm host cùng máy, đo 10 s, khung/giây thật):
+  - sảnh 129, parlor 175, nursery 138; khung tệ nhất 35–47 ms (lúc gọi lệnh eval).
+- **Dung lượng:** build 662 MB (523 MB ở #55). Repo tăng 131,6 MB từ đầu milestone 8 (75,3 → 206,9 MB, phần LFS 35,6 → 163,3 MB).
+- **Kiểm 2 bản:** nav 134/134, nhắm 119/119. Test 729/729 xanh.
+- **Ảnh:** `Builds/t-m8/slice.png` (hàng trên parlor, hàng dưới nursery, 4 góc mỗi khu), từng ảnh `t60-*.png`, bụi cận cảnh `t60-dust-final.png`.
+- **Điểm nên xem khi duyệt:**
+  - mảng trát lộ ra ở giấy bong tróc của nursery khá sáng so với phòng tối;
+  - mạng nhện hình nan quạt hiện thành nét trắng rõ khi gần đèn;
+  - ngựa kéo (`pull_horse`) trông đơn giản.
 
 ## Giai đoạn 2: nhân ra 13 khu còn lại
 

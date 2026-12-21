@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
 using Game.House;
 using UnityEditor;
@@ -13,8 +14,9 @@ namespace Game.Editor
         const float Wall = 0.2f;
         const float WallCenter = HouseGrid.CellSize / 2f - Wall / 2f;
         const float SeamOverlap = 0.02f;
+        static readonly Dictionary<string, string> MainLamps = new() { ["parlor"] = "chandelier_02" };
 
-        public static void Dress(Transform room, RoomTheme theme, DoorMask doors, bool ramp)
+        public static void Dress(Transform room, string roomId, RoomTheme theme, DoorMask doors, bool ramp)
         {
             foreach (var block in room.GetComponentsInChildren<MeshRenderer>())
             {
@@ -63,13 +65,25 @@ namespace Game.Editor
 
             foreach (var light in room.GetComponentsInChildren<Light>())
             {
-                var spot = light.transform.localPosition;
-                var lamp = Place("pendant_lantern", room, new Vector3(spot.x, HouseGrid.RoomHeight, spot.z), true);
+                var spot = new Vector3(light.transform.localPosition.x, HouseGrid.RoomHeight, light.transform.localPosition.z);
+                var prop = light.shadows != LightShadows.None ? MainLamps.GetValueOrDefault(roomId) : null;
+                var lamp = prop != null ? Chandelier(prop, room, spot) : Place("pendant_lantern", room, spot, true);
                 foreach (var renderer in lamp.GetComponentsInChildren<Renderer>())
                 {
                     renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
             }
+        }
+
+        static GameObject Chandelier(string prop, Transform room, Vector3 mount)
+        {
+            var holder = new GameObject(prop);
+            holder.transform.SetParent(room, false);
+            holder.transform.localPosition = mount;
+            holder.isStatic = true;
+            var model = RoomPropPlacer.Instantiate($"{RoomPropPlacer.Folder}/{prop}.fbx", holder.transform);
+            model.transform.localPosition = new Vector3(0f, -PropSizes.Of(prop).y, 0f);
+            return holder;
         }
 
         static void Surface(MeshRenderer block, string role)

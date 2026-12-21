@@ -71,6 +71,7 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 |---|---|---|
 | `Textures/survivor/survivor_atlas.png` | Fabric087, Leather037 (CC0) | `tools/blender/survivor_atlas.py` ghép 4 ô: áo và quần (vải nhuộm màu), da (giày, tóc), màu da trơn |
 | `Textures/seal/seal_circle.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/SealTexturePainter.cs` vẽ bằng code: 2 vòng tròn, sao 7 cánh, ký hiệu hình học |
+| `Textures/dust/dust_mote.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/RoomDustBuilder.cs` vẽ bằng code: chấm trắng 64 px, mờ dần ra mép; dùng cho hạt bụi bay |
 | `Materials/wall_plaster_stained` | Plaster007 (CC0) | Cùng texture với `wall_plaster`, nhuộm vàng ố |
 | `Textures/wall_damask_*`, `wall_damask_*_peeling` | Tự vẽ, không dùng nguồn ngoài | `tools/blender/paint_damask.py` vẽ hoa văn damask bằng hình học (lá, cánh hoa, xoắn) đối xứng gương, lặp half-drop; 3 phối màu; bản bong tróc để lộ lớp trát |
 | `Materials/brass` | Metal064 (CC0) | Cùng texture với `metal_old`, nhuộm màu đồng thau, độ kim loại 0,9 |

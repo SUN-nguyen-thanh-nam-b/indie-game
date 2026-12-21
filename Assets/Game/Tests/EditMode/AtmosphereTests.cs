@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Game.Core;
 using Game.House;
 using NUnit.Framework;
@@ -13,6 +14,7 @@ namespace Game.Tests.EditMode
     public sealed class AtmosphereTests
     {
         const string VolumePath = "Assets/Game/Art/HouseVolume.asset";
+        const string ScenePath = "Assets/Game/Scenes/GreyboxHouse.unity";
         const string SealTexturePath = "Assets/Game/Art/Textures/seal/seal_circle.png";
 
         [Test]
@@ -28,6 +30,34 @@ namespace Game.Tests.EditMode
             Assert.That(profile.TryGet(out ColorAdjustments colour) && colour.saturation.overrideState, Is.True);
             Assert.That(colour.saturation.value, Is.EqualTo(-20f).Within(1e-4f));
         }
+
+        [Test]
+        public void House_scene_is_darker_with_close_fog()
+        {
+            var scene = File.ReadAllText(ScenePath);
+
+            Assert.That(Setting(scene, "m_Fog"), Is.EqualTo("1"));
+            Assert.That(Setting(scene, "m_FogMode"), Is.EqualTo("1"), "linear");
+            Assert.That(float.Parse(Setting(scene, "m_LinearFogStart")), Is.EqualTo(3f).Within(1e-4f));
+            Assert.That(float.Parse(Setting(scene, "m_LinearFogEnd")), Is.EqualTo(18f).Within(1e-4f));
+            Assert.That(Setting(scene, "m_AmbientSkyColor"), Is.EqualTo("{r: 0.02, g: 0.022, b: 0.03, a: 1}"));
+        }
+
+        [Test]
+        public void Player_camera_stops_where_the_fog_is_solid()
+        {
+            var scene = File.ReadAllText(ScenePath);
+            var fogEnd = float.Parse(Setting(scene, "m_LinearFogEnd"));
+            var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab");
+            var camera = player.GetComponentInChildren<Camera>(true);
+
+            Assert.That(camera.farClipPlane, Is.InRange(fogEnd, fogEnd + 3f));
+            Assert.That(camera.clearFlags, Is.EqualTo(CameraClearFlags.SolidColor));
+            Assert.That("{r: " + Round(camera.backgroundColor.r) + ", g: " + Round(camera.backgroundColor.g) + ", b: " + Round(camera.backgroundColor.b) + ", a: 1}",
+                Is.EqualTo(Setting(scene, "m_FogColor")), "the cleared sky matches the fog");
+        }
+
+        static string Round(float value) => System.Math.Round(value, 3).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         [Test]
         public void Player_camera_renders_post_processing()
@@ -92,7 +122,7 @@ namespace Game.Tests.EditMode
                 Assert.That(main.useColorTemperature, Is.True, room.Id);
                 Assert.That(main.colorTemperature, Is.EqualTo(2700f), room.Id);
 
-                var lamp = room.Prefab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("pendant_lantern"));
+                var lamp = room.Prefab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => IsLamp(t) && Above(t, main));
                 if (lamp == null)
                 {
                     Assert.That(room.Id, Is.EqualTo("stairs_lower"), "only the ramp room has no hanging lamp");
@@ -104,6 +134,36 @@ namespace Game.Tests.EditMode
                 Assert.That(-offset.y, Is.InRange(0.6f, 0.9f), $"{room.Id}: below the shade, not inside it");
                 Assert.That(lamp.GetComponentsInChildren<Renderer>().All(r => r.shadowCastingMode == ShadowCastingMode.Off), Is.True, room.Id);
             }
+        }
+
+        [Test]
+        public void Parlor_main_light_hangs_in_a_chandelier()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>("Assets/Game/House/RoomCatalog.asset");
+            var parlor = catalog.AllRooms.Single(r => r.Id == "parlor").Prefab;
+            var main = parlor.GetComponentsInChildren<Light>(true).Single(l => l.shadows != LightShadows.None);
+            var chandelier = parlor.transform.Cast<Transform>().Where(t => t.name == "chandelier_02").ToList();
+
+            Assert.That(chandelier, Has.Count.EqualTo(1));
+            Assert.That(Above(chandelier[0], main), Is.True);
+            Assert.That(chandelier[0].position.y, Is.EqualTo(HouseGrid.RoomHeight).Within(0.01f), "hangs from the ceiling");
+            var model = chandelier[0].GetChild(0);
+            Assert.That(model.localPosition.y, Is.EqualTo(-PropSizes.Of("chandelier_02").y).Within(0.01f), "the model hangs under the mount");
+        }
+
+        static bool IsLamp(Transform t) => t.name.StartsWith("pendant_lantern") || t.name == "chandelier_02";
+
+        static bool Above(Transform lamp, Light light)
+        {
+            var offset = light.transform.position - lamp.position;
+            return new Vector2(offset.x, offset.z).magnitude < 0.01f;
+        }
+
+        static string Setting(string scene, string key)
+        {
+            var match = Regex.Match(scene, $@"^\s+{key}: (.+)$", RegexOptions.Multiline);
+            Assert.That(match.Success, Is.True, key);
+            return match.Groups[1].Value.Trim();
         }
     }
 }
