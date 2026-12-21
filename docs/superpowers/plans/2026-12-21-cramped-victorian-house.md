@@ -1,0 +1,322 @@
+# Nhà kiểu Victoria, phòng chia nhỏ, nhiều đồ: Kế hoạch thực hiện
+
+> **Dành cho agent thực hiện:** BẮT BUỘC dùng skill superpowers:subagent-driven-development (khuyên dùng) hoặc superpowers:executing-plans để làm theo từng task. Các bước dùng checkbox (`- [ ]`) để theo dõi.
+
+**Mục tiêu:** Mỗi ô 16 m chia thành 3–7 phòng con và hành lang hẹp nối bằng ô cửa vòm. Tường, trần, cửa kiểu Victoria. Mỗi khu có 40–70 món đồ. Ánh sáng tối hơn. Luật chơi, lưới nhà và mạng giữ nguyên.
+
+**Kiến trúc:**
+- Mặt bằng mỗi khu là dữ liệu thuần trong `Game.Core`: danh sách phòng con hình chữ nhật cộng danh sách nối.
+- Tường trong, mặt tường để trang trí và ô cửa đều *tính ra* từ dữ liệu đó, có test.
+- Generator Unity dựng tường trong bằng khối hộp có collider, nên NavMesh vẫn xây từ collider lúc chạy như cũ.
+- Phần nhìn (ốp gỗ, phào, khung vòm, đồ đạc) là model Blender không có collider, trừ đồ lớn có collider hộp như M5a.
+
+**Công nghệ:** như M5a. Unity 6000.7.1f1, URP, NGO 3.3.0, Blender 5.3.1, texture ambientCG CC0.
+
+**Thiết kế:** `docs/superpowers/specs/2026-12-21-cramped-victorian-house-design.md`, đọc hết. Thiết kế chính: `2026-12-17-haunted-house-coop-design.md` mục 5.1.
+
+## Ràng buộc chung
+
+- **Không đổi:** `HouseGrid` (ô 16 m, tầng 4 m, cửa 1,2 × 2,2 m, `RoomHeight` 3,8 m), `HouseLayout`, `HouseExplorer`, `RoomCatalog` (15 khu, cửa ngoài và tầng như `CreateRoomPrefabs.Rooms`), mạng, voice, code Haunt dùng `HouseGrid.ToWorld(cell)` làm tâm khu.
+- **Luật mặt bằng** (thiết kế mục 4.2):
+  - tường trong dày `0.15f`;
+  - phần đi lại được của phòng con có cạnh ngắn nhất ≥ `1.6f`;
+  - ô cửa vòm rộng `HouseGrid.DoorWidth` (1,2 m), cao `HouseGrid.DoorHeight` (2,2 m), cách góc ≥ `0.3f`;
+  - vùng trống tâm khu bán kính `RoomClearance.CenterClearRadius` (2,5 m) nằm trong phòng chính;
+  - lối cửa ngoài 2,4 × 3 m nằm trọn trong một phòng con;
+  - khu cầu thang: `StairZone` nằm trọn trong một phòng con.
+- **Không sao chép hình ảnh cụ thể của Invokyr hay Betrayal.** Model tự dựng bằng script. Texture chỉ CC0, ghi nguồn vào `docs/art-credits.md`.
+- **Hiệu năng:** mỗi khu đúng 1 đèn đổ bóng. Build Development 1920×1080 trên Apple M4 ≥ 90 FPS ở sảnh và tầng trên. Model đồ lớn < 10.000 tam giác, đồ vụn < 1.500.
+- **Quy ước:** tài liệu tiếng Việt; code, tên file, commit tiếng Anh; file code < 200 lines (tách dữ liệu bằng `partial`).
+- **Lệnh:**
+  - Sau khi sửa code: `unity recompile .`
+  - Test: `unity command test run --mode editor --filter Game.Tests.EditMode --filter-type Assembly`. Một class: `--filter Game.Tests.EditMode.<Class>`, không kèm `--filter-type`.
+  - Thứ tự generator: bảng chuỗi → `CreateArtMaterials` → menu → `CreatePickupModels` → `CreateRoomPrefabs` → `CreateMonsterPrefabs` → `CreateSealPrefab` → `CreateAtmosphere` → `CreatePlayerAndHouseScene`.
+  - Trả về HEAD các file chỉ đổi rác: `ProjectSettings.asset`, `UniversalRenderPipelineGlobalSettings.asset`, `ShadeBody`/`BossBody.mat`, và scene/prefab chỉ đổi fileID.
+- **Mỗi task xong:** toàn bộ test xanh, build macOS Development, kiểm 2 bản chạy (`test-house.sh`), chụp ảnh cho bạn xem, tick task kèm "Ghi chú khi làm", commit với "Refs #N".
+
+## Điểm cần soi kỹ khi review
+
+1. **Quái hoặc người kẹt ở ô cửa vòm hoặc hành lang hẹp.** Test: Task 1 (`RoomPlanRulesTests`) và Task 2 (`RoomPlansTests.Areas_are_wide_enough`). Kiểm tay ở Task 4: NavMesh `PathComplete` từ tâm khu tới tâm từng phòng con; boss đi qua ô cửa vòm, `clip-probe` ≤ 6 cm.
+2. **Chỗ chứa không mở được:** quay mặt vào tường trong, bị đồ đè, hoặc nằm trong phòng con kín. Test: Task 3 (`RoomContainersTests.Containers_face_open_floor`), Task 7.
+3. **Đồ xuyên tường trong khi khu bị xoay 90/180/270°.** Dữ liệu ở toạ độ khu, prefab xoay cả khối. Test: Task 3 (`No_prop_crosses_an_interior_wall`). Kiểm tay ở Task 4: mở cửa tới khi có khu xoay khác 0, chụp ảnh.
+4. **Dấu niêm hoặc boss ở tâm khu bị tường trong che.** Test: Task 2 (`Main_area_holds_the_center_clearing`). Kiểm tay ở Task 4: kịch bản `midnight_rite` thấy dấu niêm.
+5. **Quá tối hoặc tụt FPS** vì nhiều đèn và nhiều đồ. Test: Task 4 (`Only_the_main_light_casts_shadows`). Đo FPS ở Task 8.
+
+---
+
+### Task 1: Kiểu dữ liệu mặt bằng, tường tự sinh, luật mặt bằng
+
+**Files:**
+- Create: `Assets/Game/Scripts/Core/RoomArea.cs`, `AreaLink.cs`, `RoomPlan.cs`, `RoomPlanWalls.cs`, `RoomPlanRules.cs`
+- Modify: `RoomClearance.cs` (đổi `Lane` thành `public static Rect DoorLane(DoorSide)`), `RoomDressing.cs` (đổi `StairZone` thành `public static readonly`)
+- Test: `Assets/Game/Tests/EditMode/RoomPlanWallsTests.cs`, `RoomPlanRulesTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `public readonly struct RoomArea(string id, Rect bounds, RoomTheme theme)` với `Id`, `Bounds`, `Theme`.
+    - `Bounds` tính theo **đường tâm tường**: các phòng con xếp sát nhau, phủ kín `[-InnerHalf, InnerHalf]²`.
+  - `public readonly struct AreaLink(string a, string b, float along, bool open = false)`.
+    - `Along` là toạ độ trên cạnh chung: x nếu cạnh nằm ngang, z nếu cạnh đứng.
+    - `open = true` nghĩa là bỏ hẳn tường ở cạnh chung.
+  - `public sealed class RoomPlan(IEnumerable<RoomArea> areas, IEnumerable<AreaLink> links)`:
+    - `Areas`, `Links`;
+    - `RoomArea Area(string id)` ném `ArgumentException` nếu id lạ;
+    - `RoomArea Main`: phòng con có `Bounds` chứa `Vector2.zero`.
+  - `public static class RoomPlanWalls`:
+    - `const float Thickness = 0.15f`;
+    - `IReadOnlyList<WallRun> Interior(RoomPlan)`: đường tâm tường, đã cắt chỗ ô cửa;
+    - `IReadOnlyList<Doorway> Doorways(RoomPlan)` với `Doorway(Vector2 center, bool alongX)`;
+    - `IReadOnlyList<WallFace> Faces(RoomPlan, DoorMask outerDoors)` với `WallFace(string areaId, Vector2 from, Vector2 to, Vector2 normal)`. Gồm mặt tường ngoài và tường trong nhìn từ từng phòng con, đã cắt chỗ cửa ngoài và ô cửa. `normal` chỉ vào phòng con;
+    - `Rect Usable(RoomPlan, string areaId)`: `Bounds` thu vào `Thickness/2` ở cạnh có tường trong.
+  - `public static class RoomPlanRules`:
+    - `MinWidth = 1.6f`, `CornerMargin = 0.3f`;
+    - `bool Reachable(RoomPlan)`;
+    - `bool LinkFits(RoomPlan, AreaLink)`;
+    - `bool HoldsCenterClearing(RoomPlan)`;
+    - `bool HoldsDoorLanes(RoomPlan, DoorMask)`;
+    - `bool HoldsStairZone(RoomPlan)`.
+
+- [ ] **Step 1: Viết test thất bại.** Dùng mặt bằng nhỏ dựng trong test: hai phòng `a = (-7.8,-7.8)–(0,7.8)`, `b = (0,-7.8)–(7.8,7.8)`.
+  ```csharp
+  Two_areas_sharing_an_edge_get_one_wall      // Interior(plan).Count == 1; from (0,-7.8) to (0,7.8)
+  Link_cuts_a_doorway_in_the_wall            // link along 0 → 2 runs, gap đúng 1.2; Doorways.Count == 1, center (0,0), alongX == false
+  Open_link_leaves_no_wall                   // AreaLink("a","b",0,open:true) → Interior.Count == 0, Doorways.Count == 0
+  Outer_edges_get_no_interior_wall           // một phòng phủ kín → Interior.Count == 0
+  Faces_cover_both_sides_with_inward_normals // Faces có 2 mặt ở x=0: areaId "a" normal (-1,0), "b" normal (1,0); mỗi mặt cách tâm tường 0.075
+  Faces_skip_outer_door_gaps                 // cửa Bắc → các mặt ở z=7.8 chừa đúng khoảng x∈[-0.6,0.6]
+  Usable_shrinks_only_walled_edges           // Usable("a").xMax == -0.075; xMin == -7.8
+  Unreachable_area_is_detected               // 2 phòng có tường, không link → Reachable == false
+  Link_near_a_corner_does_not_fit            // along 7.2 → LinkFits == false; along 0 → true
+  Wall_through_the_center_breaks_the_clearing // HoldsCenterClearing == false; mặt bằng có phòng chính (-3,-3)–(3,3) → true
+  Door_lane_split_by_a_wall_is_rejected      // cửa Bắc, tường đứng ở x=0 → HoldsDoorLanes(plan, North) == false
+  ```
+- [ ] **Step 2:** `unity recompile .`, rồi chạy 2 class. Mong đợi: FAIL vì assertion. Để được thế, tạo kiểu rỗng trả `default` trước, vì lỗi thiếu kiểu không tính là RED.
+- [ ] **Step 3: Cài đặt.** Cạnh chung của hai `Rect` có khi `a.xMax ≈ b.xMin` (sai số 1e-3) và đoạn z chồng nhau dài > 1e-3; tương tự theo trục còn lại. `Reachable` dùng BFS từ `Main`: hai phòng thông nhau khi có link. `HoldsCenterClearing`: `Usable(Main)` chứa hình vuông cạnh 5 m quanh tâm.
+- [ ] **Step 4:** Chạy lại cả assembly. Mong đợi: tất cả PASS (468 test cũ + test mới).
+- [ ] **Step 5:** Commit `feat: describe sub-room floor plans and derive their walls (Refs #N)`.
+
+### Task 2: Vẽ mặt bằng 15 khu, bạn duyệt ảnh
+
+**Files:**
+- Create: `Assets/Game/Scripts/Core/RoomPlans.cs` (tra cứu), `RoomPlans.Ground.cs`, `RoomPlans.Upper.cs`, `RoomPlans.Both.cs` (partial, mỗi file < 200 lines), `tools/unity/RenderRoomPlans.cs`
+- Modify: `RoomThemes.cs`: bỏ `For(roomId)`, thay bằng các theme đặt tên (`Parlour`, `Service`, `Stone`, `Tiled`). Dùng vai trò vật liệu đang có; Task 5 đổi sang vai trò mới.
+- Test: `RoomPlansTests.cs`; sửa `RoomThemesTests.cs`
+
+**Interfaces:**
+- Consumes: Task 1.
+- Produces: `RoomPlans.For(string roomId) → RoomPlan` (ném `ArgumentException` nếu lạ), `RoomPlans.Has(string)`.
+
+- [ ] **Step 1: Viết test thất bại** cho mọi id trong `RoomCatalog.asset`:
+  - `Every_catalog_room_has_a_plan`, `Areas_stay_inside_the_room`, `Areas_do_not_overlap`;
+  - `Areas_cover_the_floor`: tổng diện tích = 15,6² ± 0,01;
+  - `Every_area_is_reachable`, `Areas_are_wide_enough` (cạnh ngắn của `Usable` ≥ 1,6), `Links_fit_their_wall`;
+  - `Main_area_holds_the_center_clearing`: mọi khu trừ `stairs_lower` và `stairs_upper`;
+  - `Door_lanes_stay_in_one_area`: dùng `Doors` của từng `RoomDefinition`;
+  - `Stair_zone_stays_in_one_area`: 2 khu cầu thang;
+  - `Each_room_has_three_to_seven_areas`.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL vì `RoomPlans.Has` trả false.
+- [ ] **Step 3: Viết mặt bằng 15 khu** theo bảng phòng con ở thiết kế mục 4.3. Cách viết, ví dụ khu Bếp (cửa ngoài N, E):
+  ```csharp
+  ["kitchen"] = Plan(
+      Area("kitchen", -3f, -3f, 3.4f, 7.8f, Tiled), Area("scullery", 3.4f, 2f, 7.8f, 7.8f, Service),
+      Area("service_hall", 3.4f, -3f, 7.8f, 2f, Service), Area("servants_room", -7.8f, -3f, -3f, 7.8f, Service),
+      Area("larder", -7.8f, -7.8f, 7.8f, -3f, Service))
+      .Link("kitchen", "scullery", 5f).Link("kitchen", "service_hall", 0f, open: true)
+      .Link("kitchen", "servants_room", 2f).Link("kitchen", "larder", 0f),
+  ```
+- [ ] **Step 4:** Chạy. Mong đợi: tất cả PASS.
+- [ ] **Step 5: Ảnh mặt bằng.** `RenderRoomPlans.Run` ghi `Builds/room-plans/<id>.png` (512 px, `Builds/` đã bị gitignore). Ảnh vẽ:
+  - phòng con tô màu theo theme;
+  - tường trong màu đen, có khe ở ô cửa;
+  - cửa ngoài màu đỏ;
+  - vòng tròn vùng trống tâm khu.
+
+  Chạy `unity command script run --file tools/unity/RenderRoomPlans.cs --entry RenderRoomPlans.Run`.
+- [ ] **Step 6: Dừng, gửi bạn 15 ảnh kèm tên phòng con.** Chỉ sang Task 3 khi bạn đồng ý. Sửa mặt bằng theo góp ý rồi chạy lại Step 4–5.
+- [ ] **Step 7:** Commit `feat: lay out sub-rooms for all fifteen house cells (Refs #N)`.
+
+### Task 3: Dời chỗ chứa và đồ đạc hiện có vào phòng con
+
+Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomContainersTests.Counts_match_design`.
+
+**Files:**
+- Modify: `RoomDressing.cs` (thêm overload theo phòng con; chuyển bảng `Sizes` sang `PropSizes.cs` nếu file vượt 200 lines), `RoomDressingLayouts.cs`, `RoomContainers.cs`, `RoomContainerLayouts.cs`
+- Test: sửa `RoomDressingTests.cs`, `RoomContainersTests.cs`, `RoomSqueezeGapTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `RoomDressing.OnWall(string prop, Rect usable, DoorSide wall, float along, float elevation = 0f, bool solid = true)`;
+  - `RoomContainers.OnWall(ContainerKind kind, Rect usable, DoorSide wall, float along, float height)`.
+  - `along` tính từ tâm cạnh tường của phòng con. Layout gọi qua helper `In(roomId, areaId)` trả `RoomPlanWalls.Usable(...)`.
+
+- [ ] **Step 1: Viết test thất bại:**
+  - `No_prop_crosses_an_interior_wall`: footprint không giao hộp tường (`WallRun` nở `Thickness/2`); áp cho cả đồ solid và không solid.
+  - `No_prop_blocks_a_doorway`: lối 1,2 × 1,0 m hai bên mỗi ô cửa trống đồ solid.
+  - `No_container_crosses_an_interior_wall`.
+  - `Containers_face_open_floor`: điểm cách mặt trước chỗ chứa 0,6 m nằm trong `Usable` của cùng phòng con và không nằm dưới đồ solid.
+  - `Solid_props_leave_no_squeeze_gaps`: tính cả hộp tường trong là vật cản.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL, vì đồ hiện ở toạ độ cũ xuyên tường mới.
+- [ ] **Step 3:** Viết lại hai bảng layout bằng `In(...)`. Mỗi chỗ chứa và mỗi món đồ được gán vào một phòng con hợp lý (ví dụ chạn bếp vào `scullery`).
+- [ ] **Step 4:** Chạy cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Commit `refactor: place containers and props inside sub-rooms (Refs #N)`.
+
+### Task 4: Dựng tường trong, sàn, trần và đèn theo phòng con
+
+**Files:**
+- Create: `Assets/Game/Editor/InteriorWallBuilder.cs`, `AreaLightBuilder.cs`, `AreaSurfaceDresser.cs`
+- Modify: `GreyboxRoomBuilder.cs` (gọi builder mới, bỏ đèn đơn), `RoomShellDresser.cs` (sàn, trần, tường dựng theo `Faces`; len chân tường theo từng mặt; đèn trần đặt theo vị trí đèn)
+- Test: `Assets/Game/Tests/EditMode/RoomPrefabPlanTests.cs`; sửa `RoomDressingTests.Room_lights_cast_shadows_so_players_see_their_own`
+
+**Interfaces:**
+- Consumes: `RoomPlanWalls.Interior/Doorways/Faces/Usable`, `RoomPlans.For`.
+- Produces:
+  - `InteriorWallBuilder.Build(Transform root, RoomPlan plan, float height, Material wall)` tạo con tên `InteriorWall{i}`, có `BoxCollider`, static;
+  - `AreaLightBuilder.Build(Transform root, RoomPlan plan, bool ramp)`:
+    - mỗi phòng con có `Usable` ≥ 4 m² nhận một đèn tên `Light_{areaId}`;
+    - đèn phòng chính: `Soft`, cường độ 6, tầm 10;
+    - đèn phòng khác: `None`, cường độ 2,5, tầm bằng cạnh dài của phòng con + 1;
+    - nhiệt màu 2700 K;
+    - độ cao `RoomHeight − 0.75` (khu dốc: `− 0.4`).
+  - Tường trong ở khu `stairs_lower` cao `RoomHeight + SlabThickness` như tường ngoài.
+
+- [ ] **Step 1: Viết test thất bại** trên prefab đã sinh:
+  - `Prefabs_have_one_collider_per_interior_wall_run`;
+  - `Interior_walls_leave_doorways_open`: không hộp tường nào giao ô cửa 1,2 × 2,2;
+  - `Prefabs_light_every_lit_area`;
+  - `Only_the_main_light_casts_shadows`;
+  - `Every_face_gets_a_wall_surface`: số `*Visual` của tường bằng `Faces.Count`.
+- [ ] **Step 2:** `unity recompile .`, chạy. Mong đợi: FAIL (0 tường trong).
+- [ ] **Step 3:** Cài đặt, chạy generator `CreateArtMaterials` → `CreateRoomPrefabs` → `CreatePlayerAndHouseScene`, chạy cả assembly. Mong đợi: PASS.
+- [ ] **Step 4: Kiểm 2 bản chạy:**
+  - Đi qua mọi ô cửa vòm ở 5 khu, có ít nhất 1 khu xoay khác 0. Chụp ảnh.
+  - Script eval: NavMesh `PathComplete` từ tâm khu tới tâm `Usable` của từng phòng con và tới điểm trước từng chỗ chứa, cho mọi khu đã đặt.
+  - Boss: `test-monster-models.py boss` đuổi qua ô cửa vòm; `clip-probe` ≤ 6 cm.
+  - `midnight_rite`: dấu niêm hiện đủ, không bị tường che.
+  - Đo FPS ở sảnh, ghi lại.
+- [ ] **Step 5:** Commit `feat: build interior walls, surfaces and lights per sub-room (Refs #N)`.
+
+### Task 5: Vỏ phòng kiểu Victoria
+
+**Files:**
+- Create: `tools/blender/build_room_trim.py`, `Assets/Game/Editor/WallTrimDresser.cs`
+- Modify: `RoomThemes.cs` (thêm `Panelled`, `Coffered` vào `RoomTheme`, đổi theme sang vai trò mới), `ArtMaterials.cs`, `tools/unity/CreateArtMaterials.cs`, `tools/art/fetch_cc0_textures.py`, `docs/art-credits.md`, `RoomShellDresser.cs`
+- Test: `Assets/Game/Tests/EditMode/RoomTrimTests.cs`
+
+**Interfaces:**
+- Produces:
+  - Vai trò vật liệu mới: `wall_paper_red`, `wall_paper_green`, `wall_paper_navy`, `wall_plaster_stained`.
+    - Tìm id ambientCG có hoa văn giấy dán tường tối bằng API v2, từ khoá `Wallpaper`.
+    - Không có thì nhuộm màu `Wallpaper002B` và `Plaster007`, ghi rõ trong `art-credits.md`.
+  - Model trong `Assets/Game/Art/Models/RoomParts/`:
+    - `wainscot_panel` (mô-đun 1 m, cao 1,1 m, dày 0,03 m);
+    - `picture_rail`, `crown_molding` (dải 1 m, giãn theo trục X);
+    - `arch_frame` (ô 1,2 × 2,2 trong tường 0,15);
+    - `ceiling_rosette`, `pendant_lantern`, `coffer_grid` (mô-đun 2 m);
+    - `fake_window`, `boarded_window` (1,0 × 1,8 m, dày ≤ 0,12 m, kính vật liệu phát sáng `window_glow`).
+  - `WallTrimDresser.Dress(Transform room, RoomPlan plan, DoorMask doors)`:
+    - ốp gỗ, nẹp tranh và phào lên mọi `WallFace` của phòng con `Panelled`;
+    - phào trần lên mọi mặt;
+    - khung vòm ở mọi `Doorway`;
+    - trần ô cờ cho phòng con `Coffered`.
+  - Trang trí không có collider.
+
+- [ ] **Step 1: Viết test thất bại:**
+  - `Panelled_faces_are_fully_wainscoted`: tổng bề rộng ốp gỗ trên mỗi mặt = độ dài mặt ± 0,01;
+  - `Every_doorway_gets_an_arch_frame`;
+  - `Trim_has_no_colliders`;
+  - `Arch_frame_leaves_the_opening_clear`: mesh không lấn vào 1,2 × 2,2;
+  - `Window_glow_keeps_its_emission`: `RealtimeDirectEmission`, có từ khoá `_EMISSION`.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Script Blender (xuất như M5a: `unity_space.py`, `bake_space_transform=True`), tải texture, rồi dresser.
+- [ ] **Step 4:** Chạy generator theo thứ tự, chạy cả assembly. Mong đợi: PASS. Chụp ảnh lưới model (`*-grid.cs.txt`) và ảnh trong nhà để bạn xem.
+- [ ] **Step 5:** Commit `feat: dress rooms with victorian panelling, mouldings and arches (Refs #N)`.
+
+### Task 6: Bộ đồ đạc và đồ vụn mới
+
+**Files:**
+- Create: `tools/blender/props_victorian.py`, `tools/blender/props_clutter.py`, `Assets/Game/Scripts/Core/PropSizes.cs` (nếu chưa tách ở Task 3)
+- Modify: `tools/blender/build_props.py` (gộp module mới), `RoomDressing.cs`
+- Test: sửa `RoomDressingTests.Prop_models_match_their_size`; thêm `PropBudgetTests.cs`
+
+**Interfaces:**
+- Produces, tên prop dùng trong layout:
+  - **Đồ lớn có va chạm:** `sofa`, `wingback_chair`, `grandfather_clock`, `upright_piano`, `bookcase`, `standing_mirror`, `coat_rack`, `washstand`, `vanity`, `toilet`, `rocking_horse`, `dress_form`, `ironing_board`, `shelf_unit`, `crate_stack`, `pedestal_bust`, `potted_palm`, `covered_chair`. `bookcase` rộng 1,2 m, khác `bookshelf` 5,48 m đang có.
+  - **Đồ vụn không va chạm:** `book_stack`, `books_row`, `scattered_papers`, `candles`, `candelabra`, `bottles`, `tea_set`, `plate_stack`, `fabric_rolls`, `toy_blocks`, `cobweb`, `broken_frame`, `letters`, `jars`.
+  - Kích thước từng món ghi vào `PropSizes` lúc dựng.
+
+- [ ] **Step 1: Viết test thất bại:**
+  - `New_props_have_models_and_sizes`: mỗi tên trên có FBX và có trong `PropSizes`;
+  - `Solid_props_stay_under_10k_triangles`;
+  - `Clutter_stays_under_1500_triangles`.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL (thiếu FBX).
+- [ ] **Step 3:** Dựng model, chạy Blender, nhập Unity.
+- [ ] **Step 4:** Chạy cả assembly. Mong đợi: PASS. Chụp ảnh lưới model gửi bạn.
+- [ ] **Step 5:** Commit `feat: add victorian furniture and clutter models (Refs #N)`.
+
+### Task 7: Bày lại 15 khu cho chật và nhiều đồ
+
+**Files:**
+- Modify: `RoomDressingLayouts.cs`, tách thành `RoomDressingLayouts.Ground.cs`, `.Upper.cs`, `.Both.cs`; `RoomContainerLayouts.cs`
+- Test: sửa `RoomContainersTests.Counts_match_design`; thêm `Every_area_is_furnished`, `Rooms_meet_prop_density` trong `RoomDressingTests`
+
+**Interfaces:**
+- Consumes: prop Task 6, `In(...)` Task 3. Cửa sổ là prop `fake_window`/`boarded_window` gắn tường, cao 0,9 m, không solid.
+
+- [ ] **Step 1: Sửa test cho thất bại:**
+  - `Counts_match_design` với số mới:
+
+    | khu | số chỗ chứa |
+    |---|---|
+    | `kitchen`, `library`, `pantry` | 12 |
+    | `study`, `sewing_room`, `bedroom` | 10 |
+    | `dining_room`, `nursery`, `parlor` | 8 |
+    | `bathroom`, `hall`, `gallery` | 6 |
+    | `chapel` | 5 |
+    | `stairs_lower`, `stairs_upper` | 3 |
+
+  - `Rooms_meet_prop_density`: mỗi khu ≥ 40 món.
+  - `Every_area_is_furnished`: phòng con ≥ 6 m² có ≥ 3 món; nhỏ hơn có ≥ 1.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Viết layout cho cả 15 khu. Mọi luật cũ phải tiếp tục xanh: lối cửa, tâm khu, cầu thang, xuyên tường, khe kẹt, che chỗ chứa, mặt trước chỗ chứa.
+- [ ] **Step 4:** Chạy generator, chạy cả assembly. Mong đợi: PASS.
+- [ ] **Step 5: Kiểm 2 bản chạy:**
+  - Lặp lại kiểm NavMesh và boss của Task 4.
+  - Mở thử 1 chỗ chứa ở mỗi khu Item/Omen.
+  - Chụp ảnh 15 khu gửi bạn.
+- [ ] **Step 6:** Commit `feat: furnish every sub-room densely (Refs #N)`.
+
+### Task 8: Ánh sáng, không khí và đo FPS
+
+**Files:**
+- Modify: `AreaLightBuilder.cs`, `tools/unity/CreateAtmosphere.cs`, `RoomShellDresser.cs` (hạt bụi)
+- Test: sửa `AtmosphereTests.cs`; thêm `Dust_floats_only_in_the_main_area`
+
+**Interfaces:** Hạt bụi là `ParticleSystem` tên `Dust`:
+- đặt ở tâm phòng chính, hộp phát 5 × 3 × 5 m;
+- tối đa 60 hạt, không đổ bóng, không va chạm.
+
+- [ ] **Step 1: Sửa test cho thất bại:**
+  - ambient mới `(0.02, 0.022, 0.03)`;
+  - sương mù tuyến tính 3–18 m (nhà chật, nhìn không xa);
+  - mỗi prefab có đúng 1 `Dust` nằm trong `Usable(Main)`.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Cài đặt. Chỉnh cường độ đèn phụ trong khoảng 1,5–3 cho đến khi ảnh chụp có vùng tối giữa các phòng con mà vẫn thấy lối đi. Ghi giá trị cuối vào "Ghi chú khi làm".
+- [ ] **Step 4:** Chạy cả assembly. Mong đợi: PASS.
+- [ ] **Step 5: Đo FPS** bản build Development 1920×1080, không khoá FPS (`test-atmos.py fps`), ở sảnh và phòng tầng trên. Cần ≥ 90; khung tệ nhất ghi lại.
+
+  Nếu dưới 90, thử lần lượt:
+  1. gộp mesh đồ vụn theo khu (`StaticBatchingUtility.Combine`);
+  2. giảm tầm đèn phụ;
+  3. tắt bóng của đèn phòng chính ở khu không có người (để sau nếu cần).
+- [ ] **Step 6:** Commit `feat: darken the house and add dust to main rooms (Refs #N)`.
+
+### Task 9: Kiểm tổng và cập nhật tài liệu
+
+**Files:**
+- Modify: `docs/superpowers/plans/2026-12-17-demo-roadmap.md` (thêm dòng "Nhà chật" giữa M5a và M5b), `docs/superpowers/specs/2026-12-17-haunted-house-coop-design.md` mục 5.1 (thêm một dòng: khu chia phòng con, link tới thiết kế này), `docs/art-credits.md`
+
+- [ ] **Step 1:** Chạy cả assembly. Mong đợi: PASS, ghi số test.
+- [ ] **Step 2:** Build, chơi 2 bản một ván trọn từ khám phá đến hết Haunt bằng `walls_hunger` (boss), rồi một ván `midnight_rite` (dấu niêm). Không kẹt, không xuyên tường; chỗ chứa mở được.
+- [ ] **Step 3:** Cập nhật tài liệu, tick mọi task, commit `docs: record the cramped victorian house milestone (Refs #N)`.
+
+Playtest #43 nên chạy sau Task 9, để nhóm bạn chơi trên căn nhà mới.
