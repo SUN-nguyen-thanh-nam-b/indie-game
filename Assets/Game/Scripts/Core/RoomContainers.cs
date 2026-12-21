@@ -47,15 +47,16 @@ namespace Game.Core
         public static Vector3 WorldPosition(GridCell cell, int rotation, ContainerSpot spot) =>
             HouseGrid.ToWorld(cell) + Quaternion.Euler(0f, 90f * rotation, 0f) * new Vector3(spot.Position.x, spot.Height, spot.Position.y);
 
-        public static ContainerSpot OnWall(ContainerKind kind, DoorSide wall, float along, float height)
+        public static ContainerSpot OnWall(ContainerKind kind, Rect usable, DoorSide wall, float along, float height)
         {
-            var inset = RoomClearance.InnerHalf - Size(kind).z / 2f;
+            var inset = Size(kind).z / 2f;
+            var center = usable.center;
             return wall switch
             {
-                DoorSide.South => new ContainerSpot(kind, new Vector2(along, -inset), 0f, height),
-                DoorSide.North => new ContainerSpot(kind, new Vector2(along, inset), 180f, height),
-                DoorSide.West => new ContainerSpot(kind, new Vector2(-inset, along), 90f, height),
-                _ => new ContainerSpot(kind, new Vector2(inset, along), 270f, height),
+                DoorSide.South => new ContainerSpot(kind, new Vector2(center.x + along, usable.yMin + inset), 0f, height),
+                DoorSide.North => new ContainerSpot(kind, new Vector2(center.x + along, usable.yMax - inset), 180f, height),
+                DoorSide.West => new ContainerSpot(kind, new Vector2(usable.xMin + inset, center.y + along), 90f, height),
+                _ => new ContainerSpot(kind, new Vector2(usable.xMax - inset, center.y + along), 270f, height),
             };
         }
     }

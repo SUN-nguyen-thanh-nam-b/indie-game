@@ -15,6 +15,8 @@ namespace Game.Core
         public static RoomPlan For(string roomId) =>
             Has(roomId) ? ByRoom[roomId] : throw new ArgumentException($"No floor plan for room '{roomId}'", nameof(roomId));
 
+        public static Rect Usable(string roomId, string areaId) => RoomPlanWalls.Usable(For(roomId), areaId);
+
         static Dictionary<string, RoomPlan> Merge(params Dictionary<string, RoomPlan>[] groups)
         {
             var merged = new Dictionary<string, RoomPlan>();

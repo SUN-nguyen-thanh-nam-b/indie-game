@@ -50,15 +50,16 @@ namespace Game.Core
             return new PropPlacement(prop, position, yaw, footprint, solid, elevation, size.y);
         }
 
-        public static PropPlacement OnWall(string prop, DoorSide wall, float along, float elevation = 0f, bool solid = true)
+        public static PropPlacement OnWall(string prop, Rect usable, DoorSide wall, float along, float elevation = 0f, bool solid = true)
         {
-            var inset = RoomClearance.InnerHalf - Size(prop).z / 2f;
+            var inset = Size(prop).z / 2f;
+            var center = usable.center;
             return wall switch
             {
-                DoorSide.South => At(prop, new Vector2(along, -inset), 0f, elevation, solid),
-                DoorSide.North => At(prop, new Vector2(along, inset), 180f, elevation, solid),
-                DoorSide.West => At(prop, new Vector2(-inset, along), 90f, elevation, solid),
-                _ => At(prop, new Vector2(inset, along), 270f, elevation, solid),
+                DoorSide.South => At(prop, new Vector2(center.x + along, usable.yMin + inset), 0f, elevation, solid),
+                DoorSide.North => At(prop, new Vector2(center.x + along, usable.yMax - inset), 180f, elevation, solid),
+                DoorSide.West => At(prop, new Vector2(usable.xMin + inset, center.y + along), 90f, elevation, solid),
+                _ => At(prop, new Vector2(usable.xMax - inset, center.y + along), 270f, elevation, solid),
             };
         }
 

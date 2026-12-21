@@ -151,7 +151,7 @@
 - `RoomThemes.For(roomId)` bị bỏ; `GreyboxRoomBuilder` tạm lấy `RoomPlans.For(id).Main.Theme`. Theme phòng chính trùng theme cũ, nên chạy lại `CreateRoomPrefabs` chỉ đổi fileID (đã so nội dung bỏ fileID: giống hệt) và đã trả prefab về HEAD.
 - Số phòng con: 4 (cầu thang dưới), 6 hoặc 7 (các khu còn lại). Ảnh `Builds/room-plans/all.png` kèm `legend.txt`; bạn đã duyệt 15 mặt bằng ngày 2026-12-21.
 
-### Task 3: Dời chỗ chứa và đồ đạc hiện có vào phòng con
+### Task 3: Dời chỗ chứa và đồ đạc hiện có vào phòng con (#46)
 
 Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomContainersTests.Counts_match_design`.
 
@@ -165,16 +165,26 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
   - `RoomContainers.OnWall(ContainerKind kind, Rect usable, DoorSide wall, float along, float height)`.
   - `along` tính từ tâm cạnh tường của phòng con. Layout gọi qua helper `In(roomId, areaId)` trả `RoomPlanWalls.Usable(...)`.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `No_prop_crosses_an_interior_wall`: footprint không giao hộp tường (`WallRun` nở `Thickness/2`); áp cho cả đồ solid và không solid.
   - `No_prop_blocks_a_doorway`: lối 1,2 × 1,0 m hai bên mỗi ô cửa trống đồ solid.
   - `No_container_crosses_an_interior_wall`.
   - `Containers_face_open_floor`: điểm cách mặt trước chỗ chứa 0,6 m nằm trong `Usable` của cùng phòng con và không nằm dưới đồ solid.
   - `Solid_props_leave_no_squeeze_gaps`: tính cả hộp tường trong là vật cản.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL, vì đồ hiện ở toạ độ cũ xuyên tường mới.
-- [ ] **Step 3:** Viết lại hai bảng layout bằng `In(...)`. Mỗi chỗ chứa và mỗi món đồ được gán vào một phòng con hợp lý (ví dụ chạn bếp vào `scullery`).
-- [ ] **Step 4:** Chạy cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Commit `refactor: place containers and props inside sub-rooms (Refs #N)`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL, vì đồ hiện ở toạ độ cũ xuyên tường mới.
+- [x] **Step 3:** Viết lại hai bảng layout bằng `In(...)`. Mỗi chỗ chứa và mỗi món đồ được gán vào một phòng con hợp lý (ví dụ chạn bếp vào `scullery`).
+- [x] **Step 4:** Chạy cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Commit `refactor: place containers and props inside sub-rooms (Refs #N)`.
+
+
+**Ghi chú khi làm (#46):**
+- Test mới nằm ở file riêng `RoomDressingPlanTests.cs` (`RoomDressingTests.cs` đã gần 200 dòng), hình học dùng chung ở `RoomPlanTestGeometry.cs`. Test chỗ chứa đổi tên thành `No_container_crosses_an_interior_wall_or_doorway`, vì nó kiểm cả lối qua ô cửa. `Containers_face_open_floor` còn chặn trường hợp điểm trước mặt nằm trên chỗ chứa thấp (cao < 1,2 m).
+- RED: `RoomDressingPlanTests` 0/4 xanh, `Solid_props_leave_no_squeeze_gaps` đỏ, đều vì assertion (thảm, ghế bành phòng khách, quầy bếp và giá sách xuyên tường; ghế nhà nguyện và ghế phòng ăn chắn ô cửa; ngăn kéo thư viện và phòng làm việc quay mặt vào tường).
+- Overload cũ `OnWall(prop/kind, wall, along, ...)` bị thay hẳn bằng overload theo `Rect usable`. Layout gọi helper `Wall/Wrap/Lamp/Painting(room, area, side, along)` và `Row(...)` qua `RoomPlans.Usable(roomId, areaId)`, thay cho tên `In(...)` trong plan.
+- Quầy bếp và chạn vẫn đặt ở tường W của phòng bếp chính, không dời vào `scullery` như ví dụ trong plan: mình chọn để phòng chính (nơi người chơi vào qua cửa N) có đồ bếp. Tường N của `scullery` dài 4,3 m, đủ chỗ cho quầy 3,68 m nếu Task 7 muốn dời. Số chỗ chứa giữ nguyên (68 cái, 2 khu cầu thang 0 cái).
+- GREEN: `RoomDressingPlanTests` 4/4; toàn bộ EditMode 500/500. Đã chạy lại `CreateRoomPrefabs`, 15 prefab đổi thật vì đồ dời chỗ.
+- Kiểm 2 bản chạy (Editor host + bản build mac): mở hết cửa, đủ 15 khu, bản đồ khớp; tìm đường tới 83 điểm đều thông; ngắm trúng 68/68 chỗ chứa; mở mỗi loại một cái (rương, ngăn kéo, chạn, tủ áo, thùng gỗ), host và client thấy cùng trạng thái.
+- Ảnh nhìn từ trên xuống có vẽ tạm tường trong: `Builds/room-plans/t46-props-topdown.png`. Đồ còn thưa; Task 7 sẽ bày cho chật.
 
 ### Task 4: Dựng tường trong, sàn, trần và đèn theo phòng con
 

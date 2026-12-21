@@ -40,6 +40,7 @@ namespace Game.Tests.EditMode
                 var blocks = props
                     .Concat(RoomContainers.For(room.Id).Select(spot => new Block($"{spot.Kind}", spot.Position, RoomContainers.Footprint(spot))))
                     .Concat(Walls())
+                    .Concat(RoomPlanTestGeometry.WallBlocks(RoomPlans.For(room.Id)).Select(wall => new Block("interior", wall.center, wall.size)))
                     .ToList();
                 for (var i = 0; i < props.Count; i++)
                 {
