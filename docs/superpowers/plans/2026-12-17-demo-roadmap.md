@@ -10,5 +10,7 @@ Mỗi chặng kết thúc bằng một bản chơi được và kiểm tra đư�
 | M2 | Căn nhà ghép ngẫu nhiên: lưới phòng, cửa, host đặt phòng, 2 tầng, phòng khối hộp | Mở cửa ra phòng mới, mọi người thấy cùng một căn nhà | `2026-12-18-m2-random-house.md` |
 | M3 | Chỉ số và số âm, xúc xắc, Event/Item/Omen, sự kiện làm mất bộ đàm, bộ đàm dự phòng | Khám phá có sự kiện, tung xúc xắc, nhặt Omen | `2026-12-18-m3-dice-events-items-omens.md` |
 | M4 | Haunt roll, chọn kịch bản, kẻ phản bội lộ mặt, đánh nhau thời gian thực, AI quái, hồn ma và kênh hồn ma, 2 kịch bản | Một ván trọn vẹn từ khám phá đến hết Haunt | `2026-12-18-m4-haunt-combat-ghosts.md` |
-| M5 | Model Blender thay khối hộp (phòng, đồ vật, nhân vật, quái), âm thanh, tiếng rè bộ đàm, lời thoại tiếng Anh kèm phụ đề | Bản chơi thử có hình ảnh và âm thanh | chưa viết; phần model có thể bắt đầu song song từ M2 |
+| Chỗ chứa | Item/Omen trong ngăn kéo, tủ, rương theo từng phòng; túi 3 ô, Item chỉ cộng chỉ số khi cầm; Omen áp chỉ số khi mở; bảng đổi đồ | Lục lọi phòng tìm đồ, chọn mang món nào | `2026-12-21-containers-inventory.md` |
+| M5a | Model Blender thay khối hộp (phòng, đồ đạc, đồ vật, nhân vật, quái), texture CC0, ánh sáng, sương mù | Bản chơi thử có hình ảnh | `2026-12-21-m5a-art-models.md` |
+| M5b | Âm thanh (thư viện CC0 + âm tự tạo bằng code), tiếng rè bộ đàm, lời thoại tiếng Anh tạm bằng giọng máy đọc (TTS) kèm phụ đề Việt/Anh | Bản chơi thử có âm thanh | chưa viết; kiểm giấy phép công cụ TTS trước khi gửi bản build |
 | M6 | Đóng gói bản Windows, chơi thử với nhóm bạn, sửa lỗi | Bản chơi thử gửi được cho bạn bè | chưa viết |

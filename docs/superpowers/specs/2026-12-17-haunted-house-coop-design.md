@@ -47,9 +47,9 @@ Lý do: chủ dự án thích cách board game dùng xúc xắc khi khám phá v
 ## 4. Vòng chơi
 
 1. **Phòng chờ** — host tạo phòng, bạn bè vào bằng mã, mỗi người chọn một nhân vật.
-2. **Khám phá** — góc nhìn thứ nhất, đi lại tự do. Mở một cánh cửa chưa có gì phía sau thì một phòng ngẫu nhiên được đặt vào. Phòng có thể có Event, Item hoặc Omen.
+2. **Khám phá** — góc nhìn thứ nhất, đi lại tự do. Mở một cánh cửa chưa có gì phía sau thì một phòng ngẫu nhiên được đặt vào. Phòng có thể có Event, Item hoặc Omen; Item và Omen nằm trong ngăn kéo, tủ, rương của phòng (xem `2026-12-21-containers-inventory-design.md`).
 3. **Sự kiện** — một số sự kiện yêu cầu tung xúc xắc theo chỉ số; chỉ người gặp sự kiện tung, những người khác vẫn chơi tiếp.
-4. **Kích hoạt Haunt** — mỗi khi có người nhặt Omen, game tung haunt roll; nhóm càng giữ nhiều Omen thì Haunt càng dễ bắt đầu **[đề xuất]**. Công thức cụ thể **[để người làm]**, chỉnh qua chơi thử.
+4. **Kích hoạt Haunt** — mỗi khi có người mở chỗ chứa có Omen, game tung haunt roll; nhóm càng giữ nhiều Omen thì Haunt càng dễ bắt đầu **[đề xuất]**. Công thức cụ thể **[để người làm]**, chỉnh qua chơi thử.
 5. **Haunt** — chọn ngẫu nhiên một kịch bản. Kẻ phản bội (nếu kịch bản có) **lộ mặt ngay với mọi người** **[đã chốt]**. Mỗi phe có mục tiêu riêng.
 6. **Kết thúc** — thắng hay thua đều được điểm để mở khóa nội dung.
 
@@ -88,8 +88,8 @@ Khoảng giá trị và chỉ số khởi đầu của từng nhân vật **[đ�
 
 ### 5.4 Event, Item, Omen
 - Event: có chuyện xảy ra; có thể phải tung xúc xắc theo chỉ số; kết quả tăng/giảm chỉ số, cho/lấy vật phẩm, có thể làm hỏng hoặc mất bộ đàm.
-- Item: vật dùng được (vũ khí, đèn, đồ hồi máu, **bộ đàm**).
-- Omen: vật phẩm đặc biệt; nhặt lên thì game tung haunt roll.
+- Item: vật dùng được (vũ khí, đèn, đồ hồi máu, **bộ đàm**). Mỗi người có túi 3 ô; Item chỉ có tác dụng khi đang ở trong túi; bộ đàm có ô riêng.
+- Omen: vật phẩm đặc biệt; mở chỗ chứa có Omen thì Omen tự về người mở (không chiếm ô), chỉ số đổi ngay và game tung haunt roll.
 - Nội dung (bao nhiêu, gồm những gì) **[để người làm]**, chữ tự viết hoàn toàn.
 
 ### 5.5 Đánh nhau [đã chốt]
