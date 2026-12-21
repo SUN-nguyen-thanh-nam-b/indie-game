@@ -3,7 +3,8 @@
 Run a model script with:
     blender -b --factory-startup -P tools/blender/<script>.py -- <output.fbx>
 
-1 Blender unit = 1 m in Unity. Blender is Z-up; the FBX export converts to Unity's Y-up.
+1 Blender unit = 1 m in Unity. Blender is Z-up; the FBX export converts to Unity's Y-up:
+Blender X -> Unity -X, Blender -Y -> Unity +Z, Blender Z -> Unity Y.
 Material names are art roles (e.g. wood_dark); Unity swaps them for the project materials.
 """
 import os
@@ -56,20 +57,22 @@ def metric_uv(mesh, tile=1.0):
     bm.free()
 
 
-def box(name, size, center, role, bevel=0.01, parent=None):
-    """Axis-aligned box `size` (x, y, z metres) centred on `center`, bevelled, with metric UVs."""
+def box(name, size, center, role, bevel=0.01, parent=None, rotation=(0.0, 0.0, 0.0)):
+    """Box `size` (x, y, z metres) centred on `center`, turned by `rotation` (radians), bevelled, metric UVs."""
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for vert in bm.verts:
-        vert.co.x = vert.co.x * size[0] + center[0]
-        vert.co.y = vert.co.y * size[1] + center[1]
-        vert.co.z = vert.co.z * size[2] + center[2]
+        vert.co.x *= size[0]
+        vert.co.y *= size[1]
+        vert.co.z *= size[2]
     bm.to_mesh(mesh)
     bm.free()
     metric_uv(mesh)
     mesh.materials.append(material(role))
     obj = bpy.data.objects.new(name, mesh)
+    obj.location = center
+    obj.rotation_euler = rotation
     bpy.context.scene.collection.objects.link(obj)
     if parent is not None:
         obj.parent = parent
@@ -81,6 +84,48 @@ def box(name, size, center, role, bevel=0.01, parent=None):
     for poly in mesh.polygons:
         poly.use_smooth = False
     return obj
+
+
+def cone(name, radius_bottom, radius_top, height, center, role, segments=16, parent=None):
+    """Open-ended frustum along Z (a lamp shade), centred on `center`."""
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=False, segments=segments, radius1=radius_bottom, radius2=radius_top, depth=height)
+    bm.to_mesh(mesh)
+    bm.free()
+    metric_uv(mesh, tile=0.5)
+    mesh.materials.append(material(role))
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = center
+    bpy.context.scene.collection.objects.link(obj)
+    if parent is not None:
+        obj.parent = parent
+    solidify = obj.modifiers.new("Solidify", "SOLIDIFY")
+    solidify.thickness = 0.01
+    return obj
+
+
+def join(name, parts, parent=None):
+    """Apply each part's modifiers and merge the parts into one mesh object (material slots kept in order)."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    for part in parts:
+        baked = bpy.data.meshes.new_from_object(part.evaluated_get(depsgraph))
+        part.modifiers.clear()
+        part.data = baked
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    with bpy.context.temp_override(active_object=parts[0], selected_editable_objects=parts):
+        bpy.ops.object.join()
+    merged = parts[0]
+    merged.data.transform(merged.matrix_world)
+    merged.matrix_world.identity()
+    merged.name = name
+    merged.data.name = name
+    if parent is not None:
+        merged.parent = parent
+    return merged
 
 
 def empty(name, location=(0.0, 0.0, 0.0), parent=None):

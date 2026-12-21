@@ -8,6 +8,11 @@ public static class CreateArtMaterials
 {
     const int MaxTextureSize = 1024;
 
+    static readonly System.Collections.Generic.Dictionary<string, Color> Tints = new()
+    {
+        ["wall_paper"] = new Color(0.86f, 0.8f, 0.66f),
+    };
+
     public static string Run()
     {
         Directory.CreateDirectory(ArtMaterials.MaterialFolder);
@@ -25,7 +30,7 @@ public static class CreateArtMaterials
             var smoothness = 1f - MeanRoughness(roughness);
             var material = MaterialFor(role);
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(color));
-            material.SetColor("_BaseColor", Color.white);
+            material.SetColor("_BaseColor", Tints.TryGetValue(role, out var tint) ? tint : Color.white);
             material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normal));
             material.SetFloat("_BumpScale", 1f);
             material.EnableKeyword("_NORMALMAP");

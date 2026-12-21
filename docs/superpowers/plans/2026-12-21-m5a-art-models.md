@@ -107,10 +107,26 @@ Id trên đã kiểm có trong API. Task 1 được đổi sang id khác cùng l
   ```
 - `RoomShellDresser.Dress(Transform room, RoomTheme theme, DoorMask doors, bool stairwell, bool ramp)`: tắt renderer của khối hộp cũ, thay bằng mặt sàn/tường/trần có UV lặp theo mét (tile 2 m), gắn khung cửa ở mỗi cạnh có cửa, chân tường, đèn trần. `DoorView.panel` trỏ sang renderer của `door.fbx`; `blocker` vẫn là collider hộp cũ. Phòng `stairs_lower` gắn `staircase.fbx` đúng chỗ dốc, collider dốc giữ nguyên.
 
-- [ ] **Bước 1: Viết test hỏng** `RoomThemesTests`: mỗi id trong 15 phòng có theme; `kitchen` và `bathroom` dùng `floor_tiles`; `chapel` dùng `stone` cho tường; id lạ ném `ArgumentException`; mọi vai trò trong theme nằm trong bảng vật liệu. Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy Blender script, chạy generator phòng rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy: mở hết cửa; chụp sảnh, cầu thang, tầng trên. Cửa đóng có cánh gỗ, mở thì biến mất như cũ, cửa niêm vẫn đen. Lên xuống cầu thang bình thường. Đo lại `NavMesh.CalculatePath` sảnh → tầng trên ra `PathComplete` (lệnh `nav` của script thử M4).
-- [ ] **Bước 4:** Commit: `feat: dress the rooms with textured walls, doors and stairs`.
+- [x] **Bước 1: Viết test hỏng** `RoomThemesTests`: mỗi id trong 15 phòng có theme; `kitchen` và `bathroom` dùng `floor_tiles`; `chapel` dùng `stone` cho tường; id lạ ném `ArgumentException`; mọi vai trò trong theme nằm trong bảng vật liệu. Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code, chạy Blender script, chạy generator phòng rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy: mở hết cửa; chụp sảnh, cầu thang, tầng trên. Cửa đóng có cánh gỗ, mở thì biến mất như cũ, cửa niêm vẫn đen. Lên xuống cầu thang bình thường. Đo lại `NavMesh.CalculatePath` sảnh → tầng trên ra `PathComplete` (lệnh `nav` của script thử M4).
+- [x] **Bước 4:** Commit: `feat: dress the rooms with textured walls, doors and stairs`.
+
+**Ghi chú khi làm:**
+- Quy ước trục khi xuất FBX (đo bằng model thử): Blender X → Unity −X, Blender −Y → Unity +Z, Blender Z → Unity Y. Cầu thang dựng theo −Y để lên dần về phía +Z như dốc cũ. Đã ghi vào docstring của `blender_common.py`.
+- `blender_common.join` gộp nhiều khối thành một mesh (cánh cửa cần một renderer cho `DoorView`), có dời gốc về (0, 0, 0); thiếu bước này cửa bị chìm nửa dưới sàn.
+- Thêm `MetricBoxMesh` (Game.Editor) dựng hộp có UV theo mét, lặp 2 m, lưu thành asset trong `Assets/Game/Art/Meshes/`, mỗi lần chạy generator thì dựng lại và giữ GUID. Có test riêng `MetricBoxMeshTests` (mặt quay ra ngoài, pháp tuyến hướng ra, V chạy theo chiều cao, U chạy theo X). Bản đầu quay ngược mặt, nhìn thấy mặt sau của tường nên dầm cửa trông bị lõm; test đỏ 4 → sửa → xanh.
+- `RoomShellDresser.Dress(room, theme, doors, ramp)`: bỏ tham số `stairwell` vì không dùng tới (lỗ cầu thang đã do các mảnh sàn của `GreyboxRoomBuilder` tạo).
+- Chân tường dựng bằng `MetricBoxMesh` (cao 0,12 m, dày 3 cm) chạy dọc mỗi mảnh tường, không làm `skirting.fbx`; scale một đoạn 1 m sẽ kéo giãn vân gỗ.
+- Phần hiển thị của dầm trên cửa nới 2 cm để không hở khe; cánh cửa vừa khít ô cửa (không lộ trời qua kẽ).
+- Phòng có dốc (`stairs_lower`) không treo đèn trần vì không có trần.
+- Giấy dán tường nhuộm màu ngả vàng (0,86; 0,8; 0,66) trong `CreateArtMaterials`.
+- Test: `RoomThemesTests` đỏ 20 → xanh; `MetricBoxMeshTests` đỏ 4 → xanh; toàn bộ 378/378. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Cửa chưa mở có cánh gỗ, khung, tay nắm; mở 21 cửa thì cánh tắt trên cả hai máy; 9 cửa niêm vẫn đen (tay nắm giữ kim loại), hai máy giống nhau.
+  - Leo cầu thang từ sàn lên tầng trên và đi xuống lại bình thường, độ cao bám theo dốc.
+  - NavMesh sảnh → tầng trên `PathComplete`.
+  - Đã chụp: cửa đóng ở sảnh, sảnh, chân cầu thang, tầng trên nhìn xuống lỗ cầu thang, cửa niêm trong phòng có giấy dán tường.
 
 ---
 
