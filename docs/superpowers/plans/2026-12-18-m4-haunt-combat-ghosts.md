@@ -485,8 +485,8 @@
 **Files:**
 - Tạo: `docs/playtests/m4-playtest-checklist.md` (cùng khuôn với checklist M3)
 
-- [ ] **Bước 1:** Build bản Windows và macOS (Universal) Development, nén thành `IndieGame-m4-windows.zip`, `IndieGame-m4-macos.zip`.
-- [ ] **Bước 2:** Viết checklist M4:
+- [x] **Bước 1:** Build bản Windows và macOS (Universal) Development, nén thành `IndieGame-m4-windows.zip`, `IndieGame-m4-macos.zip`.
+- [x] **Bước 2:** Viết checklist M4:
   - Haunt bắt đầu đúng lúc (sau bao nhiêu Omen, ván dài bao lâu tới Haunt);
   - kẻ phản bội lộ mặt rõ ràng, mỗi phe hiểu mục tiêu của mình;
   - đánh nhau: trúng/trượt có công bằng không, có thấy mình bị đánh không;
