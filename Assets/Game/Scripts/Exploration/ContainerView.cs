@@ -45,8 +45,16 @@ namespace Game.Exploration
             }
         }
 
+        public static event System.Action<ContainerView> SwapRequested;
+
         public override void Interact()
         {
+            if (PromptKey == ContainerPrompt.Swap)
+            {
+                SwapRequested?.Invoke(this);
+                return;
+            }
+
             if (ContainerPrompt.SendsOpenRequest(PromptKey) && exploration.TryFind(Cell, spot, out var data))
             {
                 exploration.RequestOpenRpc(data.Id);

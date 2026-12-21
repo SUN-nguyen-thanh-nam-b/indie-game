@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Game.Core
 {
     public enum OpenOutcome
@@ -35,5 +37,9 @@ namespace Game.Core
 
             return bagCount >= ItemBag.Capacity ? OpenOutcome.BagFull : OpenOutcome.TakeItem;
         }
+
+        public static bool CanSwap(bool open, string expectedCardId, string actualCardId, IReadOnlyList<string> items, int slot, bool hasWalkie) =>
+            open && Resolve(true, actualCardId, items.Count, hasWalkie) == OpenOutcome.BagFull
+            && ItemBag.CanSwap(items, slot, expectedCardId, actualCardId);
     }
 }

@@ -240,14 +240,30 @@
   - 3 nút mang tên 3 món trong túi, nút `swap.keep` (Giữ nguyên / Keep my items).
   - Lúc bảng mở thì khoá điều khiển và mở con trỏ như `HauntResultHud`. Esc hoặc đi xa quá 3 m thì đóng.
 
-- [ ] **Bước 1: Viết test hỏng.** Thêm 2 khoá vào `LocalizationCoverageTests`. Luật đổi đã có test ở Task 1 (`Swap_rejects_stale_card`, `Swap_rejects_bad_slot`). Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy generator bảng chuỗi, menu, Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy:
+- [x] **Bước 1: Viết test hỏng.** Thêm 2 khoá vào `LocalizationCoverageTests`. Luật đổi đã có test ở Task 1 (`Swap_rejects_stale_card`, `Swap_rejects_bad_slot`). Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code, chạy generator bảng chuỗi, menu, Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy:
   - Đầy túi, mở chỗ chứa có Item → bảng hiện; chọn ô 2 → món mới vào ô 2, món cũ nằm trong chỗ chứa, chỉ số đổi đúng.
   - Người kia mở lại chỗ chứa đó → lấy được món cũ.
   - Chọn "Giữ nguyên" → không đổi gì.
   - Đang mở bảng thì người kia lấy món trong chỗ chứa, sau đó bấm đổi → bị từ chối, túi giữ nguyên.
-- [ ] **Bước 4:** Commit: `feat: let players swap items when the bag is full`.
+- [x] **Bước 4:** Commit: `feat: let players swap items when the bag is full`.
+
+**Ghi chú khi làm:**
+- Thêm `ContainerOpening.CanSwap(open, expected, actual, items, slot, hasWalkie)`: chỗ chứa phải đang mở, món trong đó phải là Item mà túi đầy mới đổi được, rồi mới gọi `ItemBag.CanSwap`. Có test riêng `ContainerSwapTests`.
+- `RequestSwapRpc` nằm ở file mới `ExplorationNetwork.Swap.cs` để `ExplorationNetwork.Containers.cs` dưới 200 dòng. Phần kiểm người còn sống và trong 3 m tách thành `TryReach`, dùng chung cho mở và đổi.
+- `ContainerView` có sự kiện tĩnh `SwapRequested`; bấm E lúc prompt "Đổi đồ" thì bảng mở, không gửi gì lên máy chủ.
+- `Game.UI.asmdef` thêm `Unity.InputSystem` để đọc phím Esc.
+- `FirstPersonController` chỉ mở con trỏ lúc despawn, nên `SwapPanelHud` tự mở con trỏ khi hiện bảng và khoá lại khi đóng. Lúc mở bảng thì tắt cả `FirstPersonController` lẫn `PlayerInteractor`.
+- Test: đỏ 2 (đều ở assert) → xanh 341/341. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Host đầy túi (3 `tonic`) mở chạn bếp có `chamomile_tea` → chỗ chứa mở, prompt "E: Đổi đồ (túi đầy)", bấm E thì bảng hiện 3 nút tên món, con trỏ mở, điều khiển khoá.
+  - "Giữ nguyên" → bảng đóng, túi và chỗ chứa không đổi, điều khiển mở lại.
+  - Chọn ô 2 → túi `[tonic, chamomile_tea, tonic]`, Might 7 → 6, Sanity 4 → 5; chỗ chứa còn `tonic` trên cả hai máy; thẻ "Trà hoa cúc" hiện.
+  - Client lấy được món cũ (`tonic`) trong chỗ chứa đó.
+  - Host mở bảng, client lấy món trước, host bấm đổi → bị từ chối, túi host giữ nguyên.
+  - Client đầy túi đổi `old_map` ở ngăn kéo phòng ngủ (giao diện tiếng Anh) → túi `[old_map, chamomile_tea, tonic]`, Knowledge +1, hai máy thấy chỗ chứa còn `tonic`.
+  - Đang mở bảng mà đi xa 5 m hoặc bấm Esc → bảng đóng, điều khiển mở lại.
 
 ---
 

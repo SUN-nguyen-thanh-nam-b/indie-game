@@ -116,6 +116,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<InteractPromptHud>();
         hud.AddComponent<OmenCountHud>();
         hud.AddComponent<BagHud>();
+        hud.AddComponent<SwapPanelHud>();
         hud.AddComponent<TraitsHud>();
         hud.AddComponent<CardPanelHud>();
         hud.AddComponent<HauntHud>();

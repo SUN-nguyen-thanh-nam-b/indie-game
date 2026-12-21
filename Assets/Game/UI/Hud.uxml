@@ -40,6 +40,15 @@
             <ui:Label name="trait-sanity" picking-mode="Ignore" style="font-size: 18px; color: rgb(230, 230, 230);" />
             <ui:Label name="trait-knowledge" picking-mode="Ignore" style="font-size: 18px; color: rgb(230, 230, 230);" />
         </ui:VisualElement>
+        <ui:VisualElement name="swap-anchor" picking-mode="Ignore" style="position: absolute; top: 0; bottom: 0; left: 0; right: 0; align-items: center; justify-content: center;">
+            <ui:VisualElement name="swap-panel" style="width: 520px; padding: 24px 28px; background-color: rgba(12, 10, 14, 0.92); border-radius: 8px; align-items: stretch; display: none;">
+                <ui:Label name="swap-title" picking-mode="Ignore" style="font-size: 24px; color: rgb(245, 225, 190); -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; margin-bottom: 16px;" />
+                <ui:Button name="swap-slot-0" style="height: 44px; font-size: 20px; margin-top: 6px;" />
+                <ui:Button name="swap-slot-1" style="height: 44px; font-size: 20px; margin-top: 6px;" />
+                <ui:Button name="swap-slot-2" style="height: 44px; font-size: 20px; margin-top: 6px;" />
+                <ui:Button name="swap-keep" style="height: 44px; font-size: 20px; margin-top: 18px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="result-anchor" picking-mode="Ignore" style="position: absolute; top: 0; bottom: 0; left: 0; right: 0; align-items: center; justify-content: center;">
             <ui:VisualElement name="result-panel" style="width: 620px; padding: 28px 32px; background-color: rgba(12, 10, 14, 0.92); border-radius: 8px; align-items: center; display: none;">
                 <ui:Label name="result-title" picking-mode="Ignore" style="font-size: 34px; color: rgb(245, 225, 190); -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center;" />

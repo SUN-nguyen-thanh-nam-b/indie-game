@@ -40,20 +40,12 @@ namespace Game.Exploration
         public void RequestOpenRpc(ushort containerId, RpcParams rpcParams = default)
         {
             var sender = rpcParams.Receive.SenderClientId;
-            var index = IndexOfContainer(containerId);
-            var player = NetworkManager.SpawnManager.GetPlayerNetworkObject(sender);
-            if (index < 0 || player == null || !Living.Is(player))
+            if (!TryReach(sender, containerId, out var index, out var player))
             {
                 return;
             }
 
             var container = containers[index];
-            if (!house.Layout.TryGet(container.Cell, out var room)
-                || Vector3.Distance(player.transform.position, WorldPositionOf(container, room)) > MaxOpenReach)
-            {
-                return;
-            }
-
             var bag = player.GetComponent<PlayerBag>();
             var cardId = container.Card;
             var outcome = ContainerOpening.Resolve(container.Open, cardId, bag.Items.Count, player.GetComponent<PlayerWalkie>().HasWalkie.Value);
@@ -115,8 +107,18 @@ namespace Game.Exploration
             containers[index] = holder;
         }
 
-        static Vector3 WorldPositionOf(ContainerData container, PlacedRoom room) =>
-            RoomContainers.WorldPosition(room.Cell, room.Rotation, RoomContainers.For(room.Id)[container.Spot]);
+        bool TryReach(ulong clientId, ushort containerId, out int index, out NetworkObject player)
+        {
+            index = IndexOfContainer(containerId);
+            player = NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId);
+            if (index < 0 || player == null || !Living.Is(player) || !house.Layout.TryGet(containers[index].Cell, out var room))
+            {
+                return false;
+            }
+
+            var spot = RoomContainers.For(room.Id)[containers[index].Spot];
+            return Vector3.Distance(player.transform.position, RoomContainers.WorldPosition(room.Cell, room.Rotation, spot)) <= MaxOpenReach;
+        }
 
         int IndexOfContainer(ushort containerId)
         {
