@@ -85,9 +85,9 @@ public static class RenderRoomPlans
 
     static Color Tint(RoomTheme theme, int index)
     {
-        var baseColor = theme.Wall == "wall_paper_red" ? new Color(0.5f, 0.14f, 0.14f)
-            : theme.Wall == "wall_paper_green" ? new Color(0.25f, 0.42f, 0.22f)
-            : theme.Wall == "wall_paper_navy" ? new Color(0.2f, 0.26f, 0.48f)
+        var baseColor = theme.Wall == "wall_damask_red" ? new Color(0.5f, 0.14f, 0.14f)
+            : theme.Wall == "wall_damask_green" ? new Color(0.25f, 0.42f, 0.22f)
+            : theme.Wall == "wall_damask_navy" ? new Color(0.2f, 0.26f, 0.48f)
             : theme.Equals(RoomThemes.Tiled) ? new Color(0.42f, 0.55f, 0.62f)
             : theme.Equals(RoomThemes.Stone) ? new Color(0.45f, 0.45f, 0.48f)
             : new Color(0.58f, 0.46f, 0.3f);

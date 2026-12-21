@@ -39,6 +39,12 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Grand_rooms_have_parquet_floors()
+        {
+            Assert.That(RoomThemes.Grand.Floor, Is.EqualTo("floor_parquet"));
+        }
+
+        [Test]
         public void Chapel_has_stone_walls()
         {
             Assert.That(RoomPlans.For("chapel").Main.Theme.Wall, Is.EqualTo("stone"));
@@ -48,7 +54,7 @@ namespace Game.Tests.EditMode
         public void Bedroom_has_wallpaper_and_a_plaster_ceiling()
         {
             var theme = RoomPlans.For("bedroom").Main.Theme;
-            Assert.That(theme.Wall, Does.StartWith("wall_paper_"));
+            Assert.That(theme.Wall, Does.StartWith("wall_damask_"));
             Assert.That(theme.Ceiling, Is.EqualTo("wall_plaster"));
         }
 
@@ -57,7 +63,7 @@ namespace Game.Tests.EditMode
         {
             foreach (var theme in RoomThemes.All)
             {
-                Assert.That(theme.Panelled, Is.EqualTo(theme.Wall.StartsWith("wall_paper_")), theme.Wall);
+                Assert.That(theme.Panelled, Is.EqualTo(theme.Wall.StartsWith("wall_damask_")), theme.Wall);
             }
         }
 
@@ -87,7 +93,7 @@ namespace Game.Tests.EditMode
         public void Wallpapered_areas_use_all_three_colours()
         {
             var walls = Rooms.SelectMany(id => RoomPlans.For(id).Areas).Select(a => a.Theme.Wall).Distinct().ToList();
-            Assert.That(walls, Is.SupersetOf(new[] { "wall_paper_red", "wall_paper_green", "wall_paper_navy" }));
+            Assert.That(walls, Is.SupersetOf(new[] { "wall_damask_red", "wall_damask_green", "wall_damask_navy" }));
         }
     }
 }

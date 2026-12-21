@@ -13,8 +13,12 @@ namespace Game.Tests.EditMode
         {
             "floor_wood", "floor_tiles", "wall_paper", "wall_plaster", "wood_dark",
             "fabric", "leather", "metal_old", "stone", "paper",
-            "wall_paper_red", "wall_paper_green", "wall_paper_navy", "wall_plaster_stained",
+            "wall_plaster_stained",
+            "wall_damask_red", "wall_damask_green", "wall_damask_navy",
+            "floor_parquet", "fabric_velvet", "fabric_jacquard", "brass", "porcelain",
         };
+
+        static readonly string[] LargeSurfaces = { "wall_damask_red", "wall_damask_green", "wall_damask_navy", "floor_parquet" };
 
         [Test]
         public void Roles_match_the_material_table()
@@ -39,10 +43,37 @@ namespace Game.Tests.EditMode
             Assert.That(light.shader.name, Is.EqualTo(ArtMaterials.HauntedShader));
             Assert.That(heavy.shader.name, Is.EqualTo(ArtMaterials.HauntedShader));
             Assert.That(heavy.name, Is.EqualTo($"{role}_heavy"));
-            Assert.That(heavy.GetTexture("_BaseMap"), Is.SameAs(light.GetTexture("_BaseMap")));
+            if (role.StartsWith("wall_damask_"))
+            {
+                Assert.That(heavy.GetTexture("_BaseMap").name, Does.Contain("peeling"), "heavy damask peels");
+            }
+            else
+            {
+                Assert.That(heavy.GetTexture("_BaseMap"), Is.SameAs(light.GetTexture("_BaseMap")));
+            }
             Assert.That(heavy.GetFloat("_Dust"), Is.GreaterThan(light.GetFloat("_Dust")));
             Assert.That(heavy.GetFloat("_Grime"), Is.GreaterThan(light.GetFloat("_Grime")));
             Assert.That(heavy.GetFloat("_Desaturate"), Is.GreaterThan(light.GetFloat("_Desaturate")));
+        }
+
+        [TestCaseSource(nameof(Roles))]
+        public void Wall_and_floor_textures_are_2k_others_1k(string role)
+        {
+            var size = ArtMaterials.Load(role).GetTexture("_BaseMap").width;
+            if (LargeSurfaces.Contains(role))
+            {
+                Assert.That(size, Is.EqualTo(2048), role);
+            }
+            else
+            {
+                Assert.That(size, Is.LessThanOrEqualTo(1024), role);
+            }
+        }
+
+        [Test]
+        public void Brass_is_metallic()
+        {
+            Assert.That(ArtMaterials.Load("brass").GetFloat("_Metallic"), Is.GreaterThan(0.7f));
         }
 
         [Test]

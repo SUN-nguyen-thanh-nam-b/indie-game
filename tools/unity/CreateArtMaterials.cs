@@ -8,24 +8,26 @@ using UnityEngine;
 public static class CreateArtMaterials
 {
     const int MaxTextureSize = 1024;
+    const int LargeTextureSize = 2048;
+    const string Peeling = "_peeling";
+
+    static readonly string[] LargeSurfaces = { "wall_damask_red", "wall_damask_green", "wall_damask_navy", "floor_parquet" };
+
+    static readonly System.Collections.Generic.Dictionary<string, float> Metallic = new() { ["brass"] = 0.9f };
 
     const string Glow = "window_glow";
 
     static readonly System.Collections.Generic.Dictionary<string, Color> Tints = new()
     {
         ["wall_paper"] = new Color(0.86f, 0.8f, 0.66f),
-        ["wall_paper_red"] = new Color(0.5f, 0.13f, 0.12f),
-        ["wall_paper_green"] = new Color(0.24f, 0.33f, 0.2f),
-        ["wall_paper_navy"] = new Color(0.15f, 0.19f, 0.32f),
         ["wall_plaster_stained"] = new Color(0.74f, 0.66f, 0.5f),
+        ["brass"] = new Color(0.78f, 0.6f, 0.3f),
     };
 
     static readonly System.Collections.Generic.Dictionary<string, string> TextureSource = new()
     {
-        ["wall_paper_red"] = "wall_paper",
-        ["wall_paper_green"] = "wall_paper",
-        ["wall_paper_navy"] = "wall_paper",
         ["wall_plaster_stained"] = "wall_plaster",
+        ["brass"] = "metal_old",
     };
 
     public static string Run()
@@ -35,25 +37,16 @@ public static class CreateArtMaterials
         foreach (var role in ArtMaterials.Roles.Where(r => r != Glow))
         {
             var folder = $"{ArtMaterials.TextureFolder}/{(TextureSource.TryGetValue(role, out var source) ? source : role)}";
-            var color = Find(folder, "_Color.jpg");
-            var normal = Find(folder, "_NormalGL.jpg");
-            var roughness = Find(folder, "_Roughness.jpg");
-            Import(color, TextureImporterType.Default, true);
-            Import(normal, TextureImporterType.NormalMap, false);
-            Import(roughness, TextureImporterType.Default, false);
-
-            var smoothness = 1f - MeanRoughness(roughness);
+            var maxSize = LargeSurfaces.Contains(role) ? LargeTextureSize : MaxTextureSize;
             var material = MaterialFor(role, ArtMaterials.HauntedShader);
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(color));
+            var smoothness = SetTextures(material, folder, maxSize);
             material.SetColor("_BaseColor", Tints.TryGetValue(role, out var tint) ? tint : Color.white);
-            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normal));
             material.SetFloat("_BumpScale", 1f);
             material.EnableKeyword("_NORMALMAP");
-            material.SetFloat("_Metallic", 0f);
-            material.SetFloat("_Smoothness", smoothness);
+            material.SetFloat("_Metallic", Metallic.TryGetValue(role, out var metallic) ? metallic : 0f);
             HauntedLook.Apply(material, Aging.Light);
             EditorUtility.SetDirty(material);
-            Heavy(material, role);
+            Heavy(material, role, Directory.Exists(folder + Peeling) ? folder + Peeling : null, maxSize);
             report += $"{role} smoothness={smoothness:F2}; ";
         }
         WindowGlow();
@@ -78,18 +71,18 @@ public static class CreateArtMaterials
         var path = Directory.GetFiles(folder).Select(p => p.Replace('\\', '/')).FirstOrDefault(p => p.EndsWith(suffix));
         if (path == null)
         {
-            throw new FileNotFoundException($"{folder}: missing *{suffix}; run tools/art/fetch_cc0_textures.py");
+            throw new FileNotFoundException($"{folder}: missing *{suffix}; run tools/art/fetch_cc0_textures.py, fetch_polyhaven.py or tools/blender/paint_damask.py");
         }
         return path;
     }
 
-    static void Import(string path, TextureImporterType type, bool srgb)
+    static void Import(string path, TextureImporterType type, bool srgb, int maxSize)
     {
         AssetDatabase.ImportAsset(path);
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
         importer.textureType = type;
         importer.sRGBTexture = srgb;
-        importer.maxTextureSize = MaxTextureSize;
+        importer.maxTextureSize = maxSize;
         importer.mipmapEnabled = true;
         importer.wrapMode = TextureWrapMode.Repeat;
         importer.SaveAndReimport();
@@ -109,11 +102,30 @@ public static class CreateArtMaterials
         return sum / (pixels.Length * 255f);
     }
 
-    static void Heavy(Material light, string role)
+    static float SetTextures(Material material, string folder, int maxSize)
+    {
+        var color = Find(folder, "_Color.jpg");
+        var normal = Find(folder, "_NormalGL.jpg");
+        var roughness = Find(folder, "_Roughness.jpg");
+        Import(color, TextureImporterType.Default, true, maxSize);
+        Import(normal, TextureImporterType.NormalMap, false, maxSize);
+        Import(roughness, TextureImporterType.Default, false, maxSize);
+        var smoothness = 1f - MeanRoughness(roughness);
+        material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(color));
+        material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normal));
+        material.SetFloat("_Smoothness", smoothness);
+        return smoothness;
+    }
+
+    static void Heavy(Material light, string role, string peelingFolder, int maxSize)
     {
         var heavy = MaterialAt(ArtMaterials.PathFor(role, Aging.Heavy), ArtMaterials.HauntedShader);
         heavy.CopyPropertiesFromMaterial(light);
         heavy.shaderKeywords = light.shaderKeywords;
+        if (peelingFolder != null)
+        {
+            SetTextures(heavy, peelingFolder, maxSize);
+        }
         HauntedLook.Apply(heavy, Aging.Heavy);
         EditorUtility.SetDirty(heavy);
     }

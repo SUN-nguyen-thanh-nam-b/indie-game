@@ -182,16 +182,36 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
     - viết lại phần "Poly Haven" của `art-credits.md` từ file JSON;
     - kèm câu giấy phép lấy từ trang license của Poly Haven, xác nhận lúc chạy.
 
-- [ ] **Step 1: Test thất bại**
+- [x] **Step 1: Test thất bại**
   - `RoomThemesTests.Panelled_themes_use_damask`.
   - `RoomThemesTests.Heavy_rooms_peel_damask`: `WallFor(Crimson, Heavy) == "wall_damask_red_peeling"`, `WallFor(Crimson, Light) == "wall_damask_red"`, `WallFor(Tiled, Heavy) == Tiled.Wall`.
   - `ArtMaterialsTests.Wall_and_floor_textures_are_2k_others_1k`: kích thước texture đã import, tường và sàn ≤ 2048, còn lại ≤ 1024.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Cài đặt, chạy `paint_damask.py`, `fetch_polyhaven.py`, `CreateArtMaterials`, `CreateRoomPrefabs`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Cài đặt, chạy `paint_damask.py`, `fetch_polyhaven.py`, `CreateArtMaterials`, `CreateRoomPrefabs`.
   - Hoa văn damask: đối xứng gương, lặp liền mạch, tự vẽ bằng đường cong và hoa lá hình học. Không sao chép mẫu có bản quyền.
   - Ghi vào `art-credits.md` dưới mục "Texture dẫn xuất" là tự làm.
-- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Build, kiểm 2 bản, chụp. Commit `feat: damask wallpaper and Poly Haven surface textures (Refs #N)`.
+- [x] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Build, kiểm 2 bản, chụp. Commit `feat: damask wallpaper and Poly Haven surface textures (Refs #N)`.
+
+**Ghi chú khi làm (#54):**
+- **Bản nặng dùng texture bong tróc ngay trong vai trò damask**, thay cho vai trò `_peeling` riêng và hàm `RoomThemes.WallFor`.
+  - `CreateArtMaterials` thấy thư mục `<role>_peeling` thì gắn texture đó cho `<role>_heavy.mat`; `RoomAgingApplier` (Task 1) tự đổi sang bản nặng.
+  - Vì vậy không phải truyền mức cũ vào `AreaSurfaceDresser`. Test là `Every_role_has_light_and_heavy_haunted_materials` (bản nặng của damask có texture tên chứa `peeling`).
+- **Damask** do `tools/blender/paint_damask.py` và `damask_motif.py` vẽ bằng numpy:
+  - bó hoa đối xứng (thân, cánh hoa, lá răng cưa, xoắn), khung ogee hai đường, bông 4 cánh lấp chỗ;
+  - lặp half-drop 4 cột × 3 hàng trên một tile 2 m, 2K;
+  - bản bong tróc lộ lớp trát khoảng 20% (`PEELED`), có viền giấy sáng và vệt nước.
+- **Texture Poly Haven:** herringbone_parquet (2K, `floor_parquet`), velour_velvet (1K, `fabric_velvet`), quatrefoil_jacquard_fabric (1K, `fabric_jacquard`).
+- **Không có trên Poly Haven:**
+  - `porcelain` lấy Porcelain001 từ ambientCG;
+  - `brass` là `metal_old` nhuộm màu đồng thau, `_Metallic` 0,9.
+- **Giấy phép:** `fetch_polyhaven.py` kiểm câu "Our assets are all licensed as CC0" trên polyhaven.com/license mỗi lần chạy.
+- **`art-credits.md` chia mục có dấu mốc** (`<!-- ambientcg:start -->`, `<!-- polyhaven:start -->`). Mỗi script chỉ ghi lại phần của mình (`tools/art/credits_section.py`); trước đây `fetch_cc0_textures.py` ghi đè cả file.
+- **Đã xoá 3 vai trò `wall_paper_red/green/navy`** vì không còn dùng.
+- **Kết quả:**
+  - 578/578 test xanh; build thành công;
+  - 2 bản chạy: nav 134/134, nhắm 119/119;
+  - ảnh `Builds/t-m8/t54-parlor.png`, `t54-nursery.png`.
 
 ### Task 3: Pipeline đồ Poly Haven và lô đồ cho parlor, nursery (#55)
 

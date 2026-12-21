@@ -16,7 +16,9 @@ import bpy
 ROLES = (
     "floor_wood", "floor_tiles", "wall_paper", "wall_plaster", "wood_dark",
     "fabric", "leather", "metal_old", "stone", "paper",
-    "wall_paper_red", "wall_paper_green", "wall_paper_navy", "wall_plaster_stained", "window_glow",
+    "wall_plaster_stained", "window_glow",
+    "wall_damask_red", "wall_damask_green", "wall_damask_navy",
+    "floor_parquet", "fabric_velvet", "fabric_jacquard", "brass", "porcelain",
 )
 
 
