@@ -81,7 +81,9 @@ namespace Game.UI
                 var value = sheet.Get(trait);
                 var name = names.TryGetValue(trait, out var text) ? text : trait.ToString();
                 var debt = value.Debt > 0 ? $" <color=#E05A5A>(−{value.Debt})</color>" : "";
-                labels[trait].text = $"{name} {value.Level}{debt}";
+                var bonus = traits.Bonus(trait);
+                var held = bonus > 0 ? $" <color=#7FD38A>(+{bonus})</color>" : "";
+                labels[trait].text = $"{name} {traits.Level(trait)}{held}{debt}";
             }
         }
     }

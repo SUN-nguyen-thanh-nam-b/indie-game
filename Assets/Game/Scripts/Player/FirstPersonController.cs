@@ -92,7 +92,7 @@ namespace Game.Player
 
         void Move(float deltaTime)
         {
-            var speed = PlayerMotion.MoveSpeed(sprint.IsPressed(), traits.Sheet.Get(Trait.Speed).Level);
+            var speed = PlayerMotion.MoveSpeed(sprint.IsPressed(), traits.Level(Trait.Speed));
             var velocity = PlayerMotion.PlanarVelocity(move.ReadValue<Vector2>(), speed, transform.eulerAngles.y);
             verticalSpeed = body.isGrounded && verticalSpeed < 0f ? GroundedPush : verticalSpeed + Gravity * deltaTime;
             velocity.y = verticalSpeed;

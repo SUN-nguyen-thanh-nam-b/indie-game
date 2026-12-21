@@ -121,7 +121,7 @@ namespace Game.Haunt
 
         static int BestKnowledgeInside(SealData seal, IEnumerable<PlayerLife> heroes) =>
             heroes.Where(hero => IsInside(seal, hero.transform.position))
-                .Select(hero => hero.GetComponent<PlayerTraits>().Sheet.Get(Trait.Knowledge).Level)
+                .Select(hero => hero.GetComponent<PlayerTraits>().Level(Trait.Knowledge))
                 .DefaultIfEmpty(0)
                 .Max();
 

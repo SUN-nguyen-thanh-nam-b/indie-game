@@ -68,6 +68,7 @@ public static class CreatePlayerAndHouseScene
         camera.enabled = false;
         eyes.GetComponent<AudioListener>().enabled = false;
 
+        root.AddComponent<PlayerBag>();
         root.AddComponent<PlayerTraits>();
         var life = new SerializedObject(root.AddComponent<PlayerLife>());
         life.FindProperty("body").objectReferenceValue = visual.GetComponent<Renderer>();

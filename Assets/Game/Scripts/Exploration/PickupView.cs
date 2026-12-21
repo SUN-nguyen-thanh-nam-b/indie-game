@@ -9,7 +9,7 @@ namespace Game.Exploration
         public ushort PickupId { get; private set; }
         public string CardId { get; private set; }
 
-        public override string PromptKey => PickupPrompt.KeyFor(CardId, LocalPlayerHasWalkie());
+        public override string PromptKey => PickupPrompt.KeyFor(CardId, LocalPlayerHasWalkie(), LocalBagFull());
 
         public void Bind(ushort pickupId, string cardId)
         {
@@ -20,7 +20,7 @@ namespace Game.Exploration
 
         public override void Interact()
         {
-            if (PickupPrompt.CanPickUp(CardId, LocalPlayerHasWalkie()) && ExplorationNetwork.Instance != null)
+            if (PickupPrompt.CanPickUp(CardId, LocalPlayerHasWalkie(), LocalBagFull()) && ExplorationNetwork.Instance != null)
             {
                 ExplorationNetwork.Instance.RequestPickupRpc(PickupId);
             }
@@ -28,9 +28,20 @@ namespace Game.Exploration
 
         static bool LocalPlayerHasWalkie()
         {
-            var manager = NetworkManager.Singleton;
-            var player = manager != null && manager.LocalClient != null ? manager.LocalClient.PlayerObject : null;
+            var player = LocalPlayer();
             return player == null || player.GetComponent<PlayerWalkie>().HasWalkie.Value;
+        }
+
+        static bool LocalBagFull()
+        {
+            var player = LocalPlayer();
+            return player != null && player.GetComponent<PlayerBag>().IsFull;
+        }
+
+        static NetworkObject LocalPlayer()
+        {
+            var manager = NetworkManager.Singleton;
+            return manager != null && manager.LocalClient != null ? manager.LocalClient.PlayerObject : null;
         }
     }
 }

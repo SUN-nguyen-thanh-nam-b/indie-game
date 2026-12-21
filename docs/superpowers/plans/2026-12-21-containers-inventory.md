@@ -57,23 +57,36 @@
 - `Sheet` vẫn là mức gốc; sát thương, Event và `HauntDeath` dùng mức gốc. Mọi chỗ cần con số để chơi (xúc xắc, tốc độ, sát thương gây ra, phá dấu niêm, HUD) đọc `Level`.
 - `PlayerBag` tự `ClearServer()` khi `PlayerLife.IsGhost` chuyển thành true.
 
-- [ ] **Bước 1: Viết test hỏng.**
+- [x] **Bước 1: Viết test hỏng.**
   - `ItemBagTests`: túi rỗng/2 món không đầy, 3 món đầy; `Swap_rejects_stale_card` (`expected` khác `actual` → false); `Swap_rejects_bad_slot` (slot −1 và 3 → false).
   - `ItemBonusTests`: `tonic` cộng Might 1, không cộng Speed; 2 thẻ cùng chỉ số cộng dồn; `spare_walkie` cộng 0; `Level` của (7, nợ 0) + 3 = 8; (1, nợ 2) + 1 = 2.
   - `LocalizationCoverageTests` thêm `hud.bag_full`, `hud.bag_slot_empty`.
   - Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code.
+- [x] **Bước 2:** Viết code.
   - `CardEffects` không áp hiệu ứng của thẻ Item, trừ `GainWalkie`.
   - Nhặt Item từ sàn: `TryAddServer`; túi đầy thì không nhặt, prompt "Túi đầy".
   - `TraitsHud` hiện `Sức mạnh 5 (+1)` khi có phần cộng.
   - `BagHud` có 3 ô hiện tên thẻ.
   - Chạy generator bảng chuỗi, menu, Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy:
+- [x] **Bước 3: Kiểm tra** 2 bản chạy:
   - Nhặt `tonic` → Might +1 trên HUD, ô túi hiện tên.
   - Bỏ món ra bằng eval `SwapServer` → Might về mức cũ.
   - Nhặt đủ 3 món → món thứ 4 báo "Túi đầy".
   - Bật Haunt, cho client chết → túi client rỗng.
-- [ ] **Bước 4:** Commit: `feat: add the 3-slot bag and item bonuses while held`.
+- [x] **Bước 4:** Commit: `feat: add the 3-slot bag and item bonuses while held`.
+
+**Ghi chú khi làm:**
+- Luật "Item không tự cộng chỉ số" đặt trong `CardResolver` (bỏ `ChangeTrait` khi thẻ là Item), không đặt trong `CardEffects` như plan, để có test: `CardResolverTests.Item_card_does_not_change_traits_on_its_own` và `Omen_card_still_changes_traits`.
+- `PickupPrompt` thêm tham số `bagFull` và hàm `IsBagItem`. Bộ đàm dự phòng và Omen không bị chặn khi túi đầy. Có thêm 2 test trong `PickupPromptTests`. Phần này sẽ bị xoá ở Task 3.
+- `PlayerLife.BecomeGhostServer` gọi thẳng `PlayerBag.ClearServer()` (cùng chỗ tắt bộ đàm), thay cho việc nghe `IsGhost`.
+- Test: đỏ 9 (đều ở assert) → xanh 291/291. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Client nhặt `old_map` → Knowledge 5 (gốc 4), HUD "1. Old map", "Knowledge 5 (+1)"; host thấy cùng túi.
+  - Đổi ô 1 `tonic` → `old_map` bằng eval → Might giảm 1, Knowledge tăng 1. Xoá túi → về mức gốc.
+  - Túi 3 món → nhắm vào `chamomile_tea` ra prompt "Bag full (3 items)", yêu cầu nhặt bị bỏ qua, vật vẫn trên sàn. Còn 1 món → prompt "hud.pickup".
+  - Túi đầy vẫn nhặt Omen `rusted_key` → Might gốc 4 → 5, túi không đổi.
+  - Bật Haunt, client thành hồn ma → túi rỗng, HUD về "—".
+  - Chưa có Item cộng Speed nên chưa thấy tốc độ đổi trong game; `FirstPersonController` đã đọc `Level`.
 
 ---
 

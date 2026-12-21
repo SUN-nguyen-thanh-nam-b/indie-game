@@ -58,7 +58,7 @@ namespace Game.Player
                 return;
             }
 
-            target.TakeHitServer(CombatRules.PlayerDamage(traits.Sheet.Get(Trait.Might).Level));
+            target.TakeHitServer(CombatRules.PlayerDamage(traits.Level(Trait.Might)));
             if (target is Component hit && hit.TryGetComponent<HitFlash>(out var flash))
             {
                 flash.FlashServer();

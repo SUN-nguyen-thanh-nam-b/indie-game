@@ -106,7 +106,7 @@ namespace Game.Exploration
 
             pendingEvents.Remove(cell);
             var card = CardLibrary.Find(cardId);
-            var dice = card.RollTrait is { } trait ? traits.Sheet.Get(trait).Level : 0;
+            var dice = card.RollTrait is { } trait ? traits.Level(trait) : 0;
             PlayCardServer(clientId, cardId, Dice.Roll(dice, random));
         }
 

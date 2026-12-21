@@ -31,7 +31,7 @@ namespace Game.Core
             {
                 switch (effect.Kind)
                 {
-                    case EffectKind.ChangeTrait:
+                    case EffectKind.ChangeTrait when card.Kind != CardKind.Item:
                         traits = traits.Apply(effect.Trait, effect.Amount);
                         break;
                     case EffectKind.LoseWalkie:

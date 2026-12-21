@@ -88,5 +88,21 @@ namespace Game.Tests.EditMode
 
             Assert.That(result.Traits.Get(Trait.Speed), Is.EqualTo(new TraitValue(5, 0)));
         }
+
+        [Test]
+        public void Item_card_does_not_change_traits_on_its_own()
+        {
+            var result = Resolve("tonic", new int[0], TraitSheet.Default);
+
+            Assert.That(result.Traits, Is.EqualTo(TraitSheet.Default));
+        }
+
+        [Test]
+        public void Omen_card_still_changes_traits()
+        {
+            var result = Resolve("rusted_key", new int[0], TraitSheet.Default);
+
+            Assert.That(result.Traits.Get(Trait.Might), Is.EqualTo(new TraitValue(5, 0)));
+        }
     }
 }

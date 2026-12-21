@@ -71,6 +71,7 @@ namespace Game.Player
             IsGhost.Value = true;
             CanFight.Value = false;
             GetComponent<PlayerWalkie>().SetHasWalkieServer(false);
+            GetComponent<PlayerBag>().ClearServer();
         }
 
         public void SetCanFightServer(bool value)

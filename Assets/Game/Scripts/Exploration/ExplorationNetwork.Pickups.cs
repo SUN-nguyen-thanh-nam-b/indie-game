@@ -47,8 +47,10 @@ namespace Game.Exploration
 
             var pickup = pickups[index];
             var cardId = pickup.CardId.ToString();
+            var bag = player.GetComponent<PlayerBag>();
             if (Vector3.Distance(player.transform.position, PickupPosition(pickup.Cell)) > MaxPickupReach
-                || !PickupPrompt.CanPickUp(cardId, player.GetComponent<PlayerWalkie>().HasWalkie.Value))
+                || !PickupPrompt.CanPickUp(cardId, player.GetComponent<PlayerWalkie>().HasWalkie.Value, bag.IsFull)
+                || (PickupPrompt.IsBagItem(cardId) && !bag.TryAddServer(cardId)))
             {
                 return;
             }
