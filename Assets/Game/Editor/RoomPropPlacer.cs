@@ -19,6 +19,14 @@ namespace Game.Editor
                 model.name = prop.Prop;
                 model.transform.localPosition = new Vector3(prop.Position.x, prop.Elevation, prop.Position.y);
                 model.transform.localRotation = Quaternion.Euler(0f, prop.Yaw, 0f);
+                if (PropSizes.Group(prop.Prop) == PropSizes.DressingGroup)
+                {
+                    foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                    {
+                        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    }
+                }
+
                 if (prop.Solid)
                 {
                     var size = RoomDressing.Size(prop.Prop);

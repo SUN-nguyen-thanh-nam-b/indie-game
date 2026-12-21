@@ -10,8 +10,6 @@ namespace Game.Core
         const float RowGap = 0.1f;
         const float GridStep = 0.4f;
         const float ScatterInset = 0.3f;
-        const float WebInset = 0.3f;
-        const float WebDrop = 0.75f;
         const float WindowHeight = 0.9f;
         const float WindowStandoff = 0.05f;
         const float PaintingHeight = 1.4f;
@@ -75,29 +73,23 @@ namespace Game.Core
 
         public RoomFurnisher Webs(string area, int count)
         {
-            var usable = RoomPlanWalls.Usable(plan, area);
-            var height = HouseGrid.RoomHeight - WebDrop;
-            var corners = new[]
-            {
-                (new Vector2(usable.xMax - WebInset, usable.yMax - WebInset), 180f),
-                (new Vector2(usable.xMin + WebInset, usable.yMin + WebInset), 0f),
-                (new Vector2(usable.xMin + WebInset, usable.yMax - WebInset), 90f),
-                (new Vector2(usable.xMax - WebInset, usable.yMin + WebInset), 270f),
-            };
-            var placed = 0;
-            foreach (var (at, yaw) in corners)
-            {
-                var web = RoomDressing.At("cobweb", at, yaw, height, false);
-                if (placed < count && space.Fits(web, usable, props))
-                {
-                    props.Add(web);
-                    placed++;
-                }
-            }
-
-            unplaced.AddRange(Enumerable.Repeat($"cobweb@{area}", count - placed));
+            RoomDecay.Corners(this, area, "cobweb", count, HouseGrid.RoomHeight - RoomDecay.WebDrop);
             return this;
         }
+
+        public RoomFurnisher Decay(string area, Aging aging, bool mossyStone)
+        {
+            RoomDecay.Dress(this, area, aging, mossyStone);
+            return this;
+        }
+
+        internal Rect Usable(string area) => RoomPlanWalls.Usable(plan, area);
+
+        internal Rect Bounds(string area) => plan.Area(area).Bounds;
+
+        internal void Miss(string label, int count) => unplaced.AddRange(Enumerable.Repeat(label, Mathf.Max(0, count)));
+
+        internal IEnumerable<Vector2> Spots(Rect usable) => Grid(usable);
 
         RoomFurnisher Line(string area, DoorSide wall, string[] items, bool packed)
         {
@@ -153,23 +145,28 @@ namespace Game.Core
             return this;
         }
 
-        void Try(string label, IEnumerable<PropPlacement> candidates, Rect usable)
+        internal bool Try(string label, IEnumerable<PropPlacement> candidates, Rect usable)
         {
             foreach (var candidate in candidates)
             {
                 if (space.Fits(candidate, usable, props))
                 {
                     props.Add(candidate);
-                    return;
+                    return true;
                 }
             }
 
-            unplaced.Add(label);
+            if (label != null)
+            {
+                unplaced.Add(label);
+            }
+
+            return false;
         }
 
-        static bool Solid(string prop) => !PropSizes.IsClutter(prop);
+        static bool Solid(string prop) => !PropSizes.IsClutter(prop) && !PropSizes.IsDressing(prop);
 
-        static Rect Inset(Rect usable, DoorSide wall, float by) => wall switch
+        internal static Rect Inset(Rect usable, DoorSide wall, float by) => wall switch
         {
             DoorSide.South => Rect.MinMaxRect(usable.xMin, usable.yMin + by, usable.xMax, usable.yMax),
             DoorSide.North => Rect.MinMaxRect(usable.xMin, usable.yMin, usable.xMax, usable.yMax - by),

@@ -40,11 +40,16 @@ namespace Game.Core
                 && !RoomDressing.Blocks(prop, AllDoors, stairwell, ramp)
                 && !doorways.Any(lane => Hits(min, max, lane))
                 && !(low && openings.Any(lane => Hits(min, max, lane)))
-                && !placed.Any(other => RoomDressing.Overlap(prop, other))
+                && !placed.Any(other => !Ignores(prop, other) && RoomDressing.Overlap(prop, other))
                 && !spots.Any(spot => RoomDressing.Covers(prop, spot))
                 && !((prop.Solid || prop.Elevation < Epsilon) && spots.Any(spot => Hits(min, max, FrontZone(spot))))
                 && !(prop.Solid && Squeezes(min, max, placed));
         }
+
+        static bool Ignores(PropPlacement prop, PropPlacement other) =>
+            Decor(other.Prop) || (Decor(prop.Prop) && PropSizes.IsDressing(other.Prop));
+
+        static bool Decor(string prop) => PropSizes.Group(prop) == PropSizes.DressingGroup;
 
         bool Squeezes(Vector2 min, Vector2 max, IReadOnlyList<PropPlacement> placed) =>
             placed.Where(other => other.Solid).Select(other => Box(other.Position, other.Footprint))

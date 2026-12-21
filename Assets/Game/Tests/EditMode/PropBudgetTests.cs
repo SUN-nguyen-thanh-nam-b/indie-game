@@ -11,6 +11,7 @@ namespace Game.Tests.EditMode
         const string PropFolder = "Assets/Game/Art/Models/Props";
         const int SolidBudget = 10000;
         const int ClutterBudget = 1500;
+        const int DressingBudget = 3000;
 
         static readonly string[] NewSolid =
         {
@@ -22,7 +23,7 @@ namespace Game.Tests.EditMode
         static readonly string[] NewClutter =
         {
             "book_stack", "books_row", "scattered_papers", "candles", "candelabra", "bottles", "tea_set", "plate_stack",
-            "fabric_rolls", "toy_blocks", "cobweb", "broken_frame", "letters", "jars",
+            "fabric_rolls", "toy_blocks", "broken_frame", "letters", "jars",
         };
 
         static readonly string[] VictorianSolid =
@@ -35,6 +36,12 @@ namespace Game.Tests.EditMode
         {
             "porcelain_doll", "music_box", "pull_horse", "toy_drum", "spinning_top",
             "coal_scuttle", "fire_irons", "gramophone", "candles_b", "candles_c",
+        };
+
+        static readonly string[] Dressing =
+        {
+            "cobweb", "cobweb_span", "cobweb_drape", "mould_patch_a", "mould_patch_b", "mould_patch_c",
+            "vine", "weed_tuft", "root", "moss_patch",
         };
 
         static string[] AllSolid => NewSolid.Concat(VictorianSolid).ToArray();
@@ -57,7 +64,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void Variants_are_their_own_models_in_their_base_group()
         {
-            var variants = PropSizes.Names.Where(p => p.EndsWith("_b") || p.EndsWith("_c")).ToList();
+            var variants = PropSizes.Names.Where(p => PropSizes.Group(p) != PropSizes.DressingGroup && (p.EndsWith("_b") || p.EndsWith("_c"))).ToList();
             Assert.That(variants, Is.Not.Empty);
             foreach (var variant in variants)
             {
@@ -71,7 +78,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void Solid_props_stay_under_10k_triangles()
         {
-            foreach (var prop in PropSizes.Names.Where(p => !PropSizes.IsPolyHaven(p) && !PropSizes.IsClutter(p)))
+            foreach (var prop in PropSizes.Names.Where(p => !PropSizes.IsPolyHaven(p) && PropSizes.Group(p) == "solid"))
             {
                 Assert.That(Triangles(prop), Is.LessThan(SolidBudget), prop);
             }
@@ -85,6 +92,17 @@ namespace Game.Tests.EditMode
             foreach (var prop in clutter)
             {
                 Assert.That(Triangles(prop), Is.LessThan(ClutterBudget), prop);
+            }
+        }
+
+        [Test]
+        public void Dressing_stays_under_3000_triangles()
+        {
+            var dressing = PropSizes.Names.Where(p => PropSizes.Group(p) == PropSizes.DressingGroup).ToList();
+            Assert.That(dressing, Is.EquivalentTo(Dressing));
+            foreach (var prop in dressing)
+            {
+                Assert.That(Triangles(prop), Is.LessThan(DressingBudget), prop);
             }
         }
 

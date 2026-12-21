@@ -36,6 +36,18 @@ namespace Game.Tests.EditMode
             return spot.Position + facing * (RoomContainers.Size(spot.Kind).z / 2f + FrontReach);
         }
 
+        public static Rect FrontZone(ContainerSpot spot)
+        {
+            var radians = spot.Yaw * Mathf.Deg2Rad;
+            var facing = new Vector2(Mathf.Sin(radians), Mathf.Cos(radians));
+            var across = new Vector2(facing.y, -facing.x);
+            var size = RoomContainers.Size(spot.Kind);
+            var face = spot.Position + facing * (size.z / 2f);
+            var a = face + across * (size.x / 2f);
+            var b = face - across * (size.x / 2f) + facing * FrontReach;
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
         public static bool InsideAnyArea(RoomPlan plan, Vector2 point, out string areaId)
         {
             foreach (var area in plan.Areas)

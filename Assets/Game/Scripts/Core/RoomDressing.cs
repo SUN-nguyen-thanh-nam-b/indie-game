@@ -16,6 +16,8 @@ namespace Game.Core
         public static IReadOnlyList<string> Unplaced(string roomId) =>
             roomId != null && RoomDressingLayouts.ByRoom.TryGetValue(roomId, out var room) ? room.Unplaced : new string[0];
 
+        public static int RealItemCount(string roomId) => For(roomId).Count(prop => !PropSizes.IsDressing(prop.Prop));
+
         public static Vector3 Size(string prop) => PropSizes.Of(prop);
 
         public static PropPlacement At(string prop, Vector2 position, float yaw, float elevation = 0f, bool solid = true)

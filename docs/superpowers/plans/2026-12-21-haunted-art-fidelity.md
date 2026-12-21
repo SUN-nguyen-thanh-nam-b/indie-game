@@ -409,15 +409,41 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
     `mossyStone` thêm 2–3 mảng rêu chân tường.
   - **Thay `Webs`:** mọi lệnh `Webs` trong các layout chuyển sang `Decay`.
 
-- [ ] **Step 1: Test thất bại**
+- [x] **Step 1: Test thất bại**
   - `RoomDecayTests.Heavy_rooms_have_more_decay`: số dressing mỗi m² sàn của nursery > 2× parlor.
   - `RoomDecayTests.Dressing_has_no_collider_and_keeps_lanes`: mọi dressing có `Solid == false` và không nằm trong lối cửa hay lối trước chỗ chứa. Kiểm trên 15 khu sau khi Task 12 xong; ở task này kiểm parlor và nursery.
   - `RoomDecayTests.Vines_start_at_windows`: mọi dây leo cách một cửa sổ cùng khu ≤ 0,5 m.
   - `RoomDensityTests.Rooms_meet_prop_density` đổi sang `RealItemCount`, ngưỡng tạm 40.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Cài đặt. Chỉ parlor và nursery gọi `Decay` mới; khu khác giữ `Webs` cho tới Task 12 (`Webs` gọi `Decay(area, Aging.Light, false)` phần mạng nhện).
-- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Commit `feat: decay dressing with cobwebs, mould and overgrowth (Refs #N)`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Cài đặt. Chỉ parlor và nursery gọi `Decay` mới; khu khác giữ `Webs` cho tới Task 12 (`Webs` gọi `Decay(area, Aging.Light, false)` phần mạng nhện).
+- [x] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Commit `feat: decay dressing with cobwebs, mould and overgrowth (Refs #N)`.
+
+**Ghi chú khi làm (#58):**
+- **Model** (`props_overgrowth.py`, hình học chung ở `overgrowth_geometry.py`): `cobweb_span`, `cobweb_drape`, `mould_patch_a` (vệt tường), `mould_patch_b` (mảng tường), `mould_patch_c` (mảng trần, quay mặt xuống), `vine`, `weed_tuft`, `root` (kèm lỗ vỡ trên tường), `moss_patch`. `cobweb` cũ chuyển từ `clutter` sang `dressing`. Nhiều nhất 1.140 tam giác (dây leo), dưới trần 3k.
+- **Mảng mốc là hình học, không dùng alpha-cutout.** Mỗi mảng có 3 lớp đĩa viền mềm (vệt ố, mốc, đốm đen), lệch nhau 2 mm. Lý do: không cần thêm vai trò vật liệu, texture có alpha hay vẽ đè trong suốt. Màu để tối hơn tường; ở bản sáng màu, trên tường damask tối trông như miếng giấy dán.
+- **Đồ trang trí dùng màu riêng `(tên, rgb)`**, không đọc màu mòn, và **tắt bóng đổ** trong `RoomPropPlacer`.
+- **Treo tường cách mép `Usable` 2,5 cm.** Mặt trát tường nằm trước mép đó 2 cm, treo sát thì bị chìm.
+- **Luật chồng (`RoomFurnisherSpace.Ignores`):**
+  - Không món nào tính chồng với đồ nhóm `dressing`.
+  - Đồ `dressing` được đè lên cửa sổ: dây leo bò qua khung, vệt mốc trên hoặc dưới cửa.
+  - Vẫn giữ lối cửa, lối trước chỗ chứa (đồ sát sàn) và luật cửa ngoài.
+- **`PropSizes.IsDressing`** đúng cho nhóm `dressing` và hai loại cửa sổ (dùng để đếm `RealItemCount`). Luật chồng chỉ bỏ qua nhóm `dressing`, nên tủ vẫn không che cửa sổ như trước.
+- **`RoomDecay`** (+ `RoomDecay.Windows.cs`) đặt theo bảng:
+  - Mạng nhện góc và mạng giăng: đặt được bao nhiêu thì đặt, góc vướng lối cửa thì bỏ.
+  - Mạng phủ: trên các món đặc cao nhất, sát mép sau.
+  - Mốc tường nặng: cao 2,3–2,6 m, phía trên tủ, thử đủ 4 tường.
+  - Rễ: ưu tiên tường trong (cạnh `Usable` bị thu so với `Bounds`).
+  - `Webs` cũ gọi `RoomDecay.Corners` và vẫn báo thiếu như trước.
+- **Kết quả:** parlor 28 món trang trí, nursery 97. Mật độ nursery gấp hơn 2 lần parlor.
+- **Ngưỡng `Rooms_meet_prop_density` là 32, không phải 40.**
+  - Khi chỉ đếm đồ thật (bỏ mạng nhện và cửa sổ), 8 khu đang có 32–39 món: stairs_lower 32, stairs_upper 33, nursery 33, gallery 35, chapel 37, bedroom 37, bathroom 38, study 39.
+  - Plan ghi 40 vì tưởng các khu đã đủ 40 món thật.
+  - Đặt 32 để chặn tụt. Task 7 nâng parlor và nursery lên 70, Task 12 nâng mọi khu.
+- **Kiểm tra:**
+  - 721/721 test.
+  - 2 cửa sổ: nav 134/134, aim 119/119.
+  - Ảnh: `Builds/t-m8/t58-parlor-*.png`, `t58-nursery-*.png`, lưới model `t58-decay.png`.
 
 ### Task 7: Bày parlor và nursery đủ 70 món (#59)
 

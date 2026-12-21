@@ -82,6 +82,15 @@ namespace Game.Core
             ["candles_b"] = new Vector3(0.17f, 0.22f, 0.14f),
             ["candles_c"] = new Vector3(0.3f, 0.16f, 0.24f),
             ["birdcage_stand"] = new Vector3(0.41f, 1.67f, 0.4f),
+            ["cobweb_span"] = new Vector3(1.2f, 0.71f, 1.2f),
+            ["cobweb_drape"] = new Vector3(0.57f, 0.5f, 0.44f),
+            ["mould_patch_a"] = new Vector3(0.56f, 0.64f, 0.01f),
+            ["mould_patch_b"] = new Vector3(1.01f, 0.81f, 0.01f),
+            ["mould_patch_c"] = new Vector3(1.18f, 0.01f, 0.89f),
+            ["vine"] = new Vector3(0.95f, 1.19f, 0.07f),
+            ["weed_tuft"] = new Vector3(0.23f, 0.34f, 0.18f),
+            ["root"] = new Vector3(0.5f, 0.82f, 0.3f),
+            ["moss_patch"] = new Vector3(1.04f, 0.06f, 0.21f),
         };
 
         static readonly HashSet<string> Clutter = new()
@@ -96,7 +105,6 @@ namespace Game.Core
             "plate_stack",
             "fabric_rolls",
             "toy_blocks",
-            "cobweb",
             "broken_frame",
             "letters",
             "jars",
@@ -112,6 +120,17 @@ namespace Game.Core
             "candles_c",
         };
 
+        public const string DressingGroup = "dressing";
+
+        static readonly HashSet<string> Dressing = new()
+        {
+            "cobweb", "cobweb_span", "cobweb_drape", "mould_patch_a", "mould_patch_b", "mould_patch_c", "vine", "weed_tuft", "root", "moss_patch",
+        };
+
+        static readonly HashSet<string> Windows = new() { "fake_window", "boarded_window" };
+
+        public static bool IsDressing(string prop) => Has(prop) && (Group(prop) == DressingGroup || Windows.Contains(prop));
+
         public static IEnumerable<string> Names => Sizes.Keys.Concat(PolyHaven.Keys);
 
         public static bool Has(string prop) => prop != null && (Sizes.ContainsKey(prop) || PolyHaven.ContainsKey(prop));
@@ -119,7 +138,10 @@ namespace Game.Core
         public static bool IsPolyHaven(string prop) => prop != null && PolyHaven.ContainsKey(prop);
 
         public static string Group(string prop) =>
-            IsPolyHaven(prop) ? PolyHaven[prop].group : Clutter.Contains(prop) ? "clutter" : Has(prop) ? "solid" : throw Unknown(prop);
+            IsPolyHaven(prop) ? PolyHaven[prop].group
+            : Clutter.Contains(prop) ? "clutter"
+            : Dressing.Contains(prop) ? DressingGroup
+            : Has(prop) ? "solid" : throw Unknown(prop);
 
         public static bool IsClutter(string prop) => Has(prop) && Group(prop) == "clutter";
 
