@@ -4,7 +4,6 @@ using Game.Core;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Game.Editor
 {
@@ -75,7 +74,7 @@ namespace Game.Editor
             traitor.SetColor("_BaseColor", new Color(0.03f, 0.03f, 0.035f));
             ghost.SetTexture("_BaseMap", atlas);
             ghost.SetColor("_BaseColor", new Color(0.92f, 0.94f, 0.97f, GhostAlpha));
-            Transparent(ghost);
+            TransparentMaterial.Apply(ghost);
             foreach (var material in new[] { normal, traitor, ghost })
             {
                 EditorUtility.SetDirty(material);
@@ -99,22 +98,6 @@ namespace Game.Editor
             transition.hasExitTime = false;
             transition.duration = BlendSeconds;
             transition.AddCondition(mode, SurvivorGait.WalkThreshold, "Speed");
-        }
-
-        static void Transparent(Material material)
-        {
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 0f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            material.SetFloat("_ZWrite", 0f);
-            material.SetOverrideTag("RenderType", "Transparent");
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = (int)RenderQueue.Transparent;
-            material.SetShaderPassEnabled("DepthOnly", false);
-            material.SetShaderPassEnabled("ShadowCaster", false);
         }
     }
 }

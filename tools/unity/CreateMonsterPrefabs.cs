@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Game.Core;
 using Game.Editor;
 using Game.Haunt;
@@ -13,16 +15,29 @@ public static class CreateMonsterPrefabs
     public const string ShadePath = "Assets/Game/Prefabs/Shade.prefab";
     public const string BossPath = "Assets/Game/Prefabs/Boss.prefab";
     const string MaterialDir = "Assets/Game/Materials";
+    const string ModelDir = "Assets/Game/Art/Models/Monsters";
 
     public static string Run()
     {
-        Save(ShadePath, MonsterKind.Shade, 1.9f, 0.35f, Material("ShadeBody", new Color(0.12f, 0.12f, 0.14f)));
-        Save(BossPath, MonsterKind.Boss, 2f, 0.7f, Material("BossBody", new Color(0.4f, 0.05f, 0.06f)));
+        var shade = Material("ShadeBody", new Color(0.04f, 0.04f, 0.05f, 0.85f));
+        TransparentMaterial.Apply(shade);
+        var eyes = Material("MonsterEyes", new Color(1f, 0.85f, 0.5f));
+        eyes.EnableKeyword("_EMISSION");
+        eyes.SetColor("_EmissionColor", new Color(1f, 0.85f, 0.5f) * 4f);
+        eyes.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        var swaps = new Dictionary<string, Material>
+        {
+            ["shade"] = shade,
+            ["flesh"] = Material("BossBody", new Color(0.4f, 0.05f, 0.06f)),
+            ["monster_eyes"] = eyes,
+        };
+        Save(ShadePath, MonsterKind.Shade, 1.9f, 0.35f, swaps);
+        Save(BossPath, MonsterKind.Boss, 2f, 0.7f, swaps);
         AssetDatabase.SaveAssets();
         return $"shade={ShadePath} boss={BossPath}";
     }
 
-    static void Save(string path, MonsterKind kind, float height, float radius, Material material)
+    static void Save(string path, MonsterKind kind, float height, float radius, Dictionary<string, Material> swaps)
     {
         var root = new GameObject(kind.ToString());
         root.AddComponent<NetworkObject>();
@@ -42,20 +57,23 @@ public static class CreateMonsterPrefabs
         agent.acceleration = 20f;
         agent.angularSpeed = 540f;
 
-        var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{ModelDir}/{kind.ToString().ToLowerInvariant()}.fbx");
+        var body = (GameObject)PrefabUtility.InstantiatePrefab(model);
         body.name = "Body";
-        Object.DestroyImmediate(body.GetComponent<Collider>());
         body.transform.SetParent(root.transform, false);
-        body.transform.localPosition = Vector3.up * (height / 2f);
-        body.transform.localScale = new Vector3(radius * 2f, height / 2f, radius * 2f);
-        body.GetComponent<Renderer>().sharedMaterial = material;
+        var renderer = body.GetComponentInChildren<MeshRenderer>();
+        ArtMaterials.Remap(body);
+        renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m != null && swaps.TryGetValue(m.name, out var swap) ? swap : m).ToArray();
 
         var monster = new SerializedObject(root.AddComponent<Monster>());
         monster.FindProperty("kind").enumValueIndex = (int)kind;
         monster.ApplyModifiedPropertiesWithoutUndo();
         root.AddComponent<MonsterBrain>();
+        var sway = new SerializedObject(root.AddComponent<MonsterSway>());
+        sway.FindProperty("body").objectReferenceValue = body.transform;
+        sway.ApplyModifiedPropertiesWithoutUndo();
         var flash = new SerializedObject(root.AddComponent<HitFlash>());
-        flash.FindProperty("body").objectReferenceValue = body.GetComponent<Renderer>();
+        flash.FindProperty("body").objectReferenceValue = renderer;
         flash.ApplyModifiedPropertiesWithoutUndo();
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);

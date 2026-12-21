@@ -278,10 +278,22 @@ Id trên đã kiểm có trong API. Task 1 được đổi sang id khác cùng l
 **Interfaces:**
 - Produces: `MonsterLook.Bob(float time, MonsterKind kind) : float` (Shade nhấp nhô ±0,08 m chu kỳ 2 giây; boss ±0,03 m chu kỳ 1 giây), `MonsterLook.Lean(Vector3 velocity) : float` (độ nghiêng về trước, 0 khi đứng, tối đa 12° ở 3,5 m/s). Chạy trên mọi máy, chỉ xoay/dời model con, không đụng transform mạng.
 
-- [ ] **Bước 1: Viết test hỏng** `MonsterLookTests`: `Bob` của Shade ở t = 0,5 giây = 0,08; của boss ở t = 0,25 = 0,03; `Lean(0)` = 0; `Lean(3,5 m/s)` = 12; `Lean(10 m/s)` = 12. Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy Blender script, chạy generator quái rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy: Haunt mỗi kịch bản một lần, chụp Shade và boss. Quái đi qua cửa và lên cầu thang không bị model xuyên tường thấy rõ; bị đánh chớp trắng; chết biến mất trên cả hai máy.
-- [ ] **Bước 4:** Commit: `feat: give the shade and the boss their own models`.
+- [x] **Bước 1: Viết test hỏng** `MonsterLookTests`: `Bob` của Shade ở t = 0,5 giây = 0,08; của boss ở t = 0,25 = 0,03; `Lean(0)` = 0; `Lean(3,5 m/s)` = 12; `Lean(10 m/s)` = 12. Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code, chạy Blender script, chạy generator quái rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy: Haunt mỗi kịch bản một lần, chụp Shade và boss. Quái đi qua cửa và lên cầu thang không bị model xuyên tường thấy rõ; bị đánh chớp trắng; chết biến mất trên cả hai máy.
+- [x] **Bước 4:** Commit: `feat: give the shade and the boss their own models`.
+
+**Ghi chú khi làm:**
+- Kích thước khác plan: cửa chỉ cao 2,2 m và rộng 1,2 m, boss 2,4 × 1,4 m chắc chắn xuyên khung cửa. Boss dựng khom: cao 2,10 m, rộng 1,04 m, dày 0,94 m. Shade cao 2,08 m, rộng 0,70 m. Test `Model_fits_through_a_door_even_at_the_top_of_its_bob` khóa: đỉnh model cộng biên độ nhấp nhô vẫn thấp hơn cửa, bề ngang hẹp hơn cửa 15 cm.
+- `MonsterLook` đặt ở `Core` (test EditMode không tham chiếu `Game.Haunt`); component áp dụng là `Haunt/MonsterSway.cs`, chỉ dời/xoay con `Body`, tốc độ đo từ vị trí giữa hai khung hình nên chạy được trên mọi máy. Test assembly thêm tham chiếu `Game.Haunt` cho `MonsterModelTests`.
+- Vật liệu: `shade` → `ShadeBody` (đen, alpha 0,85, trong suốt), `flesh` → `BossBody`, `monster_eyes` → `MonsterEyes` mới (phát sáng). Hàm làm trong suốt tách thành `Editor/TransparentMaterial.cs`, dùng chung với `GhostBody`.
+- Collider và NavMeshAgent giữ số đo M4 (Shade 1,9 m / 0,35 m; boss 2 m / 0,7 m).
+- Test: đỏ `MonsterLookTests` 5, `MonsterModelTests` 7 → xanh; toàn bộ 462/462. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - `walls_hunger`: boss đuổi từ tầng trên qua cửa, xuống cầu thang tới sảnh trong 15 giây. Đo lún của hộp bao model vào collider tĩnh mỗi 0,4 giây: lớn nhất 4 cm (tường bên cửa), ảnh chụp boss lọt khung cửa không thấy xuyên.
+  - Shade đuổi lên cầu thang: lún lớn nhất 6 cm vào mặt dốc (đáy áo choàng trên dốc), không xuyên lan can.
+  - `midnight_rite`: Shade xuất hiện, chụp được thân trong suốt và mắt sáng.
+  - Đánh boss: cả 2 máy nhận chớp. Shade chết, rồi boss chết (gọi riêng): biến mất trên cả 2 máy, quái kia vẫn còn.
 
 ---
 
