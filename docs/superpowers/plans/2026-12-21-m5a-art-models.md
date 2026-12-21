@@ -142,10 +142,28 @@ Id trên đã kiểm có trong API. Task 1 được đổi sang id khác cùng l
 - Consumes: `ContainerView`, `ContainerData` (plan chỗ chứa, Task 3).
 - Produces: `PickupModelCatalog.PrefabFor(string cardId) : GameObject` (ném lỗi nếu thiếu). Omen có đèn tím nhỏ, chỉ thấy lúc thẻ hiện (Omen được lấy ra ngay khi mở); Item có đèn vàng yếu bán kính 0,8 m khi nằm trong chỗ chứa đang mở.
 
-- [ ] **Bước 1: Viết test hỏng** `PickupModelCatalogTests` (đọc asset catalog): mọi thẻ Item và Omen trong `CardLibrary` có prefab; prefab không có `Collider`; prefab của Omen có `Light`; kích thước `Renderer.bounds` của mỗi prefab ≤ 0,3 × 0,3 × 0,2 m; thẻ Event không có prefab; id lạ ném lỗi. Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy Blender script, chạy `CreatePickupModels` rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy: mở chỗ chứa có Item khi túi đầy → model nằm trong ngăn, hai máy thấy giống nhau; đổi đồ → model đổi thành món cũ; lấy đi → ngăn trống trên cả hai máy. Chụp ảnh từng model trong ngăn.
-- [ ] **Bước 4:** Commit: `feat: give every item and omen its own model`.
+- [x] **Bước 1: Viết test hỏng** `PickupModelCatalogTests` (đọc asset catalog): mọi thẻ Item và Omen trong `CardLibrary` có prefab; prefab không có `Collider`; prefab của Omen có `Light`; kích thước `Renderer.bounds` của mỗi prefab ≤ 0,3 × 0,3 × 0,2 m; thẻ Event không có prefab; id lạ ném lỗi. Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code, chạy Blender script, chạy `CreatePickupModels` rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy: mở chỗ chứa có Item khi túi đầy → model nằm trong ngăn, hai máy thấy giống nhau; đổi đồ → model đổi thành món cũ; lấy đi → ngăn trống trên cả hai máy. Chụp ảnh từng model trong ngăn.
+- [x] **Bước 4:** Commit: `feat: give every item and omen its own model`.
+
+**Ghi chú khi làm:**
+- Vật liệu: phần lớn dùng vai trò texture sẵn có (`paper`, `fabric`, `wood_dark`, `metal_old`) qua `ArtMaterials.Remap`. Phần nhỏ như nhựa đen, thủy tinh nâu, sứ, sáp đen, xương, ruy-băng đỏ, vết nứt thì dùng màu trơn: `blender_common.material` nhận thêm `(tên, (r, g, b))`, Unity nhập thành URP Lit đúng màu, không cần texture.
+- Thêm `tools/blender/blender_shapes.py` (`frustum`, `cylinder`, `sphere`, `torus`) cho các khối tròn; `blender_common.py` giữ dưới 200 dòng.
+- Đèn: Item vàng ấm (1; 0,78; 0,45), Omen tím (0,62; 0,3; 1), bán kính 0,8 m, treo cao 0,25 m, không đổ bóng, cường độ 0,2/0,35. Bản đầu treo 0,12 m với cường độ 0,5/0,8 thì cháy sáng. Test kiểm màu đèn và bán kính.
+- Điềm báo bị lấy ra ngay khi mở chỗ chứa nên trong ngăn chỉ thấy Item. Prefab Omen vẫn có trong catalog.
+- Thêm `ContainerContent.ShownCard(open, cardId)` (Game.Core) để chọn thẻ cần hiện, có test riêng `ContainerContentTests`.
+- Thân chỗ chứa greybox trước đây là khối đặc nên che mất model. Giờ `Body` giữ collider (tương tác, NavMesh không đổi) nhưng tắt hình, thay bằng vỏ rỗng 5 tấm dày 2 cm không collider: tủ, tủ áo, ngăn kéo hở mặt trước; rương, thùng gỗ hở mặt trên.
+- Điểm neo `Content`:
+  - Ngăn kéo: gắn trên một khay theo cánh ngăn, trượt ra cùng cánh.
+  - Rương, thùng: một khay lót đặt cách miệng 0,22 m. Lúc model nằm dưới đáy, thành trước che mất khi đứng cách 1 m.
+  - Tủ, tủ áo: đáy tủ.
+- Test: `PickupModelCatalogTests` đỏ 26 và `ContainerContentTests` đỏ 2 → xanh; `old_map` từng lún 1,5 mm dưới gốc (ruy-băng to hơn cuộn giấy) → nâng lên. Toàn bộ 408/408. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Tủ `study#4` (túi đầy): mở thì `old_map` nằm trong tủ trên cả hai máy. Đổi ô 2 thì model đổi thành `tonic` trên cả hai máy. Client lấy đi thì ngăn trống trên cả hai máy.
+  - Ngăn kéo `bathroom#1`: model nằm trên khay trượt ra. Client lấy đi thì trống trên cả hai máy.
+  - Rương `bedroom#4`: model ở độ cao 0,28 m, giống nhau trên hai máy (bộ đàm không đổi được vì người chơi đã có, đúng luật cũ).
+  - Đã chụp cả 8 model trong rương, cùng tủ và ngăn kéo lúc mở.
 
 ---
 

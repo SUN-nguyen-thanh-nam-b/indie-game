@@ -34,11 +34,20 @@ def reset_scene():
             collection.remove(block)
 
 
-def material(role):
-    if role not in ROLES:
-        raise ValueError(f"unknown art role: {role}")
-    found = bpy.data.materials.get(role)
-    return found if found is not None else bpy.data.materials.new(role)
+def material(spec):
+    """An art role name (Unity swaps it for the project material), or (name, (r, g, b)) for a plain colour."""
+    name, color = (spec, None) if isinstance(spec, str) else spec
+    if color is None and name not in ROLES:
+        raise ValueError(f"unknown art role: {name}")
+    found = bpy.data.materials.get(name)
+    if found is None:
+        found = bpy.data.materials.new(name)
+        if color is not None:
+            found.diffuse_color = (*color, 1.0)
+            bsdf = found.node_tree.nodes.get("Principled BSDF") if found.node_tree else None
+            if bsdf is not None:
+                bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    return found
 
 
 def metric_uv(mesh, tile=1.0):

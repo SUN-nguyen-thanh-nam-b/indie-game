@@ -15,6 +15,8 @@ namespace Game.Exploration
         [SerializeField] int spot;
         [SerializeField] ContainerKind kind;
         [SerializeField] Transform lid;
+        [SerializeField] Transform content;
+        [SerializeField] PickupModelCatalog models;
 
         ExplorationNetwork exploration;
         Vector3 closedPosition;
@@ -22,12 +24,15 @@ namespace Game.Exploration
         float openAmount;
         bool bound;
         bool open;
+        GameObject shown;
+        string shownCard;
 
         public int Spot => spot;
         public ContainerKind Kind => kind;
         public Transform Lid => lid;
         public GridCell Cell => HouseGrid.ToCell(transform.parent.position);
         public bool IsOpen => open;
+        public string ShownCard => shownCard;
 
         public override string PromptKey
         {
@@ -97,7 +102,25 @@ namespace Game.Exploration
 
         void Refresh()
         {
-            open = exploration.TryFind(Cell, spot, out var data) && data.Open;
+            var found = exploration.TryFind(Cell, spot, out var data);
+            open = found && data.Open;
+            Show(ContainerContent.ShownCard(open, found ? data.Card : null));
+        }
+
+        void Show(string card)
+        {
+            if (card == shownCard)
+            {
+                return;
+            }
+
+            if (shown != null)
+            {
+                Destroy(shown);
+            }
+
+            shownCard = card;
+            shown = card != null ? Instantiate(models.PrefabFor(card), content, false) : null;
         }
 
         void Pose(float amount)
