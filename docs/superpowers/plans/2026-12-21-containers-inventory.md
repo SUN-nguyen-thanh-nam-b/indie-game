@@ -273,8 +273,8 @@
 - Tạo: `docs/playtests/containers-playtest-checklist.md`
 - Sửa: plan này (đánh dấu và ghi chú)
 
-- [ ] **Bước 1:** Build Windows và macOS Universal như M4 (`Builds/IndieGame-containers-*.zip`).
-- [ ] **Bước 2:** Viết checklist cho 3–5 người. Gồm:
+- [x] **Bước 1:** Build Windows và macOS Universal như M4 (`Builds/IndieGame-containers-*.zip`).
+- [x] **Bước 2:** Viết checklist cho 3–5 người. Gồm:
   - Lục đủ chỗ chứa ở bếp, phòng sách, pantry.
   - Đổi đồ; Omen áp chỉ số khi mở.
   - Bộ đàm dự phòng.
@@ -282,4 +282,10 @@
   - Item cộng vào xúc xắc và tốc độ.
   - Cảm nhận: số chỗ chứa nhiều quá hay ít quá, có muốn tìm tiếp không.
 - [ ] **Bước 3:** Gửi bản build và checklist cho bạn. Ghi kết quả vào `docs/playtests/<ngày>-containers-playtest.md`; mục hỏng mở issue riêng.
-- [ ] **Bước 4:** Commit: `docs: add containers playtest checklist`.
+- [x] **Bước 4:** Commit: `docs: add containers playtest checklist`.
+
+**Ghi chú khi làm:**
+- Build Windows và macOS Universal (x86_64 + arm64) Development OK: `Builds/IndieGame-containers-windows.zip`, `Builds/IndieGame-containers-macos.zip`.
+- Checklist: `docs/playtests/containers-playtest-checklist.md`, 22 mục kiểm tra và phần cảm nhận.
+- Bộ thẻ hiện chưa có Item cộng Tốc độ, nên checklist không kiểm "Item làm chạy nhanh hơn"; chỉ kiểm Item cộng xúc xắc và sức đánh.
+- Bước 3 chờ buổi chơi thử của bạn.
