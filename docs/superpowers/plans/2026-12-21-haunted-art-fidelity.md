@@ -1,0 +1,342 @@
+# Nhà ma chi tiết (milestone 8): Kế hoạch thực hiện
+
+> **Dành cho agent thực hiện:** BẮT BUỘC dùng skill superpowers:subagent-driven-development (khuyên dùng) hoặc superpowers:executing-plans để làm theo từng task. Các bước dùng checkbox (`- [ ]`) để theo dõi.
+
+**Mục tiêu:** Nâng hình ảnh căn nhà lên mức chi tiết như video Invokyr:
+- đồ Poly Haven CC0 kết hợp đồ tự dựng chi tiết hơn;
+- giấy dán tường damask;
+- hai mức cũ (nhẹ và nặng);
+- rêu mốc, cây dại, mạng nhện;
+- ánh sáng và không khí mới.
+
+Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi nhân ra 13 khu còn lại.
+
+**Kiến trúc:**
+- **Một shader chung `Game/HauntedLit`** cho mọi vật liệu: đồ, bề mặt phòng, chỗ chứa, đồ nhặt. Shader gồm:
+  - ảnh PBR gốc;
+  - chỉnh màu theo bảng màu nhà;
+  - bụi và bẩn theo toạ độ thế giới;
+  - mòn cạnh và bẩn hốc đọc từ vertex color.
+- **Mỗi vật liệu có hai bản:** `<tên>.mat` (cũ nhẹ) và `<tên>_heavy.mat` (cũ nặng). Khu nào dùng bản nào là dữ liệu thuần trong `Game.Core` (`RoomAging`). Generator chọn bản khi dựng prefab.
+- **Đồ Poly Haven đi qua pipeline có script:** danh sách asset (JSON) → tải về → Blender chuẩn hoá và giảm tam giác → FBX vào thư mục Props như đồ tự dựng. Vật liệu của chúng tên `ph_<asset>_<n>`, được thay bằng vật liệu HauntedLit như cách vai trò (role) đang được thay hiện nay.
+- **Rêu, cây dại, mạng nhện là đồ trang trí** (`PropSizes.IsDressing`): không collider, không tính vào mật độ. `RoomFurnisher` đặt chúng theo bảng thiết kế 4.6.
+
+**Công nghệ:**
+- Unity 6000.7.1f1, URP, NGO 3.3.0, Blender 5.3.1.
+- Poly Haven API (`https://api.polyhaven.com`), ambientCG.
+- Shader HLSL viết tay.
+
+**Thiết kế:** `docs/superpowers/specs/2026-12-21-haunted-art-fidelity-design.md`, đọc hết. Liên quan: `2026-12-21-cramped-victorian-house-design.md`, plan `2026-12-21-cramped-victorian-house.md` (Task 8 = phần ánh sáng được kéo vào Task 8 của plan này).
+
+## Ràng buộc chung
+
+- **Không đổi:**
+  - mặt bằng phòng con (`RoomPlans`);
+  - luật xếp đồ của `RoomFurnisherSpace` (lối cửa, vùng trống tâm khu bán kính 2,5 m, lối trước chỗ chứa 0,8 m, khe hẹp 0,6–1 m);
+  - `RoomContainerLayouts`: chỗ đặt và kích thước 119 chỗ chứa;
+  - luật chơi, mạng, voice.
+- **Nguồn ngoài:** chỉ Poly Haven và ambientCG (CC0). Mỗi asset có một dòng trong `docs/art-credits.md`. Món không hợp thời Victoria (trước khoảng năm 1900) hoặc không hợp nhà ma thì dựng mới, không ép dùng.
+- **Không sao chép hình ảnh cụ thể của Invokyr.** Không máu me.
+- **Khu xuống cấp nặng:** `pantry`, `kitchen`, `bathroom`, `nursery`. **Tường đá có rêu vừa:** `chapel`, `stairs_lower`.
+- **Mục tiêu cuối:**
+  - ≥ 110 loại đồ thật;
+  - ≥ 70 món thật mỗi khu. Đồ thật gồm đồ to, đồ trang trí, đồ vụn, kể cả món đặt trên đồ khác; không gồm mạng nhện, rêu, mốc, cây dại, cửa sổ;
+  - 2–3 biến thể cho đồ hay gặp.
+- **Trần tam giác:**
+
+  | Nhóm | Trần |
+  |---|---|
+  | `hero` (đèn chùm, giường, đồng hồ đứng, lò sưởi) | 30.000 |
+  | `solid` | 15.000 |
+  | `clutter` | 4.000 |
+  | `dressing` | 3.000 |
+
+  Chốt lại bằng số đo ở Task 8.
+- **Texture:** 2K cho `hero` và bề mặt lớn (tường, sàn); 1K cho còn lại.
+- **Hiệu năng:** build Development 1920×1080, Apple M4, không khoá FPS (`targetFrameRate = -1`, mở hết cửa, trung bình 10 s), **≥ 60 FPS ở khu nặng nhất**.
+- **Quy ước:**
+  - tài liệu tiếng Việt; code, tên file, commit tiếng Anh;
+  - file code < 200 dòng;
+  - mọi model và vật liệu sinh lại được bằng script, không sửa tay file nhị phân.
+- **Lệnh:** như plan nhà chật (recompile, test cả assembly, thứ tự generator, trả về HEAD file chỉ đổi rác). Generator mới `CreatePolyHavenMaterials` chạy ngay sau `CreateArtMaterials`.
+- **Mỗi task xong:**
+  - toàn bộ test xanh;
+  - build macOS Development;
+  - kiểm 2 bản chạy (`test-house.sh`: NavMesh, nhắm 119/119, mở chỗ chứa, boss);
+  - chụp ảnh;
+  - tick task kèm "Ghi chú khi làm";
+  - commit "Refs #N".
+
+## Điểm cần soi kỹ khi review
+
+1. **Model Poly Haven sai quy ước** (lưng không áp tường −Z, không đứng trên sàn, sai tỉ lệ) nên xuyên tường hoặc lơ lửng. Test: Task 3 `Poly_haven_props_follow_prop_conventions`.
+2. **Mesh không có vertex color mà vật liệu lại đọc nó**, nên ra màu đen hoặc mòn khắp nơi. Test: Task 1 `Unity_built_meshes_carry_wear_colors`, Task 4 `Self_built_models_carry_wear_colors`.
+3. **Chỗ chứa dựng lại lệch kích thước hoặc tâm xoay nắp**, làm hỏng mở/nhắm. Test: Task 4 `Rebuilt_containers_keep_size_and_hinge`.
+4. **Thiếu dòng nguồn cho asset**, hoặc asset nằm trong repo mà không có trong danh sách tải. Test: Task 3 `Every_poly_haven_asset_is_credited`.
+5. **Đồ trang trí có collider hoặc nằm trong lối cửa.** Test: Task 6 `Dressing_has_no_collider_and_keeps_lanes`.
+
+---
+
+## Giai đoạn 1: khu mẫu parlor và nursery
+
+### Task 1: Shader chung và hai mức cũ (#53)
+
+**Files:**
+- Create:
+  - `Assets/Game/Art/Shaders/HauntedLit.shader`, `HauntedLitInput.hlsl`;
+  - `Assets/Game/Scripts/Core/RoomAging.cs`;
+  - `Assets/Game/Editor/HauntedLook.cs` (thông số chỉnh màu, bụi, bẩn cho mỗi mức).
+- Modify:
+  - `ArtMaterials.cs`;
+  - `tools/unity/CreateArtMaterials.cs`;
+  - `RoomPropPlacer.cs`, `AreaSurfaceDresser.cs`, `WallTrimDresser.cs`, `ContainerBuilder.cs` (chọn bản vật liệu theo mức);
+  - `MetricBoxMesh.cs`, `RoomMeshBundle.cs` (ghi vertex color 0 cho mesh dựng trong Unity).
+- Test: `RoomAgingTests.cs`, sửa `ArtMaterialsTests.cs`, `RoomPrefabPlanTests.cs`.
+
+**Interfaces:**
+- Produces:
+  - `public enum Aging { Light, Heavy }`
+  - `public static class RoomAging`, gồm:
+    - `Aging For(string roomId)`;
+    - `bool MossyStone(string roomId)`;
+    - `IReadOnlyList<string> HeavyRooms`.
+  - `ArtMaterials.Load(string name, Aging aging)`: trả `<name>.mat` hoặc `<name>_heavy.mat`.
+  - `ArtMaterials.Remap(GameObject model, Aging aging)`: thay vật liệu tên vai trò và tên bắt đầu `ph_`. Hàm `Remap(GameObject)` cũ bị xoá.
+  - `ArtMaterials.IsAssetMaterial(string name)`: `name.StartsWith("ph_")`.
+  - **Thuộc tính shader:**
+
+    | Nhóm | Thuộc tính |
+    |---|---|
+    | Ảnh gốc | `_BaseMap`, `_BaseColor`, `_BumpMap`, `_RoughnessMap`, `_Smoothness` |
+    | Chỉnh màu | `_Desaturate`, `_GradeTint` |
+    | Bụi, bẩn | `_Dust`, `_Grime`, `_Stain` |
+    | Keyword | `_WEAR_VERTEX` |
+
+  - **Quy ước vertex color:** R = mòn cạnh (0–1), G = bẩn hốc (0–1). Vật liệu vai trò bật `_WEAR_VERTEX`; vật liệu `ph_` tắt và dùng nhiễu thế giới.
+
+- [ ] **Step 1: Viết test cho thất bại**
+  - `RoomAgingTests.Heavy_rooms_are_the_four_service_rooms`: `HeavyRooms` = {pantry, kitchen, bathroom, nursery}; `For("parlor") == Aging.Light`; `MossyStone` đúng cho chapel và stairs_lower, sai cho parlor.
+  - `ArtMaterialsTests.Every_role_has_light_and_heavy_haunted_materials`: với mọi vai trò trừ `window_glow`, cả hai file tồn tại; `shader.name == "Game/HauntedLit"`; `heavy._Dust > light._Dust`; `heavy._Grime > light._Grime`; `heavy._Desaturate > light._Desaturate`; cả hai bật `_WEAR_VERTEX`.
+  - `ArtMaterialsTests.Unity_built_meshes_carry_wear_colors`: mesh trong `Art/Meshes/Rooms/*_surfaces.asset` có `colors.Length == vertexCount`.
+  - `RoomPrefabPlanTests.Prefabs_use_the_room_aging`: mọi `Renderer` trong `Room_nursery.prefab` (trừ `window_glow`, kể cả chỗ chứa) dùng vật liệu tên kết thúc `_heavy`; trong `Room_parlor.prefab` thì không có vật liệu `_heavy`.
+- [ ] **Step 2:** `unity recompile .` rồi chạy các class trên. Mong đợi: FAIL (thiếu kiểu `RoomAging`, sai shader).
+- [ ] **Step 3:** Cài đặt.
+  - Shader tương thích SRP Batcher (mọi thuộc tính trong `CBUFFER_START(UnityPerMaterial)`), có pass `ShadowCaster` và `DepthOnly`.
+  - Bụi phủ theo `saturate(normalWS.y)` nhân nhiễu thế giới. Bẩn theo chiều cao gần sàn cộng G. Mòn cạnh theo R làm sáng và giảm độ bóng.
+  - **Thông số khởi điểm** trong `HauntedLook` (chỉnh ở Task 8, ghi giá trị cuối vào "Ghi chú khi làm"):
+
+    | Mức | `_Desaturate` | `_Dust` | `_Grime` | `_Stain` |
+    |---|---|---|---|---|
+    | Light | 0,2 | 0,3 | 0,3 | 0 |
+    | Heavy | 0,45 | 0,7 | 0,75 | 0,6 |
+
+    `_GradeTint` chung là `(1.0, 0.94, 0.86)`.
+- [ ] **Step 4:** Chạy `CreateArtMaterials` rồi `CreateRoomPrefabs`, rồi cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Build, kiểm 2 bản, chụp parlor và nursery. Commit `feat: shared haunted shader with light and heavy aging (Refs #N)`.
+
+### Task 2: Giấy damask và vật liệu bề mặt mới (#54)
+
+**Files:**
+- Create:
+  - `tools/blender/paint_damask.py`: vẽ texture lặp 2K gồm Color, NormalGL, Roughness. Có 3 phối màu (đỏ sẫm, xanh rêu, xanh đen) và một mặt nạ bong tróc.
+  - `tools/art/fetch_polyhaven.py`: phần texture; Task 3 thêm phần model.
+  - `tools/art/polyhaven_assets.json`.
+- Modify: `ArtMaterials.cs` (vai trò mới), `blender_common.py` `ROLES`, `RoomThemes.cs`, `AreaSurfaceDresser.cs`, `tools/unity/CreateArtMaterials.cs`, `docs/art-credits.md`.
+- Test: sửa `RoomThemesTests.cs`, `ArtMaterialsTests.cs`.
+
+**Interfaces:**
+- Produces:
+  - **Vai trò mới:**
+    - `wall_damask_red`, `wall_damask_green`, `wall_damask_navy`, mỗi cái có bản `_peeling`;
+    - `floor_parquet`, `fabric_velvet`, `fabric_jacquard`, `brass`, `porcelain`.
+  - **Gợi ý texture Poly Haven:** herringbone_parquet, velour_velvet, quatrefoil_jacquard_fabric, peeling_painted_wall, worn_mossy_plasterwall. Builder chọn trong danh sách ở thiết kế; ghi lựa chọn cuối vào credits.
+  - `RoomThemes.Crimson`, `Moss`, `Midnight`, `Grand` dùng `wall_damask_*`. Sàn của `Grand` là `floor_parquet`.
+  - `RoomThemes.WallFor(RoomTheme theme, Aging aging)`: khu `Heavy` và tường damask thì trả `<role>_peeling`.
+  - **Mỗi phần tử trong `polyhaven_assets.json`:**
+
+    | Trường | Giá trị |
+    |---|---|
+    | `id` | tên asset |
+    | `kind` | `"texture"` hoặc `"model"` |
+    | `res` | `"1k"` hoặc `"2k"` |
+    | `role` (texture) hoặc `prop` (model) | tên dùng trong game |
+    | `group` (chỉ model) | `hero`, `solid`, `clutter` hoặc `dressing` |
+    | `use` | mô tả ngắn tiếng Việt |
+
+  - **Script tải:**
+    - ghi texture vào `Assets/Game/Art/Textures/<role>/`;
+    - viết lại phần "Poly Haven" của `art-credits.md` từ file JSON;
+    - kèm câu giấy phép lấy từ trang license của Poly Haven, xác nhận lúc chạy.
+
+- [ ] **Step 1: Test thất bại**
+  - `RoomThemesTests.Panelled_themes_use_damask`.
+  - `RoomThemesTests.Heavy_rooms_peel_damask`: `WallFor(Crimson, Heavy) == "wall_damask_red_peeling"`, `WallFor(Crimson, Light) == "wall_damask_red"`, `WallFor(Tiled, Heavy) == Tiled.Wall`.
+  - `ArtMaterialsTests.Wall_and_floor_textures_are_2k_others_1k`: kích thước texture đã import, tường và sàn ≤ 2048, còn lại ≤ 1024.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Cài đặt, chạy `paint_damask.py`, `fetch_polyhaven.py`, `CreateArtMaterials`, `CreateRoomPrefabs`.
+  - Hoa văn damask: đối xứng gương, lặp liền mạch, tự vẽ bằng đường cong và hoa lá hình học. Không sao chép mẫu có bản quyền.
+  - Ghi vào `art-credits.md` dưới mục "Texture dẫn xuất" là tự làm.
+- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Build, kiểm 2 bản, chụp. Commit `feat: damask wallpaper and Poly Haven surface textures (Refs #N)`.
+
+### Task 3: Pipeline đồ Poly Haven và lô đồ cho parlor, nursery (#55)
+
+**Files:**
+- Create:
+  - `tools/blender/import_polyhaven.py`: một asset một lần chạy, hoặc cả danh sách;
+  - `tools/unity/CreatePolyHavenMaterials.cs`;
+  - `Assets/Game/Tests/EditMode/PolyHavenAssetsTests.cs`.
+- Modify: `fetch_polyhaven.py` (phần model), `polyhaven_assets.json`, `PropSizes.cs`, `docs/art-credits.md`, `.gitignore` (`.cache/polyhaven/`).
+
+**Interfaces:**
+- Consumes: `ArtMaterials.Remap(model, aging)` (Task 1), file JSON (Task 2).
+- Produces:
+  - Model ở `Assets/Game/Art/Models/Props/<prop>.fbx`.
+  - Texture ở `Assets/Game/Art/Textures/polyhaven/<id>/`.
+  - Vật liệu ở `Assets/Game/Art/Materials/ph_<id>_<n>.mat` và `_heavy.mat`, dùng HauntedLit với `_WEAR_VERTEX` tắt.
+  - `PropSizes` thêm kích thước đo thật. `PropSizes.Group(string prop)` trả `"hero"`, `"solid"`, `"clutter"` hoặc `"dressing"`, thay cho `IsClutter` (giữ `IsClutter` gọi qua `Group`).
+- **Blender chuẩn hoá:**
+  - gộp mesh, áp transform;
+  - tâm sàn ở gốc, lưng ở −Z, giữa chiều sâu;
+  - `Decimate` (collapse) tới dưới trần của nhóm;
+  - đổi tên vật liệu thành `ph_<id>_<n>`;
+  - xuất FBX theo quy ước trục ở `unity_space.py`.
+  
+  Bản tải gốc nằm ở `.cache/polyhaven/` (không commit).
+- **Lô đồ:** vừa đủ cho parlor và nursery ở Task 7. Lấy từ danh sách gợi ý trong thiết kế: ArmChair_01, Sofa_0x, gothic_coffee_table, Chandelier_0x, vintage_grandfather_clock_01, mantel_clock_01, ornate_mirror_01, fancy_picture_frame_0x, brass_candleholders, antique_ceramic_vase_01, tea_set_01, decorative_book_set_01, vintage_suitcase, wicker_basket_0x… Món nào không hợp thì ghi lý do vào "Ghi chú khi làm" và để Task 5 dựng mới.
+
+- [ ] **Step 1: Test thất bại** (`PolyHavenAssetsTests`)
+  - `Every_poly_haven_asset_is_credited`: mỗi `id` trong JSON xuất hiện trong `art-credits.md`. Mỗi thư mục `Textures/polyhaven/<id>` và mỗi FBX có vật liệu `ph_<id>_*` đều có trong JSON.
+  - `Poly_haven_props_stay_under_their_triangle_cap`: đếm tam giác bằng `ModelBounds`, theo trần của `group`.
+  - `Poly_haven_props_follow_prop_conventions`: bounds `min.y` trong ±0,02; tâm x và z trong ±0,05; kích thước khớp `PropSizes.Of` trong ±0,02.
+  - `Poly_haven_textures_respect_size_caps`: texture của asset `hero` ≤ 2048, còn lại ≤ 1024.
+  - `Poly_haven_materials_are_haunted`: sau `Remap(model, Aging.Light)`, mọi vật liệu có shader `Game/HauntedLit`.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Cài đặt. Chạy `fetch_polyhaven.py`, `blender -b --factory-startup -P tools/blender/import_polyhaven.py -- <json>`, rồi `CreatePolyHavenMaterials`.
+- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Ảnh lưới các đồ mới dưới ánh sáng phòng (`Builds/t-m8/ph-grid.png`). Commit `feat: Poly Haven prop pipeline with the first parlor and nursery batch (Refs #N)`.
+
+### Task 4: Mòn cạnh cho đồ tự dựng, dựng lại chỗ chứa và đồ nhặt (#56)
+
+**Files:**
+- Modify: `tools/blender/blender_common.py` (`bake_wear_colors(obj)`; gọi trước khi xuất ở mọi script `build_*`), `build_containers.py`, `build_pickups.py`.
+- Test: sửa `ContainerModelTests.cs`, `PickupModelCatalogTests.cs`; tạo `WearColorTests.cs`.
+
+**Interfaces:**
+- Produces:
+  - `bake_wear_colors(obj)` ghi thuộc tính màu `"Col"` theo đỉnh: R = độ lồi (mòn cạnh), G = độ lõm và che khuất (bẩn hốc). Xuất FBX kèm màu.
+  - **Chỗ chứa dựng lại** (chest, crate, cupboard, drawer, wardrobe): ván ghép, chạm, bản lề, khoá đồng. **Kích thước ngoài và tâm xoay nắp giữ nguyên.**
+  - **8 đồ nhặt** chi tiết hơn, cùng kích thước khung.
+
+- [ ] **Step 1: Test thất bại**
+  - `WearColorTests.Self_built_models_carry_wear_colors`: mọi FBX trong `Containers/`, `Pickups/`, và mọi FBX trong `Props/` không phải Poly Haven có mesh với `colors.Length == vertexCount`, và có đỉnh R > 0,5.
+  - `ContainerModelTests.Rebuilt_containers_keep_size_and_hinge`: bounds thân và nắp bằng giá trị ghi sẵn trong test (đo từ model hiện tại trước khi sửa) trong ±0,01; tâm xoay nắp không đổi.
+  - `ContainerModelTests.Containers_have_more_detail`: tam giác thân + nắp ≥ 3× hiện tại, ≤ 15.000.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Cài đặt, chạy lại `build_containers.py`, `build_pickups.py` và `build_props.py` (để mọi prop tự dựng có màu mòn), rồi `CreatePickupModels`, `CreateRoomPrefabs`.
+- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Build. Kiểm 2 bản: nhắm 119/119, mở mỗi loại chỗ chứa một lần, host và client giống nhau. Commit `feat: wear colours and detailed containers and pickups (Refs #N)`.
+
+### Task 5: Đồ tự dựng mới cho khu mẫu (#57)
+
+**Files:**
+- Create: `tools/blender/props_nursery.py` (đồ chơi Victoria: búp bê sứ, hộp nhạc, xe đẩy búp bê, ngựa gỗ bánh xe, nhà búp bê), `props_parlor.py` (những món Task 3 ghi là không hợp).
+- Modify: `build_props.py`, `PropSizes.cs`, `PropBudgetTests.cs`.
+
+**Interfaces:**
+- Produces: tên prop mới trong `PropSizes` với `Group`. Có biến thể cho đồ hay gặp, đặt tên `<prop>_b`, `<prop>_c`.
+
+- [ ] **Step 1:** `PropBudgetTests.New_props_have_models_and_sizes`: thêm danh sách mới; trần theo `Group`. Đồ chơi không được giống `cracked_doll` của game (kiểm tay khi duyệt ảnh, ghi lại).
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Dựng, chạy `build_props.py`.
+- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Ảnh lưới. Commit `feat: victorian toys and parlor props (Refs #N)`.
+
+### Task 6: Bộ đồ trang trí cũ nát và luật đặt (#58)
+
+**Files:**
+- Create:
+  - `tools/blender/props_overgrowth.py`: dây leo sinh theo đường cong, bò trên mặt phẳng tường từ một điểm gốc; cỏ dại; rễ; 3 kiểu mạng nhện (`cobweb`, `cobweb_span`, `cobweb_drape`); 3 kiểu mảng mốc (`mould_patch_a/b/c`, mặt phẳng alpha-cutout).
+  - `Assets/Game/Scripts/Core/RoomDecay.cs`.
+- Modify: `PropSizes.cs` (`IsDressing`), `RoomFurnisher.cs`, `RoomFurnisherSpace.cs` (đồ trang trí bỏ qua luật chồng 3D với nhau nhưng vẫn tránh lối cửa và lối trước chỗ chứa), `RoomDressing.cs` (`RealItemCount`), `RoomPropPlacer.cs` (không collider cho dressing).
+- Test: `RoomDecayTests.cs`, sửa `RoomDensityTests.cs`.
+
+**Interfaces:**
+- Produces:
+  - `PropSizes.IsDressing(string prop)`: đúng cho nhóm `dressing` và cho `fake_window`, `boarded_window`.
+  - `RoomDressing.RealItemCount(string roomId)`: đếm prop không phải dressing.
+  - `RoomFurnisher Decay(string area, Aging aging, bool mossyStone)`: đặt đồ trang trí theo bảng:
+
+    | Mức | Mạng nhện | Mốc | Cây dại |
+    |---|---|---|---|
+    | Light | 2 ở góc + 1 phủ trên đồ cao nhất | 1 vệt quanh mỗi cửa sổ | 1 cọng ở mỗi `boarded_window` |
+    | Heavy | 4 + 2 giăng ngang + 2 phủ đồ | 3–5 mảng tường và trần | dây leo từ mỗi cửa sổ, 2–4 cụm cỏ, 1 rễ ở tường trong |
+
+    `mossyStone` thêm 2–3 mảng rêu chân tường.
+  - **Thay `Webs`:** mọi lệnh `Webs` trong các layout chuyển sang `Decay`.
+
+- [ ] **Step 1: Test thất bại**
+  - `RoomDecayTests.Heavy_rooms_have_more_decay`: số dressing mỗi m² sàn của nursery > 2× parlor.
+  - `RoomDecayTests.Dressing_has_no_collider_and_keeps_lanes`: mọi dressing có `Solid == false` và không nằm trong lối cửa hay lối trước chỗ chứa. Kiểm trên 15 khu sau khi Task 12 xong; ở task này kiểm parlor và nursery.
+  - `RoomDecayTests.Vines_start_at_windows`: mọi dây leo cách một cửa sổ cùng khu ≤ 0,5 m.
+  - `RoomDensityTests.Rooms_meet_prop_density` đổi sang `RealItemCount`, ngưỡng tạm 40.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Cài đặt. Chỉ parlor và nursery gọi `Decay` mới; khu khác giữ `Webs` cho tới Task 12 (`Webs` gọi `Decay(area, Aging.Light, false)` phần mạng nhện).
+- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Commit `feat: decay dressing with cobwebs, mould and overgrowth (Refs #N)`.
+
+### Task 7: Bày parlor và nursery đủ 70 món (#59)
+
+**Files:** `RoomDressingLayouts.Ground.cs` (parlor), `.Upper.cs` (nursery), `RoomDensityTests.cs`.
+
+- [ ] **Step 1:** Test `RoomDensityTests.Sample_rooms_reach_final_density`: `RealItemCount("parlor") >= 70`, `RealItemCount("nursery") >= 70`; `Unplaced` rỗng. Chạy, mong đợi: FAIL.
+- [ ] **Step 2:** Viết lại layout hai khu bằng đồ Task 3–5 và `Decay`. Phòng chính được lấp đầy ở mép, vùng trống tâm 2,5 m vẫn giữ. Nếu phải bỏ món nào thì ghi lý do.
+- [ ] **Step 3:** `CreateRoomPrefabs`, cả assembly. Mong đợi: PASS.
+- [ ] **Step 4:** Build, kiểm 2 bản (NavMesh tới tâm mọi phòng con, boss tới người chơi). Commit `feat: dress the parlor and nursery to final density (Refs #N)`.
+
+### Task 8: Ánh sáng, không khí, đo FPS và DỪNG để duyệt (#60)
+
+Lấy nội dung Task 8 của plan nhà chật:
+- ambient `(0.02, 0.022, 0.03)`;
+- sương tuyến tính 3–18 m;
+- `ParticleSystem` tên `Dust` ở tâm phòng chính, hộp phát 5 × 3 × 5 m, tối đa 60 hạt, không bóng, không va chạm;
+- đèn phụ cường độ 1,5–3.
+
+**Files:** `AreaLightBuilder.cs`, `tools/unity/CreateAtmosphere.cs`, `RoomShellDresser.cs`, `AtmosphereTests.cs`, `HauntedLook.cs`.
+
+- [ ] **Step 1:** Test `AtmosphereTests`: giá trị ambient và sương mới; mỗi prefab có đúng 1 `Dust` nằm trong `Usable(Main)`. Chạy, mong đợi: FAIL.
+- [ ] **Step 2:** Cài đặt. Chỉnh đèn parlor và nursery đến khi có vùng tối mà vẫn thấy lối đi; chỉnh thông số `HauntedLook`. Ghi giá trị cuối.
+- [ ] **Step 3:** Cả assembly. Mong đợi: PASS.
+- [ ] **Step 4: Đo** FPS ở parlor, nursery và sảnh. Ghi dung lượng build và dung lượng repo tăng thêm. Chốt trần tam giác: nếu nursery < 60 FPS thì làm theo thứ tự LOD cho `hero` → gộp mesh đồ vụn → hạ texture 1K, cho tới khi đạt.
+- [ ] **Step 5:** Chụp parlor và nursery, mỗi khu 4 góc, ghép `Builds/t-m8/slice.png`. Commit `feat: haunted lighting and atmosphere for the sample rooms (Refs #N)`.
+- [ ] **Step 6: DỪNG.** Gửi bạn ảnh, số FPS, dung lượng. Chưa được duyệt thì sửa theo góp ý, không sang giai đoạn 2.
+
+## Giai đoạn 2: nhân ra 13 khu còn lại
+
+### Task 9: Bề mặt và vật liệu cho mọi khu (#61)
+- [ ] Test `RoomPrefabPlanTests.Prefabs_use_the_room_aging` mở rộng cho cả 15 khu; `RoomThemesTests` kiểm khu nặng dùng `_peeling`. FAIL → cài (dữ liệu theme theo phòng con) → PASS → build, 2 bản, ảnh 15 khu → commit `feat: haunted surfaces in every room (Refs #N)`.
+
+### Task 10: Thay hoặc dựng lại 53 loại đồ cũ (#62)
+- [ ] Test `WearColorTests.No_old_style_props_remain`: mỗi prop trong `PropSizes.Names` hoặc có trong `polyhaven_assets.json`, hoặc FBX có wear colors và nằm trong danh sách `Rebuilt` của test. FAIL → mỗi món: tìm bản Poly Haven hợp (Task 3) hoặc dựng lại chi tiết (`props_*.py`), đo lại `PropSizes` → `Every_requested_prop_finds_a_place` vẫn xanh → build, 2 bản → commit `feat: replace the old blocky props (Refs #N)`.
+
+### Task 11: Đồ mới và mật độ cho mọi khu (#63)
+- [ ] Test:
+  - `PropBudgetTests.Real_prop_types_reach_110`: số tên trong `PropSizes.Names` không phải dressing ≥ 110;
+  - `RoomDensityTests.Rooms_meet_prop_density` ngưỡng 70 cho cả 15 khu.
+
+  FAIL → lô Poly Haven thứ hai và đồ tự dựng mới; layout từng khu (có thể sửa bố cục, giữ luật xếp đồ) → PASS → build, 2 bản (NavMesh, nhắm 119/119, boss) → commit `feat: denser rooms with more prop types (Refs #N)`.
+
+### Task 12: Cũ nát và ánh sáng cho mọi khu (#64)
+- [ ] Mọi layout dùng `Decay` (xoá `Webs`). `Dressing_has_no_collider_and_keeps_lanes` chạy trên 15 khu. Chỉnh đèn từng khu theo mẫu đã duyệt. → build, 2 bản, ảnh 15 khu → commit `feat: decay and lighting across the house (Refs #N)`.
+
+### Task 13: Kiểm tổng và tài liệu (#65)
+- [ ] Cả assembly (ghi số test).
+- [ ] Build. Chơi 2 bản một ván `walls_hunger` và một ván `midnight_rite`.
+- [ ] FPS ở khu nặng nhất ≥ 60. Ghi FPS từng khu.
+- [ ] Ảnh lưới 15 khu `Builds/t-m8/house.png`.
+- [ ] Cập nhật:
+  - `docs/superpowers/plans/2026-12-17-demo-roadmap.md`: thêm dòng milestone 8;
+  - mục 7 thiết kế chính: link tới thiết kế này;
+  - `docs/art-credits.md`;
+  - issue #51: chỉ còn đo FPS toàn nhà.
+- [ ] Commit `docs: record the haunted art milestone (Refs #N)`.
