@@ -12,8 +12,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import blender_common as bc  # noqa: E402
+import props_clutter  # noqa: E402
 import props_fixtures  # noqa: E402
 import props_furniture  # noqa: E402
+import props_household  # noqa: E402
+import props_victorian  # noqa: E402
 import unity_space as us  # noqa: E402
 
 WOOD = "wood_dark"
@@ -65,7 +68,7 @@ def bookshelf():
     return parts
 
 
-MODELS = {**props_furniture.MODELS, **props_fixtures.MODELS, "bookshelf": bookshelf}
+MODELS = {**props_furniture.MODELS, **props_fixtures.MODELS, **props_victorian.MODELS, **props_household.MODELS, **props_clutter.MODELS, "bookshelf": bookshelf}
 
 if __name__ == "__main__":
     folder = bc.output_path()

@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Core
+{
+    public static class PropSizes
+    {
+        static readonly Dictionary<string, Vector3> Sizes = new()
+        {
+            ["bed"] = new Vector3(1.6f, 1f, 2.1f),
+            ["armchair"] = new Vector3(0.8f, 0.95f, 0.8f),
+            ["dining_table"] = new Vector3(2.4f, 0.76f, 1f),
+            ["chair"] = new Vector3(0.45f, 0.95f, 0.45f),
+            ["side_table"] = new Vector3(0.5f, 0.6f, 0.5f),
+            ["floor_lamp"] = new Vector3(0.4f, 1.6f, 0.4f),
+            ["table_lamp"] = new Vector3(0.25f, 0.45f, 0.25f),
+            ["stove"] = new Vector3(0.8f, 0.9f, 0.65f),
+            ["bathtub"] = new Vector3(1.7f, 0.6f, 0.8f),
+            ["pew"] = new Vector3(2.4f, 0.95f, 0.6f),
+            ["altar"] = new Vector3(1.6f, 1f, 0.7f),
+            ["crib"] = new Vector3(1.3f, 1f, 0.7f),
+            ["rocking_chair"] = new Vector3(0.6f, 1.05f, 0.9f),
+            ["sewing_table"] = new Vector3(1f, 1.06f, 0.55f),
+            ["painting_frame"] = new Vector3(1f, 0.8f, 0.05f),
+            ["fireplace"] = new Vector3(1.6f, 1.3f, 0.5f),
+            ["rug"] = new Vector3(3f, 0.01f, 2f),
+            ["kitchen_counter"] = new Vector3(3.68f, 1.04f, 0.52f),
+            ["bookshelf"] = new Vector3(5.48f, 2f, 0.5f),
+            ["sofa"] = new Vector3(1.9f, 0.9f, 0.85f),
+            ["wingback_chair"] = new Vector3(0.85f, 1.2f, 0.85f),
+            ["grandfather_clock"] = new Vector3(0.55f, 2.1f, 0.35f),
+            ["upright_piano"] = new Vector3(1.5f, 1.3f, 0.6f),
+            ["bookcase"] = new Vector3(1.2f, 2f, 0.4f),
+            ["standing_mirror"] = new Vector3(0.71f, 1.8f, 0.5f),
+            ["coat_rack"] = new Vector3(0.5f, 1.85f, 0.5f),
+            ["washstand"] = new Vector3(0.9f, 0.95f, 0.5f),
+            ["vanity"] = new Vector3(1.1f, 1.5f, 0.5f),
+            ["toilet"] = new Vector3(0.5f, 1f, 0.65f),
+            ["rocking_horse"] = new Vector3(1.1f, 0.9f, 0.4f),
+            ["dress_form"] = new Vector3(0.45f, 1.6f, 0.45f),
+            ["ironing_board"] = new Vector3(1.3f, 0.86f, 0.4f),
+            ["shelf_unit"] = new Vector3(1f, 1.8f, 0.4f),
+            ["crate_stack"] = new Vector3(1f, 1.2f, 0.71f),
+            ["pedestal_bust"] = new Vector3(0.4f, 1.6f, 0.4f),
+            ["potted_palm"] = new Vector3(0.8f, 1.7f, 0.8f),
+            ["covered_chair"] = new Vector3(0.75f, 1f, 0.75f),
+            ["book_stack"] = new Vector3(0.3f, 0.25f, 0.22f),
+            ["books_row"] = new Vector3(0.58f, 0.28f, 0.2f),
+            ["scattered_papers"] = new Vector3(0.8f, 0.02f, 0.61f),
+            ["candles"] = new Vector3(0.25f, 0.25f, 0.18f),
+            ["candelabra"] = new Vector3(0.35f, 0.5f, 0.12f),
+            ["bottles"] = new Vector3(0.3f, 0.32f, 0.15f),
+            ["tea_set"] = new Vector3(0.45f, 0.18f, 0.3f),
+            ["plate_stack"] = new Vector3(0.28f, 0.12f, 0.28f),
+            ["fabric_rolls"] = new Vector3(0.9f, 0.3f, 0.45f),
+            ["toy_blocks"] = new Vector3(0.46f, 0.15f, 0.36f),
+            ["cobweb"] = new Vector3(0.6f, 0.6f, 0.6f),
+            ["broken_frame"] = new Vector3(0.7f, 0.05f, 0.55f),
+            ["letters"] = new Vector3(0.35f, 0.03f, 0.37f),
+            ["jars"] = new Vector3(0.35f, 0.25f, 0.2f),
+        };
+
+        static readonly HashSet<string> Clutter = new()
+        {
+            "book_stack",
+            "books_row",
+            "scattered_papers",
+            "candles",
+            "candelabra",
+            "bottles",
+            "tea_set",
+            "plate_stack",
+            "fabric_rolls",
+            "toy_blocks",
+            "cobweb",
+            "broken_frame",
+            "letters",
+            "jars",
+        };
+
+        public static IEnumerable<string> Names => Sizes.Keys;
+
+        public static bool Has(string prop) => prop != null && Sizes.ContainsKey(prop);
+
+        public static bool IsClutter(string prop) => Clutter.Contains(prop);
+
+        public static Vector3 Of(string prop) =>
+            Has(prop) ? Sizes[prop] : throw new ArgumentException($"Unknown prop '{prop}'", nameof(prop));
+    }
+}

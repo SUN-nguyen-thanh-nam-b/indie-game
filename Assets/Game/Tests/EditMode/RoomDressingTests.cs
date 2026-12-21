@@ -22,8 +22,6 @@ namespace Game.Tests.EditMode
             return catalog.AllRooms;
         }
 
-        static IEnumerable<string> PropNames() => Rooms().SelectMany(room => RoomDressing.For(room.Id)).Select(prop => prop.Prop).Distinct();
-
         [Test]
         public void Every_room_is_dressed()
         {
@@ -137,7 +135,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void Prop_models_match_their_size()
         {
-            foreach (var prop in PropNames())
+            foreach (var prop in PropSizes.Names)
             {
                 var bounds = ModelBounds.Of($"{PropFolder}/{prop}.fbx");
                 var size = RoomDressing.Size(prop);

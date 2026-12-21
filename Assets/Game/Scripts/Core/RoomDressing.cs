@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -11,34 +10,10 @@ namespace Game.Core
         static readonly PropPlacement[] None = new PropPlacement[0];
         public static readonly Rect StairZone = Rect.MinMaxRect(-1.5f, -4.5f, 1.5f, 4.5f);
 
-        static readonly Dictionary<string, Vector3> Sizes = new()
-        {
-            ["bed"] = new Vector3(1.6f, 1f, 2.1f),
-            ["armchair"] = new Vector3(0.8f, 0.95f, 0.8f),
-            ["dining_table"] = new Vector3(2.4f, 0.76f, 1f),
-            ["chair"] = new Vector3(0.45f, 0.95f, 0.45f),
-            ["side_table"] = new Vector3(0.5f, 0.6f, 0.5f),
-            ["floor_lamp"] = new Vector3(0.4f, 1.6f, 0.4f),
-            ["table_lamp"] = new Vector3(0.25f, 0.45f, 0.25f),
-            ["stove"] = new Vector3(0.8f, 0.9f, 0.65f),
-            ["bathtub"] = new Vector3(1.7f, 0.6f, 0.8f),
-            ["pew"] = new Vector3(2.4f, 0.95f, 0.6f),
-            ["altar"] = new Vector3(1.6f, 1f, 0.7f),
-            ["crib"] = new Vector3(1.3f, 1f, 0.7f),
-            ["rocking_chair"] = new Vector3(0.6f, 1.05f, 0.9f),
-            ["sewing_table"] = new Vector3(1f, 1.06f, 0.55f),
-            ["painting_frame"] = new Vector3(1f, 0.8f, 0.05f),
-            ["fireplace"] = new Vector3(1.6f, 1.3f, 0.5f),
-            ["rug"] = new Vector3(3f, 0.01f, 2f),
-            ["kitchen_counter"] = new Vector3(3.68f, 1.04f, 0.52f),
-            ["bookshelf"] = new Vector3(5.48f, 2f, 0.5f),
-        };
-
         public static IReadOnlyList<PropPlacement> For(string roomId) =>
             roomId != null && RoomDressingLayouts.ByRoom.TryGetValue(roomId, out var props) ? props : None;
 
-        public static Vector3 Size(string prop) =>
-            prop != null && Sizes.TryGetValue(prop, out var size) ? size : throw new ArgumentException($"Unknown prop '{prop}'", nameof(prop));
+        public static Vector3 Size(string prop) => PropSizes.Of(prop);
 
         public static PropPlacement At(string prop, Vector2 position, float yaw, float elevation = 0f, bool solid = true)
         {

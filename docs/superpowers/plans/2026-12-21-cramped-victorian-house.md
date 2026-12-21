@@ -306,14 +306,24 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
   - **Đồ vụn không va chạm:** `book_stack`, `books_row`, `scattered_papers`, `candles`, `candelabra`, `bottles`, `tea_set`, `plate_stack`, `fabric_rolls`, `toy_blocks`, `cobweb`, `broken_frame`, `letters`, `jars`.
   - Kích thước từng món ghi vào `PropSizes` lúc dựng.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `New_props_have_models_and_sizes`: mỗi tên trên có FBX và có trong `PropSizes`;
   - `Solid_props_stay_under_10k_triangles`;
   - `Clutter_stays_under_1500_triangles`.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL (thiếu FBX).
-- [ ] **Step 3:** Dựng model, chạy Blender, nhập Unity.
-- [ ] **Step 4:** Chạy cả assembly. Mong đợi: PASS. Chụp ảnh lưới model gửi bạn.
-- [ ] **Step 5:** Commit `feat: add victorian furniture and clutter models (Refs #N)`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL (thiếu FBX).
+- [x] **Step 3:** Dựng model, chạy Blender, nhập Unity.
+- [x] **Step 4:** Chạy cả assembly. Mong đợi: PASS. Chụp ảnh lưới model gửi bạn.
+- [x] **Step 5:** Commit `feat: add victorian furniture and clutter models (Refs #N)`.
+
+**Ghi chú khi làm (#49):**
+- `PropSizes.cs` tách mới ở task này: bảng kích thước 19 món cũ chuyển từ `RoomDressing` sang, `RoomDressing.Size` gọi `PropSizes.Of`. Thêm tập `Clutter` và `IsClutter` cho Task 7 bỏ va chạm đồ vụn. `Prop_models_match_their_size` giờ duyệt mọi tên trong `PropSizes`, nên cả 32 món mới cũng bị kiểm kích thước, đáy và tâm.
+- Model chia 3 file cho dưới 200 dòng: `props_victorian.py` (10 món phòng khách, sách, hành lang), `props_household.py` (8 món phòng tắm, ngủ, kho; tách thêm ngoài plan), `props_clutter.py` (14 đồ vụn). `build_props.py` gộp `MODELS` của cả ba. Mạng nhện dựng bằng bmesh, mặt trước và sau dùng đỉnh riêng (dùng chung đỉnh thì Blender báo mặt đã tồn tại).
+- Kích thước ghi vào `PropSizes` lấy theo bounds đo trong Unity, nên vài món lệch so với dự tính: `standing_mirror` rộng 0,71, `ironing_board` cao 0,86, `crate_stack` sâu 0,71, `books_row` rộng 0,58, `letters` sâu 0,37.
+- RED: `PropBudgetTests` 1 xanh, 2 đỏ vì assertion ("sofa has no size"; tập đồ vụn không khớp). `Solid_props_stay_under_10k_triangles` xanh ngay từ đầu, vì nó kiểm cả 19 món cũ và `bookshelf` 5,48 m vẫn dưới 10k.
+- GREEN: `PropBudgetTests` 3/3, `RoomDressingTests` 12/12, toàn bộ EditMode 522/522.
+- Số tam giác: đồ lớn nhiều nhất 2.312 (`potted_palm`), `bookcase` 2.292; đồ vụn nhiều nhất 1.036 (`tea_set`). FBX của prop cũ không bị xuất lại.
+- Không kiểm 2 bản chạy: task này chưa đặt món mới vào prefab hay scene nào (Task 7 mới đặt), giống #44.
+- Ảnh: `Builds/t49/t49-props.png` (lưới 32 model).
 
 ### Task 7: Bày lại 15 khu cho chật và nhiều đồ
 
