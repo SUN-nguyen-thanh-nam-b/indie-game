@@ -37,9 +37,9 @@
 |---|---|---|
 | `floor_wood` | `WoodFloor041` | sàn đa số phòng |
 | `floor_tiles` | `Tiles141` | bếp, phòng tắm |
-| `wall_paper` | `Wallpaper001A` | tường phòng ở, phòng ngủ |
+| `wall_paper` | `Wallpaper002B` | tường phòng ở, phòng ngủ |
 | `wall_plaster` | `Plaster007` | trần, tường sảnh, kho |
-| `wood_dark` | `Wood099` | cửa, khung cửa, chân tường, đồ gỗ |
+| `wood_dark` | `Wood051` | cửa, khung cửa, chân tường, đồ gỗ |
 | `fabric` | `Fabric087` | ghế bọc, giường, rèm |
 | `leather` | `Leather037` | sách, ghế da |
 | `metal_old` | `Metal064` | tay nắm, chân đèn, bộ đàm |
@@ -71,10 +71,20 @@ Id trên đã kiểm có trong API. Task 1 được đổi sang id khác cùng l
 - Produces: `ArtMaterials.Load(string role) : Material` (`Game.Editor`, đọc `Assets/Game/Art/Materials/<role>.mat`, ném lỗi nếu thiếu). FBX dùng tên vật liệu = vai trò; khi import, generator thay vật liệu theo tên (`ArtMaterials.Remap(GameObject model)`).
 - Lệnh Blender chuẩn: `blender -b --factory-startup -P tools/blender/<script>.py -- <output.fbx>`.
 
-- [ ] **Bước 1: Viết test hỏng** `ArtMaterialsTests` (EditMode): `Every_role_has_a_material` (10 vai trò của bảng vật liệu đều có `.mat`, có `_BaseMap` khác null), `Remap_replaces_by_material_name` (object có vật liệu tên `wood_dark` → nhận đúng vật liệu dự án), `Missing_role_throws`. Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Mở trang giấy phép của ambientCG, xác nhận CC0, ghi link vào `docs/art-credits.md`. Chạy `python3 tools/art/fetch_cc0_textures.py`; xem ảnh `*_Color.jpg` từng vai trò, đổi id nếu không hợp.
-- [ ] **Bước 3:** Viết code, chạy `CreateArtMaterials`. Chạy test, PASS. Chạy `build_test_crate.py` → `Assets/Game/Art/Models/test_crate.fbx`; đặt vào scene thử, kiểm cao đúng 1 m, texture đúng hướng, không bị xoay 90°.
-- [ ] **Bước 4:** Xóa thùng thử khỏi repo (chỉ giữ script nếu còn dùng làm mẫu). Commit: `feat: add the CC0 texture library and the Blender pipeline`.
+- [x] **Bước 1: Viết test hỏng** `ArtMaterialsTests` (EditMode): `Every_role_has_a_material` (10 vai trò của bảng vật liệu đều có `.mat`, có `_BaseMap` khác null), `Remap_replaces_by_material_name` (object có vật liệu tên `wood_dark` → nhận đúng vật liệu dự án), `Missing_role_throws`. Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Mở trang giấy phép của ambientCG, xác nhận CC0, ghi link vào `docs/art-credits.md`. Chạy `python3 tools/art/fetch_cc0_textures.py`; xem ảnh `*_Color.jpg` từng vai trò, đổi id nếu không hợp.
+- [x] **Bước 3:** Viết code, chạy `CreateArtMaterials`. Chạy test, PASS. Chạy `build_test_crate.py` → `Assets/Game/Art/Models/test_crate.fbx`; đặt vào scene thử, kiểm cao đúng 1 m, texture đúng hướng, không bị xoay 90°.
+- [x] **Bước 4:** Xóa thùng thử khỏi repo (chỉ giữ script nếu còn dùng làm mẫu). Commit: `feat: add the CC0 texture library and the Blender pipeline`.
+
+**Ghi chú khi làm:**
+- Giấy phép: https://docs.ambientcg.com/license/ ghi "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License"; không bắt buộc ghi nguồn, được dùng cho game thương mại. Đã ghi vào `docs/art-credits.md`.
+- Đổi 2 id sau khi xem ảnh: `wall_paper` từ `Wallpaper001A` (trắng trơn) sang `Wallpaper002B` (giấy sần có vết mốc); `wood_dark` từ `Wood099` (nâu sáng) sang `Wood051` (nâu đậm). ambientCG chỉ có giấy dán tường sần, không có loại hoa văn; Task 2 có thể nhuộm màu ngả vàng cho cũ.
+- Script tải chỉ ghi đè ảnh, không xoá thư mục, để giữ file `.meta` (GUID không đổi khi tải lại).
+- `ArtMaterials` có thêm `Roles`, `IsRole`, `PathFor`; test thêm `Roles_match_the_material_table` và kiểm cả `_BumpMap`.
+- Smoothness tính từ trung bình ảnh roughness, ra 0,34–0,60.
+- `blender_common.py` tự chiếu UV theo mét (1 đơn vị UV = 1 m) bằng `bmesh`, không dùng `bpy.ops.uv`, để chạy ổn ở chế độ nền. Thêm `__pycache__/` vào `.gitignore`.
+- Thùng thử: cao 1,000 m, đáy ở 0, gốc không xoay, tỉ lệ 1; vân gỗ chạy ngang ở mặt bên; thân nhận `wood_dark`, đai nhận `metal_old` sau `Remap`. Chụp bằng camera tạm, không lưu scene. Đã xoá FBX thử, giữ script làm mẫu.
+- Test: đỏ 13 (đều ở assert) → xanh 354/354. Task này không đổi gì trong game nên không build.
 
 ---
 
