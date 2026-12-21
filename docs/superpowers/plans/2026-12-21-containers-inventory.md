@@ -118,7 +118,7 @@
 - Kích thước khối xám (rộng × sâu × cao, m): Drawer 0,6 × 0,5 × 0,2; Cupboard 0,8 × 0,4 × 0,7; Wardrobe 1,2 × 0,6 × 2,0; Chest 0,9 × 0,5 × 0,5; Crate 0,6 × 0,6 × 0,6. Mỗi khối có `BoxCollider`, con `Lid` (nắp hoặc mặt ngăn kéo) để Task 3 làm hoạt ảnh mở.
 - Số chỗ chứa theo bảng ở mục 4.1 của thiết kế. Bếp: 6 Drawer cao 0,8 m dọc một tường và 4 Cupboard cao 1,6 m phía trên. Pantry: Chest và Crate trên sàn.
 
-- [ ] **Bước 1: Viết test hỏng.**
+- [x] **Bước 1: Viết test hỏng.**
   - `RoomClearanceTests`:
     - `Blocks_detects_center`: món 1 × 1 ở (1, 0) → true.
     - `Blocks_detects_door_lane`: món 1 × 1 ở (0, 7) khi có cửa Bắc → true; không có cửa Bắc → false.
@@ -130,12 +130,28 @@
     - `Containers_do_not_overlap`: chỉ xét các chỗ có khoảng độ cao chồng nhau.
     - `World_position_matches_rotation`: (1, 0) xoay 1 → khớp `Quaternion.Euler(0, 90, 0) * (1, 0, 0)` cộng tâm ô.
   - Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code và dữ liệu cho 15 phòng. Chạy generator phòng, rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy:
+- [x] **Bước 2:** Viết code và dữ liệu cho 15 phòng. Chạy generator phòng, rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy:
   - Mở hết cửa, chụp từng phòng; khối xám nằm sát tường, đúng nhóm như bảng.
   - `NavMesh.CalculatePath` từ sảnh tới giữa mọi phòng → `PathComplete`.
   - Đi sát khối xám không kẹt; boss của `walls_hunger` vẫn đuổi qua bếp được.
-- [ ] **Bước 4:** Commit: `feat: add per-room container layouts as greybox cabinets`.
+- [x] **Bước 4:** Commit: `feat: add per-room container layouts as greybox cabinets`.
+
+**Ghi chú khi làm:**
+- `RoomClearance` dùng `WallThickness = 0.2` và `InnerHalf = 7.8` (mặt trong của tường) thay cho `WallMargin = 0.3`. Lý do: chỗ chứa phải áp sát tường. Món nào vượt mặt trong của tường là `Blocks`. Có thêm hàm `Overlaps` (dùng chung với `RoomContainers.Overlap`).
+- `RoomContainers` có thêm `Size(kind)`, `Overlap(a, b)` và `OnWall(kind, wall, along, height)`. Dữ liệu 15 phòng tách sang `RoomContainerLayouts.cs`.
+- Quy ước `Yaw`: 0 = mặt trước quay +Z (đặt ở tường Nam), 90 = tường Tây, 180 = tường Bắc, 270 = tường Đông.
+- Khối xám dựng bằng `Assets/Game/Editor/GreyboxContainerBuilder.cs`, gọi từ `GreyboxRoomBuilder`. `Game.Editor.asmdef` thêm tham chiếu `Game.Exploration`.
+  - Mỗi chỗ chứa gồm `Body` và `Lid`. `Lid` là bản lề: ngăn kéo ở mặt trước, chạn và tủ ở mép trái, rương và thùng ở mép sau của nắp.
+  - Hai vật liệu mới: `ContainerBody`, `ContainerLid`.
+- Ngăn kéo và chạn treo trên tường còn lơ lửng (chưa có thân bàn bếp hay giá sách). M5a Task 4 làm phần thân.
+- Test: đỏ 21 (đều ở assert) → xanh 319/319. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Mở hết 15 phòng → host và client đều đếm được 68 chỗ chứa, đúng số theo từng phòng.
+  - NavMesh chỉ dựng khi Haunt bắt đầu, nên lúc kiểm gọi `RebuildServer` bằng tay. Đường từ sảnh tới giữa 15 phòng và tới điểm cách mặt trước mỗi chỗ chứa 0,9 m đều `PathComplete` (0 lỗi).
+  - Đi thẳng vào ngăn kéo bếp thì dừng lại (0,08 m). Đi dọc tường đi được 3 m và 6 m, không kẹt.
+  - Chụp ảnh bếp, phòng sách, pantry, phòng ngủ, sảnh.
+  - Bật `walls_hunger` với host đứng trước ngăn kéo bếp: boss đi từ phòng xa nhất qua sảnh, nhà nguyện vào bếp trong ~18 giây và đánh trúng host.
 
 ---
 

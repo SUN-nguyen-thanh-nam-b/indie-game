@@ -21,12 +21,16 @@ namespace Game.Editor
         readonly Material wall;
         readonly Material door;
         readonly Material sealedDoor;
+        readonly Material containerBody;
+        readonly Material containerLid;
 
-        public GreyboxRoomBuilder(Material wall, Material door, Material sealedDoor)
+        public GreyboxRoomBuilder(Material wall, Material door, Material sealedDoor, Material containerBody, Material containerLid)
         {
             this.wall = wall;
             this.door = door;
             this.sealedDoor = sealedDoor;
+            this.containerBody = containerBody;
+            this.containerLid = containerLid;
         }
 
         public GameObject SavePrefab(string id, DoorMask doors, Material floor, bool stairwell, bool ramp, string path)
@@ -66,6 +70,8 @@ namespace Game.Editor
                     Block(holder, "Wall", new Vector3(0f, wallHeight / 2f, WallCenter), new Vector3(Size, wallHeight, Wall), wall);
                 }
             }
+
+            GreyboxContainerBuilder.Place(root, id, containerBody, containerLid);
 
             var light = new GameObject("Light").AddComponent<Light>();
             light.transform.SetParent(root, false);
