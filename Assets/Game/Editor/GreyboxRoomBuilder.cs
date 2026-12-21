@@ -77,8 +77,8 @@ namespace Game.Editor
             AreaSurfaceDresser.Dress(root, plan, doors, wallHeight, meshes, !stairwell, !ramp);
             RoomShellDresser.Dress(root, plan.Main.Theme, doors, ramp);
             WallTrimDresser.Dress(root, plan, doors, ramp);
+            ContainerBuilder.Place(root, id, containerBody, containerLid, meshes);
             meshes.RemoveUnused();
-            ContainerBuilder.Place(root, id, containerBody, containerLid);
             RoomPropPlacer.Place(root, id);
             RoomAgingApplier.Apply(root.gameObject, RoomAging.For(id));
 

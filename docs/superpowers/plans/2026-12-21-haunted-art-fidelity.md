@@ -329,7 +329,7 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
   - Mesh màu trơn (sách, khối đồ chơi, mạng nhện) không đổi sang HauntedLit nên không đọc màu mòn.
 - **Test mới `Every_renderer_that_reads_wear_has_wear_colors`:**
   - bắt được chân tủ ngăn kéo là cube của Unity, không có màu đỉnh (Unity sẽ đưa giá trị mặc định);
-  - `ContainerBuilder.Legs` nay dùng `MetricBoxMesh`.
+  - `ContainerBuilder.Legs` nay lấy hộp qua `RoomMeshBundle` của phòng (theo quy ước mesh từng khối), không tạo file riêng.
 - **Chỗ chứa dựng lại:**
   - Chi tiết nằm ở `tools/blender/container_parts.py`: vách khung có pa-nô nổi, ván ghép, đinh tán, ổ khoá đồng, tay nắm, bản lề, núm có đế đồng.
   - Bounds giữ trong ±1 cm.

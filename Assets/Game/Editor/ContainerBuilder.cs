@@ -18,7 +18,7 @@ namespace Game.Editor
         const string CatalogPath = "Assets/Game/Prefabs/Pickups/PickupModelCatalog.asset";
         const string ModelFolder = "Assets/Game/Art/Models/Containers";
 
-        public static void Place(Transform room, string roomId, Material body, Material lid)
+        public static void Place(Transform room, string roomId, Material body, Material lid, RoomMeshBundle meshes)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<PickupModelCatalog>(CatalogPath);
             if (catalog == null)
@@ -43,7 +43,7 @@ namespace Game.Editor
                 Model(spot.Kind, "lid", hinge, false);
                 if (NeedsLegs(spot, props))
                 {
-                    Legs(root, size, spot.Height);
+                    Legs(root, size, spot.Height, meshes);
                 }
 
                 var view = new SerializedObject(root.gameObject.AddComponent<ContainerView>());
@@ -98,7 +98,7 @@ namespace Game.Editor
         static bool NeedsLegs(ContainerSpot spot, IReadOnlyList<PropPlacement> props) =>
             spot.Kind == ContainerKind.Drawer && spot.Height > LowestLegs && !props.Any(prop => RoomDressing.Covers(prop, spot));
 
-        static void Legs(Transform root, Vector3 size, float height)
+        static void Legs(Transform root, Vector3 size, float height, RoomMeshBundle meshes)
         {
             var wood = ArtMaterials.Load("wood_dark");
             var x = size.x / 2f - LegInset;
@@ -106,7 +106,7 @@ namespace Game.Editor
             foreach (var (sx, sz) in new[] { (-1f, -1f), (1f, -1f), (-1f, 1f), (1f, 1f) })
             {
                 var leg = Cube(root, "Leg", new Vector3(sx * x, -height / 2f, sz * z), Vector3.one, wood);
-                leg.GetComponent<MeshFilter>().sharedMesh = MetricBoxMesh.Get(new Vector3(Leg, height, Leg), Vector3.zero, 1f);
+                leg.GetComponent<MeshFilter>().sharedMesh = meshes.Box($"{root.name}Leg{sx}{sz}", new Vector3(Leg, height, Leg), Vector3.zero, 1f);
                 Object.DestroyImmediate(leg.GetComponent<Collider>());
                 leg.isStatic = true;
             }
