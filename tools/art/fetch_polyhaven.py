@@ -1,7 +1,8 @@
 """Download the CC0 Poly Haven assets listed in tools/art/polyhaven_assets.json and update their credits.
 
-Textures go to Assets/Game/Art/Textures/<role>/. Models are fetched by tools/blender/import_polyhaven.py.
-Usage: python3 tools/art/fetch_polyhaven.py
+Textures go to Assets/Game/Art/Textures/<role>/; models (glTF) go to the untracked .cache/polyhaven/<id>/ for
+tools/blender/import_polyhaven.py to convert.
+Usage: python3 tools/art/fetch_polyhaven.py [model ids]
 """
 import json
 import re
@@ -14,6 +15,7 @@ from credits_section import replace_section
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools/art/polyhaven_assets.json"
 TEXTURES = ROOT / "Assets/Game/Art/Textures"
+CACHE = ROOT / ".cache/polyhaven"
 FILES_API = "https://api.polyhaven.com/files/{id}"
 LICENSE_URL = "https://polyhaven.com/license"
 LICENSE_QUOTE = "Our assets are all licensed as CC0"
@@ -42,6 +44,19 @@ def fetch_texture(entry):
     print(f"{entry['role']}: {entry['id']} {entry['res']}")
 
 
+def fetch_model(entry):
+    gltf = json.loads(fetch(FILES_API.format(id=entry["id"])))["gltf"][entry["res"]]["gltf"]
+    target = CACHE / entry["id"]
+    target.mkdir(parents=True, exist_ok=True)
+    (target / Path(gltf["url"]).name).write_bytes(fetch(gltf["url"]))
+    for relative, item in gltf["include"].items():
+        path = target / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists():
+            path.write_bytes(fetch(item["url"]))
+    print(f"{entry['prop']}: {entry['id']} {entry['res']} -> {target.relative_to(ROOT)}")
+
+
 def write_credits(entries):
     lines = [
         f"Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhận trên [trang giấy phép]({LICENSE_URL}):"
@@ -58,11 +73,14 @@ def write_credits(entries):
 
 
 def main():
+    wanted = set(sys.argv[1:])
     check_license()
     entries = json.loads(MANIFEST.read_text(encoding="utf-8"))
     for entry in entries:
         if entry["kind"] == "texture":
             fetch_texture(entry)
+        elif not wanted or entry["id"] in wanted:
+            fetch_model(entry)
     write_credits(entries)
     print("updated the Poly Haven section of docs/art-credits.md")
 

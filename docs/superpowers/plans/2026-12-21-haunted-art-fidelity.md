@@ -239,16 +239,54 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
   Bản tải gốc nằm ở `.cache/polyhaven/` (không commit).
 - **Lô đồ:** vừa đủ cho parlor và nursery ở Task 7. Lấy từ danh sách gợi ý trong thiết kế: ArmChair_01, Sofa_0x, gothic_coffee_table, Chandelier_0x, vintage_grandfather_clock_01, mantel_clock_01, ornate_mirror_01, fancy_picture_frame_0x, brass_candleholders, antique_ceramic_vase_01, tea_set_01, decorative_book_set_01, vintage_suitcase, wicker_basket_0x… Món nào không hợp thì ghi lý do vào "Ghi chú khi làm" và để Task 5 dựng mới.
 
-- [ ] **Step 1: Test thất bại** (`PolyHavenAssetsTests`)
+- [x] **Step 1: Test thất bại** (`PolyHavenAssetsTests`)
   - `Every_poly_haven_asset_is_credited`: mỗi `id` trong JSON xuất hiện trong `art-credits.md`. Mỗi thư mục `Textures/polyhaven/<id>` và mỗi FBX có vật liệu `ph_<id>_*` đều có trong JSON.
   - `Poly_haven_props_stay_under_their_triangle_cap`: đếm tam giác bằng `ModelBounds`, theo trần của `group`.
   - `Poly_haven_props_follow_prop_conventions`: bounds `min.y` trong ±0,02; tâm x và z trong ±0,05; kích thước khớp `PropSizes.Of` trong ±0,02.
   - `Poly_haven_textures_respect_size_caps`: texture của asset `hero` ≤ 2048, còn lại ≤ 1024.
   - `Poly_haven_materials_are_haunted`: sau `Remap(model, Aging.Light)`, mọi vật liệu có shader `Game/HauntedLit`.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Cài đặt. Chạy `fetch_polyhaven.py`, `blender -b --factory-startup -P tools/blender/import_polyhaven.py -- <json>`, rồi `CreatePolyHavenMaterials`.
-- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Ảnh lưới các đồ mới dưới ánh sáng phòng (`Builds/t-m8/ph-grid.png`). Commit `feat: Poly Haven prop pipeline with the first parlor and nursery batch (Refs #N)`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Cài đặt. Chạy `fetch_polyhaven.py`, `blender -b --factory-startup -P tools/blender/import_polyhaven.py -- <json>`, rồi `CreatePolyHavenMaterials`.
+- [x] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Ảnh lưới các đồ mới dưới ánh sáng phòng (`Builds/t-m8/ph-grid.png`). Commit `feat: Poly Haven prop pipeline with the first parlor and nursery batch (Refs #N)`.
+
+**Ghi chú khi làm (#55):**
+- **Lô đồ: 31 model**, ghi trong `tools/art/polyhaven_assets.json`, mỗi món có `group` và `use`.
+  - hero (2K): Chandelier_02, vintage_grandfather_clock_01.
+  - solid (1K): ArmChair_01, Sofa_01, gothic_coffee_table, ClassicConsole_01, Ottoman_01, side_table_tall_01, GothicCommode_01, Rockingchair_01, painted_wooden_cabinet / chair_01 / stool, ClassicNightstand_01, vintage_day_bed, ornate_mirror_01, marble_bust_01.
+  - clutter (1K): mantel_clock_01, wooden_candlestick (thay brass_candleholders), vintage_oil_lamp, antique_ceramic_vase_01, brass_vase_02, ceramic_vase_01, tea_set_01, standing_picture_frame_01, book_encyclopedia_set_01 (thay decorative_book_set_01), jug_01, wicker_basket_02, fancy_picture_frame_01, hanging_picture_frame_02, vintage_suitcase.
+  - Không bỏ món nào. Đồ tự dựng cũ (armchair, rocking_chair, table_lamp) trông thô hơn hẳn khi đặt cạnh, việc này để Task 10.
+- **Tên prop** là `id` viết thường. Vật liệu là `ph_<prop>_<n>`.
+- **`import_polyhaven.py`** làm theo thứ tự:
+  1. bỏ modifier Armature (đồng hồ có rig);
+  2. gộp mesh, áp transform, xoay theo `yaw` tuỳ chọn trong manifest;
+  3. decimate lặp tới dưới 97% trần, rồi xoá custom normal và làm mượt theo góc 40°;
+  4. đặt tâm sàn ở gốc;
+  5. xuất bằng `blender_common.export_fbx`.
+  
+  Kích thước đo được ghi vào `tools/art/polyhaven_sizes.json` và sinh lại `PropSizes.PolyHaven.cs`. `PropSizes` thành `partial`.
+- **Mặt trước +Z:** kiểm bằng ảnh chụp chính diện. Chỉ `standing_picture_frame_01` cần `yaw: -90`.
+- **Mask URP:** RGBA = (metal, AO, 0, smooth), ghép trong Blender (`polyhaven_textures.py`).
+  - Nguồn là bản đồ ARM; nếu không có ARM thì lấy bản đồ `_rough` riêng; nếu không có texture nào thì lấy hệ số của Principled BSDF (bóng đèn chùm).
+  - Shader thêm lại `_METALLICSPECGLOSSMAP` và `_OCCLUSIONMAP` (chỉ ForwardLit), cùng `_MetallicGlossMap` và `_OcclusionMap`.
+  - `_Smoothness` = 1 để mask quyết định.
+- **Kính** (tủ đồng hồ, khung ảnh, đèn dầu, đồng hồ để lò sưởi):
+  - vật liệu trong suốt, alpha 0,3 (kính bẩn);
+  - không đổ bóng;
+  - bản nặng chép cả queue, tag và pass.
+- **Ngọn lửa đèn dầu bị bỏ** vì nhà bỏ hoang, đèn không cháy.
+- **`PolyHavenManifest`** (Editor) đọc manifest và `materials.json` cho cả test lẫn `CreatePolyHavenMaterials`.
+  - Lý do: `JsonUtility` không đọc được class khai báo trong script chạy bằng `script run`.
+  - Trường string thiếu trong JSON thành `""` chứ không phải `null`.
+- **Khác plan:**
+  - test kích thước dùng khoảng cách `Vector3` < 0,03 thay cho ±0,02 từng trục;
+  - test vật liệu remap sang bản nặng, rồi kiểm cả tên `_heavy` lẫn mask;
+  - ảnh lưới dùng một đèn hướng trung tính, không dùng ánh sáng phòng.
+- **Dung lượng:** texture Poly Haven 92 MB, FBX 7,3 MB (LFS). Bản tải gốc nằm trong `.cache/` (không commit).
+- **Kết quả:**
+  - 583/583 test xanh; build thành công (523 MB);
+  - 2 bản chạy: nav 134/134, nhắm 119/119;
+  - ảnh `Builds/t-m8/ph-grid.png`, `t55-parlor.png`, `t55-nursery.png`. Phòng chưa đổi vì Task 7 mới bày đồ mới.
 
 ### Task 4: Mòn cạnh cho đồ tự dựng, dựng lại chỗ chứa và đồ nhặt (#56)
 

@@ -32,6 +32,37 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 | [herringbone_parquet](https://polyhaven.com/a/herringbone_parquet) | texture | 2k | `floor_parquet` | sàn phòng sang (theme Grand) |
 | [velour_velvet](https://polyhaven.com/a/velour_velvet) | texture | 1k | `fabric_velvet` | ghế bọc nhung, rèm |
 | [quatrefoil_jacquard_fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) | texture | 1k | `fabric_jacquard` | sofa, gối, khăn trải |
+| [Chandelier_02](https://polyhaven.com/a/Chandelier_02) | model | 2k | `chandelier_02` | đèn chùm phòng chính |
+| [vintage_grandfather_clock_01](https://polyhaven.com/a/vintage_grandfather_clock_01) | model | 2k | `vintage_grandfather_clock_01` | đồng hồ đứng |
+| [ArmChair_01](https://polyhaven.com/a/ArmChair_01) | model | 1k | `armchair_01` | ghế bành phòng khách |
+| [Sofa_01](https://polyhaven.com/a/Sofa_01) | model | 1k | `sofa_01` | sofa phòng khách |
+| [gothic_coffee_table](https://polyhaven.com/a/gothic_coffee_table) | model | 1k | `gothic_coffee_table` | bàn trà chạm khắc |
+| [ClassicConsole_01](https://polyhaven.com/a/ClassicConsole_01) | model | 1k | `classicconsole_01` | bàn console sát tường |
+| [Ottoman_01](https://polyhaven.com/a/Ottoman_01) | model | 1k | `ottoman_01` | đôn bọc nệm |
+| [side_table_tall_01](https://polyhaven.com/a/side_table_tall_01) | model | 1k | `side_table_tall_01` | bàn đèn cao |
+| [GothicCommode_01](https://polyhaven.com/a/GothicCommode_01) | model | 1k | `gothiccommode_01` | tủ commode thấp |
+| [Rockingchair_01](https://polyhaven.com/a/Rockingchair_01) | model | 1k | `rockingchair_01` | ghế bập bênh phòng trẻ |
+| [painted_wooden_cabinet](https://polyhaven.com/a/painted_wooden_cabinet) | model | 1k | `painted_wooden_cabinet` | tủ sơn phòng trẻ |
+| [painted_wooden_chair_01](https://polyhaven.com/a/painted_wooden_chair_01) | model | 1k | `painted_wooden_chair_01` | ghế gỗ sơn |
+| [painted_wooden_stool](https://polyhaven.com/a/painted_wooden_stool) | model | 1k | `painted_wooden_stool` | ghế đẩu sơn |
+| [ClassicNightstand_01](https://polyhaven.com/a/ClassicNightstand_01) | model | 1k | `classicnightstand_01` | tủ đầu giường |
+| [vintage_day_bed](https://polyhaven.com/a/vintage_day_bed) | model | 1k | `vintage_day_bed` | giường nghỉ phòng vú em |
+| [ornate_mirror_01](https://polyhaven.com/a/ornate_mirror_01) | model | 1k | `ornate_mirror_01` | gương treo tường |
+| [marble_bust_01](https://polyhaven.com/a/marble_bust_01) | model | 1k | `marble_bust_01` | tượng bán thân trên bệ |
+| [mantel_clock_01](https://polyhaven.com/a/mantel_clock_01) | model | 1k | `mantel_clock_01` | đồng hồ để bàn |
+| [wooden_candlestick](https://polyhaven.com/a/wooden_candlestick) | model | 1k | `wooden_candlestick` | chân nến gỗ |
+| [vintage_oil_lamp](https://polyhaven.com/a/vintage_oil_lamp) | model | 1k | `vintage_oil_lamp` | đèn dầu |
+| [antique_ceramic_vase_01](https://polyhaven.com/a/antique_ceramic_vase_01) | model | 1k | `antique_ceramic_vase_01` | bình gốm cổ |
+| [brass_vase_02](https://polyhaven.com/a/brass_vase_02) | model | 1k | `brass_vase_02` | bình đồng |
+| [ceramic_vase_01](https://polyhaven.com/a/ceramic_vase_01) | model | 1k | `ceramic_vase_01` | bình gốm |
+| [tea_set_01](https://polyhaven.com/a/tea_set_01) | model | 1k | `tea_set_01` | bộ ấm chén |
+| [standing_picture_frame_01](https://polyhaven.com/a/standing_picture_frame_01) | model | 1k | `standing_picture_frame_01` | khung ảnh để bàn |
+| [book_encyclopedia_set_01](https://polyhaven.com/a/book_encyclopedia_set_01) | model | 1k | `book_encyclopedia_set_01` | bộ sách bách khoa |
+| [jug_01](https://polyhaven.com/a/jug_01) | model | 1k | `jug_01` | bình nước |
+| [wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) | model | 1k | `wicker_basket_02` | giỏ mây |
+| [fancy_picture_frame_01](https://polyhaven.com/a/fancy_picture_frame_01) | model | 1k | `fancy_picture_frame_01` | khung tranh mạ vàng |
+| [hanging_picture_frame_02](https://polyhaven.com/a/hanging_picture_frame_02) | model | 1k | `hanging_picture_frame_02` | khung tranh treo |
+| [vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) | model | 1k | `vintage_suitcase` | va li cũ chất chồng |
 <!-- polyhaven:end -->
 
 ## Texture dẫn xuất

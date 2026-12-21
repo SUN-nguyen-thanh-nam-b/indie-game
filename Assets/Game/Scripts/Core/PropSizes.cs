@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Game.Core
 {
-    public static class PropSizes
+    public static partial class PropSizes
     {
         static readonly Dictionary<string, Vector3> Sizes = new()
         {
@@ -81,13 +82,20 @@ namespace Game.Core
             "jars",
         };
 
-        public static IEnumerable<string> Names => Sizes.Keys;
+        public static IEnumerable<string> Names => Sizes.Keys.Concat(PolyHaven.Keys);
 
-        public static bool Has(string prop) => prop != null && Sizes.ContainsKey(prop);
+        public static bool Has(string prop) => prop != null && (Sizes.ContainsKey(prop) || PolyHaven.ContainsKey(prop));
 
-        public static bool IsClutter(string prop) => Clutter.Contains(prop);
+        public static bool IsPolyHaven(string prop) => prop != null && PolyHaven.ContainsKey(prop);
+
+        public static string Group(string prop) =>
+            IsPolyHaven(prop) ? PolyHaven[prop].group : Clutter.Contains(prop) ? "clutter" : Has(prop) ? "solid" : throw Unknown(prop);
+
+        public static bool IsClutter(string prop) => Has(prop) && Group(prop) == "clutter";
 
         public static Vector3 Of(string prop) =>
-            Has(prop) ? Sizes[prop] : throw new ArgumentException($"Unknown prop '{prop}'", nameof(prop));
+            Sizes.TryGetValue(prop ?? "", out var size) ? size : IsPolyHaven(prop) ? PolyHaven[prop].size : throw Unknown(prop);
+
+        static ArgumentException Unknown(string prop) => new($"Unknown prop '{prop}'", nameof(prop));
     }
 }

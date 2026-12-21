@@ -41,7 +41,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void Solid_props_stay_under_10k_triangles()
         {
-            foreach (var prop in PropSizes.Names.Where(p => !PropSizes.IsClutter(p)))
+            foreach (var prop in PropSizes.Names.Where(p => !PropSizes.IsPolyHaven(p) && !PropSizes.IsClutter(p)))
             {
                 Assert.That(Triangles(prop), Is.LessThan(SolidBudget), prop);
             }
@@ -50,7 +50,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void Clutter_stays_under_1500_triangles()
         {
-            var clutter = PropSizes.Names.Where(PropSizes.IsClutter).ToList();
+            var clutter = PropSizes.Names.Where(p => !PropSizes.IsPolyHaven(p) && PropSizes.IsClutter(p)).ToList();
             Assert.That(clutter, Is.EquivalentTo(NewClutter));
             foreach (var prop in clutter)
             {
