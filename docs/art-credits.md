@@ -19,6 +19,12 @@ Bản tải: `1K-JPG`, chỉ giữ ảnh màu, normal (OpenGL) và roughness. T�
 | `stone` | [Bricks113A](https://ambientcg.com/a/Bricks113A) | nhà nguyện, lò sưởi |
 | `paper` | [Paper006](https://ambientcg.com/a/Paper006) | bản đồ, sách mở, nhật ký |
 
+## Texture dẫn xuất
+
+| File | Gốc | Cách làm |
+|---|---|---|
+| `Textures/survivor/survivor_atlas.png` | Fabric087, Leather037 (CC0) | `tools/blender/survivor_atlas.py` ghép 4 ô: áo và quần (vải nhuộm màu), da (giày, tóc), màu da trơn |
+
 ## Model
 
 Mọi model tự dựng bằng script Blender trong `tools/blender/`.

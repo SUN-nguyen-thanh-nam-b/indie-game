@@ -164,5 +164,15 @@ namespace Game.Tests.EditMode
                 }
             }
         }
+
+        [Test]
+        public void Room_lights_cast_shadows_so_players_see_their_own()
+        {
+            foreach (var room in Rooms())
+            {
+                var light = room.Prefab.transform.Find("Light").GetComponent<Light>();
+                Assert.That(light.shadows, Is.Not.EqualTo(LightShadows.None), room.Id);
+            }
+        }
     }
 }

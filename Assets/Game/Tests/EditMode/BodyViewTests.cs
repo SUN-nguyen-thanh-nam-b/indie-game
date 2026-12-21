@@ -1,0 +1,39 @@
+using Game.Core;
+using NUnit.Framework;
+
+namespace Game.Tests.EditMode
+{
+    public sealed class BodyViewTests
+    {
+        [Test]
+        public void Owner_sees_only_shadow()
+        {
+            Assert.That(BodyView.For(true, false, false), Is.EqualTo(BodyMode.ShadowsOnly));
+        }
+
+        [Test]
+        public void Owner_ghost_is_hidden_to_self()
+        {
+            Assert.That(BodyView.For(true, true, true), Is.EqualTo(BodyMode.Hidden));
+        }
+
+        [Test]
+        public void Living_viewer_cannot_see_ghost()
+        {
+            Assert.That(BodyView.For(false, false, true), Is.EqualTo(BodyMode.Hidden));
+        }
+
+        [Test]
+        public void Ghost_viewer_sees_ghost()
+        {
+            Assert.That(BodyView.For(false, true, true), Is.EqualTo(BodyMode.Visible));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Anyone_sees_living_other(bool viewerIsGhost)
+        {
+            Assert.That(BodyView.For(false, viewerIsGhost, false), Is.EqualTo(BodyMode.Visible));
+        }
+    }
+}

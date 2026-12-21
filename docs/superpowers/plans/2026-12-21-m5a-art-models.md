@@ -240,10 +240,30 @@ Id trên đã kiểm có trong API. Task 1 được đổi sang id khác cùng l
   ```
 - `PlayerAnimation` (mọi máy): đọc vận tốc ngang từ vị trí giữa hai khung hình, đặt tham số `Speed` (m/s) của Animator; `Walk` khi `Speed > 0,2`, tốc độ phát tỉ lệ `Speed / 1,6`. Hồn ma không chạy hoạt ảnh.
 
-- [ ] **Bước 1: Viết test hỏng** `BodyViewTests`: `Owner_sees_only_shadow` (chủ, sống → `ShadowsOnly`), `Owner_ghost_is_hidden_to_self`, `Living_viewer_cannot_see_ghost` (→ `Hidden`), `Ghost_viewer_sees_ghost` (→ `Visible`), `Anyone_sees_living_other` (→ `Visible`). Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy Blender script, chạy generator Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy: mỗi máy thấy người kia đi có hoạt ảnh, đứng yên thì `Idle`; nhìn xuống không thấy thân mình nhưng thấy bóng. Haunt `midnight_rite` → kẻ phản bội đen trên cả hai máy; bị đánh vẫn chớp trắng; chết → hồn ma trắng, người sống không thấy, hồn ma khác thấy.
-- [ ] **Bước 4:** Commit: `feat: replace the capsule with an animated survivor`.
+- [x] **Bước 1: Viết test hỏng** `BodyViewTests`: `Owner_sees_only_shadow` (chủ, sống → `ShadowsOnly`), `Owner_ghost_is_hidden_to_self`, `Living_viewer_cannot_see_ghost` (→ `Hidden`), `Ghost_viewer_sees_ghost` (→ `Visible`), `Anyone_sees_living_other` (→ `Visible`). Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code, chạy Blender script, chạy generator Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy: mỗi máy thấy người kia đi có hoạt ảnh, đứng yên thì `Idle`; nhìn xuống không thấy thân mình nhưng thấy bóng. Haunt `midnight_rite` → kẻ phản bội đen trên cả hai máy; bị đánh vẫn chớp trắng; chết → hồn ma trắng, người sống không thấy, hồn ma khác thấy.
+- [x] **Bước 4:** Commit: `feat: replace the capsule with an animated survivor`.
+
+**Ghi chú khi làm:**
+- File thêm ngoài plan:
+  - `Core/SurvivorGait.cs`: ngưỡng đi 0,2 m/s, tốc độ phát `Speed / 1,6`, vận tốc ngang giữa hai vị trí.
+  - `Editor/SurvivorAssets.cs`: cài import FBX (Generic, cắt clip `Idle`/`Walk` lặp), tạo `Survivor.controller`, gán atlas cho 3 vật liệu. Tách ra để `CreatePlayerAndHouseScene` dưới 200 dòng.
+  - `tools/blender/survivor_atlas.py`: atlas 1024 × 1024 chia 4 ô (áo, quần, da giày/tóc, màu da), ghi nguồn ở mục "Texture dẫn xuất" của `docs/art-credits.md`.
+- Khung xương 11 xương: `Hips`, `Spine`, `Head`, `UpperArm`/`Forearm`/`UpperLeg`/`LowerLeg` hai bên. Mỗi khối gắn cứng 100% vào một xương.
+- Trục: xuất armature với `bake_space_transform=False`, Unity giữ trục của FBX nên −Y của Blender thành −Z (ngược với model tĩnh). Đo mũi giày thấy nhân vật quay lưng → dựng nhân vật nhìn về +Y của Blender. Đổi `axis_forward` khi xuất không có tác dụng.
+- `HitFlash` đặt `_BaseColor` = (3, 3, 3): màu trắng nhân với texture không đổi gì.
+- `GhostBody` trong suốt (alpha 0,35), không đổ bóng. `TraitorBody` đen, dùng chung atlas.
+- Hồn ma: `PlayerAnimation` đưa về tư thế gốc rồi tắt Animator.
+- Đèn trần phòng trước đây không đổ bóng, còn đèn hướng thì bị trần chặn, nên nhìn xuống không thấy bóng mình. Thêm test `Room_lights_cast_shadows_so_players_see_their_own` (đỏ) → bật bóng mềm cho đèn phòng. Task 7 đo FPS và giữ phương án tắt bóng phòng xa.
+- Test: đỏ `BodyViewTests` 6, `SurvivorGaitTests` 8, `SurvivorModelTests` 4, bóng đèn phòng 1 → xanh; toàn bộ 450/450. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Client đi: host thấy `Walk` (Speed 1,6 m/s), dừng thì `Idle`; host đi: client thấy `Walk`. Chụp được dáng bước.
+  - Chủ thân: renderer `ShadowsOnly`; nhìn xuống không thấy thân, thấy bóng sau khi bật bóng đèn phòng.
+  - `midnight_rite`: kẻ phản bội dùng `TraitorBody` trên cả 2 máy.
+  - Đánh: cả 2 máy nhận chớp (3, 3, 3), sau 0,15 giây hết.
+  - Chết: người sống không thấy hồn ma (renderer tắt); khi cả hai là hồn ma thì thấy nhau, vật liệu `GhostBody`. Hồn ma đi 3,5 m mà Animator vẫn tắt.
+  - FPS: client 522, host (Editor) 171.
 
 ---
 

@@ -9,6 +9,7 @@ namespace Game.Player
         const float FlashSeconds = 0.15f;
 
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly Color Flash = new(3f, 3f, 3f, 1f);
 
         [SerializeField] Renderer body;
 
@@ -31,7 +32,7 @@ namespace Game.Player
         void FlashRpc()
         {
             block ??= new MaterialPropertyBlock();
-            block.SetColor(BaseColor, Color.white);
+            block.SetColor(BaseColor, Flash);
             body.SetPropertyBlock(block);
             flashUntil = Time.time + FlashSeconds;
             Flashed?.Invoke();

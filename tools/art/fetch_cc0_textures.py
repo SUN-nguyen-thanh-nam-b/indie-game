@@ -86,7 +86,14 @@ def write_credits(rows):
     ]
     for role, asset_id, use, link in rows:
         lines.append(f"| `{role}` | [{asset_id}]({link or 'https://ambientcg.com/view?id=' + asset_id}) | {use} |")
-    lines += ["", "## Model", "", "Mọi model tự dựng bằng script Blender trong `tools/blender/`.", ""]
+    lines += [
+        "", "## Texture dẫn xuất", "",
+        "| File | Gốc | Cách làm |",
+        "|---|---|---|",
+        "| `Textures/survivor/survivor_atlas.png` | Fabric087, Leather037 (CC0) | `tools/blender/survivor_atlas.py` ghép 4 ô:"
+        " áo và quần (vải nhuộm màu), da (giày, tóc), màu da trơn |",
+        "", "## Model", "", "Mọi model tự dựng bằng script Blender trong `tools/blender/`.", "",
+    ]
     CREDITS.write_text("\n".join(lines), encoding="utf-8")
 
 

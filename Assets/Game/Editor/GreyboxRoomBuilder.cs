@@ -81,6 +81,7 @@ namespace Game.Editor
             light.type = LightType.Point;
             light.range = LightRange;
             light.intensity = 6f;
+            light.shadows = LightShadows.Soft;
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, path);
             Object.DestroyImmediate(root.gameObject);

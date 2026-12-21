@@ -2,6 +2,7 @@ using System;
 using Game.Core;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Game.Player
 {
@@ -122,7 +123,10 @@ namespace Game.Player
         void ApplyLook()
         {
             GetComponent<CharacterController>().enabled = IsAlive;
-            body.enabled = GhostVisibility.IsVisible(LocalIsGhost(), IsGhost.Value);
+            var mode = BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value);
+            body.enabled = mode != BodyMode.Hidden;
+            body.shadowCastingMode = mode == BodyMode.ShadowsOnly ? ShadowCastingMode.ShadowsOnly
+                : IsGhost.Value ? ShadowCastingMode.Off : ShadowCastingMode.On;
             body.sharedMaterial = IsGhost.Value ? ghostMaterial : Side == CombatSide.Traitor ? traitorMaterial : normalMaterial;
         }
 

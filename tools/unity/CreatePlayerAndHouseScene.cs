@@ -50,13 +50,24 @@ public static class CreatePlayerAndHouseScene
         sync.SyncRotAngleZ = false;
         sync.SyncScaleX = sync.SyncScaleY = sync.SyncScaleZ = false;
 
-        var visual = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        visual.name = "Body";
-        Object.DestroyImmediate(visual.GetComponent<Collider>());
-        visual.transform.SetParent(root.transform, false);
-        visual.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-        visual.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
-        visual.GetComponent<Renderer>().sharedMaterial = Material("PlayerBody", new Color(0.75f, 0.25f, 0.2f));
+        SurvivorAssets.ImportModel();
+        var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(SurvivorAssets.ModelPath));
+        model.name = "Body";
+        model.transform.SetParent(root.transform, false);
+        if (!model.TryGetComponent(out Animator animator))
+        {
+            animator = model.AddComponent<Animator>();
+        }
+
+        animator.runtimeAnimatorController = SurvivorAssets.Controller();
+        animator.applyRootMotion = false;
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        var skin = model.GetComponentInChildren<SkinnedMeshRenderer>();
+        var normal = Material("PlayerBody");
+        var traitor = Material("TraitorBody");
+        var ghost = Material("GhostBody");
+        SurvivorAssets.Dress(normal, traitor, ghost);
+        skin.sharedMaterial = normal;
 
         var eyes = new GameObject("Eyes", typeof(Camera), typeof(AudioListener));
         eyes.transform.SetParent(root.transform, false);
@@ -69,10 +80,13 @@ public static class CreatePlayerAndHouseScene
         root.AddComponent<PlayerBag>();
         root.AddComponent<PlayerTraits>();
         var life = new SerializedObject(root.AddComponent<PlayerLife>());
-        life.FindProperty("body").objectReferenceValue = visual.GetComponent<Renderer>();
-        life.FindProperty("traitorMaterial").objectReferenceValue = Material("TraitorBody", new Color(0.03f, 0.03f, 0.035f));
-        life.FindProperty("ghostMaterial").objectReferenceValue = Material("GhostBody", new Color(0.92f, 0.94f, 0.97f));
+        life.FindProperty("body").objectReferenceValue = skin;
+        life.FindProperty("traitorMaterial").objectReferenceValue = traitor;
+        life.FindProperty("ghostMaterial").objectReferenceValue = ghost;
         life.ApplyModifiedPropertiesWithoutUndo();
+        var animation = new SerializedObject(root.AddComponent<PlayerAnimation>());
+        animation.FindProperty("animator").objectReferenceValue = animator;
+        animation.ApplyModifiedPropertiesWithoutUndo();
         var controller = root.AddComponent<FirstPersonController>();
         var serialized = new SerializedObject(controller);
         serialized.FindProperty("controls").objectReferenceValue =
@@ -92,7 +106,7 @@ public static class CreatePlayerAndHouseScene
         combat.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
         combat.ApplyModifiedPropertiesWithoutUndo();
         var flash = new SerializedObject(root.AddComponent<HitFlash>());
-        flash.FindProperty("body").objectReferenceValue = visual.GetComponent<Renderer>();
+        flash.FindProperty("body").objectReferenceValue = skin;
         flash.ApplyModifiedPropertiesWithoutUndo();
 
         var doors = new SerializedObject(root.AddComponent<PlayerInteractor>());
@@ -156,7 +170,7 @@ public static class CreatePlayerAndHouseScene
         EditorSceneManager.SaveScene(scene);
     }
 
-    static Material Material(string name, Color color)
+    static Material Material(string name)
     {
         var path = $"{MaterialDir}/{name}.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -166,8 +180,6 @@ public static class CreatePlayerAndHouseScene
             AssetDatabase.CreateAsset(material, path);
         }
 
-        material.SetColor("_BaseColor", color);
-        EditorUtility.SetDirty(material);
         return material;
     }
 }
