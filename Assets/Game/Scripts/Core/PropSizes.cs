@@ -59,6 +59,8 @@ namespace Game.Core
             ["broken_frame"] = new Vector3(0.7f, 0.05f, 0.55f),
             ["letters"] = new Vector3(0.35f, 0.03f, 0.37f),
             ["jars"] = new Vector3(0.35f, 0.25f, 0.2f),
+            ["fake_window"] = new Vector3(1.3f, 1.92f, 0.12f),
+            ["boarded_window"] = new Vector3(1.11f, 1.8f, 0.12f),
         };
 
         static readonly HashSet<string> Clutter = new()

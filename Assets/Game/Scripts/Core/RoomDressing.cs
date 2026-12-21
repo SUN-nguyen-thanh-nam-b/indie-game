@@ -11,7 +11,10 @@ namespace Game.Core
         public static readonly Rect StairZone = Rect.MinMaxRect(-1.5f, -4.5f, 1.5f, 4.5f);
 
         public static IReadOnlyList<PropPlacement> For(string roomId) =>
-            roomId != null && RoomDressingLayouts.ByRoom.TryGetValue(roomId, out var props) ? props : None;
+            roomId != null && RoomDressingLayouts.ByRoom.TryGetValue(roomId, out var room) ? room.Props : None;
+
+        public static IReadOnlyList<string> Unplaced(string roomId) =>
+            roomId != null && RoomDressingLayouts.ByRoom.TryGetValue(roomId, out var room) ? room.Unplaced : new string[0];
 
         public static Vector3 Size(string prop) => PropSizes.Of(prop);
 

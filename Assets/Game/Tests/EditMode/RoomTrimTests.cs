@@ -13,6 +13,7 @@ namespace Game.Tests.EditMode
     {
         const float Tolerance = 0.01f;
         const string Parts = "Assets/Game/Art/Models/RoomParts";
+        const string Props = "Assets/Game/Art/Models/Props";
 
         static IEnumerable<RoomDefinition> Rooms() =>
             AssetDatabase.LoadAssetAtPath<RoomCatalog>("Assets/Game/House/RoomCatalog.asset").AllRooms;
@@ -113,7 +114,7 @@ namespace Game.Tests.EditMode
             Assert.That(glow.IsKeywordEnabled("_EMISSION"), Is.True);
             foreach (var window in new[] { "fake_window", "boarded_window" })
             {
-                var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Parts}/{window}.fbx");
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Props}/{window}.fbx");
                 Assert.That(model, Is.Not.Null, window);
                 var slots = model.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Select(m => m.name);
                 Assert.That(slots, Has.Member("window_glow"), window);

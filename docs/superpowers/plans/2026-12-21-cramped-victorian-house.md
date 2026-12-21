@@ -334,7 +334,7 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
 **Interfaces:**
 - Consumes: prop Task 6, `In(...)` Task 3. Cửa sổ là prop `fake_window`/`boarded_window` gắn tường, cao 0,9 m, không solid.
 
-- [ ] **Step 1: Sửa test cho thất bại:**
+- [x] **Step 1: Sửa test cho thất bại:**
   - `Counts_match_design` với số mới:
 
     | khu | số chỗ chứa |
@@ -348,14 +348,41 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
 
   - `Rooms_meet_prop_density`: mỗi khu ≥ 40 món.
   - `Every_area_is_furnished`: phòng con ≥ 6 m² có ≥ 3 món; nhỏ hơn có ≥ 1.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Viết layout cho cả 15 khu. Mọi luật cũ phải tiếp tục xanh: lối cửa, tâm khu, cầu thang, xuyên tường, khe kẹt, che chỗ chứa, mặt trước chỗ chứa.
-- [ ] **Step 4:** Chạy generator, chạy cả assembly. Mong đợi: PASS.
-- [ ] **Step 5: Kiểm 2 bản chạy:**
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Viết layout cho cả 15 khu. Mọi luật cũ phải tiếp tục xanh: lối cửa, tâm khu, cầu thang, xuyên tường, khe kẹt, che chỗ chứa, mặt trước chỗ chứa.
+- [x] **Step 4:** Chạy generator, chạy cả assembly. Mong đợi: PASS.
+- [x] **Step 5: Kiểm 2 bản chạy:**
   - Lặp lại kiểm NavMesh và boss của Task 4.
   - Mở thử 1 chỗ chứa ở mỗi khu Item/Omen.
   - Chụp ảnh 15 khu gửi bạn.
-- [ ] **Step 6:** Commit `feat: furnish every sub-room densely (Refs #N)`.
+- [x] **Step 6:** Commit `feat: furnish every sub-room densely (Refs #N)`.
+
+**Ghi chú khi làm (#50):**
+- Không viết tay toạ độ cho khoảng 800 món: thêm bộ xếp `RoomFurnisher` (API) và `RoomFurnisherSpace` (luật chỗ trống). Layout mỗi khu khai báo theo phòng con:
+  - `Row` rải đều đồ dọc một bức tường; `RowFromEnd` xếp liền nhau từ cuối tường. Viết `"base+top+top"` để đặt đồ vụn lên mặt đồ lớn.
+  - `Painting`, `Window` treo lên tường. `Scatter` rải đồ vụn trên sàn, ưu tiên sát tường. `Webs` đặt mạng nhện ở góc trần.
+  - Đồ cũ giữ nguyên toạ độ, thêm bằng `Add` trước, nên bộ xếp tránh được chúng.
+- Luật của bộ xếp, chặt hơn test:
+  - Luôn chừa cả 4 lối cửa ngoài, vì Core không biết khu nào có cửa nào; mặt cửa chỉ có trong asset catalog.
+  - Chừa lối vòm sâu 1 m. Chỗ hai phòng con thông nhau không có tường thì chỉ chừa sàn, đồ treo cao vẫn được đặt.
+  - Chừa 0,8 m trước mặt mỗi chỗ chứa. Khe kẹt 0,6–1 m thì loại luôn, không xét có tường đứng giữa hay không.
+- Món nào không tìm được chỗ thì vào `RoomDressing.Unplaced`. Test `Every_requested_prop_finds_a_place` bắt lỗi này, nên layout không lặng lẽ mất đồ.
+- Cửa sổ chuyển thành prop: dời `fake_window`/`boarded_window` từ `build_room_trim.py` sang `props_windows.py`, dựng lại với tâm nằm giữa chiều sâu, xuất vào `Props`, thêm vào `PropSizes`. Cửa sổ treo ở độ cao 0,9 m, cách mặt tường 0,05 m để kính nằm trước tấm ốp gỗ.
+- Đồ đặt trên mặt mà sâu hơn đế (cuộn vải, giấy trên kệ 0,4 m) thì đẩy ra phía trước, để mép sau thẳng với mép sau của đế.
+- Số liệu: 803 món (khu ít nhất 42), gồm 303 món có va chạm, 378 đồ vụn, 66 cửa sổ, 135 mạng nhện. Chỗ chứa từ 68 lên 119, thêm vào cuối danh sách của từng khu nên chỉ số chỗ chứa cũ không đổi. Tủ treo mới ở `water_closet` dời sang `along 1.4` để khỏi đè tranh cũ.
+- Test thêm ngoài plan: `Every_requested_prop_finds_a_place`, `Clutter_has_no_collider`, `Windows_hang_on_outer_walls`. `RoomTrimTests.Window_glow_keeps_its_emission` giờ đọc cửa sổ từ thư mục `Props`.
+- RED:
+  - `RoomDensityTests` 3 đỏ vì assertion (mật độ, phòng con trống, 0 cửa sổ). `Every_requested_prop_finds_a_place` và `Clutter_has_no_collider` xanh từ đầu vì chưa có gì để kiểm.
+  - `RoomContainersTests` 16 đỏ vì số chỗ chứa.
+  - `RoomTrimTests.Window_glow_keeps_its_emission` đỏ vì chưa có model trong `Props`.
+- Lỗi gặp khi làm: đồ trên mặt nhô qua tường (`No_prop_crosses_an_interior_wall`, `No_prop_blocks_doors_center_or_stairs`). Đã sửa bằng cách đẩy món ra phía trước như trên.
+- GREEN: toàn bộ EditMode 527/527.
+- Kiểm 2 bản chạy (2 lần dựng nhà với bố cục khác nhau):
+  - NavMesh có đường đi tới 213/214 đích (tâm phòng con và trước mặt chỗ chứa); đích còn lại là tâm `landing`, chính là lỗ cầu thang, giống #47.
+  - Nhắm trúng 119/119 chỗ chứa. Mở thử 5 loại chỗ chứa và 1 chỗ chứa ở mỗi khu Item/Omen (8 khu); host và client khớp nhau.
+  - Boss đuổi kịp người chơi cả 2 lần. Độ lấn lớn nhất vào đồ đạc 2 cm (giường), vào tường trong 5 cm. Riêng lần đầu lên 16 cm ở khung lối vòm (-5,4; -1,6) của hall: boss rộng (bán kính 0,7) hơn lối vòm 1,2 m, còn NavMesh dựng cho bán kính 0,35. Việc này không do đồ mới gây ra; để Task 8/playtest xem lại.
+- Chưa đạt về cảm giác: phòng chính vẫn còn sàn trống lớn, vì giữ vòng tròn trống 2,5 m ở tâm khu và chừa 4 lối cửa. Kính `window_glow` trông khá sáng trong cảnh tối; Task 8 chỉnh.
+- Ảnh: `Builds/t50/t50-rooms.png` (lưới 15 khu), `Builds/t50/t50-<khu>.png`.
 
 ### Task 8: Ánh sáng, không khí và đo FPS
 

@@ -19,21 +19,21 @@ namespace Game.Tests.EditMode
             return catalog.AllRooms;
         }
 
-        [TestCase("kitchen", 10)]
-        [TestCase("library", 10)]
-        [TestCase("pantry", 8)]
-        [TestCase("study", 6)]
-        [TestCase("sewing_room", 6)]
-        [TestCase("bedroom", 5)]
-        [TestCase("dining_room", 5)]
-        [TestCase("nursery", 4)]
-        [TestCase("parlor", 4)]
-        [TestCase("bathroom", 3)]
-        [TestCase("hall", 3)]
-        [TestCase("gallery", 2)]
-        [TestCase("chapel", 2)]
-        [TestCase("stairs_lower", 0)]
-        [TestCase("stairs_upper", 0)]
+        [TestCase("kitchen", 12)]
+        [TestCase("library", 12)]
+        [TestCase("pantry", 12)]
+        [TestCase("study", 10)]
+        [TestCase("sewing_room", 10)]
+        [TestCase("bedroom", 10)]
+        [TestCase("dining_room", 8)]
+        [TestCase("nursery", 8)]
+        [TestCase("parlor", 8)]
+        [TestCase("bathroom", 6)]
+        [TestCase("hall", 6)]
+        [TestCase("gallery", 6)]
+        [TestCase("chapel", 5)]
+        [TestCase("stairs_lower", 3)]
+        [TestCase("stairs_upper", 3)]
         public void Counts_match_design(string roomId, int count)
         {
             Assert.That(RoomContainers.For(roomId).Count, Is.EqualTo(count));
@@ -49,7 +49,7 @@ namespace Game.Tests.EditMode
         public void Every_catalog_room_has_a_layout_entry()
         {
             var total = Rooms().Sum(room => RoomContainers.For(room.Id).Count);
-            Assert.That(total, Is.EqualTo(68));
+            Assert.That(total, Is.EqualTo(119));
         }
 
         [Test]

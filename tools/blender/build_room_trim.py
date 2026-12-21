@@ -4,8 +4,8 @@ blender -b --factory-startup -P tools/blender/build_room_trim.py -- Assets/Game/
 
 Strips (wainscot_panel, picture_rail, crown_molding) are 1 m modules along X with their back on z = 0;
 Unity stretches them along a wall face. Ceiling parts hang from y = 0 (the ceiling). arch_frame sits on the
-floor centre of a 1.2 x 2.2 m opening in a 0.15 m wall and keeps clear of the opening. Windows are
-1.0 x 1.8 m, back on z = 0, at most 0.12 m deep.
+floor centre of a 1.2 x 2.2 m opening in a 0.15 m wall and keeps clear of the opening. Windows are props
+(props_windows.py).
 """
 import math
 import os
@@ -22,8 +22,6 @@ import unity_space as us  # noqa: E402
 WOOD = "wood_dark"
 PLASTER = "wall_plaster"
 METAL = "metal_old"
-GLOW = "window_glow"
-CURTAIN = ("curtain_red", (0.22, 0.04, 0.05))
 LANTERN_GLASS = ("lantern_glass", (0.9, 0.68, 0.38))
 OPENING_HALF = 0.6
 OPENING_HEIGHT = 2.2
@@ -120,40 +118,10 @@ def pendant_lantern():
     return parts
 
 
-def window_frame():
-    parts = [
-        us.box("Glass", (0.84, 1.64, 0.01), (0.0, 0.9, 0.02), GLOW, bevel=0.0),
-        us.box("Sill", (1.1, 0.04, 0.11), (0.0, 0.02, 0.055), WOOD),
-        us.box("MuntinV", (0.03, 1.64, 0.03), (0.0, 0.9, 0.035), WOOD),
-    ]
-    for x in (-1, 1):
-        parts.append(us.box("Side", (0.08, 1.8, 0.08), (x * 0.46, 0.9, 0.04), WOOD))
-    for y in (0.04, 1.76):
-        parts.append(us.box("Rail", (1.0, 0.08, 0.08), (0.0, y, 0.04), WOOD))
-    for y in (0.62, 1.18):
-        parts.append(us.box("MuntinH", (0.84, 0.03, 0.03), (0.0, y, 0.035), WOOD))
-    return parts
-
-
-def fake_window():
-    parts = window_frame()
-    parts.append(us.box("CurtainRod", (1.3, 0.03, 0.03), (0.0, 1.9, 0.1), METAL))
-    for x in (-1, 1):
-        parts.append(us.box("Curtain", (0.3, 1.86, 0.04), (x * 0.47, 0.95, 0.1), CURTAIN, bevel=0.01))
-    return parts
-
-
-def boarded_window():
-    parts = window_frame()
-    for i, (y, tilt) in enumerate(((0.3, 0.06), (0.75, -0.04), (1.2, 0.08), (1.6, -0.05))):
-        parts.append(bc.box(f"Board{i}", (1.1, 0.025, 0.14), us.point(0.0, y, 0.1025), WOOD, rotation=(0.0, tilt, 0.0)))
-    return parts
-
-
 MODELS = {
     "wainscot_panel": wainscot_panel, "picture_rail": picture_rail, "crown_molding": crown_molding,
     "arch_frame": arch_frame, "coffer_grid": coffer_grid, "ceiling_rosette": ceiling_rosette,
-    "pendant_lantern": pendant_lantern, "fake_window": fake_window, "boarded_window": boarded_window,
+    "pendant_lantern": pendant_lantern,
 }
 
 if __name__ == "__main__":
