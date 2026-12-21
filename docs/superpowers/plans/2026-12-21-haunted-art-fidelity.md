@@ -449,10 +449,28 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
 
 **Files:** `RoomDressingLayouts.Ground.cs` (parlor), `.Upper.cs` (nursery), `RoomDensityTests.cs`.
 
-- [ ] **Step 1:** Test `RoomDensityTests.Sample_rooms_reach_final_density`: `RealItemCount("parlor") >= 70`, `RealItemCount("nursery") >= 70`; `Unplaced` rỗng. Chạy, mong đợi: FAIL.
-- [ ] **Step 2:** Viết lại layout hai khu bằng đồ Task 3–5 và `Decay`. Phòng chính được lấp đầy ở mép, vùng trống tâm 2,5 m vẫn giữ. Nếu phải bỏ món nào thì ghi lý do.
-- [ ] **Step 3:** `CreateRoomPrefabs`, cả assembly. Mong đợi: PASS.
-- [ ] **Step 4:** Build, kiểm 2 bản (NavMesh tới tâm mọi phòng con, boss tới người chơi). Commit `feat: dress the parlor and nursery to final density (Refs #N)`.
+- [x] **Step 1:** Test `RoomDensityTests.Sample_rooms_reach_final_density`: `RealItemCount("parlor") >= 70`, `RealItemCount("nursery") >= 70`; `Unplaced` rỗng. Chạy, mong đợi: FAIL.
+- [x] **Step 2:** Viết lại layout hai khu bằng đồ Task 3–5 và `Decay`. Phòng chính được lấp đầy ở mép, vùng trống tâm 2,5 m vẫn giữ. Nếu phải bỏ món nào thì ghi lý do.
+- [x] **Step 3:** `CreateRoomPrefabs`, cả assembly. Mong đợi: PASS.
+- [x] **Step 4:** Build, kiểm 2 bản (NavMesh tới tâm mọi phòng con, boss tới người chơi). Commit `feat: dress the parlor and nursery to final density (Refs #N)`.
+
+**Ghi chú khi làm (#59):**
+- **RED:** parlor chỉ có 48 món thật. **Sau khi bày:** parlor 81, nursery 74; `Unplaced` rỗng ở cả hai.
+- **`RoomFurnisher.Painting(area, wall, prop = "painting_frame")`** nhận thêm tên prop để dùng `painting_frame_b/c`.
+- **Parlor:**
+  - phòng chính: mantel_clock_01 trên lò sưởi, 2 armchair_01, đàn piano đứng, tủ sách, đồng hồ quả lắc, gothiccommode_01, sofa_01, classicnightstand_01 + đèn dầu, bàn phụ với nến `candles_b/c`, tranh `painting_frame_c`, giỏ mây, chair_b;
+  - phòng con: gramophone (music_room), bộ que cời + xô than + tấm chắn lửa (bay_alcove), lồng chim (east_passage), ottoman_01 và bộ sách (smoking_room).
+- **Nursery:** nhà búp bê, xe đẩy búp bê, búp bê sứ, hộp nhạc, ngựa kéo, ghế trẻ con, ghế bập bênh, tủ sơn, classicconsole_01 + đồng hồ để lò sưởi (schoolroom).
+- **Bỏ vì không còn chỗ** (thử nhiều tường, vẫn vào `Unplaced`):
+  - console ở entry_passage, side_table_tall ở smoking_room, console và chair_c ở music_room, ottoman ở bay_alcove;
+  - painted_wooden_chair_01 ở east_passage: chắn cửa sổ bị đóng ván.
+- **Vùng trống tâm và lối cửa:** `No_prop_blocks_doors_center_or_stairs` vẫn xanh.
+- **Kết quả:**
+  - 722/722 test xanh; build Mac thành công;
+  - 2 bản chạy: nav 134/134, nhắm 119/119;
+  - boss tới người chơi ở parlor (xuyên sâu nhất 15,6 cm vào coat_rack trên lầu) và nursery (22 cm vào dốc cầu thang của stairs_lower). Cả hai là lỗi xuyên có từ trước (~16 cm), không do đồ mới;
+  - ảnh `Builds/t-m8/t59-parlor-0..3.png`, `t59-nursery-0..3.png`.
+- **Để Task 8:** đèn treo của parlor có thể thay bằng chandelier_02.
 
 ### Task 8: Ánh sáng, không khí, đo FPS và DỪNG để duyệt (#60)
 

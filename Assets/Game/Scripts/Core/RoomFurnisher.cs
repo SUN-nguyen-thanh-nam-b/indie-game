@@ -52,7 +52,7 @@ namespace Game.Core
 
         public RoomFurnisher RowFromEnd(string area, DoorSide wall, params string[] items) => Line(area, wall, items, true);
 
-        public RoomFurnisher Painting(string area, DoorSide wall) => Hang(area, wall, "painting_frame", PaintingHeight, 0f);
+        public RoomFurnisher Painting(string area, DoorSide wall, string prop = "painting_frame") => Hang(area, wall, prop, PaintingHeight, 0f);
 
         public RoomFurnisher Window(string area, DoorSide wall, bool boarded = false) =>
             Hang(area, wall, boarded ? "boarded_window" : "fake_window", WindowHeight, WindowStandoff);

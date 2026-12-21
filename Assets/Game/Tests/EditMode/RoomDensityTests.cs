@@ -11,6 +11,7 @@ namespace Game.Tests.EditMode
     public sealed class RoomDensityTests
     {
         const int MinPropsPerRoom = 32;
+        const int FinalPropsPerRoom = 70;
         const float LargeArea = 6f;
         const float WindowHeight = 0.9f;
         const float WallReach = 0.1f;
@@ -25,6 +26,16 @@ namespace Game.Tests.EditMode
             var sparse = RoomIds().Where(id => RoomDressing.RealItemCount(id) < MinPropsPerRoom)
                 .Select(id => $"{id}={RoomDressing.RealItemCount(id)}").ToList();
             Assert.That(sparse, Is.Empty);
+        }
+
+        [Test]
+        public void Sample_rooms_reach_final_density()
+        {
+            foreach (var id in new[] { "parlor", "nursery" })
+            {
+                Assert.That(RoomDressing.RealItemCount(id), Is.GreaterThanOrEqualTo(FinalPropsPerRoom), id);
+                Assert.That(RoomDressing.Unplaced(id), Is.Empty, id);
+            }
         }
 
         [Test]
