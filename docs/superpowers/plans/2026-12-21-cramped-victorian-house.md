@@ -186,7 +186,7 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
 - Kiểm 2 bản chạy (Editor host + bản build mac): mở hết cửa, đủ 15 khu, bản đồ khớp; tìm đường tới 83 điểm đều thông; ngắm trúng 68/68 chỗ chứa; mở mỗi loại một cái (rương, ngăn kéo, chạn, tủ áo, thùng gỗ), host và client thấy cùng trạng thái.
 - Ảnh nhìn từ trên xuống có vẽ tạm tường trong: `Builds/room-plans/t46-props-topdown.png`. Đồ còn thưa; Task 7 sẽ bày cho chật.
 
-### Task 4: Dựng tường trong, sàn, trần và đèn theo phòng con
+### Task 4: Dựng tường trong, sàn, trần và đèn theo phòng con (#47)
 
 **Files:**
 - Create: `Assets/Game/Editor/InteriorWallBuilder.cs`, `AreaLightBuilder.cs`, `AreaSurfaceDresser.cs`
@@ -205,21 +205,40 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
     - độ cao `RoomHeight − 0.75` (khu dốc: `− 0.4`).
   - Tường trong ở khu `stairs_lower` cao `RoomHeight + SlabThickness` như tường ngoài.
 
-- [ ] **Step 1: Viết test thất bại** trên prefab đã sinh:
+- [x] **Step 1: Viết test thất bại** trên prefab đã sinh:
   - `Prefabs_have_one_collider_per_interior_wall_run`;
   - `Interior_walls_leave_doorways_open`: không hộp tường nào giao ô cửa 1,2 × 2,2;
   - `Prefabs_light_every_lit_area`;
   - `Only_the_main_light_casts_shadows`;
   - `Every_face_gets_a_wall_surface`: số `*Visual` của tường bằng `Faces.Count`.
-- [ ] **Step 2:** `unity recompile .`, chạy. Mong đợi: FAIL (0 tường trong).
-- [ ] **Step 3:** Cài đặt, chạy generator `CreateArtMaterials` → `CreateRoomPrefabs` → `CreatePlayerAndHouseScene`, chạy cả assembly. Mong đợi: PASS.
-- [ ] **Step 4: Kiểm 2 bản chạy:**
+- [x] **Step 2:** `unity recompile .`, chạy. Mong đợi: FAIL (0 tường trong).
+- [x] **Step 3:** Cài đặt, chạy generator `CreateArtMaterials` → `CreateRoomPrefabs` → `CreatePlayerAndHouseScene`, chạy cả assembly. Mong đợi: PASS.
+- [x] **Step 4: Kiểm 2 bản chạy:**
   - Đi qua mọi ô cửa vòm ở 5 khu, có ít nhất 1 khu xoay khác 0. Chụp ảnh.
   - Script eval: NavMesh `PathComplete` từ tâm khu tới tâm `Usable` của từng phòng con và tới điểm trước từng chỗ chứa, cho mọi khu đã đặt.
   - Boss: `test-monster-models.py boss` đuổi qua ô cửa vòm; `clip-probe` ≤ 6 cm.
   - `midnight_rite`: dấu niêm hiện đủ, không bị tường che.
   - Đo FPS ở sảnh, ghi lại.
-- [ ] **Step 5:** Commit `feat: build interior walls, surfaces and lights per sub-room (Refs #N)`.
+- [x] **Step 5:** Commit `feat: build interior walls, surfaces and lights per sub-room (Refs #N)`.
+
+
+**Ghi chú khi làm (#47):**
+- RED: 4/5 test `RoomPrefabPlanTests` đỏ vì assertion (0 tường trong, 0 mặt tường, chưa có `Light_*`); `RoomDressingTests.Room_lights_cast_shadows_so_players_see_their_own` đỏ vì chưa có `Light_{phòng chính}`. `Interior_walls_leave_doorways_open` xanh từ đầu vì chưa có tường nào.
+- Lần chạy đầu sau khi cài đặt, `Prefabs_have_one_collider_per_interior_wall_run` đỏ do lỗi ở chính test: nó đếm cả `InteriorWall{i}Visual`. Đã sửa bộ lọc của test, không sửa code.
+- Thêm `RoomMeshBundle.cs`: mesh của sàn, trần, mặt tường, len chân tường và tường trong được gom vào một file `Art/Meshes/Rooms/<khu>_surfaces.asset` mỗi khu (15 file, tổng 9,6 MB). Nếu dùng `MetricBoxMesh.Get` thì mỗi hộp là một file, khoảng 1.500 file. Sinh lại thì mesh con giữ tên và fileID, nên file `.asset` không đổi giữa hai lần chạy.
+- Trên mỗi ô cửa vòm có lanh tô `InteriorLintel{i}` (có collider) từ 2,2 m lên tới trần.
+- Sàn từng phòng con kéo ra tới mép ô (8 m) ở cạnh giáp tường ngoài, để ngưỡng cửa ngoài không bị hở. `stairs_upper` có lỗ cầu thang nên giữ sàn khối cũ theo theme phòng chính; `stairs_lower` (dốc) không có trần.
+- Len chân tường cũ theo 4 cạnh ngoài được thay bằng len theo từng mặt tường (`FaceSkirting{i}`). Mặt cắt hai đầu tường trong và lanh tô dùng giấy tường của phòng chính.
+- Tổng 95 đèn ở 15 khu (4–7 mỗi khu), mỗi khu 1 đèn đổ bóng. Đèn phòng chính được tạo trước, nên đèn trần đầu tiên (mà `AtmosphereTests` kiểm) là của phòng chính.
+- GREEN: toàn bộ EditMode 505/505. Chạy `CreateRoomPrefabs` lần hai: prefab chỉ đổi fileID (đã so nội dung bỏ fileID), đã trả về. `CreatePlayerAndHouseScene` chỉ đổi fileID ở `GreyboxHouse.unity`, `Player.prefab`, `Survivor.controller`, đã trả về HEAD.
+- Kiểm 2 bản chạy (Editor host + build mac):
+  - mở hết cửa, 9 khu bị xoay khác 0;
+  - NavMesh `PathComplete` tới 162 điểm (tâm từng phòng con và trước từng chỗ chứa). Chỉ tâm `landing` không có mesh, vì đó là lỗ cầu thang; điểm (0, 4, 21) trên `landing` vẫn `PathComplete`;
+  - đi xuyên ô cửa vòm ở 6 khu (sảnh, bếp xoay 180°, phòng khách xoay 180°, phòng sách, nhà nguyện, phòng ăn xoay 90°), lần nào cũng đi trọn 4,5 m;
+  - boss đuổi từ phòng may, xuống dốc, qua hành lang tây và ô cửa vòm vào phòng chờ của sảnh. Lún vào tường trong tối đa 4 cm (≤ 6 cm). Số lớn nhất là 8,5 cm trên mặt dốc cầu thang, phần này task không đổi;
+  - `midnight_rite`: dấu niêm hiện đủ vòng tròn, không bị tường che;
+  - FPS bản Development 1920×1080: sảnh 201, tầng trên (phòng may) 201.
+- Ảnh: `Builds/t47/t47-arch-*.png` và `Builds/t47/atmos-seal*.png`.
 
 ### Task 5: Vỏ phòng kiểu Victoria
 

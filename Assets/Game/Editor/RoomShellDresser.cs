@@ -12,16 +12,17 @@ namespace Game.Editor
         const float Tile = 2f;
         const float Wall = 0.2f;
         const float WallCenter = HouseGrid.CellSize / 2f - Wall / 2f;
-        const float WallInner = HouseGrid.CellSize / 2f - Wall;
-        const float FrameHalf = HouseGrid.DoorWidth / 2f + 0.1f;
-        const float SkirtHeight = 0.12f;
-        const float SkirtDepth = 0.03f;
         const float SeamOverlap = 0.02f;
 
         public static void Dress(Transform room, RoomTheme theme, DoorMask doors, bool ramp)
         {
             foreach (var block in room.GetComponentsInChildren<MeshRenderer>())
             {
+                if (!block.enabled)
+                {
+                    continue;
+                }
+
                 var name = block.name;
                 if (name.StartsWith("Floor"))
                 {
@@ -48,22 +49,22 @@ namespace Game.Editor
             for (var i = 0; i < 4; i++)
             {
                 var side = (DoorSide)i;
-                var holder = room.Find($"Side{side}");
-                var hasDoor = (doors & Doors.ToMask(side)) != 0;
-                if (hasDoor)
+                if ((doors & Doors.ToMask(side)) != 0)
                 {
-                    Place("door_frame", holder, new Vector3(0f, 0f, WallCenter), true);
+                    Place("door_frame", room.Find($"Side{side}"), new Vector3(0f, 0f, WallCenter), true);
                 }
-                Skirting(holder, hasDoor);
             }
 
             if (ramp)
             {
                 Place("staircase", room, Vector3.zero, true);
+                return;
             }
-            else
+
+            foreach (var light in room.GetComponentsInChildren<Light>())
             {
-                var lamp = Place("ceiling_lamp", room, new Vector3(0f, HouseGrid.RoomHeight, 0f), true);
+                var spot = light.transform.localPosition;
+                var lamp = Place("ceiling_lamp", room, new Vector3(spot.x, HouseGrid.RoomHeight, spot.z), true);
                 foreach (var renderer in lamp.GetComponentsInChildren<Renderer>())
                 {
                     renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -84,29 +85,7 @@ namespace Game.Editor
             Visual($"{source.name}Visual", source.parent, source.localPosition, source.localRotation, mesh, role);
         }
 
-        static void Skirting(Transform holder, bool hasDoor)
-        {
-            var z = WallInner - SkirtDepth / 2f;
-            var y = SkirtHeight / 2f;
-            if (!hasDoor)
-            {
-                Board(holder, "Skirting", 0f, y, z, WallInner * 2f);
-                return;
-            }
-            var length = WallInner - FrameHalf;
-            var x = FrameHalf + length / 2f;
-            Board(holder, "SkirtingLeft", -x, y, z, length);
-            Board(holder, "SkirtingRight", x, y, z, length);
-        }
-
-        static void Board(Transform holder, string name, float x, float y, float z, float length)
-        {
-            var position = new Vector3(x, y, z);
-            var mesh = MetricBoxMesh.Get(new Vector3(length, SkirtHeight, SkirtDepth), position, 1f);
-            Visual(name, holder, position, Quaternion.identity, mesh, "wood_dark");
-        }
-
-        static void Visual(string name, Transform parent, Vector3 position, Quaternion rotation, Mesh mesh, string role)
+        internal static void Visual(string name, Transform parent, Vector3 position, Quaternion rotation, Mesh mesh, string role)
         {
             var visual = new GameObject(name);
             visual.transform.SetParent(parent, false);

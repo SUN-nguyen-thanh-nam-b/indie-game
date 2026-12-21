@@ -170,8 +170,9 @@ namespace Game.Tests.EditMode
         {
             foreach (var room in Rooms())
             {
-                var light = room.Prefab.transform.Find("Light").GetComponent<Light>();
-                Assert.That(light.shadows, Is.Not.EqualTo(LightShadows.None), room.Id);
+                var main = $"Light_{RoomPlans.For(room.Id).Main.Id}";
+                var light = room.Prefab.GetComponentsInChildren<Light>(true).FirstOrDefault(l => l.name == main);
+                Assert.That(light != null && light.shadows != LightShadows.None, Is.True, room.Id);
             }
         }
     }
