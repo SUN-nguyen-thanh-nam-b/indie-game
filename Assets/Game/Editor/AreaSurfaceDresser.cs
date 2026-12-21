@@ -6,7 +6,7 @@ namespace Game.Editor
     public static class AreaSurfaceDresser
     {
         const float Tile = 2f;
-        const float FaceDepth = 0.02f;
+        internal const float FaceDepth = 0.02f;
         const float SkirtHeight = 0.12f;
         const float SkirtDepth = 0.03f;
         const float Edge = HouseGrid.CellSize / 2f;

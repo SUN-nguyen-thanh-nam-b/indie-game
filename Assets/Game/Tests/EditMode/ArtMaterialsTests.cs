@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Game.Editor;
 using NUnit.Framework;
 using UnityEngine;
@@ -11,12 +12,13 @@ namespace Game.Tests.EditMode
         {
             "floor_wood", "floor_tiles", "wall_paper", "wall_plaster", "wood_dark",
             "fabric", "leather", "metal_old", "stone", "paper",
+            "wall_paper_red", "wall_paper_green", "wall_paper_navy", "wall_plaster_stained",
         };
 
         [Test]
         public void Roles_match_the_material_table()
         {
-            Assert.That(ArtMaterials.Roles, Is.EquivalentTo(Roles));
+            Assert.That(ArtMaterials.Roles, Is.EquivalentTo(Roles.Append("window_glow")));
         }
 
         [TestCaseSource(nameof(Roles))]

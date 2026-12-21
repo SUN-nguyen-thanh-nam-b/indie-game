@@ -8,18 +8,32 @@ public static class CreateArtMaterials
 {
     const int MaxTextureSize = 1024;
 
+    const string Glow = "window_glow";
+
     static readonly System.Collections.Generic.Dictionary<string, Color> Tints = new()
     {
         ["wall_paper"] = new Color(0.86f, 0.8f, 0.66f),
+        ["wall_paper_red"] = new Color(0.5f, 0.13f, 0.12f),
+        ["wall_paper_green"] = new Color(0.24f, 0.33f, 0.2f),
+        ["wall_paper_navy"] = new Color(0.15f, 0.19f, 0.32f),
+        ["wall_plaster_stained"] = new Color(0.74f, 0.66f, 0.5f),
+    };
+
+    static readonly System.Collections.Generic.Dictionary<string, string> TextureSource = new()
+    {
+        ["wall_paper_red"] = "wall_paper",
+        ["wall_paper_green"] = "wall_paper",
+        ["wall_paper_navy"] = "wall_paper",
+        ["wall_plaster_stained"] = "wall_plaster",
     };
 
     public static string Run()
     {
         Directory.CreateDirectory(ArtMaterials.MaterialFolder);
         var report = "";
-        foreach (var role in ArtMaterials.Roles)
+        foreach (var role in ArtMaterials.Roles.Where(r => r != Glow))
         {
-            var folder = $"{ArtMaterials.TextureFolder}/{role}";
+            var folder = $"{ArtMaterials.TextureFolder}/{(TextureSource.TryGetValue(role, out var source) ? source : role)}";
             var color = Find(folder, "_Color.jpg");
             var normal = Find(folder, "_NormalGL.jpg");
             var roughness = Find(folder, "_Roughness.jpg");
@@ -39,8 +53,21 @@ public static class CreateArtMaterials
             EditorUtility.SetDirty(material);
             report += $"{role} smoothness={smoothness:F2}; ";
         }
+        WindowGlow();
         AssetDatabase.SaveAssets();
         return report;
+    }
+
+    static void WindowGlow()
+    {
+        var material = MaterialFor(Glow);
+        material.SetColor("_BaseColor", new Color(0.05f, 0.07f, 0.1f));
+        material.SetFloat("_Smoothness", 0.85f);
+        material.SetFloat("_Metallic", 0f);
+        material.EnableKeyword("_EMISSION");
+        material.SetColor("_EmissionColor", new Color(0.22f, 0.34f, 0.5f));
+        material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
+        EditorUtility.SetDirty(material);
     }
 
     static string Find(string folder, string suffix)

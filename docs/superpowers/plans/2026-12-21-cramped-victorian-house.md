@@ -240,7 +240,7 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
   - FPS bản Development 1920×1080: sảnh 201, tầng trên (phòng may) 201.
 - Ảnh: `Builds/t47/t47-arch-*.png` và `Builds/t47/atmos-seal*.png`.
 
-### Task 5: Vỏ phòng kiểu Victoria
+### Task 5: Vỏ phòng kiểu Victoria (#48)
 
 **Files:**
 - Create: `tools/blender/build_room_trim.py`, `Assets/Game/Editor/WallTrimDresser.cs`
@@ -265,16 +265,33 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
     - trần ô cờ cho phòng con `Coffered`.
   - Trang trí không có collider.
 
-- [ ] **Step 1: Viết test thất bại:**
+- [x] **Step 1: Viết test thất bại:**
   - `Panelled_faces_are_fully_wainscoted`: tổng bề rộng ốp gỗ trên mỗi mặt = độ dài mặt ± 0,01;
   - `Every_doorway_gets_an_arch_frame`;
   - `Trim_has_no_colliders`;
   - `Arch_frame_leaves_the_opening_clear`: mesh không lấn vào 1,2 × 2,2;
   - `Window_glow_keeps_its_emission`: `RealtimeDirectEmission`, có từ khoá `_EMISSION`.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Script Blender (xuất như M5a: `unity_space.py`, `bake_space_transform=True`), tải texture, rồi dresser.
-- [ ] **Step 4:** Chạy generator theo thứ tự, chạy cả assembly. Mong đợi: PASS. Chụp ảnh lưới model (`*-grid.cs.txt`) và ảnh trong nhà để bạn xem.
-- [ ] **Step 5:** Commit `feat: dress rooms with victorian panelling, mouldings and arches (Refs #N)`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Script Blender (xuất như M5a: `unity_space.py`, `bake_space_transform=True`), tải texture, rồi dresser.
+- [x] **Step 4:** Chạy generator theo thứ tự, chạy cả assembly. Mong đợi: PASS. Chụp ảnh lưới model (`*-grid.cs.txt`) và ảnh trong nhà để bạn xem.
+- [x] **Step 5:** Commit `feat: dress rooms with victorian panelling, mouldings and arches (Refs #N)`.
+
+
+**Ghi chú khi làm (#48):**
+- ambientCG (API v2, từ khoá `Wallpaper`) chỉ có 6 bộ giấy dán tường sần `Wallpaper001A–C`, `Wallpaper002A–C`, không có hoa văn. Vì vậy `wall_paper_red/green/navy` dùng texture `Wallpaper002B` nhuộm màu, `wall_plaster_stained` dùng `Plaster007` nhuộm vàng ố. Nguồn đã ghi trong `docs/art-credits.md` và `fetch_cc0_textures.py`; không tải lại texture. `window_glow` không có texture: màu tối, phát sáng xanh lạnh, có `RealtimeDirectEmission`.
+- Theme: bỏ `Parlour`, thêm `Crimson`, `Moss`, `Midnight` (ốp gỗ, giấy đỏ sẫm / xanh rêu / xanh đen) và `Grand` (giấy đỏ sẫm, trần `wood_dark` ô cờ). `Grand` dùng cho phòng chính của phòng sách, phòng khách, phòng ăn. `Service` đổi sang `wall_plaster_stained`. Sảnh chính, `stair_hall` và `landing` đổi từ `Service` sang `Moss`, cho lối vào có ốp gỗ. Bảng gán màu từng phòng con nằm trong `RoomPlans.*.cs`.
+- `WallTrimDresser.Dress` nhận thêm `bool ramp`: khu dốc không có trần nên không đặt phào trần và hoa trần. Nẹp tranh ở độ cao 3 m. Dải trang trí lát bằng mô-đun 1 m, kéo giãn theo trục X cho vừa mặt tường; trần ô cờ là mô-đun 2 m kéo giãn cho vừa `Usable`.
+- Đèn trần `ceiling_lamp` đổi thành đèn lồng treo `pendant_lantern`, có hoa trần `ceiling_rosette` ở mọi phòng con không có trần ô cờ. Đã xoá `ceiling_lamp` khỏi `build_room_parts.py` và xoá file FBX. Cửa sổ giả chỉ dựng model ở task này; Task 7 mới đặt vào phòng.
+- Test thêm ngoài plan: `Coffered_ceilings_cover_their_area` và 4 test theme. Test theme kiểm rằng phòng giấy dán tường thì có ốp gỗ, phòng gia nhân dùng tường trát ố, chỉ 3 phòng chính có trần ô cờ, và dùng đủ 3 màu.
+- RED:
+  - `RoomTrimTests` 0/6: 5 đỏ vì assertion (chưa có `Trim`); `Window_glow_keeps_its_emission` đỏ vì `ArgumentException`, do vật liệu chưa có.
+  - `RoomThemesTests` 4 đỏ vì assertion; `Wallpapered_themes_are_panelled_and_others_are_not` xanh từ đầu vì chưa có theme giấy dán tường nào.
+  - `RoomPrefabPlanTests.Prefabs_light_every_lit_area` đỏ vì chưa có `pendant_lantern`.
+  - `AtmosphereTests` lúc đầu xanh mà không kiểm gì, vì bỏ qua khu không tìm thấy đèn. Đã siết lại: chỉ `stairs_lower` được không có đèn treo. Sau khi siết thì đỏ đúng chỗ.
+- GREEN: toàn bộ EditMode 519/519. Vật liệu cũ không đổi; mesh gộp của 15 khu cũng không đổi.
+- Model (`tools/blender/build_room_trim.py`): nhiều nhất 1.308 tam giác (`boarded_window`); cửa sổ dày 0,115–0,12 m.
+- Kiểm 2 bản chạy (build mac 1920×1080): mở hết cửa, bản đồ khớp, chụp 6 khu. FPS sảnh 124 (từ 201 ở #47), tầng trên (phòng may) 173. Vẫn trên mục tiêu 90, nhưng giảm nhiều vì 15 khu có tổng 4.508 mảnh trang trí (1.010 ốp gỗ, 1.010 nẹp tranh, 2.249 phào trần, 79 khung vòm, 72 ô trần, 88 hoa trần); Task 8 đo lại và gộp mesh nếu cần.
+- Ảnh: `Builds/t48/t48-trim.png` (lưới model), `Builds/t48/t48-in-*.png` (trong nhà).
 
 ### Task 6: Bộ đồ đạc và đồ vụn mới
 

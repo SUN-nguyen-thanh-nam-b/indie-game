@@ -15,6 +15,7 @@ namespace Game.Editor
         {
             "floor_wood", "floor_tiles", "wall_paper", "wall_plaster", "wood_dark",
             "fabric", "leather", "metal_old", "stone", "paper",
+            "wall_paper_red", "wall_paper_green", "wall_paper_navy", "wall_plaster_stained", "window_glow",
         };
 
         public static IReadOnlyList<string> Roles => roles;

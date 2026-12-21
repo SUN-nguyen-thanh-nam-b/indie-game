@@ -73,7 +73,7 @@ namespace Game.Tests.EditMode
                     Assert.That(light.colorTemperature, Is.EqualTo(2700f), $"{room.Id}:{area.Id}");
                 }
 
-                var lamps = Named(room.Prefab, n => n.StartsWith("ceiling_lamp")).Count();
+                var lamps = Named(room.Prefab, n => n.StartsWith("pendant_lantern")).Count();
                 Assert.That(lamps, Is.EqualTo(room.Id == "stairs_lower" ? 0 : lit.Count), room.Id);
             }
         }

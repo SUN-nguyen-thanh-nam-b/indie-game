@@ -7,11 +7,11 @@ namespace Game.Core
         static Dictionary<string, RoomPlan> GroundPlans() => new()
         {
             ["hall"] = Plan(
-                    Area("hall", -3f, -7.8f, 3f, 7.8f, RoomThemes.Service),
+                    Area("hall", -3f, -7.8f, 3f, 7.8f, RoomThemes.Moss),
                     Area("west_corridor", -7.8f, -1.6f, -3f, 1.6f, RoomThemes.Service),
                     Area("east_corridor", 3f, -1.6f, 7.8f, 1.6f, RoomThemes.Service),
                     Area("cloakroom", -7.8f, 1.6f, -3f, 7.8f, RoomThemes.Service),
-                    Area("waiting_room", -7.8f, -7.8f, -3f, -1.6f, RoomThemes.Parlour),
+                    Area("waiting_room", -7.8f, -7.8f, -3f, -1.6f, RoomThemes.Crimson),
                     Area("porter_room", 3f, 1.6f, 7.8f, 7.8f, RoomThemes.Service),
                     Area("boot_room", 3f, -7.8f, 7.8f, -1.6f, RoomThemes.Service))
                 .Open("hall", "west_corridor").Open("hall", "east_corridor")
@@ -19,18 +19,18 @@ namespace Game.Core
                 .Link("waiting_room", "hall", -4.5f)
                 .Link("porter_room", "east_corridor", 5.4f).Link("boot_room", "east_corridor", 5.4f),
             ["stairs_lower"] = Plan(
-                    Area("stair_hall", -3.4f, -7.8f, 3.4f, 7.8f, RoomThemes.Service),
+                    Area("stair_hall", -3.4f, -7.8f, 3.4f, 7.8f, RoomThemes.Moss),
                     Area("under_stair_store", -7.8f, -7.8f, -3.4f, 7.8f, RoomThemes.Service),
                     Area("side_passage", 3.4f, -7.8f, 5.4f, 7.8f, RoomThemes.Service),
                     Area("lamp_room", 5.4f, -7.8f, 7.8f, 7.8f, RoomThemes.Service))
                 .Link("stair_hall", "under_stair_store", -5f).Link("stair_hall", "side_passage", -5f)
                 .Link("side_passage", "lamp_room", 4f),
             ["parlor"] = Plan(
-                    Area("parlor", -3.5f, -4f, 4f, 7.8f, RoomThemes.Parlour),
+                    Area("parlor", -3.5f, -4f, 4f, 7.8f, RoomThemes.Grand),
                     Area("entry_passage", -3.5f, -7.8f, 4f, -4f, RoomThemes.Service),
-                    Area("smoking_room", -7.8f, 1f, -3.5f, 7.8f, RoomThemes.Parlour),
-                    Area("music_room", -7.8f, -7.8f, -3.5f, 1f, RoomThemes.Parlour),
-                    Area("bay_alcove", 4f, 0f, 7.8f, 7.8f, RoomThemes.Parlour),
+                    Area("smoking_room", -7.8f, 1f, -3.5f, 7.8f, RoomThemes.Moss),
+                    Area("music_room", -7.8f, -7.8f, -3.5f, 1f, RoomThemes.Midnight),
+                    Area("bay_alcove", 4f, 0f, 7.8f, 7.8f, RoomThemes.Crimson),
                     Area("east_passage", 4f, -7.8f, 7.8f, 0f, RoomThemes.Service))
                 .Link("parlor", "entry_passage", 0f).Link("parlor", "smoking_room", 4.4f)
                 .Link("parlor", "music_room", -1.5f).Open("parlor", "bay_alcove")
@@ -46,7 +46,7 @@ namespace Game.Core
                 .Link("kitchen", "servants_room", 2f).Link("kitchen", "larder", -1f)
                 .Link("service_hall", "cold_store", 5.6f).Link("cold_store", "larder", -5.4f),
             ["dining_room"] = Plan(
-                    Area("dining_room", -4.2f, -4.2f, 4.2f, 7.8f, RoomThemes.Parlour),
+                    Area("dining_room", -4.2f, -4.2f, 4.2f, 7.8f, RoomThemes.Grand),
                     Area("west_passage", -7.8f, -1.6f, -4.2f, 1.6f, RoomThemes.Service),
                     Area("south_passage", -4.2f, -7.8f, 4.2f, -4.2f, RoomThemes.Service),
                     Area("butlers_pantry", 4.2f, -7.8f, 7.8f, 7.8f, RoomThemes.Service),

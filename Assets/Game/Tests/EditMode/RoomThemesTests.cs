@@ -48,8 +48,46 @@ namespace Game.Tests.EditMode
         public void Bedroom_has_wallpaper_and_a_plaster_ceiling()
         {
             var theme = RoomPlans.For("bedroom").Main.Theme;
-            Assert.That(theme.Wall, Is.EqualTo("wall_paper"));
+            Assert.That(theme.Wall, Does.StartWith("wall_paper_"));
             Assert.That(theme.Ceiling, Is.EqualTo("wall_plaster"));
+        }
+
+        [Test]
+        public void Wallpapered_themes_are_panelled_and_others_are_not()
+        {
+            foreach (var theme in RoomThemes.All)
+            {
+                Assert.That(theme.Panelled, Is.EqualTo(theme.Wall.StartsWith("wall_paper_")), theme.Wall);
+            }
+        }
+
+        [Test]
+        public void Service_rooms_use_stained_plaster()
+        {
+            Assert.That(RoomThemes.Service.Wall, Is.EqualTo("wall_plaster_stained"));
+            Assert.That(RoomPlans.For("pantry").Area("root_cellar").Theme, Is.EqualTo(RoomThemes.Service));
+        }
+
+        [Test]
+        public void Grand_rooms_have_coffered_ceilings_and_others_do_not()
+        {
+            var grand = new[] { "library", "parlor", "dining_room" };
+            foreach (var roomId in Rooms)
+            {
+                var plan = RoomPlans.For(roomId);
+                foreach (var area in plan.Areas)
+                {
+                    var expected = grand.Contains(roomId) && area.Id == plan.Main.Id;
+                    Assert.That(area.Theme.Coffered, Is.EqualTo(expected), $"{roomId}:{area.Id}");
+                }
+            }
+        }
+
+        [Test]
+        public void Wallpapered_areas_use_all_three_colours()
+        {
+            var walls = Rooms.SelectMany(id => RoomPlans.For(id).Areas).Select(a => a.Theme.Wall).Distinct().ToList();
+            Assert.That(walls, Is.SupersetOf(new[] { "wall_paper_red", "wall_paper_green", "wall_paper_navy" }));
         }
     }
 }

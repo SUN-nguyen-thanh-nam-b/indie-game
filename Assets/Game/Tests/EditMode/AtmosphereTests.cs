@@ -92,9 +92,10 @@ namespace Game.Tests.EditMode
                 Assert.That(main.useColorTemperature, Is.True, room.Id);
                 Assert.That(main.colorTemperature, Is.EqualTo(2700f), room.Id);
 
-                var lamp = room.Prefab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("ceiling_lamp"));
+                var lamp = room.Prefab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("pendant_lantern"));
                 if (lamp == null)
                 {
+                    Assert.That(room.Id, Is.EqualTo("stairs_lower"), "only the ramp room has no hanging lamp");
                     continue;
                 }
 

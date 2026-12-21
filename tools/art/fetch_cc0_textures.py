@@ -94,6 +94,10 @@ def write_credits(rows):
         " áo và quần (vải nhuộm màu), da (giày, tóc), màu da trơn |",
         "| `Textures/seal/seal_circle.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/SealTexturePainter.cs` vẽ bằng code:"
         " 2 vòng tròn, sao 7 cánh, ký hiệu hình học |",
+        "| `Materials/wall_paper_red`, `_green`, `_navy` | Wallpaper002B (CC0) | Cùng texture với `wall_paper`, nhuộm đỏ sẫm, xanh rêu, xanh đen"
+        " trong `tools/unity/CreateArtMaterials.cs`. ambientCG chỉ có giấy dán tường sần (Wallpaper001–002), không có hoa văn |",
+        "| `Materials/wall_plaster_stained` | Plaster007 (CC0) | Cùng texture với `wall_plaster`, nhuộm vàng ố |",
+        "| `Materials/window_glow` | Không dùng texture | Màu tối, phát sáng xanh lạnh yếu, đặt trong `CreateArtMaterials.cs` |",
         "", "## Model", "", "Mọi model tự dựng bằng script Blender trong `tools/blender/`.", "",
     ]
     CREDITS.write_text("\n".join(lines), encoding="utf-8")

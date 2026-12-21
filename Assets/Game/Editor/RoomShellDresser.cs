@@ -64,7 +64,7 @@ namespace Game.Editor
             foreach (var light in room.GetComponentsInChildren<Light>())
             {
                 var spot = light.transform.localPosition;
-                var lamp = Place("ceiling_lamp", room, new Vector3(spot.x, HouseGrid.RoomHeight, spot.z), true);
+                var lamp = Place("pendant_lantern", room, new Vector3(spot.x, HouseGrid.RoomHeight, spot.z), true);
                 foreach (var renderer in lamp.GetComponentsInChildren<Renderer>())
                 {
                     renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -106,7 +106,7 @@ namespace Game.Editor
             view.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static GameObject Place(string part, Transform parent, Vector3 position, bool isStatic)
+        internal static GameObject Place(string part, Transform parent, Vector3 position, bool isStatic)
         {
             var path = $"{PartsFolder}/{part}.fbx";
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);

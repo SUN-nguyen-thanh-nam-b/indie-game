@@ -1,8 +1,8 @@
-"""Room shell parts: door, door frame, staircase and ceiling lamp, one FBX each.
+"""Room shell parts: door, door frame and staircase, one FBX each.
 
 blender -b --factory-startup -P tools/blender/build_room_parts.py -- Assets/Game/Art/Models/RoomParts
 
-Origins sit on the floor (the lamp: on the ceiling). Blender X = Unity -X, Blender -Y = Unity +Z, Z = up.
+Origins sit on the floor. Blender X = Unity -X, Blender -Y = Unity +Z, Z = up.
 Sizes follow HouseGrid: door opening 1.2 x 2.2 m, wall 0.2 m, ramp 6 m run x 4 m rise x 2 m wide.
 """
 import math
@@ -62,13 +62,7 @@ def staircase():
             bc.box(f"Post{i}{j}", (0.05, 0.05, 0.9), (x, y, floor + 0.45), "wood_dark")
 
 
-def ceiling_lamp():
-    bc.box("Rod", (0.02, 0.02, 0.5), (0.0, 0.0, -0.25), "metal_old", bevel=0.0)
-    bc.box("Cap", (0.12, 0.12, 0.04), (0.0, 0.0, -0.02), "metal_old", bevel=0.005)
-    bc.cone("Shade", 0.28, 0.08, 0.22, (0.0, 0.0, -0.6), "fabric")
-
-
-PARTS = {"door": door, "door_frame": door_frame, "staircase": staircase, "ceiling_lamp": ceiling_lamp}
+PARTS = {"door": door, "door_frame": door_frame, "staircase": staircase}
 
 if __name__ == "__main__":
     folder = bc.output_path()
