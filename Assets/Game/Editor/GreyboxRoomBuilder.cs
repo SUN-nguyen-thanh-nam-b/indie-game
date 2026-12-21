@@ -73,7 +73,7 @@ namespace Game.Editor
                 }
             }
 
-            RoomShellDresser.Dress(root, RoomThemes.For(id), doors, ramp);
+            RoomShellDresser.Dress(root, RoomPlans.For(id).Main.Theme, doors, ramp);
             ContainerBuilder.Place(root, id, containerBody, containerLid);
             RoomPropPlacer.Place(root, id);
 

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace Game.Core
@@ -23,30 +22,13 @@ namespace Game.Core
         const string Tiles = "floor_tiles";
         const string Paper = "wall_paper";
         const string Plaster = "wall_plaster";
-        const string Stone = "stone";
+        const string StoneRole = "stone";
 
-        static readonly Dictionary<string, RoomTheme> ByRoom = new()
-        {
-            ["hall"] = new RoomTheme(Wood, Plaster, Plaster),
-            ["stairs_lower"] = new RoomTheme(Wood, Plaster, Plaster),
-            ["stairs_upper"] = new RoomTheme(Wood, Plaster, Plaster),
-            ["parlor"] = new RoomTheme(Wood, Paper, Plaster),
-            ["kitchen"] = new RoomTheme(Tiles, Plaster, Plaster),
-            ["dining_room"] = new RoomTheme(Wood, Paper, Plaster),
-            ["pantry"] = new RoomTheme(Wood, Plaster, Plaster),
-            ["library"] = new RoomTheme(Wood, Paper, Plaster),
-            ["study"] = new RoomTheme(Wood, Paper, Plaster),
-            ["bathroom"] = new RoomTheme(Tiles, Plaster, Plaster),
-            ["chapel"] = new RoomTheme(Stone, Stone, Plaster),
-            ["gallery"] = new RoomTheme(Wood, Paper, Plaster),
-            ["bedroom"] = new RoomTheme(Wood, Paper, Plaster),
-            ["nursery"] = new RoomTheme(Wood, Paper, Plaster),
-            ["sewing_room"] = new RoomTheme(Wood, Paper, Plaster),
-        };
+        public static readonly RoomTheme Parlour = new(Wood, Paper, Plaster);
+        public static readonly RoomTheme Service = new(Wood, Plaster, Plaster);
+        public static readonly RoomTheme Tiled = new(Tiles, Plaster, Plaster);
+        public static readonly RoomTheme Stone = new(StoneRole, StoneRole, Plaster);
 
-        public static RoomTheme For(string roomId) =>
-            ByRoom.TryGetValue(roomId, out var theme)
-                ? theme
-                : throw new ArgumentException($"No theme for room '{roomId}'", nameof(roomId));
+        public static IReadOnlyList<RoomTheme> All { get; } = new[] { Parlour, Service, Tiled, Stone };
     }
 }

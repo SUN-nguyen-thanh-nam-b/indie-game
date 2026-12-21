@@ -103,7 +103,7 @@
 - `Usable` thu cả cạnh nếu cạnh đó có tường với ít nhất một phòng bên cạnh, kể cả khi phần còn lại của cạnh thông với phòng khác.
 - Không kiểm 2 bản chạy: task này chỉ thêm dữ liệu và hàm thuần, chưa đổi prefab hay scene.
 
-### Task 2: Vẽ mặt bằng 15 khu, bạn duyệt ảnh
+### Task 2: Vẽ mặt bằng 15 khu, bạn duyệt ảnh (#45)
 
 **Files:**
 - Create: `Assets/Game/Scripts/Core/RoomPlans.cs` (tra cứu), `RoomPlans.Ground.cs`, `RoomPlans.Upper.cs`, `RoomPlans.Both.cs` (partial, mỗi file < 200 lines), `tools/unity/RenderRoomPlans.cs`
@@ -114,7 +114,7 @@
 - Consumes: Task 1.
 - Produces: `RoomPlans.For(string roomId) → RoomPlan` (ném `ArgumentException` nếu lạ), `RoomPlans.Has(string)`.
 
-- [ ] **Step 1: Viết test thất bại** cho mọi id trong `RoomCatalog.asset`:
+- [x] **Step 1: Viết test thất bại** cho mọi id trong `RoomCatalog.asset`:
   - `Every_catalog_room_has_a_plan`, `Areas_stay_inside_the_room`, `Areas_do_not_overlap`;
   - `Areas_cover_the_floor`: tổng diện tích = 15,6² ± 0,01;
   - `Every_area_is_reachable`, `Areas_are_wide_enough` (cạnh ngắn của `Usable` ≥ 1,6), `Links_fit_their_wall`;
@@ -122,8 +122,8 @@
   - `Door_lanes_stay_in_one_area`: dùng `Doors` của từng `RoomDefinition`;
   - `Stair_zone_stays_in_one_area`: 2 khu cầu thang;
   - `Each_room_has_three_to_seven_areas`.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL vì `RoomPlans.Has` trả false.
-- [ ] **Step 3: Viết mặt bằng 15 khu** theo bảng phòng con ở thiết kế mục 4.3. Cách viết, ví dụ khu Bếp (cửa ngoài N, E):
+- [x] **Step 2:** Chạy. Mong đợi: FAIL vì `RoomPlans.Has` trả false.
+- [x] **Step 3: Viết mặt bằng 15 khu** theo bảng phòng con ở thiết kế mục 4.3. Cách viết, ví dụ khu Bếp (cửa ngoài N, E):
   ```csharp
   ["kitchen"] = Plan(
       Area("kitchen", -3f, -3f, 3.4f, 7.8f, Tiled), Area("scullery", 3.4f, 2f, 7.8f, 7.8f, Service),
@@ -132,16 +132,24 @@
       .Link("kitchen", "scullery", 5f).Link("kitchen", "service_hall", 0f, open: true)
       .Link("kitchen", "servants_room", 2f).Link("kitchen", "larder", 0f),
   ```
-- [ ] **Step 4:** Chạy. Mong đợi: tất cả PASS.
-- [ ] **Step 5: Ảnh mặt bằng.** `RenderRoomPlans.Run` ghi `Builds/room-plans/<id>.png` (512 px, `Builds/` đã bị gitignore). Ảnh vẽ:
+- [x] **Step 4:** Chạy. Mong đợi: tất cả PASS.
+- [x] **Step 5: Ảnh mặt bằng.** `RenderRoomPlans.Run` ghi `Builds/room-plans/<id>.png` (512 px, `Builds/` đã bị gitignore). Ảnh vẽ:
   - phòng con tô màu theo theme;
   - tường trong màu đen, có khe ở ô cửa;
   - cửa ngoài màu đỏ;
   - vòng tròn vùng trống tâm khu.
 
   Chạy `unity command script run --file tools/unity/RenderRoomPlans.cs --entry RenderRoomPlans.Run`.
-- [ ] **Step 6: Dừng, gửi bạn 15 ảnh kèm tên phòng con.** Chỉ sang Task 3 khi bạn đồng ý. Sửa mặt bằng theo góp ý rồi chạy lại Step 4–5.
-- [ ] **Step 7:** Commit `feat: lay out sub-rooms for all fifteen house cells (Refs #N)`.
+- [x] **Step 6: Dừng, gửi bạn 15 ảnh kèm tên phòng con.** Chỉ sang Task 3 khi bạn đồng ý. Sửa mặt bằng theo góp ý rồi chạy lại Step 4–5.
+- [x] **Step 7:** Commit `feat: lay out sub-rooms for all fifteen house cells (Refs #N)`.
+
+
+**Ghi chú khi làm (#45):**
+- RED: `Every_catalog_room_has_a_plan` đỏ vì assertion (cả 15 khu chưa có mặt bằng); các test khác đỏ vì `RoomPlans.For` ném `ArgumentException` cho khu chưa có mặt bằng.
+- GREEN ngay lần đầu: `RoomPlansTests` 14/14, `RoomThemesTests` 20/20; toàn bộ EditMode 496/496.
+- `RoomPlans` gộp 3 nhóm bằng hàm (`GroundPlans`, `UpperPlans`, `BothFloorPlans`) và khởi tạo lười, vì thứ tự khởi tạo field static giữa các file partial không xác định. Bộ dựng có `Link(a, b, along)` và `Open(a, b)`, tự đổi sang `RoomPlan`.
+- `RoomThemes.For(roomId)` bị bỏ; `GreyboxRoomBuilder` tạm lấy `RoomPlans.For(id).Main.Theme`. Theme phòng chính trùng theme cũ, nên chạy lại `CreateRoomPrefabs` chỉ đổi fileID (đã so nội dung bỏ fileID: giống hệt) và đã trả prefab về HEAD.
+- Số phòng con: 4 (cầu thang dưới), 6 hoặc 7 (các khu còn lại). Ảnh `Builds/room-plans/all.png` kèm `legend.txt`; bạn đã duyệt 15 mặt bằng ngày 2026-12-21.
 
 ### Task 3: Dời chỗ chứa và đồ đạc hiện có vào phòng con
 
