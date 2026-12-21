@@ -13,6 +13,8 @@ namespace Game.Editor
         const float Height = HouseGrid.RoomHeight;
         const float Slab = HouseGrid.SlabThickness;
         const float LightRange = HouseGrid.CellSize;
+        const float LampDrop = 0.75f;
+        const float WarmKelvin = 2700f;
         const float StairwellX = 2.4f;
         const float RampWidth = 2f;
         const float RampRun = 6f;
@@ -77,10 +79,12 @@ namespace Game.Editor
 
             var light = new GameObject("Light").AddComponent<Light>();
             light.transform.SetParent(root, false);
-            light.transform.localPosition = new Vector3(0f, Height - 0.4f, 0f);
+            light.transform.localPosition = new Vector3(0f, Height - (ramp ? 0.4f : LampDrop), 0f);
             light.type = LightType.Point;
             light.range = LightRange;
             light.intensity = 6f;
+            light.useColorTemperature = true;
+            light.colorTemperature = WarmKelvin;
             light.shadows = LightShadows.Soft;
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, path);

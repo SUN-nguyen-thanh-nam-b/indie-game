@@ -305,9 +305,22 @@ Id trên đã kiểm có trong API. Task 1 được đổi sang id khác cùng l
 - Sửa: `CreateSealPrefab.cs` (đĩa dùng texture vòng nghi lễ, phát sáng đỏ), `RoomShellDresser.cs` (đèn chính ở `ceiling_lamp`, màu ấm 2700K, 1 đèn đổ bóng mỗi phòng)
 - Test: không có logic mới; kiểm bằng ảnh chụp và số FPS.
 
-- [ ] **Bước 1:** Viết code, chạy generator dấu niêm (vẽ texture trước), `CreateAtmosphere`, rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS (không giảm số test). Build macOS Development.
-- [ ] **Bước 2: Kiểm tra** 2 bản chạy: chụp sảnh, một phòng tầng trên, dấu niêm trong `midnight_rite`. Đo FPS bản build (đặt `Application.targetFrameRate = -1`, lấy trung bình `1 / Time.unscaledDeltaTime` trong 10 giây) ở sảnh và ở tầng trên sau khi mở hết cửa; ghi cấu hình máy. Nếu dưới 60 FPS ở 1920 × 1080: tắt đổ bóng đèn phòng xa (chỉ phòng đang đứng và phòng kề có bóng) rồi đo lại.
-- [ ] **Bước 3:** Commit: `feat: add lighting, fog and post-processing to the house`.
+- [x] **Bước 1:** Viết code, chạy generator dấu niêm (vẽ texture trước), `CreateAtmosphere`, rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS (không giảm số test). Build macOS Development.
+- [x] **Bước 2: Kiểm tra** 2 bản chạy: chụp sảnh, một phòng tầng trên, dấu niêm trong `midnight_rite`. Đo FPS bản build (đặt `Application.targetFrameRate = -1`, lấy trung bình `1 / Time.unscaledDeltaTime` trong 10 giây) ở sảnh và ở tầng trên sau khi mở hết cửa; ghi cấu hình máy. Nếu dưới 60 FPS ở 1920 × 1080: tắt đổ bóng đèn phòng xa (chỉ phòng đang đứng và phòng kề có bóng) rồi đo lại.
+- [x] **Bước 3:** Commit: `feat: add lighting, fog and post-processing to the house`.
+
+**Ghi chú khi làm:**
+- Plan ghi "không có logic mới", nhưng vẫn viết `AtmosphereTests` (6 test, đỏ trước) cho phần kiểm được bằng asset: profile hậu kỳ, camera bật hậu kỳ, texture dấu niêm (1024 px, nền và tâm trong suốt), đĩa dấu niêm, mắt quái phát sáng, mỗi phòng đúng 1 đèn đổ bóng 2700K treo dưới chao. Test assembly thêm tham chiếu URP Runtime và Core Runtime.
+- Đèn phòng: dưới đáy chao 0,75 m, `colorTemperature` 2700K (dự án bật `lightsUseColorTemperature`; `Mathf.CorrelatedColorTemperatureToRGB` trả màu tuyến tính, không gán thẳng vào `Light.color` được). Chao đèn không đổ bóng. Phòng cầu thang (không có chao) giữ đèn cũ.
+- `CreateAtmosphere`: ánh sáng môi trường phẳng (0,035; 0,04; 0,055), phản chiếu 0,15, sương mù tuyến tính 6–28 m màu (0,015; 0,017; 0,022), Global Volume "Atmosphere" dùng `HouseVolume.asset`. Tắt "Directional Light" (nhà kín trần, chỉ tốn một lượt đổ bóng). Camera người chơi bật `renderPostProcessing`.
+- Dấu niêm: đĩa đổi từ trụ sang quad nằm ngang dùng texture (cắt alpha 0,4), phát sáng đỏ bằng emission map. Lần đầu bán kính tính theo nửa ảnh nên vòng chỉ phủ nửa đĩa → sửa theo cả ảnh; nét dày gấp đôi (14 px vòng ngoài ≈ 5,5 cm trên đĩa 4 m).
+- Lỗi tìm ra: URP bản này chỉ giữ `_EMISSION` khi `globalIlluminationFlags` có `RealtimeDirectEmission`, mỗi lần kiểm lại material là keyword bị tắt. Mắt quái ở Task 6 vì vậy chưa từng phát sáng. Đặt cờ này cho `MonsterEyes` và `SealMark`; test `Monster_eyes_keep_glowing` đỏ trước.
+- Lỗi tìm ra: `TransparentMaterial` đặt `_SrcBlend` = SrcAlpha trong khi URP bật pha trộn premultiplied (`_SrcBlend` = One), alpha bị nhân hai lần và file `ShadeBody.mat` đổi qua lại mỗi lần sinh. Sửa theo URP; `GhostBody` đổi theo.
+- Test: toàn bộ 468/468 (thêm 6). Build macOS Development OK.
+- Kiểm tra 2 bản chạy (host Editor + client build 1920 × 1080):
+  - Cả hai máy: sương mù 6–28 m, ánh sáng môi trường đúng, 1 Volume, 15 đèn đổ bóng, camera bật hậu kỳ.
+  - Chụp sảnh, nhà nguyện tầng trên, dấu niêm trong `midnight_rite`, mắt Shade.
+  - FPS bản build (máy Apple M4, GPU 10 nhân, RAM 16 GB, `targetFrameRate = -1`, `vSyncCount = 0`, mở hết cửa, host Editor chạy cùng máy): sảnh trung bình 169 (khung chậm nhất 10,2 ms), nhà nguyện tầng trên 161 (11,3 ms). Trên 60 nên giữ bóng cho cả 15 đèn phòng.
 
 ---
 

@@ -24,7 +24,7 @@ public static class CreateMonsterPrefabs
         var eyes = Material("MonsterEyes", new Color(1f, 0.85f, 0.5f));
         eyes.EnableKeyword("_EMISSION");
         eyes.SetColor("_EmissionColor", new Color(1f, 0.85f, 0.5f) * 4f);
-        eyes.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        eyes.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
         var swaps = new Dictionary<string, Material>
         {
             ["shade"] = shade,

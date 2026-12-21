@@ -63,7 +63,11 @@ namespace Game.Editor
             }
             else
             {
-                Place("ceiling_lamp", room, new Vector3(0f, HouseGrid.RoomHeight, 0f), true);
+                var lamp = Place("ceiling_lamp", room, new Vector3(0f, HouseGrid.RoomHeight, 0f), true);
+                foreach (var renderer in lamp.GetComponentsInChildren<Renderer>())
+                {
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
             }
         }
 

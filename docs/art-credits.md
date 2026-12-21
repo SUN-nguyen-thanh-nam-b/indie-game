@@ -24,6 +24,7 @@ Bản tải: `1K-JPG`, chỉ giữ ảnh màu, normal (OpenGL) và roughness. T�
 | File | Gốc | Cách làm |
 |---|---|---|
 | `Textures/survivor/survivor_atlas.png` | Fabric087, Leather037 (CC0) | `tools/blender/survivor_atlas.py` ghép 4 ô: áo và quần (vải nhuộm màu), da (giày, tóc), màu da trơn |
+| `Textures/seal/seal_circle.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/SealTexturePainter.cs` vẽ bằng code: 2 vòng tròn, sao 7 cánh, ký hiệu hình học |
 
 ## Model
 

@@ -11,6 +11,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal;
 
 public static class CreatePlayerAndHouseScene
 {
@@ -75,6 +76,7 @@ public static class CreatePlayerAndHouseScene
         var camera = eyes.GetComponent<Camera>();
         camera.nearClipPlane = 0.05f;
         camera.enabled = false;
+        camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
         eyes.GetComponent<AudioListener>().enabled = false;
 
         root.AddComponent<PlayerBag>();
