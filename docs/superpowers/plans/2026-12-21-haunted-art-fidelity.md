@@ -114,13 +114,13 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
 
   - **Quy ước vertex color:** R = mòn cạnh (0–1), G = bẩn hốc (0–1). Vật liệu vai trò bật `_WEAR_VERTEX`; vật liệu `ph_` tắt và dùng nhiễu thế giới.
 
-- [ ] **Step 1: Viết test cho thất bại**
+- [x] **Step 1: Viết test cho thất bại**
   - `RoomAgingTests.Heavy_rooms_are_the_four_service_rooms`: `HeavyRooms` = {pantry, kitchen, bathroom, nursery}; `For("parlor") == Aging.Light`; `MossyStone` đúng cho chapel và stairs_lower, sai cho parlor.
   - `ArtMaterialsTests.Every_role_has_light_and_heavy_haunted_materials`: với mọi vai trò trừ `window_glow`, cả hai file tồn tại; `shader.name == "Game/HauntedLit"`; `heavy._Dust > light._Dust`; `heavy._Grime > light._Grime`; `heavy._Desaturate > light._Desaturate`; cả hai bật `_WEAR_VERTEX`.
   - `ArtMaterialsTests.Unity_built_meshes_carry_wear_colors`: mesh trong `Art/Meshes/Rooms/*_surfaces.asset` có `colors.Length == vertexCount`.
   - `RoomPrefabPlanTests.Prefabs_use_the_room_aging`: mọi `Renderer` trong `Room_nursery.prefab` (trừ `window_glow`, kể cả chỗ chứa) dùng vật liệu tên kết thúc `_heavy`; trong `Room_parlor.prefab` thì không có vật liệu `_heavy`.
-- [ ] **Step 2:** `unity recompile .` rồi chạy các class trên. Mong đợi: FAIL (thiếu kiểu `RoomAging`, sai shader).
-- [ ] **Step 3:** Cài đặt.
+- [x] **Step 2:** `unity recompile .` rồi chạy các class trên. Mong đợi: FAIL (thiếu kiểu `RoomAging`, sai shader).
+- [x] **Step 3:** Cài đặt.
   - Shader tương thích SRP Batcher (mọi thuộc tính trong `CBUFFER_START(UnityPerMaterial)`), có pass `ShadowCaster` và `DepthOnly`.
   - Bụi phủ theo `saturate(normalWS.y)` nhân nhiễu thế giới. Bẩn theo chiều cao gần sàn cộng G. Mòn cạnh theo R làm sáng và giảm độ bóng.
   - **Thông số khởi điểm** trong `HauntedLook` (chỉnh ở Task 8, ghi giá trị cuối vào "Ghi chú khi làm"):
@@ -131,8 +131,22 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
     | Heavy | 0,45 | 0,7 | 0,75 | 0,6 |
 
     `_GradeTint` chung là `(1.0, 0.94, 0.86)`.
-- [ ] **Step 4:** Chạy `CreateArtMaterials` rồi `CreateRoomPrefabs`, rồi cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Build, kiểm 2 bản, chụp parlor và nursery. Commit `feat: shared haunted shader with light and heavy aging (Refs #N)`.
+- [x] **Step 4:** Chạy `CreateArtMaterials` rồi `CreateRoomPrefabs`, rồi cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Build, kiểm 2 bản, chụp parlor và nursery. Commit `feat: shared haunted shader with light and heavy aging (Refs #N)`.
+
+**Ghi chú khi làm (#53):**
+- Shader dựng từ URP 17.7 Lit, giữ 4 pass ForwardLit, ShadowCaster, DepthOnly, DepthNormals; bỏ Meta, GBuffer, 2D.
+  - Tách thành `HauntedLit.shader`, `HauntedLitInput.hlsl` (bản sao LitInput thêm thuộc tính), `HauntedLitForwardData.hlsl`, `HauntedLitForwardPass.hlsl`, `HauntedSurface.hlsl`. Mỗi file < 200 dòng, có dòng ghi nguồn (Unity Companion License).
+  - `ShaderUtil.CompilePass` mọi pass: không lỗi.
+- **Chưa bật `_WEAR_VERTEX`:** FBX hiện chưa có vertex color, bật sớm sẽ làm mòn sai. Chuyển việc bật keyword và assertion sang Task 4.
+- **Giữ `Load(name)` và `Remap(model)`** bằng tham số mặc định `Aging.Light`, không xoá. Đồ nhặt và quái vẫn gọi bản cũ.
+- **Đổi sang bản `_heavy` làm một chỗ:** `RoomAgingApplier.Apply(root, aging)` chạy sau khi dựng xong prefab, đổi vật liệu của mọi `Renderer` và mọi tham chiếu `Material` trong component (ví dụ `DoorView.closedMaterial`). Không phải truyền mức cũ qua từng dresser.
+- Thông số `HauntedLook` giữ giá trị khởi điểm; thêm `_Wear` (Light 0,6, Heavy 0,8).
+- **Vật liệu màu trơn trong Blender** (ngựa gỗ, v.v.) không phải vai trò nên không đổi; để Task 10.
+- **Kết quả:**
+  - 547/547 test xanh; build thành công;
+  - 2 bản chạy: mở 15 khu, NavMesh `nav.cs.txt` complete 134/134, nhắm 119/119;
+  - ảnh `Builds/t-m8/t53-parlor.png`, `t53-nursery.png`: tường có vệt ố, sàn bụi; nursery xám và bẩn hơn.
 
 ### Task 2: Giấy damask và vật liệu bề mặt mới (#54)
 
@@ -232,6 +246,7 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
   - `WearColorTests.Self_built_models_carry_wear_colors`: mọi FBX trong `Containers/`, `Pickups/`, và mọi FBX trong `Props/` không phải Poly Haven có mesh với `colors.Length == vertexCount`, và có đỉnh R > 0,5.
   - `ContainerModelTests.Rebuilt_containers_keep_size_and_hinge`: bounds thân và nắp bằng giá trị ghi sẵn trong test (đo từ model hiện tại trước khi sửa) trong ±0,01; tâm xoay nắp không đổi.
   - `ContainerModelTests.Containers_have_more_detail`: tam giác thân + nắp ≥ 3× hiện tại, ≤ 15.000.
+  - `ArtMaterialsTests.Every_role_has_light_and_heavy_haunted_materials`: thêm assertion cả hai bản bật `_WEAR_VERTEX` (chuyển từ Task 1).
 - [ ] **Step 2:** Chạy. Mong đợi: FAIL.
 - [ ] **Step 3:** Cài đặt, chạy lại `build_containers.py`, `build_pickups.py` và `build_props.py` (để mọi prop tự dựng có màu mòn), rồi `CreatePickupModels`, `CreateRoomPrefabs`.
 - [ ] **Step 4:** Cả assembly. Mong đợi: PASS.

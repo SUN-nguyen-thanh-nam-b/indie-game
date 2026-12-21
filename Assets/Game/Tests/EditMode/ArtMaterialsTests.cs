@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Game.Core;
 using Game.Editor;
 using NUnit.Framework;
 using UnityEngine;
@@ -28,6 +29,51 @@ namespace Game.Tests.EditMode
             Assert.That(material, Is.Not.Null);
             Assert.That(material.GetTexture("_BaseMap"), Is.Not.Null);
             Assert.That(material.GetTexture("_BumpMap"), Is.Not.Null);
+        }
+
+        [TestCaseSource(nameof(Roles))]
+        public void Every_role_has_light_and_heavy_haunted_materials(string role)
+        {
+            var light = ArtMaterials.Load(role, Aging.Light);
+            var heavy = ArtMaterials.Load(role, Aging.Heavy);
+            Assert.That(light.shader.name, Is.EqualTo(ArtMaterials.HauntedShader));
+            Assert.That(heavy.shader.name, Is.EqualTo(ArtMaterials.HauntedShader));
+            Assert.That(heavy.name, Is.EqualTo($"{role}_heavy"));
+            Assert.That(heavy.GetTexture("_BaseMap"), Is.SameAs(light.GetTexture("_BaseMap")));
+            Assert.That(heavy.GetFloat("_Dust"), Is.GreaterThan(light.GetFloat("_Dust")));
+            Assert.That(heavy.GetFloat("_Grime"), Is.GreaterThan(light.GetFloat("_Grime")));
+            Assert.That(heavy.GetFloat("_Desaturate"), Is.GreaterThan(light.GetFloat("_Desaturate")));
+        }
+
+        [Test]
+        public void Unity_built_meshes_carry_wear_colors()
+        {
+            var mesh = MetricBoxMesh.Build(new Vector3(2f, 1f, 3f), Vector3.zero, 2f);
+            try
+            {
+                Assert.That(mesh.colors.Length, Is.EqualTo(mesh.vertexCount));
+                Assert.That(mesh.colors.All(c => c.r == 0f && c.g == 0f), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(mesh);
+            }
+        }
+
+        [Test]
+        public void Remap_uses_the_heavy_variant_when_asked()
+        {
+            var model = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            model.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "wood_dark" };
+            try
+            {
+                ArtMaterials.Remap(model, Aging.Heavy);
+                Assert.That(model.GetComponent<Renderer>().sharedMaterial, Is.SameAs(ArtMaterials.Load("wood_dark", Aging.Heavy)));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(model);
+            }
         }
 
         [Test]

@@ -19,6 +19,18 @@ namespace Game.Tests.EditMode
         static IEnumerable<Transform> Named(GameObject prefab, System.Func<string, bool> match) =>
             prefab.GetComponentsInChildren<Transform>(true).Where(t => match(t.name));
 
+        [TestCase("nursery", true)]
+        [TestCase("parlor", false)]
+        public void Prefabs_use_the_room_aging(string id, bool heavy)
+        {
+            var room = Rooms().Single(r => r.Id == id);
+            var materials = room.Prefab.GetComponentsInChildren<Renderer>(true)
+                .SelectMany(r => r.sharedMaterials).Where(m => m != null && m.shader.name == Game.Editor.ArtMaterials.HauntedShader).ToList();
+            Assert.That(materials, Is.Not.Empty, id);
+            var wrong = materials.Where(m => m.name.EndsWith("_heavy") != heavy).Select(m => m.name).Distinct().ToList();
+            Assert.That(wrong, Is.Empty, $"{id}: {string.Join(", ", wrong)}");
+        }
+
         [Test]
         public void Prefabs_have_one_collider_per_interior_wall_run()
         {

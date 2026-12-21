@@ -80,6 +80,7 @@ namespace Game.Editor
             meshes.RemoveUnused();
             ContainerBuilder.Place(root, id, containerBody, containerLid);
             RoomPropPlacer.Place(root, id);
+            RoomAgingApplier.Apply(root.gameObject, RoomAging.For(id));
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, path);
             Object.DestroyImmediate(root.gameObject);

@@ -62,11 +62,21 @@ namespace Game.Editor
                     triangles[face * 6 + i] = face * 4 + order[i];
                 }
             }
-            var mesh = new Mesh { vertices = vertices, uv = uvs, triangles = triangles };
+            var mesh = new Mesh { vertices = vertices, uv = uvs, triangles = triangles, colors = Unworn(vertices.Length) };
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        static Color[] Unworn(int count)
+        {
+            var colors = new Color[count];
+            for (var i = 0; i < count; i++)
+            {
+                colors[i] = Color.black;
+            }
+            return colors;
         }
 
         static string Key(Vector3 v) => $"{Number(v.x)}x{Number(v.y)}x{Number(v.z)}";

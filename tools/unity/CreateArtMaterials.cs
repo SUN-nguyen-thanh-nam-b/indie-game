@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using Game.Core;
 using Game.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -42,7 +43,7 @@ public static class CreateArtMaterials
             Import(roughness, TextureImporterType.Default, false);
 
             var smoothness = 1f - MeanRoughness(roughness);
-            var material = MaterialFor(role);
+            var material = MaterialFor(role, ArtMaterials.HauntedShader);
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(color));
             material.SetColor("_BaseColor", Tints.TryGetValue(role, out var tint) ? tint : Color.white);
             material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normal));
@@ -50,7 +51,9 @@ public static class CreateArtMaterials
             material.EnableKeyword("_NORMALMAP");
             material.SetFloat("_Metallic", 0f);
             material.SetFloat("_Smoothness", smoothness);
+            HauntedLook.Apply(material, Aging.Light);
             EditorUtility.SetDirty(material);
+            Heavy(material, role);
             report += $"{role} smoothness={smoothness:F2}; ";
         }
         WindowGlow();
@@ -60,7 +63,7 @@ public static class CreateArtMaterials
 
     static void WindowGlow()
     {
-        var material = MaterialFor(Glow);
+        var material = MaterialFor(Glow, "Universal Render Pipeline/Lit");
         material.SetColor("_BaseColor", new Color(0.05f, 0.07f, 0.1f));
         material.SetFloat("_Smoothness", 0.85f);
         material.SetFloat("_Metallic", 0f);
@@ -106,15 +109,27 @@ public static class CreateArtMaterials
         return sum / (pixels.Length * 255f);
     }
 
-    static Material MaterialFor(string role)
+    static void Heavy(Material light, string role)
     {
-        var path = ArtMaterials.PathFor(role);
+        var heavy = MaterialAt(ArtMaterials.PathFor(role, Aging.Heavy), ArtMaterials.HauntedShader);
+        heavy.CopyPropertiesFromMaterial(light);
+        heavy.shaderKeywords = light.shaderKeywords;
+        HauntedLook.Apply(heavy, Aging.Heavy);
+        EditorUtility.SetDirty(heavy);
+    }
+
+    static Material MaterialFor(string role, string shader) => MaterialAt(ArtMaterials.PathFor(role), shader);
+
+    static Material MaterialAt(string path, string shaderName)
+    {
+        var shader = Shader.Find(shaderName);
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material != null)
         {
+            material.shader = shader;
             return material;
         }
-        material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = role };
+        material = new Material(shader) { name = System.IO.Path.GetFileNameWithoutExtension(path) };
         AssetDatabase.CreateAsset(material, path);
         return material;
     }
