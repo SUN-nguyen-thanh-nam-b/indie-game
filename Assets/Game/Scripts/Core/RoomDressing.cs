@@ -9,7 +9,7 @@ namespace Game.Core
     {
         const float Epsilon = 1e-3f;
         static readonly PropPlacement[] None = new PropPlacement[0];
-        static readonly Rect StairZone = Rect.MinMaxRect(-1.5f, -4.5f, 1.5f, 4.5f);
+        public static readonly Rect StairZone = Rect.MinMaxRect(-1.5f, -4.5f, 1.5f, 4.5f);
 
         static readonly Dictionary<string, Vector3> Sizes = new()
         {

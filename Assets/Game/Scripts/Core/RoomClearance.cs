@@ -29,7 +29,7 @@ namespace Game.Core
 
             for (var side = DoorSide.North; side <= DoorSide.West; side++)
             {
-                if ((doors & Doors.ToMask(side)) != 0 && Overlaps(min, max, Lane(side)))
+                if ((doors & Doors.ToMask(side)) != 0 && Overlaps(min, max, DoorLane(side)))
                 {
                     return true;
                 }
@@ -41,7 +41,7 @@ namespace Game.Core
         public static bool Overlaps(Vector2 minA, Vector2 maxA, Rect b) =>
             minA.x < b.xMax - Epsilon && maxA.x > b.xMin + Epsilon && minA.y < b.yMax - Epsilon && maxA.y > b.yMin + Epsilon;
 
-        static Rect Lane(DoorSide side)
+        public static Rect DoorLane(DoorSide side)
         {
             var halfWidth = DoorLaneWidth / 2f;
             var deep = InnerHalf - DoorLaneDepth;

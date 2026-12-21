@@ -44,7 +44,7 @@
 
 ---
 
-### Task 1: Kiểu dữ liệu mặt bằng, tường tự sinh, luật mặt bằng
+### Task 1: Kiểu dữ liệu mặt bằng, tường tự sinh, luật mặt bằng (#44)
 
 **Files:**
 - Create: `Assets/Game/Scripts/Core/RoomArea.cs`, `AreaLink.cs`, `RoomPlan.cs`, `RoomPlanWalls.cs`, `RoomPlanRules.cs`
@@ -76,7 +76,7 @@
     - `bool HoldsDoorLanes(RoomPlan, DoorMask)`;
     - `bool HoldsStairZone(RoomPlan)`.
 
-- [ ] **Step 1: Viết test thất bại.** Dùng mặt bằng nhỏ dựng trong test: hai phòng `a = (-7.8,-7.8)–(0,7.8)`, `b = (0,-7.8)–(7.8,7.8)`.
+- [x] **Step 1: Viết test thất bại.** Dùng mặt bằng nhỏ dựng trong test: hai phòng `a = (-7.8,-7.8)–(0,7.8)`, `b = (0,-7.8)–(7.8,7.8)`.
   ```csharp
   Two_areas_sharing_an_edge_get_one_wall      // Interior(plan).Count == 1; from (0,-7.8) to (0,7.8)
   Link_cuts_a_doorway_in_the_wall            // link along 0 → 2 runs, gap đúng 1.2; Doorways.Count == 1, center (0,0), alongX == false
@@ -90,10 +90,18 @@
   Wall_through_the_center_breaks_the_clearing // HoldsCenterClearing == false; mặt bằng có phòng chính (-3,-3)–(3,3) → true
   Door_lane_split_by_a_wall_is_rejected      // cửa Bắc, tường đứng ở x=0 → HoldsDoorLanes(plan, North) == false
   ```
-- [ ] **Step 2:** `unity recompile .`, rồi chạy 2 class. Mong đợi: FAIL vì assertion. Để được thế, tạo kiểu rỗng trả `default` trước, vì lỗi thiếu kiểu không tính là RED.
-- [ ] **Step 3: Cài đặt.** Cạnh chung của hai `Rect` có khi `a.xMax ≈ b.xMin` (sai số 1e-3) và đoạn z chồng nhau dài > 1e-3; tương tự theo trục còn lại. `Reachable` dùng BFS từ `Main`: hai phòng thông nhau khi có link. `HoldsCenterClearing`: `Usable(Main)` chứa hình vuông cạnh 5 m quanh tâm.
-- [ ] **Step 4:** Chạy lại cả assembly. Mong đợi: tất cả PASS (468 test cũ + test mới).
-- [ ] **Step 5:** Commit `feat: describe sub-room floor plans and derive their walls (Refs #N)`.
+- [x] **Step 2:** `unity recompile .`, rồi chạy 2 class. Mong đợi: FAIL vì assertion. Để được thế, tạo kiểu rỗng trả `default` trước, vì lỗi thiếu kiểu không tính là RED.
+- [x] **Step 3: Cài đặt.** Cạnh chung của hai `Rect` có khi `a.xMax ≈ b.xMin` (sai số 1e-3) và đoạn z chồng nhau dài > 1e-3; tương tự theo trục còn lại. `Reachable` dùng BFS từ `Main`: hai phòng thông nhau khi có link. `HoldsCenterClearing`: `Usable(Main)` chứa hình vuông cạnh 5 m quanh tâm.
+- [x] **Step 4:** Chạy lại cả assembly. Mong đợi: tất cả PASS (468 test cũ + test mới).
+- [x] **Step 5:** Commit `feat: describe sub-room floor plans and derive their walls (Refs #N)`.
+
+
+**Ghi chú khi làm (#44):**
+- RED: 10/14 test đỏ vì assertion trên stub (kiểu có sẵn, thân trả rỗng/false). 4 test xanh từ đầu: 3 ca phủ định (stub trả đúng giá trị rỗng/false) và `Main_is_the_area_holding_the_center` (`RoomPlan` viết trước test).
+- GREEN: 14/14; toàn bộ EditMode 482/482.
+- Tách thêm `RoomPlanWallParts.cs` (`WallRun`, `Doorway`, `WallFace`) và `RoomPlanEdges.cs` (internal: cạnh chung, cắt ô cửa, chứa hình chữ nhật) để mỗi file dưới 200 dòng. `RoomPlan` có thêm `TryGetArea`.
+- `Usable` thu cả cạnh nếu cạnh đó có tường với ít nhất một phòng bên cạnh, kể cả khi phần còn lại của cạnh thông với phòng khác.
+- Không kiểm 2 bản chạy: task này chỉ thêm dữ liệu và hàm thuần, chưa đổi prefab hay scene.
 
 ### Task 2: Vẽ mặt bằng 15 khu, bạn duyệt ảnh
 
