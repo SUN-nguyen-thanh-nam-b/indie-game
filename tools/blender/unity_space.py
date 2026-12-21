@@ -31,6 +31,12 @@ def tilted_box(name, size, center, spec, pitch=0.0, bevel=0.005):
     return bc.box(name, (sx, sz, sy), point(*center), spec, bevel=bevel, rotation=(pitch, 0.0, 0.0))
 
 
+def rolled_box(name, size, center, spec, roll=0.0, yaw=0.0, bevel=0.005):
+    """Box turned by `roll` radians around Unity Z (a spoke, a roof slope), then by `yaw` around Unity Y."""
+    sx, sy, sz = size
+    return bc.box(name, (sx, sz, sy), point(*center), spec, bevel=bevel, rotation=(0.0, roll, yaw))
+
+
 def rod(name, radius, length, center, spec, axis="y", segments=12):
     """Closed cylinder along a Unity axis."""
     return bs.cylinder(name, radius, length, point(*center), spec, rotation=AXIS_ROTATION[axis], segments=segments)
@@ -44,6 +50,11 @@ def cone(name, radius_bottom, radius_top, height, center, spec, segments=20):
 def ball(name, radius, center, spec, scale=(1.0, 1.0, 1.0), segments=(20, 12)):
     sx, sy, sz = scale
     return bs.sphere(name, radius, point(*center), spec, scale=(sx, sz, sy), segments=segments)
+
+
+def ring(name, major, minor, center, spec, axis="y", segments=(24, 8)):
+    """Torus around a Unity axis: a hoop, a wheel rim, a handle."""
+    return bs.torus(name, major, minor, point(*center), spec, rotation=AXIS_ROTATION[axis], segments=segments)
 
 
 def arch(name, length, radius, rise, center, spec, segments=12):
@@ -78,4 +89,16 @@ def shift(parts, offset):
     dx, dy, dz = point(*offset)
     for part in parts:
         part.location = (part.location[0] + dx, part.location[1] + dy, part.location[2] + dz)
+    return parts
+
+
+def settle(parts):
+    """Move parts so their joint bounds rest on Unity y = 0, centred on x and z."""
+    bpy.context.view_layer.update()
+    corners = [part.matrix_world @ v.co for part in parts for v in part.data.vertices]
+    low = [min(c[i] for c in corners) for i in range(3)]
+    high = [max(c[i] for c in corners) for i in range(3)]
+    offset = (-(low[0] + high[0]) / 2, -(low[1] + high[1]) / 2, -low[2])
+    for part in parts:
+        part.location = tuple(part.location[i] + offset[i] for i in range(3))
     return parts

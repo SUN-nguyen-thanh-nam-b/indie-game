@@ -62,6 +62,26 @@ namespace Game.Core
             ["jars"] = new Vector3(0.35f, 0.25f, 0.2f),
             ["fake_window"] = new Vector3(1.3f, 1.92f, 0.12f),
             ["boarded_window"] = new Vector3(1.11f, 1.8f, 0.12f),
+            ["porcelain_doll"] = new Vector3(0.2f, 0.35f, 0.34f),
+            ["music_box"] = new Vector3(0.23f, 0.23f, 0.18f),
+            ["doll_pram"] = new Vector3(0.93f, 0.86f, 0.43f),
+            ["pull_horse"] = new Vector3(0.4f, 0.44f, 0.17f),
+            ["dollhouse"] = new Vector3(0.82f, 1.02f, 0.46f),
+            ["toy_drum"] = new Vector3(0.24f, 0.15f, 0.24f),
+            ["spinning_top"] = new Vector3(0.1f, 0.12f, 0.1f),
+            ["child_chair"] = new Vector3(0.3f, 0.6f, 0.29f),
+            ["fire_screen"] = new Vector3(0.71f, 0.87f, 0.24f),
+            ["coal_scuttle"] = new Vector3(0.34f, 0.47f, 0.34f),
+            ["fire_irons"] = new Vector3(0.23f, 0.73f, 0.2f),
+            ["gramophone"] = new Vector3(0.4f, 0.55f, 0.51f),
+            ["chair_b"] = new Vector3(0.45f, 0.95f, 0.45f),
+            ["chair_c"] = new Vector3(0.45f, 1.01f, 0.44f),
+            ["side_table_b"] = new Vector3(0.51f, 0.66f, 0.51f),
+            ["painting_frame_b"] = new Vector3(0.47f, 0.67f, 0.06f),
+            ["painting_frame_c"] = new Vector3(1.2f, 0.6f, 0.06f),
+            ["candles_b"] = new Vector3(0.17f, 0.22f, 0.14f),
+            ["candles_c"] = new Vector3(0.3f, 0.16f, 0.24f),
+            ["birdcage_stand"] = new Vector3(0.41f, 1.67f, 0.4f),
         };
 
         static readonly HashSet<string> Clutter = new()
@@ -80,6 +100,16 @@ namespace Game.Core
             "broken_frame",
             "letters",
             "jars",
+            "porcelain_doll",
+            "music_box",
+            "pull_horse",
+            "toy_drum",
+            "spinning_top",
+            "coal_scuttle",
+            "fire_irons",
+            "gramophone",
+            "candles_b",
+            "candles_c",
         };
 
         public static IEnumerable<string> Names => Sizes.Keys.Concat(PolyHaven.Keys);

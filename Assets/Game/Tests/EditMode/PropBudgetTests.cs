@@ -25,17 +25,47 @@ namespace Game.Tests.EditMode
             "fabric_rolls", "toy_blocks", "cobweb", "broken_frame", "letters", "jars",
         };
 
+        static readonly string[] VictorianSolid =
+        {
+            "doll_pram", "dollhouse", "child_chair", "fire_screen", "birdcage_stand",
+            "chair_b", "chair_c", "side_table_b", "painting_frame_b", "painting_frame_c",
+        };
+
+        static readonly string[] VictorianClutter =
+        {
+            "porcelain_doll", "music_box", "pull_horse", "toy_drum", "spinning_top",
+            "coal_scuttle", "fire_irons", "gramophone", "candles_b", "candles_c",
+        };
+
+        static string[] AllSolid => NewSolid.Concat(VictorianSolid).ToArray();
+
+        static string[] AllClutter => NewClutter.Concat(VictorianClutter).ToArray();
+
         [Test]
         public void New_props_have_models_and_sizes()
         {
-            foreach (var prop in NewSolid.Concat(NewClutter))
+            foreach (var prop in AllSolid.Concat(AllClutter))
             {
                 Assert.That(PropSizes.Has(prop), Is.True, $"{prop} has no size");
                 Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>($"{PropFolder}/{prop}.fbx"), Is.Not.Null, $"{prop} has no model");
             }
 
-            Assert.That(NewSolid.Where(PropSizes.IsClutter), Is.Empty);
-            Assert.That(NewClutter.Where(p => !PropSizes.IsClutter(p)), Is.Empty);
+            Assert.That(AllSolid.Where(PropSizes.IsClutter), Is.Empty);
+            Assert.That(AllClutter.Where(p => !PropSizes.IsClutter(p)), Is.Empty);
+        }
+
+        [Test]
+        public void Variants_are_their_own_models_in_their_base_group()
+        {
+            var variants = PropSizes.Names.Where(p => p.EndsWith("_b") || p.EndsWith("_c")).ToList();
+            Assert.That(variants, Is.Not.Empty);
+            foreach (var variant in variants)
+            {
+                var prop = variant[..^2];
+                Assert.That(PropSizes.Has(prop), Is.True, $"{variant} has no base prop");
+                Assert.That(PropSizes.Group(variant), Is.EqualTo(PropSizes.Group(prop)), variant);
+                Assert.That(Triangles(variant), Is.Not.EqualTo(Triangles(prop)), $"{variant} copies {prop}");
+            }
         }
 
         [Test]
@@ -51,7 +81,7 @@ namespace Game.Tests.EditMode
         public void Clutter_stays_under_1500_triangles()
         {
             var clutter = PropSizes.Names.Where(p => !PropSizes.IsPolyHaven(p) && PropSizes.IsClutter(p)).ToList();
-            Assert.That(clutter, Is.EquivalentTo(NewClutter));
+            Assert.That(clutter, Is.EquivalentTo(AllClutter));
             foreach (var prop in clutter)
             {
                 Assert.That(Triangles(prop), Is.LessThan(ClutterBudget), prop);

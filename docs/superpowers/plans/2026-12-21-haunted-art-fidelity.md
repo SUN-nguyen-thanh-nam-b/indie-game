@@ -366,11 +366,25 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
 **Interfaces:**
 - Produces: tên prop mới trong `PropSizes` với `Group`. Có biến thể cho đồ hay gặp, đặt tên `<prop>_b`, `<prop>_c`.
 
-- [ ] **Step 1:** `PropBudgetTests.New_props_have_models_and_sizes`: thêm danh sách mới; trần theo `Group`. Đồ chơi không được giống `cracked_doll` của game (kiểm tay khi duyệt ảnh, ghi lại).
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Dựng, chạy `build_props.py`.
-- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Ảnh lưới. Commit `feat: victorian toys and parlor props (Refs #N)`.
+- [x] **Step 1:** `PropBudgetTests.New_props_have_models_and_sizes`: thêm danh sách mới; trần theo `Group`. Đồ chơi không được giống `cracked_doll` của game (kiểm tay khi duyệt ảnh, ghi lại).
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Dựng, chạy `build_props.py`.
+- [x] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Ảnh lưới. Commit `feat: victorian toys and parlor props (Refs #N)`.
+
+**Ghi chú khi làm (#57):**
+- **20 loại đồ mới**, mỗi biến thể tính là một loại:
+  - Nursery (`props_nursery.py`): `porcelain_doll`, `music_box`, `doll_pram`, `pull_horse`, `dollhouse`, `toy_drum`, `spinning_top`, `child_chair`.
+  - Parlor (`props_parlor.py`): `fire_screen`, `coal_scuttle`, `fire_irons`, `gramophone`, `birdcage_stand`. Task 3 không loại món Poly Haven nào, nên đây là những món Poly Haven không có.
+  - Biến thể (`props_variants.py`): `chair_b` (lưng tròn), `chair_c` (lưng thang), `side_table_b` (bàn tròn ba chân), `painting_frame_b` (khung oval), `painting_frame_c` (khung ngang hai lớp viền), `candles_b` (giá nến cầm tay), `candles_c` (cụm nến chảy trên đĩa).
+- **Nhóm:** đồ chơi nhỏ, đồ lò sưởi cầm tay, máy hát và nến là `clutter`. Biến thể theo nhóm của đồ gốc (test `Variants_are_their_own_models_in_their_base_group` kiểm cả việc biến thể không chép y model gốc).
+- **Trần tam giác giữ như cũ** (solid < 10k, clutter < 1,5k), không nới lên mức 4k của bảng 4.4. Lý do: đồ tự dựng vẫn vừa trần sau khi giảm số đoạn của khối cầu. Búp bê 1.388, ngựa kéo 1.444, máy hát 1.440; xe đẩy 3.600.
+- **Chỉ dùng vật liệu vai trò** (wood_dark, brass, porcelain, fabric_*, leather…) để mọi món nhận shader HauntedLit và màu mòn cạnh. Đồ cũ dùng màu riêng `(tên, rgb)` thì không nhận; việc đó để Task 10.
+- **`unity_space`** thêm `rolled_box` (xoay quanh Z/Y: nan bánh xe, mái, chân bàn ba chân), `ring` (vòng xuyến theo trục) và `settle` (đặt tâm sàn về gốc theo bounds thật). Kích thước trong `PropSizes` lấy từ số đo sau khi xuất.
+- **Không giống `cracked_doll`** (đã kiểm bằng ảnh): búp bê mới ngồi, đội mũ bonnet có vành, váy đỏ phồng, chân duỗi. `cracked_doll` đứng, váy hình nón, tóc xoăn, mặt nứt.
+- **Máy hát:** loa ghép 3 đoạn loe, chúc về trước 1,2 rad. Mặt hướng lên bị lớp bụi làm sáng, nên đĩa tối ở miệng loa dùng `wood_dark`.
+- **Chưa đặt vào khu nào**, việc đó là Task 7. Vì vậy không có thay đổi lúc chạy game. Bỏ qua build và kiểm tra 2 cửa sổ ở task này.
+- 705/705 test. Ảnh lưới: `Builds/t-m8/t57-props.png`.
 
 ### Task 6: Bộ đồ trang trí cũ nát và luật đặt (#58)
 
