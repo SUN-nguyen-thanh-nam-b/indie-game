@@ -189,10 +189,36 @@ Id trên đã kiểm có trong API. Task 1 được đổi sang id khác cùng l
   ```
 - `RoomPropPlacer.Place(Transform room, string roomId)`: đặt model, thêm `BoxCollider` theo `Footprint` cao theo model nếu `Solid`. NavMesh của M4 tự né vì dựng từ collider.
 
-- [ ] **Bước 1: Viết test hỏng** `RoomDressingTests`: `Every_room_is_dressed` (15 phòng, mỗi phòng ít nhất 2 món ngoài chỗ chứa, trừ `stairs_lower`/`stairs_upper` ít nhất 2); `No_prop_blocks_doors_center_or_stairs` (với mỗi phòng và cửa của chính nó trong bảng phòng, không món nào `Blocks`); `Blocks_detects_stairwell` (món ở giếng cầu thang khi `stairwell` → true); `No_prop_covers_a_container` (với mỗi phòng, không món `Solid` nào `CoversContainer`; `kitchen_counter` và `bookshelf` được phép ôm quanh chỗ chứa nhưng không đè lên khối mở được). Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code và dữ liệu bày đồ cho 15 phòng; chạy 2 Blender script, generator phòng, rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy: mở hết cửa, chụp từng phòng. Mọi chỗ chứa vẫn nhắm và mở được, nắp/ngăn kéo/cánh tủ chạy đúng hoạt ảnh của plan chỗ chứa. Đo `NavMesh.CalculatePath` từ sảnh tới giữa mọi phòng đã đặt → `PathComplete`. Đi quanh mép đồ đạc không kẹt. Bật Haunt `walls_hunger`: boss xuất hiện giữa phòng không lẫn vào đồ, đuổi qua phòng có đồ không kẹt.
-- [ ] **Bước 4:** Commit: `feat: furnish every room and replace greybox containers`.
+- [x] **Bước 1: Viết test hỏng** `RoomDressingTests`: `Every_room_is_dressed` (15 phòng, mỗi phòng ít nhất 2 món ngoài chỗ chứa, trừ `stairs_lower`/`stairs_upper` ít nhất 2); `No_prop_blocks_doors_center_or_stairs` (với mỗi phòng và cửa của chính nó trong bảng phòng, không món nào `Blocks`); `Blocks_detects_stairwell` (món ở giếng cầu thang khi `stairwell` → true); `No_prop_covers_a_container` (với mỗi phòng, không món `Solid` nào `CoversContainer`; `kitchen_counter` và `bookshelf` được phép ôm quanh chỗ chứa nhưng không đè lên khối mở được). Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code và dữ liệu bày đồ cho 15 phòng; chạy 2 Blender script, generator phòng, rồi Player và scene nhà. Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy: mở hết cửa, chụp từng phòng. Mọi chỗ chứa vẫn nhắm và mở được, nắp/ngăn kéo/cánh tủ chạy đúng hoạt ảnh của plan chỗ chứa. Đo `NavMesh.CalculatePath` từ sảnh tới giữa mọi phòng đã đặt → `PathComplete`. Đi quanh mép đồ đạc không kẹt. Bật Haunt `walls_hunger`: boss xuất hiện giữa phòng không lẫn vào đồ, đuổi qua phòng có đồ không kẹt.
+- [x] **Bước 4:** Commit: `feat: furnish every room and replace greybox containers`.
+
+**Ghi chú khi làm:**
+- `PropPlacement` thêm `Elevation` (độ cao chân đồ) và `Height` (chiều cao model) để `CoversContainer` và `Overlap` xét cả chiều đứng. Nhờ vậy lò sưởi đặt được dưới tủ treo, đèn bàn đặt được trên ngăn kéo đầu giường.
+- `RoomDressing` có thêm `Size(prop)` (bảng kích thước, ném lỗi nếu id lạ), `At`, `OnWall` (giống `RoomContainers.OnWall`), `Covers(prop, spot)`, `Overlap`. Dữ liệu 15 phòng nằm ở `RoomDressingLayouts.cs`.
+- Vùng cầu thang (`stairwell` hoặc `ramp`): x ±1,5 m, z ±4,5 m, tức dốc 6 m cộng chiếu nghỉ 1,5 m mỗi đầu.
+- `kitchen_counter` và `bookshelf` là khung bọc quanh ngăn kéo, không có collider riêng; collider của ngăn kéo chặn người chơi. Các ngăn kéo treo khác (ở độ cao > 0,05 m và không có khung bọc) có 4 chân gỗ, trông như bàn đầu giường hoặc bàn console.
+- Dựng model trong Blender bằng tọa độ Unity qua `tools/blender/unity_space.py`, không phải tự đổi trục. Đồ đạc chia 2 module: `props_furniture.py` (ghế, bàn, đèn) và `props_fixtures.py` (giường, lò, bồn tắm, nhà nguyện, nôi, lò sưởi, thảm, tranh, quầy bếp); giá sách dựng theo thủ tục trong `build_props.py`.
+- Chỗ chứa: mỗi loại có 2 FBX, `<kind>_body` (gốc ở giữa đáy) và `<kind>_lid` (gốc ở bản lề). `GreyboxContainerBuilder` đổi tên thành `ContainerBuilder` (giữ GUID). Khối `Body` và `Panel` vẫn giữ collider nhưng ẩn hình. Lid không đánh dấu static vì chuyển động.
+- Tủ và tủ áo dùng 1 cánh thay vì 2, vì `ContainerView` chỉ có một `Lid`.
+- Bàn may cao 1,06 m (có máy may trên mặt bàn), thay vì 0,78 m.
+- Sửa `GreyboxRoomBuilder` (gọi `RoomPropPlacer.Place`), không cần sửa `CreateRoomPrefabs.cs`. Thứ tự chạy: `build_containers.py`, `build_props.py`, rồi generator phòng.
+- Thêm test ngoài plan:
+  - `ContainerModelTests`: kích thước thân khớp `RoomContainers.Size`, nắp mọc ra từ bản lề.
+  - `Prop_models_match_their_size`: kích thước FBX khớp bảng, đặt trên gốc.
+  - `Room_prefabs_hold_their_props`.
+  - `RoomSqueezeGapTests`: giữa 2 vật chắn (đồ cứng, chỗ chứa, tường) không có khe 0,6 m đến dưới 1 m, bỏ qua khe đã có vật khác chắn ở giữa.
+- Khe hẹp bị bắt khi thử 2 bản chạy: hai ghế bếp cách 0,75 m, người chơi lách vào rồi không ra được. Viết `RoomSqueezeGapTests` đỏ (ghế bếp, ghế phòng ăn, lò bếp, đèn tầng trên, sau đó cả hàng ghế nhà nguyện cách 0,9 m và đèn phòng sách) → dời đồ → xanh.
+- Bồn tắm: vòi thò cao hơn thành 7 cm, test kích thước bắt được → hạ vòi.
+- Test: `RoomDressingTests` đỏ 5 và `ContainerModelTests` đỏ 10 → xanh; toàn bộ 431/431. Build macOS Development OK.
+- Kiểm tra 2 bản chạy:
+  - Mở hết cửa; chụp 15 phòng ở tầm mắt và chụp từng model.
+  - Nhắm được 68/68 chỗ chứa. Mở mỗi loại một cái: rương và thùng nâng nắp 75°, ngăn kéo trượt 0,35 m, tủ và tủ áo xoay cánh 100°; hai máy khớp nhau.
+  - `NavMesh.CalculatePath` từ sảnh tới giữa 15 phòng và tới trước 68 chỗ chứa: 83/83 `PathComplete`.
+  - Đi sát rồi trượt dọc mép 46 món đồ cứng: món nào cũng còn ít nhất 2/8 hướng đi ra được, không kẹt. 2 món không còn mặt trống để tiếp cận (đèn cây sát ghế bành, bàn may có ghế phía trước).
+  - Haunt `walls_hunger`: boss xuất hiện ở `stairs_upper` không chạm đồ, đuổi qua sảnh, phòng ăn, nhà nguyện tới sát người chơi (1,5 m) trong 18 giây, đường đi luôn `PathComplete`.
+- Phòng 16 m còn trống nhiều sau khi bày đồ; để playtest #43 quyết định có thêm đồ hay không.
 
 ---
 

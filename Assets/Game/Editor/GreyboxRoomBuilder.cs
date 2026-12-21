@@ -72,7 +72,8 @@ namespace Game.Editor
             }
 
             RoomShellDresser.Dress(root, RoomThemes.For(id), doors, ramp);
-            GreyboxContainerBuilder.Place(root, id, containerBody, containerLid);
+            ContainerBuilder.Place(root, id, containerBody, containerLid);
+            RoomPropPlacer.Place(root, id);
 
             var light = new GameObject("Light").AddComponent<Light>();
             light.transform.SetParent(root, false);
