@@ -105,7 +105,8 @@ namespace Game.Editor
             var z = size.z / 2f - LegInset;
             foreach (var (sx, sz) in new[] { (-1f, -1f), (1f, -1f), (-1f, 1f), (1f, 1f) })
             {
-                var leg = Cube(root, "Leg", new Vector3(sx * x, -height / 2f, sz * z), new Vector3(Leg, height, Leg), wood);
+                var leg = Cube(root, "Leg", new Vector3(sx * x, -height / 2f, sz * z), Vector3.one, wood);
+                leg.GetComponent<MeshFilter>().sharedMesh = MetricBoxMesh.Get(new Vector3(Leg, height, Leg), Vector3.zero, 1f);
                 Object.DestroyImmediate(leg.GetComponent<Collider>());
                 leg.isStatic = true;
             }

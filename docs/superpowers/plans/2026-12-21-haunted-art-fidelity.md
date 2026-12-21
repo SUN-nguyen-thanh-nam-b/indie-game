@@ -300,15 +300,62 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
   - **Chỗ chứa dựng lại** (chest, crate, cupboard, drawer, wardrobe): ván ghép, chạm, bản lề, khoá đồng. **Kích thước ngoài và tâm xoay nắp giữ nguyên.**
   - **8 đồ nhặt** chi tiết hơn, cùng kích thước khung.
 
-- [ ] **Step 1: Test thất bại**
+- [x] **Step 1: Test thất bại**
   - `WearColorTests.Self_built_models_carry_wear_colors`: mọi FBX trong `Containers/`, `Pickups/`, và mọi FBX trong `Props/` không phải Poly Haven có mesh với `colors.Length == vertexCount`, và có đỉnh R > 0,5.
   - `ContainerModelTests.Rebuilt_containers_keep_size_and_hinge`: bounds thân và nắp bằng giá trị ghi sẵn trong test (đo từ model hiện tại trước khi sửa) trong ±0,01; tâm xoay nắp không đổi.
   - `ContainerModelTests.Containers_have_more_detail`: tam giác thân + nắp ≥ 3× hiện tại, ≤ 15.000.
   - `ArtMaterialsTests.Every_role_has_light_and_heavy_haunted_materials`: thêm assertion cả hai bản bật `_WEAR_VERTEX` (chuyển từ Task 1).
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Cài đặt, chạy lại `build_containers.py`, `build_pickups.py` và `build_props.py` (để mọi prop tự dựng có màu mòn), rồi `CreatePickupModels`, `CreateRoomPrefabs`.
-- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Build. Kiểm 2 bản: nhắm 119/119, mở mỗi loại chỗ chứa một lần, host và client giống nhau. Commit `feat: wear colours and detailed containers and pickups (Refs #N)`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Cài đặt, chạy lại `build_containers.py`, `build_pickups.py` và `build_props.py` (để mọi prop tự dựng có màu mòn), rồi `CreatePickupModels`, `CreateRoomPrefabs`.
+- [x] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Build. Kiểm 2 bản: nhắm 119/119, mở mỗi loại chỗ chứa một lần, host và client giống nhau. Commit `feat: wear colours and detailed containers and pickups (Refs #N)`.
+
+**Ghi chú khi làm (#56):**
+- **Màu mòn nằm ở `tools/blender/wear_colors.py`**, tách khỏi `blender_common.py` để file dưới 200 dòng.
+  - `export_fbx(path, wear=True)` gọi `bake_scene()` cho mọi mesh không có rig, rồi xuất FBX với `colors_type="LINEAR"`.
+  - `import_polyhaven.py` truyền `wear=False`.
+  - Đã chạy lại `build_props`, `build_room_parts`, `build_room_trim`, `build_containers`, `build_pickups`.
+- **Cách tính R (mòn cạnh), theo góc mặt:**
+  - cạnh lồi được coi là sắc khi gập ≥ 60°, hoặc gập nhanh so với bề rộng mặt (≥ 3°/mm: dải vát, que nhỏ). Que lớn và mặt cầu không bị sọc;
+  - mặt lớn có cạnh sắc được inset thêm viền 12 mm;
+  - R = 1 ở góc nằm trên cạnh sắc của chính mặt đó, nên vệt mòn mờ dần trong 12 mm.
+  - Bản đầu chỉ tô dải vát 3–5 mm, nhỏ hơn một điểm ảnh khi nhìn xa, nên phải làm lại.
+- **G (bẩn hốc):** 16 tia dài 12 cm từ mỗi đỉnh, tính tỉ lệ tia trúng chính model.
+- **Shader:** vệt mòn nhân với nhiễu ô 23/m, để thành mảng sứt chứ không thành viền đều.
+- **`_WEAR_VERTEX`** bật trên mọi vật liệu vai trò (cả bản nhẹ lẫn nặng). Vật liệu `ph_*` vẫn tắt.
+- **Test `Self_built_models_carry_wear_colors`:**
+  - mọi mesh phải có màu đỉnh;
+  - riêng mesh dùng vật liệu vai trò phải có đỉnh R > 0,5 và không mòn toàn bộ (min R < 0,1).
+  - Mesh màu trơn (sách, khối đồ chơi, mạng nhện) không đổi sang HauntedLit nên không đọc màu mòn.
+- **Test mới `Every_renderer_that_reads_wear_has_wear_colors`:**
+  - bắt được chân tủ ngăn kéo là cube của Unity, không có màu đỉnh (Unity sẽ đưa giá trị mặc định);
+  - `ContainerBuilder.Legs` nay dùng `MetricBoxMesh`.
+- **Chỗ chứa dựng lại:**
+  - Chi tiết nằm ở `tools/blender/container_parts.py`: vách khung có pa-nô nổi, ván ghép, đinh tán, ổ khoá đồng, tay nắm, bản lề, núm có đế đồng.
+  - Bounds giữ trong ±1 cm.
+  - Tam giác thân + nắp:
+  
+    | Loại | Cũ | Mới |
+    |---|---|---|
+    | drawer | 1.124 | 4.220 |
+    | cupboard | 908 | 4.264 |
+    | wardrobe | 952 | 5.676 |
+    | chest | 1.056 | 6.204 |
+    | crate | 1.284 | 4.276 |
+- **Lỗi phát hiện khi kiểm 2 bản: nhìn xuyên vách sau tủ áo thấy tường.**
+  - Nguyên nhân: chỗ chứa áp vào kết cấu tường, nằm trong lớp mặt trát dày 2 cm (`FaceNVisual`). Vách sau dày 2 cm nên mặt trong trùng mặt trát và bị z-fighting. Model cũ cũng trùng như vậy, chỉ là tình cờ gỗ thắng.
+  - Sửa: vách sau dày 2,8 cm (`BACK`), mặt ngoài giữ nguyên, bounds không đổi.
+  - Test `Backs_stand_clear_of_the_wall_facing` thấy đỏ với vách 2 cm, xanh với 2,8 cm.
+  - Mặt trong của pa-nô cũng để phẳng (chỉ lõm ở mặt ngoài).
+- **8 đồ nhặt:**
+  - thêm chi tiết: phím, màn, khe loa; nhãn, chỉ buộc, sáp niêm; nơ, dấu sáp, mép giấy cong; thìa, bông cúc; diềm váy, mắt, tóc xoăn; quai đế nến, giọt sáp; tay khoá chạc ba; vân khắc, dây;
+  - tam giác 1.272–3.672 (≥ 2× cũ, ≤ 4.000);
+  - test `Pickup_models_have_more_detail`.
+- **Thêm** tham số `segments` cho `sphere`, `torus` và `us.ball`.
+- **Kết quả:**
+  - 684/684 test xanh; build thành công (525 MB);
+  - 2 bản chạy: nav 134/134, nhắm 119/119, mở 5 loại chỗ chứa, host và client giống nhau;
+  - ảnh `Builds/t-m8/t56-*.png`.
 
 ### Task 5: Đồ tự dựng mới cho khu mẫu (#57)
 

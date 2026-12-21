@@ -108,7 +108,7 @@ def convert(entry):
         slot.material.name = name
     with open(os.path.join(folder, "materials.json"), "w", encoding="utf-8") as handle:
         json.dump({"res": entry["res"], "materials": materials}, handle, indent=2)
-    export_fbx(os.path.join(PROPS, f"{entry['prop']}.fbx"))
+    export_fbx(os.path.join(PROPS, f"{entry['prop']}.fbx"), wear=False)
     print(f"{entry['prop']}: {triangles(obj)} triangles, size {tuple(round(s, 3) for s in size)}")
     return [round(s, 3) for s in size]
 

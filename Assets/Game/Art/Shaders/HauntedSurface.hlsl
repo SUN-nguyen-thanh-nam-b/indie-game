@@ -46,8 +46,9 @@ void ApplyHaunting(inout SurfaceData surface, float3 positionWS, half3 normalWS,
     half grime = saturate(_Grime * (low * (0.4 + 0.6 * fine) + wear.g * 0.8 + broad * 0.25));
     surface.albedo = lerp(surface.albedo, surface.albedo * HAUNTED_GRIME_COLOR * 2.0, grime);
 
-    half edge = saturate(wear.r * _Wear * (0.5 + 0.5 * fine));
-    surface.albedo = lerp(surface.albedo, surface.albedo * 1.6 + 0.04, edge);
+    float chips = HauntedValueNoise(positionWS * 23.0) * 0.6 + fine * 0.4;
+    half edge = saturate(wear.r * _Wear * smoothstep(0.3, 0.75, chips) * 1.3);
+    surface.albedo = lerp(surface.albedo, surface.albedo * 1.5 + 0.03, edge);
 
     half up = smoothstep(0.45, 0.95, normalWS.y);
     half dust = saturate(_Dust * up * (0.45 + 0.75 * fine));

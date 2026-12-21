@@ -43,6 +43,8 @@ public static class CreateArtMaterials
             material.SetColor("_BaseColor", Tints.TryGetValue(role, out var tint) ? tint : Color.white);
             material.SetFloat("_BumpScale", 1f);
             material.EnableKeyword("_NORMALMAP");
+            material.EnableKeyword("_WEAR_VERTEX");
+            material.SetFloat("_WearVertex", 1f);
             material.SetFloat("_Metallic", Metallic.TryGetValue(role, out var metallic) ? metallic : 0f);
             HauntedLook.Apply(material, Aging.Light);
             EditorUtility.SetDirty(material);

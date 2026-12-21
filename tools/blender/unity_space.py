@@ -41,9 +41,9 @@ def cone(name, radius_bottom, radius_top, height, center, spec, segments=20):
     return bs.frustum(name, radius_bottom, radius_top, height, point(*center), spec, segments=segments)
 
 
-def ball(name, radius, center, spec, scale=(1.0, 1.0, 1.0)):
+def ball(name, radius, center, spec, scale=(1.0, 1.0, 1.0), segments=(20, 12)):
     sx, sy, sz = scale
-    return bs.sphere(name, radius, point(*center), spec, scale=(sx, sz, sy))
+    return bs.sphere(name, radius, point(*center), spec, scale=(sx, sz, sy), segments=segments)
 
 
 def arch(name, length, radius, rise, center, spec, segments=12):

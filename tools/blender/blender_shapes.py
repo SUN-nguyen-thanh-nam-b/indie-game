@@ -35,9 +35,9 @@ def cylinder(name, radius, depth, center, spec, rotation=(0.0, 0.0, 0.0), segmen
     return frustum(name, radius, radius, depth, center, spec, rotation, segments)
 
 
-def sphere(name, radius, center, spec, scale=(1.0, 1.0, 1.0)):
+def sphere(name, radius, center, spec, scale=(1.0, 1.0, 1.0), segments=(20, 12)):
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=radius)
+    bmesh.ops.create_uvsphere(bm, u_segments=segments[0], v_segments=segments[1], radius=radius)
     for vert in bm.verts:
         vert.co.x *= scale[0]
         vert.co.y *= scale[1]
@@ -45,8 +45,8 @@ def sphere(name, radius, center, spec, scale=(1.0, 1.0, 1.0)):
     return _finish(name, bm, center, spec, (0.0, 0.0, 0.0), True, 0.25)
 
 
-def torus(name, major, minor, center, spec, rotation=(0.0, 0.0, 0.0)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, major_segments=24, minor_segments=8,
+def torus(name, major, minor, center, spec, rotation=(0.0, 0.0, 0.0), segments=(24, 8)):
+    bpy.ops.mesh.primitive_torus_add(major_radius=major, minor_radius=minor, major_segments=segments[0], minor_segments=segments[1],
                                      location=center, rotation=rotation)
     obj = bpy.context.active_object
     obj.name = name

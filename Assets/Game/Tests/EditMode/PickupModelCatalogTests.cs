@@ -80,6 +80,20 @@ namespace Game.Tests.EditMode
             Assert.That(light.range, Is.LessThanOrEqualTo(0.8f));
         }
 
+        static readonly Dictionary<string, int> OldTriangles = new()
+        {
+            ["black_candle"] = 668, ["bone_whistle"] = 980, ["chamomile_tea"] = 612, ["cracked_doll"] = 1196,
+            ["old_map"] = 164, ["rusted_key"] = 676, ["spare_walkie"] = 368, ["tonic"] = 380,
+        };
+
+        [TestCaseSource(nameof(Carried))]
+        public void Pickup_models_have_more_detail(string cardId)
+        {
+            var triangles = ContainerModelTests.Triangles($"Assets/Game/Art/Models/Pickups/{cardId}.fbx");
+            Assert.That(triangles, Is.GreaterThanOrEqualTo(2 * OldTriangles[cardId]));
+            Assert.That(triangles, Is.LessThanOrEqualTo(4000));
+        }
+
         [Test]
         public void Event_cards_have_no_model()
         {

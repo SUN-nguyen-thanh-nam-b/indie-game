@@ -43,6 +43,7 @@ namespace Game.Tests.EditMode
             Assert.That(light.shader.name, Is.EqualTo(ArtMaterials.HauntedShader));
             Assert.That(heavy.shader.name, Is.EqualTo(ArtMaterials.HauntedShader));
             Assert.That(heavy.name, Is.EqualTo($"{role}_heavy"));
+            Assert.That(light.IsKeywordEnabled("_WEAR_VERTEX") && heavy.IsKeywordEnabled("_WEAR_VERTEX"), Is.True, "reads wear colours");
             if (role.StartsWith("wall_damask_"))
             {
                 Assert.That(heavy.GetTexture("_BaseMap").name, Does.Contain("peeling"), "heavy damask peels");

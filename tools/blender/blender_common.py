@@ -149,8 +149,13 @@ def empty(name, location=(0.0, 0.0, 0.0), parent=None):
     return obj
 
 
-def export_fbx(path):
+def export_fbx(path, wear=True):
+    """Export the scene; with `wear`, every unrigged mesh first gets its wear colours (see wear_colors.py)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if wear:
+        import wear_colors
+
+        wear_colors.bake_scene()
     bpy.ops.export_scene.fbx(
         filepath=path,
         use_selection=False,
@@ -164,5 +169,6 @@ def export_fbx(path):
         add_leaf_bones=False,
         path_mode="STRIP",
         embed_textures=False,
+        colors_type="LINEAR" if wear else "NONE",
     )
     print(f"exported {path}")
