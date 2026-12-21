@@ -453,15 +453,30 @@
 - `MidnightRiteScenario` (host, trên `House`): nghe `HauntStartedServer`; nếu là `midnight_rite`: dựng NavMesh, sinh mỗi Hero một Shade cạnh kẻ phản bội (lệch 2 m), đặt 3 dấu niêm bằng `PickSeals`. Mỗi 0,25 giây: với mỗi dấu niêm chưa phá, lấy Knowledge cao nhất của Hero còn sống trong vòng `Radius` (cùng tầng), `Advance`. `SealsBroken` = số dấu niêm đạt 1.
 - `SealView` hiện đĩa ở giữa phòng, dấu niêm đã phá thì tắt. HUD: "Dấu niêm đã phá: n/3" cho mọi người; Hero đứng trong vòng thấy "Đang phá dấu niêm: x%".
 
-- [ ] **Bước 1: Viết test hỏng** `SealProgressTests`: Knowledge 4 → 6 giây, 8 → 4 giây, 1 → 7,5 giây; `Advance(0, 3, 4)` = 0,5; `Advance(0,5, 1, 0)` = 0,5 (không ai trong vòng); `Advance(0,9, 10, 4)` = 1 (không vượt 1). Chạy, kỳ vọng FAIL ở assert.
-- [ ] **Bước 2:** Viết code, chạy generator (dấu niêm → Player và scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
-- [ ] **Bước 3: Kiểm tra** 2 bản chạy, mở hết cửa rồi `StartHauntServer("midnight_rite", 1)`:
+- [x] **Bước 1: Viết test hỏng** `SealProgressTests`: Knowledge 4 → 6 giây, 8 → 4 giây, 1 → 7,5 giây; `Advance(0, 3, 4)` = 0,5; `Advance(0,5, 1, 0)` = 0,5 (không ai trong vòng); `Advance(0,9, 10, 4)` = 1 (không vượt 1). Chạy, kỳ vọng FAIL ở assert.
+- [x] **Bước 2:** Viết code, chạy generator (dấu niêm → Player và scene nhà). Chạy toàn bộ EditMode, PASS. Build macOS Development.
+- [x] **Bước 3: Kiểm tra** 2 bản chạy, mở hết cửa rồi `StartHauntServer("midnight_rite", 1)`:
   - (a) 1 Shade xuất hiện cạnh client (kẻ phản bội), đuổi host, không đánh client. 3 dấu niêm hiện ở 3 phòng trên cả hai máy.
   - (b) Host đứng trong một dấu niêm khoảng 6 giây (Knowledge 4) → "Dấu niêm đã phá: 1/3" trên cả hai máy; client (kẻ phản bội) đứng trong vòng → không phá được.
   - (c) Host phá đủ 3 → "Người sống thắng".
   - (d) Ván mới: host giết client → "Người sống thắng". Ván mới: client (kẻ phản bội) và Shade giết host → "Kẻ phản bội thắng" / "The traitor wins".
   - (e) Ván mới: client (kẻ phản bội) thoát game giữa Haunt → host thấy "Người sống thắng" trong khoảng 30 giây.
-- [ ] **Bước 4:** Commit: `feat: add the traitor haunt with seals`.
+- [x] **Bước 4:** Commit: `feat: add the traitor haunt with seals`.
+
+**Ghi chú khi làm:**
+- `SealProgressTests` có 7 test (thêm `SecondsToBreak(20)` = 2 giây cho mức sàn). Khung trả về 0 thì RED 7 test fail ở assert.
+- Khác plan: `SealData` là `struct` thường, không `readonly`, vì `NetworkSerialize` cần ghi vào field. `MidnightRiteScenario` là `NetworkBehaviour` để giữ `NetworkList`; NavMesh do `MonsterSpawner` dựng như Task 6.
+- Khác plan: chữ dấu niêm nằm ở `SealHud` (Game.UI) riêng, không nhét vào `HauntHud` (đã gần 200 dòng). Nhãn `seals` ở cùng chỗ với `boss-health` (hai kịch bản không chạy cùng lúc), `seal-progress` ở giữa màn hình phía dưới. Phần trăm làm tròn xuống.
+- Đứng "trong vòng" = cách tâm phòng ≤ 2 m theo mặt sàn và lệch độ cao dưới nửa tầng. `SealView` chỉ thêm hoặc bỏ đĩa khi một dấu niêm xuất hiện hoặc bị phá, không dựng lại mỗi lần tiến độ đổi.
+- Kẻ phản bội thoát game: người đó không còn trong danh sách người chơi nên được tính là đã chết, Hero thắng.
+- 278/278 test EditMode pass; build macOS Development 0 lỗi.
+- Kiểm tra 2 bản chạy (host tiếng Việt, client tiếng Anh, client là kẻ phản bội, Knowledge của host là 4). Host lên tầng 2 trước khi bắt đầu, vì nếu host đứng cạnh kẻ phản bội thì Shade đánh chết host ngay:
+  - (a) 1 Shade sinh cạnh client, đuổi host lên tầng 2 và đánh (M4 → M3). Client đứng sát Shade 4,5 giây không mất máu. 3 đĩa đỏ ở 3 phòng ngoài phòng xuất phát, giống nhau trên hai máy; "Dấu niêm đã phá: 0/3" / "Seals broken: 0/3".
+  - (b) Đóng băng quái. Client đứng trong một dấu niêm 3 giây → tiến độ vẫn 0. Host đứng trong dấu niêm khác: sau 3 giây thấy "Đang phá dấu niêm: 49%", phá xong sau khoảng 6 giây; hai máy cùng thấy "1/3", đĩa biến mất trên cả hai.
+  - (c) Host phá tiếp 2 dấu niêm (mỗi cái khoảng 6 giây) → `Ended`, thắng `Heroes`, hai máy hiện "Những người sống sót đã thắng" / "The survivors win".
+  - (d) Ván mới: host chém client 3 nhát (M4 → M1) → client thành hồn ma, Hero thắng. Ván mới: đặt host cạnh Shade và client → host chết → "Kẻ phản bội đã thắng" / "The traitor wins" trên hai máy. Lần này hầu hết sát thương là của Shade: client đứng cách 2,3 m nên chưa thấy rõ nhát chém của client (việc người chơi chém nhau đã kiểm ở Task 5).
+  - (e) Ván mới: tắt hẳn bản chạy của client giữa Haunt → sau 31 giây host thấy "Những người sống sót đã thắng".
+  - Hai lần chạy đầu hỏng do script (host bị Shade đánh chết trước khi kịp kiểm). Kết quả của hai lần đó giống nửa sau của (d).
 
 ---
 

@@ -22,6 +22,7 @@ public static class CreatePlayerAndHouseScene
     const string OmenPickupPath = "Assets/Game/Prefabs/PickupOmen.prefab";
     const string ShadePath = "Assets/Game/Prefabs/Shade.prefab";
     const string BossPath = "Assets/Game/Prefabs/Boss.prefab";
+    const string SealPath = "Assets/Game/Prefabs/Seal.prefab";
     const int SpawnCount = 5;
 
     public static string Run()
@@ -130,6 +131,10 @@ public static class CreatePlayerAndHouseScene
         monsters.FindProperty("bossPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(BossPath);
         monsters.ApplyModifiedPropertiesWithoutUndo();
         house.AddComponent<WallsHungerScenario>();
+        house.AddComponent<MidnightRiteScenario>();
+        var seals = new SerializedObject(house.AddComponent<SealView>());
+        seals.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SealPath);
+        seals.ApplyModifiedPropertiesWithoutUndo();
 
         var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
         var points = new Transform[SpawnCount];

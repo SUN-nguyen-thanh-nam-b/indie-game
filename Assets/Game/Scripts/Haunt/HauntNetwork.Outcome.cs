@@ -14,6 +14,8 @@ namespace Game.Haunt
 
         public bool BossAlive => TryGetComponent<WallsHungerScenario>(out var walls) && walls.BossAlive;
 
+        public int SealsBroken => TryGetComponent<MidnightRiteScenario>(out var rite) ? rite.SealsBroken : 0;
+
         public IReadOnlyList<PlayerLife> LivingPlayersServer() => PlayersInGame().Values.Where(life => life.IsAlive).ToList();
 
         void EvaluateOutcomeServer()
@@ -43,7 +45,7 @@ namespace Game.Haunt
                 }
             }
 
-            var winner = HauntOutcome.Evaluate(ScenarioId, livingHeroes, traitorAlive, BossAlive, 0);
+            var winner = HauntOutcome.Evaluate(ScenarioId, livingHeroes, traitorAlive, BossAlive, SealsBroken);
             if (winner != HauntWinner.None)
             {
                 EndServer(winner);
