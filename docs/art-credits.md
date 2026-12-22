@@ -67,6 +67,29 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 | [fancy_picture_frame_01](https://polyhaven.com/a/fancy_picture_frame_01) | model | 1k | `fancy_picture_frame_01` | khung tranh mạ vàng |
 | [hanging_picture_frame_02](https://polyhaven.com/a/hanging_picture_frame_02) | model | 1k | `hanging_picture_frame_02` | khung tranh treo |
 | [vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) | model | 1k | `vintage_suitcase` | va li cũ chất chồng |
+| [GothicCabinet_01](https://polyhaven.com/a/GothicCabinet_01) | model | 1k | `gothiccabinet_01` | tủ gothic nhà nguyện, thư viện |
+| [vintage_cabinet_01](https://polyhaven.com/a/vintage_cabinet_01) | model | 1k | `vintage_cabinet_01` | tủ bát bếp, phòng ăn |
+| [wooden_bookshelf_worn](https://polyhaven.com/a/wooden_bookshelf_worn) | model | 1k | `wooden_bookshelf_worn` | kệ sách cũ |
+| [round_wooden_table_01](https://polyhaven.com/a/round_wooden_table_01) | model | 1k | `round_wooden_table_01` | bàn tròn gỗ bếp, phòng gia nhân |
+| [spinning_wheel_01](https://polyhaven.com/a/spinning_wheel_01) | model | 1k | `spinning_wheel_01` | xa quay sợi phòng may |
+| [WoodenChair_01](https://polyhaven.com/a/WoodenChair_01) | model | 1k | `woodenchair_01` | ghế gỗ bếp, phòng làm việc |
+| [wooden_stool_01](https://polyhaven.com/a/wooden_stool_01) | model | 1k | `wooden_stool_01` | ghế đẩu |
+| [wine_barrel_01](https://polyhaven.com/a/wine_barrel_01) | model | 1k | `wine_barrel_01` | thùng rượu kho |
+| [wooden_ladder](https://polyhaven.com/a/wooden_ladder) | model | 1k | `wooden_ladder` | thang gỗ thư viện, kho |
+| [gothic_statue](https://polyhaven.com/a/gothic_statue) | model | 1k | `gothic_statue` | tượng gothic nhà nguyện, phòng tranh |
+| [painted_wooden_shelves](https://polyhaven.com/a/painted_wooden_shelves) | model | 1k | `painted_wooden_shelves` | kệ gỗ sơn kho, chái bếp |
+| [brass_candleholders](https://polyhaven.com/a/brass_candleholders) | model | 1k | `brass_candleholders` | chân nến đồng |
+| [brass_goblets](https://polyhaven.com/a/brass_goblets) | model | 1k | `brass_goblets` | cốc đồng nhà nguyện, phòng ăn |
+| [brass_pot_01](https://polyhaven.com/a/brass_pot_01) | model | 1k | `brass_pot_01` | nồi đồng bếp |
+| [wooden_bowl_01](https://polyhaven.com/a/wooden_bowl_01) | model | 1k | `wooden_bowl_01` | bát gỗ |
+| [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) | model | 1k | `wooden_bucket_01` | xô gỗ |
+| [wooden_cutting_board](https://polyhaven.com/a/wooden_cutting_board) | model | 1k | `wooden_cutting_board` | thớt |
+| [magnifying_glass_01](https://polyhaven.com/a/magnifying_glass_01) | model | 1k | `magnifying_glass_01` | kính lúp phòng làm việc |
+| [horse_statue_01](https://polyhaven.com/a/horse_statue_01) | model | 1k | `horse_statue_01` | tượng ngựa phòng tranh |
+| [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01) | model | 1k | `wooden_lantern_01` | đèn lồng gỗ |
+| [metal_jug](https://polyhaven.com/a/metal_jug) | model | 1k | `metal_jug` | bình kim loại phòng tắm |
+| [ceramic_pot](https://polyhaven.com/a/ceramic_pot) | model | 1k | `ceramic_pot` | hũ gốm kho |
+| [wooden_broom](https://polyhaven.com/a/wooden_broom) | model | 1k | `wooden_broom` | chổi gỗ |
 <!-- polyhaven:end -->
 
 ## Texture dẫn xuất

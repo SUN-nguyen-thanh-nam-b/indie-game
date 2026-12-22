@@ -790,11 +790,36 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
   - Ảnh: `Builds/t-m8/t62-props.png` (25 món dựng lại), `Builds/t-m8/t62-rooms.png` (parlor, library, bedroom, dining_room).
 
 ### Task 11: Đồ mới và mật độ cho mọi khu (#63)
-- [ ] Test:
+- [x] Test:
   - `PropBudgetTests.Real_prop_types_reach_110`: số tên trong `PropSizes.Names` không phải dressing ≥ 110;
   - `RoomDensityTests.Rooms_meet_prop_density` ngưỡng 70 cho cả 15 khu.
 
   FAIL → lô Poly Haven thứ hai và đồ tự dựng mới; layout từng khu (có thể sửa bố cục, giữ luật xếp đồ) → PASS → build, 2 bản (NavMesh, nhắm 119/119, boss) → commit `feat: denser rooms with more prop types (Refs #N)`.
+
+**Ghi chú khi làm (#63):**
+- **Test:**
+  - `PropBudgetTests.Real_prop_types_reach_110` lúc đầu đỏ ở 108 loại.
+  - `RoomDensityTests.Rooms_meet_prop_density` lên ngưỡng 70 cho cả 15 khu. Lúc đầu 13 khu đỏ (33–53 món). Bỏ `Sample_rooms_reach_final_density` vì đã trùng.
+- **Lô Poly Haven thứ hai: lấy 27, giữ 23.**
+  - Đồ lớn: gothiccabinet_01, vintage_cabinet_01, wooden_bookshelf_worn, round_wooden_table_01, spinning_wheel_01, woodenchair_01 (ghế gothic lưng cao 2.27 m), wooden_stool_01, wine_barrel_01, wooden_ladder, gothic_statue, painted_wooden_shelves.
+  - Đồ nhỏ: brass_candleholders, brass_goblets, brass_pot_01, wooden_bowl_01, wooden_bucket_01, wooden_cutting_board, magnifying_glass_01, horse_statue_01, wooden_lantern_01, metal_jug, ceramic_pot, wooden_broom.
+  - **Bỏ vì trông hiện đại:** drawer_cabinet (khung sắt), dining_chair_02 (ghế bọc da kiểu mới), pot_enamel_01 (vẽ lửa), wine_bottles_01 (nhãn mới).
+  - Texture Poly Haven tăng từ 93 lên khoảng 170 MB.
+- `import_polyhaven.py` xoá shape key trước khi decimate, vì horse_statue_01 có shape key nên Blender không áp modifier được.
+- **Không dựng thêm đồ mới.** Đã đủ 131 loại; mỗi khu cần loại riêng (nhà nguyện, phòng may, kho rượu) đều đã có từ lô 2.
+- **Layout:**
+  - Thêm đồ vào cuối chuỗi của 13 khu. Số món thật: hall 77, stairs_lower 73, stairs_upper 73, kitchen 73, dining_room 72, pantry 71, library 71, study 71, bathroom 72, chapel 72, gallery 72, bedroom 75, sewing_room 71 (parlor 88, nursery 78 giữ nguyên).
+  - Vải lan ra 13 khu: khăn bàn trên side_table/side_table_b, gối sofa, khăn phủ ghế bành và ghế bập bênh.
+  - Đồ lớn (bàn tròn 1.4 m, tủ gothic, tượng, kệ 1.37 m) không vừa phòng nhỏ: thay bằng side_table_b + khăn tròn hoặc kệ sơn 0.51 m. Tượng gothic chỉ đặt ở gian chính nhà nguyện.
+  - **Đồ đặt lên mặt không qua `Fits`.** Món rộng hơn mặt đỡ bị đẩy ra ngoài và chặn lối cửa (cuộn vải 0.92 m, bộ trà, hũ gốm 0.66 m, vintage_suitcase thực ra là bộ vali rộng 1.6 m). Đã chọn đồ vừa mặt đỡ; không sửa `RoomFurnisher`.
+  - Hành lang hẹp (west/east_corridor, east_nook, east_porch, west_passage) không còn chỗ rải đồ, nên đã bỏ phần rải đồ ở đó.
+- 124/131 loại có mặt trong nhà; 7 loại chưa dùng có từ trước.
+- **Kiểm:**
+  - 857/857 EditMode. Build 826 MB.
+  - 2 bản: nav 134/134, nhắm 119/119.
+  - Boss đuổi tới người chơi; lún sâu nhất 5.9 cm ở dốc cầu thang.
+  - FPS: hall 130, parlor 154, nursery 207. Khung hình chậm nhất ở hall 136 ms (lần đầu biên dịch shader).
+  - Ảnh `Builds/t-m8/t63-rooms.png` (kitchen, chapel, gallery, sewing_room): nhìn từ giữa khu chính vẫn thoáng, vì đồ mới chủ yếu nằm ở phòng con và khu chính phải giữ vòng trống. Task 12 (đồ cũ nát, ánh sáng) sẽ lấp phần còn trống.
 
 ### Task 12: Cũ nát và ánh sáng cho mọi khu (#64)
 - [ ] Mọi layout dùng `Decay` (xoá `Webs`). `Dressing_has_no_collider_and_keeps_lanes` chạy trên 15 khu. Chỉnh đèn từng khu theo mẫu đã duyệt. → build, 2 bản, ảnh 15 khu → commit `feat: decay and lighting across the house (Refs #N)`.

@@ -50,6 +50,12 @@ namespace Game.Tests.EditMode
         static string[] AllClutter => NewClutter.Concat(VictorianClutter).ToArray();
 
         [Test]
+        public void Real_prop_types_reach_110()
+        {
+            Assert.That(PropSizes.Names.Count(p => !PropSizes.IsDressing(p)), Is.GreaterThanOrEqualTo(110));
+        }
+
+        [Test]
         public void New_props_have_models_and_sizes()
         {
             foreach (var prop in AllSolid.Concat(AllClutter))

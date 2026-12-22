@@ -78,6 +78,7 @@ def decimate(obj, cap):
         count = triangles(obj)
         if count <= target:
             return
+        obj.shape_key_clear()
         modifier = obj.modifiers.new("decimate", "DECIMATE")
         modifier.ratio = target / count
         modifier.use_collapse_triangulate = True

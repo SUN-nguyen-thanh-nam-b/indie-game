@@ -21,7 +21,13 @@ namespace Game.Core
                 .Row("manuscript_room", N, "side_table+candles").Window("manuscript_room", N)
                 .Webs("manuscript_room", 1).Scatter("manuscript_room", "scattered_papers", "letters")
                 .Row("west_nook", W, "bookcase", "wingback_chair").Row("west_nook", S, "bookcase").Window("west_nook", W)
-                .Webs("west_nook", 1).Scatter("west_nook", "book_stack"),
+                .Webs("west_nook", 1).Scatter("west_nook", "book_stack")
+                .Cover("library", "tablecloth_square").Scatter("library", "book_stack", "scattered_papers", "letters", "book_stack")
+                .Row("south_stacks", N, "wooden_bookshelf_worn+book_stack").Scatter("south_stacks", "book_stack", "letters").Scatter("east_nook", "book_stack")
+                .Row("archive", S, "wooden_bookshelf_worn+book_stack+letters", "wooden_stool_01").Scatter("archive", "vintage_suitcase", "letters")
+                .Row("map_room", N, "side_table_b+magnifying_glass_01+wooden_lantern_01").Cover("map_room", "tablecloth_round").Scatter("map_room", "letters", "book_stack")
+                .Row("manuscript_room", E, "wooden_bookshelf_worn+book_stack+candles", "woodenchair_01").Cover("manuscript_room", "tablecloth_square")
+                .Scatter("west_nook", "book_stack", "letters", "letters"),
             ["study"] = Room("study")
                 .Add(Wall("armchair_01", "study", "anteroom", N, -1.55f)).Add(Wall("floor_lamp", "study", "anteroom", N, -0.6f))
                 .Add(Wall("side_table", "study", "anteroom", N, 1.6f)).Add(Lamp("study", "anteroom", N, 1.6f, 0.6f))
@@ -36,7 +42,14 @@ namespace Game.Core
                 .Window("records_room", E).Webs("records_room", 2).Scatter("records_room", "scattered_papers", "letters")
                 .Row("safe_room", N, "shelf_unit+letters", "crate_stack").Window("safe_room", N, true).Webs("safe_room", 1)
                 .Scatter("safe_room", "letters", "broken_frame")
-                .Row("clerk_room", E, "shelf_unit+letters").Window("clerk_room", E).Webs("clerk_room", 1).Scatter("clerk_room", "scattered_papers"),
+                .Row("clerk_room", E, "shelf_unit+letters").Window("clerk_room", E).Webs("clerk_room", 1).Scatter("clerk_room", "scattered_papers")
+                .Cover("study", "tablecloth_square").Scatter("study", "wicker_basket_02", "book_stack")
+                .Cover("anteroom", "tablecloth_square").Cover("anteroom", "throw_armchair").Scatter("anteroom", "book_stack", "vintage_suitcase")
+                .Scatter("south_hall", "letters", "broken_frame", "book_stack")
+                .Row("records_room", W, "wooden_bookshelf_worn+letters+book_stack", "wooden_stool_01").Scatter("records_room", "vintage_suitcase", "book_stack", "scattered_papers")
+                .Row("safe_room", S, "painted_wooden_shelves+letters", "vintage_suitcase").Scatter("safe_room", "scattered_papers", "wooden_lantern_01")
+                .Row("clerk_room", W, "side_table_b+wooden_lantern_01").Cover("clerk_room", "tablecloth_round").Row("clerk_room", N, "painted_wooden_shelves+book_stack+letters")
+                .Scatter("clerk_room", "letters", "book_stack"),
             ["bathroom"] = Room("bathroom")
                 .Add(Wall("bathtub", "bathroom", "bathroom", E, 2f)).Add(Wall("side_table", "bathroom", "dressing_room", S, 0f), "bottles")
                 .Add(Painting("bathroom", "water_closet", N, 0f))
@@ -50,7 +63,13 @@ namespace Game.Core
                 .Webs("linen_cupboard", 1).Scatter("linen_cupboard", "fabric_rolls")
                 .RowFromEnd("boiler_room", E, "crate_stack", "shelf_unit+bottles").Row("boiler_room", W, "crate_stack", "sheeted_chair")
                 .Row("boiler_room", N, "shelf_unit+jars").Window("boiler_room", E, true).Webs("boiler_room", 2)
-                .Scatter("boiler_room", "broken_frame", "bottles", "fabric_rolls"),
+                .Scatter("boiler_room", "broken_frame", "bottles", "fabric_rolls")
+                .Row("bathroom", W, "painted_wooden_shelves+metal_jug", "wooden_stool_01").Scatter("bathroom", "wooden_bucket_01", "metal_jug", "wicker_basket_02", "fabric_rolls", "bottles")
+                .Scatter("passage", "fabric_rolls", "bottles", "letters").Cover("dressing_room", "tablecloth_square").Painting("dressing_room", E)
+                .Row("dressing_room", N, "painted_wooden_shelves+jars").Scatter("dressing_room", "vintage_suitcase", "wicker_basket_02")
+                .Row("water_closet", E, "painted_wooden_shelves+bottles+metal_jug").Scatter("water_closet", "wooden_bucket_01", "bottles")
+                .Scatter("linen_cupboard", "wicker_basket_02", "fabric_rolls", "wooden_bucket_01", "fabric_rolls")
+                .Row("boiler_room", S, "wine_barrel_01", "wooden_bookshelf_worn+wooden_bucket_01+bottles").Scatter("boiler_room", "wooden_bucket_01", "wooden_broom", "metal_jug", "ceramic_pot"),
             ["chapel"] = Room("chapel")
                 .Add(Wall("altar", "chapel", "side_chapel", N, 0f), "candles", "candelabra", "candles")
                 .Add(At("pew", -1.9f, 3.5f, 0f)).Add(At("pew", 1.9f, 3.5f, 0f)).Add(At("pew", -1.9f, -3.5f, 0f)).Add(At("pew", 1.9f, -3.5f, 0f))
@@ -63,7 +82,12 @@ namespace Game.Core
                 .Webs("bell_room", 1).Scatter("bell_room", "broken_frame")
                 .Painting("candle_passage", W).Webs("candle_passage", 2).Scatter("candle_passage", "candles", "candles", "candelabra")
                 .Window("side_chapel", W).Webs("side_chapel", 1).Scatter("side_chapel", "candles")
-                .Row("reliquary", S, "shelf_unit+jars").Window("reliquary", W, true).Webs("reliquary", 1).Scatter("reliquary", "candles", "broken_frame"),
+                .Row("reliquary", S, "shelf_unit+jars").Window("reliquary", W, true).Webs("reliquary", 1).Scatter("reliquary", "candles", "broken_frame")
+                .Row("nave", E, "gothic_statue").Scatter("nave", "brass_candleholders", "candles_b", "book_stack", "candles_c", "candles", "brass_goblets")
+                .Row("side_chapel", E, "woodenchair_01", "gothiccabinet_01+brass_goblets+candles").Scatter("side_chapel", "candles_b", "brass_candleholders", "candles_c")
+                .Row("vestry", S, "painted_wooden_cabinet+brass_goblets+candles", "wooden_stool_01").Scatter("vestry", "vintage_suitcase", "candles_b")
+                .Row("bell_room", N, "wooden_bookshelf_worn+wooden_lantern_01+candles").Scatter("bell_room", "wooden_bucket_01", "wooden_lantern_01")
+                .Scatter("candle_passage", "candles_b", "candles_c", "brass_candleholders").Scatter("reliquary", "candles_b", "ceramic_pot", "jars"),
         };
     }
 }
