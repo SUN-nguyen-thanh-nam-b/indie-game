@@ -146,6 +146,8 @@ Không đặt giờ cố định. Nhịp ván theo luật như board game (Haunt
 ## 7. Để người làm tự quyết
 Con số chỉ số, thiết kế và xác suất xúc xắc, công thức haunt roll, kích thước lưới phòng/cửa, phiên bản Unity và render pipeline, cách điều khiển, bố cục giao diện, cách làm AI quái, định dạng lưu tiến trình, chi tiết phong cách hình ảnh trong khuôn khổ "nhà ma ám".
 
+Phong cách hình ảnh đã chốt ở [Nhà ma chi tiết](2026-12-21-haunted-art-fidelity-design.md): Victoria gothic chung, sang trọng một thời nay bị bỏ hoang, có khu cũ nhẹ và khu cũ nặng.
+
 ## 8. Bản chơi thử đầu tiên [đề xuất]
 - 3–5 người vào bằng mã phòng qua Relay + Lobby; voice gần và bộ đàm qua Vivox.
 - Khoảng 10–15 phòng trên 2 tầng.

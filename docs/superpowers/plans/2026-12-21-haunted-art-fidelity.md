@@ -843,13 +843,36 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
   - Ảnh 15 khu × 2 góc: `Builds/t-m8/t64-house.png`. Ảnh stairs_lower tối vì máy quay đứng trong khối cầu thang.
 
 ### Task 13: Kiểm tổng và tài liệu (#65)
-- [ ] Cả assembly (ghi số test).
-- [ ] Build. Chơi 2 bản một ván `walls_hunger` và một ván `midnight_rite`.
-- [ ] FPS ở khu nặng nhất ≥ 60. Ghi FPS từng khu.
-- [ ] Ảnh lưới 15 khu `Builds/t-m8/house.png`.
-- [ ] Cập nhật:
+- [x] Cả assembly (ghi số test).
+- [x] Build. Chơi 2 bản một ván `walls_hunger` và một ván `midnight_rite`.
+- [x] FPS ở khu nặng nhất ≥ 60. Ghi FPS từng khu.
+- [x] Ảnh lưới 15 khu `Builds/t-m8/house.png`.
+- [x] Cập nhật:
   - `docs/superpowers/plans/2026-12-17-demo-roadmap.md`: thêm dòng milestone 8;
   - mục 7 thiết kế chính: link tới thiết kế này;
   - `docs/art-credits.md`;
   - issue #51: chỉ còn đo FPS toàn nhà.
-- [ ] Commit `docs: record the haunted art milestone (Refs #N)`.
+- [x] Commit `docs: record the haunted art milestone (Refs #N)`.
+
+**Ghi chú khi làm (#65):**
+- **Test:** 876/876 EditMode. Không đổi code kể từ #64, nên dùng lại bản build của #64 (826 MB).
+- **walls_hunger:** con boss nằm ở khu xa người chơi nhất. Đánh tới khi nó còn 9% rồi người chơi tung đòn cuối → "Những người sống sót đã thắng" / "The survivors win" hiện ở cả hai bản. Quái còn lại bị đóng băng.
+- **midnight_rite:** phá 3 dấu niêm, mỗi dấu mất khoảng 6.5 s → phe người sống sót thắng; giao diện dấu niêm khớp giữa host và client.
+- **FPS từng khu** (1920 × 1080, Development, đứng cách tâm khu 2 m):
+
+  | Khu | FPS | Khu | FPS | Khu | FPS |
+  |---|---|---|---|---|---|
+  | hall | 131 | pantry | 153 | bathroom | 151 |
+  | stairs_lower | 139 | library | 151 | chapel | 143 |
+  | stairs_upper | 138 | study | 183 | gallery | 190 |
+  | parlor | 188 | dining_room | 189 | bedroom | 191 |
+  | kitchen | 157 | nursery | 147 | sewing_room | 150 |
+
+  - Khu nặng thấp nhất là nursery, 147 FPS (yêu cầu ≥ 60).
+  - Mỗi khu có một khung hình giật 48–83 ms; chưa rõ nguyên nhân, đã ghi lại ở #51.
+- **Ảnh:** `Builds/t-m8/house.png` là lưới 5 × 3, mỗi khu một góc từ bộ ảnh #64.
+- **Tài liệu:**
+  - Lộ trình thêm dòng M7 và M8 (bảng trước đó còn thiếu cả M7).
+  - Mục 7 thiết kế chính link tới thiết kế này.
+  - `art-credits.md` đã có lô Poly Haven 2 (tạo bằng `fetch_polyhaven.py`, đã bỏ 4 món loại), dòng texture mục và dòng chung cho model tự dựng.
+- **#51:** đã bình luận rằng phần ánh sáng xong ở #60, kèm bảng FPS 15 khu (đều ≥ 90). Để bạn đóng.

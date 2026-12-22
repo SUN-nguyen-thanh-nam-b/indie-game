@@ -12,5 +12,7 @@ Mỗi chặng kết thúc bằng một bản chơi được và kiểm tra đư�
 | M4 | Haunt roll, chọn kịch bản, kẻ phản bội lộ mặt, đánh nhau thời gian thực, AI quái, hồn ma và kênh hồn ma, 2 kịch bản | Một ván trọn vẹn từ khám phá đến hết Haunt | `2026-12-18-m4-haunt-combat-ghosts.md` |
 | Chỗ chứa | Item/Omen trong ngăn kéo, tủ, rương theo từng phòng; túi 3 ô, Item chỉ cộng chỉ số khi cầm; Omen áp chỉ số khi mở; bảng đổi đồ | Lục lọi phòng tìm đồ, chọn mang món nào | `2026-12-21-containers-inventory.md` |
 | M5a | Model Blender thay khối hộp (phòng, đồ đạc, đồ vật, nhân vật, quái), texture CC0, ánh sáng, sương mù | Bản chơi thử có hình ảnh | `2026-12-21-m5a-art-models.md` |
+| M7 | Nhà kiểu Victoria chật: mỗi khu 16 m chia 3–7 phòng con, tường trong, đồ xếp theo phòng con | Đi qua các phòng con hẹp, tối, nhiều đồ | `2026-12-21-cramped-victorian-house.md` (#44–#50 xong; #51 đo FPS, #52 kiểm tổng) |
+| M8 | Nhà ma chi tiết: shader HauntedLit, giấy dán tường damask tự vẽ, 54 model Poly Haven CC0 và đồ tự dựng chi tiết, vải mô phỏng, mạng nhện, rêu mốc, dây leo, bề mặt mục; ≥ 70 món mỗi khu, 131 loại đồ | Căn nhà ma cũ nát, đủ chi tiết cho bản PC | `2026-12-21-haunted-art-fidelity.md` (xong, #53–#69) |
 | M5b | Âm thanh (thư viện CC0 + âm tự tạo bằng code), tiếng rè bộ đàm, lời thoại tiếng Anh tạm bằng giọng máy đọc (TTS) kèm phụ đề Việt/Anh | Bản chơi thử có âm thanh | chưa viết; kiểm giấy phép công cụ TTS trước khi gửi bản build |
 | M6 | Đóng gói bản Windows, chơi thử với nhóm bạn, sửa lỗi | Bản chơi thử gửi được cho bạn bè | chưa viết |
