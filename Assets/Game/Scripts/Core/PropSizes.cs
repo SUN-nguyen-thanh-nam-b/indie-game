@@ -29,6 +29,17 @@ namespace Game.Core
             ["rug_medallion_red"] = new Vector3(3.18f, 0.047f, 2.003f),
             ["rug_medallion_green"] = new Vector3(2.38f, 0.047f, 1.501f),
             ["runner_carpet"] = new Vector3(2.979f, 0.048f, 0.801f),
+            ["tablecloth_square"] = new Vector3(0.577f, 0.261f, 0.553f),
+            ["tablecloth_round"] = new Vector3(0.554f, 0.307f, 0.562f),
+            ["tablecloth_small"] = new Vector3(0.38f, 0.309f, 0.395f),
+            ["table_runner"] = new Vector3(1.393f, 0.349f, 0.373f),
+            ["pillows_sofa"] = new Vector3(1.337f, 0.402f, 0.24f),
+            ["throw_armchair"] = new Vector3(0.492f, 0.616f, 0.336f),
+            ["throw_rockingchair"] = new Vector3(0.334f, 0.509f, 0.162f),
+            ["sheeted_sofa"] = new Vector3(2.178f, 0.799f, 0.859f),
+            ["sheeted_armchair"] = new Vector3(1.154f, 1.071f, 1.108f),
+            ["sheeted_piano"] = new Vector3(2.143f, 1.322f, 1.057f),
+            ["sheeted_mirror"] = new Vector3(0.822f, 0.954f, 0.063f),
             ["kitchen_counter"] = new Vector3(3.68f, 1.04f, 0.52f),
             ["bookshelf"] = new Vector3(5.48f, 2f, 0.5f),
             ["sofa"] = new Vector3(1.9f, 0.9f, 0.85f),
@@ -132,6 +143,14 @@ namespace Game.Core
 
         static readonly HashSet<string> Windows = new() { "fake_window", "boarded_window" };
 
+        public const string CoverGroup = "cover";
+
+        static readonly HashSet<string> Covers = new()
+        {
+            "tablecloth_square", "tablecloth_round", "tablecloth_small", "table_runner", "pillows_sofa",
+            "throw_armchair", "throw_rockingchair",
+        };
+
         public static bool IsDressing(string prop) => Has(prop) && (Group(prop) == DressingGroup || Windows.Contains(prop));
 
         public static IEnumerable<string> Names => Sizes.Keys.Concat(PolyHaven.Keys);
@@ -144,6 +163,7 @@ namespace Game.Core
             IsPolyHaven(prop) ? PolyHaven[prop].group
             : Clutter.Contains(prop) ? "clutter"
             : Dressing.Contains(prop) ? DressingGroup
+            : Covers.Contains(prop) ? CoverGroup
             : Has(prop) ? "solid" : throw Unknown(prop);
 
         public static bool IsClutter(string prop) => Has(prop) && Group(prop) == "clutter";

@@ -28,6 +28,7 @@ public static class CreateArtMaterials
         ["wall_plaster_stained"] = new Color(0.74f, 0.66f, 0.5f),
         ["brass"] = new Color(0.78f, 0.6f, 0.3f),
         ["fabric_floral"] = new Color(1f, 0.62f, 0.55f),
+        ["linen"] = new Color(0.74f, 0.68f, 0.56f),
     };
 
     static readonly System.Collections.Generic.Dictionary<string, string> TextureSource = new()

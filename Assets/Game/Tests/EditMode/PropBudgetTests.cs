@@ -12,6 +12,7 @@ namespace Game.Tests.EditMode
         const int SolidBudget = 10000;
         const int ClutterBudget = 1500;
         const int DressingBudget = 3000;
+        const int CoverBudget = 6000;
 
         static readonly string[] NewSolid =
         {
@@ -103,6 +104,17 @@ namespace Game.Tests.EditMode
             foreach (var prop in dressing)
             {
                 Assert.That(Triangles(prop), Is.LessThan(DressingBudget), prop);
+            }
+        }
+
+        [Test]
+        public void Covers_stay_under_6000_triangles()
+        {
+            var covers = PropSizes.Names.Where(p => !PropSizes.IsPolyHaven(p) && PropSizes.Group(p) == PropSizes.CoverGroup).ToList();
+            Assert.That(covers, Is.Not.Empty);
+            foreach (var prop in covers)
+            {
+                Assert.That(Triangles(prop), Is.LessThan(CoverBudget), prop);
             }
         }
 

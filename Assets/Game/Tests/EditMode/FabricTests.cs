@@ -68,6 +68,14 @@ namespace Game.Tests.EditMode
             Assert.That(PropSizes.Of(rug).y, Is.LessThanOrEqualTo(0.06f), rug);
         }
 
+        [Test]
+        public void Dust_sheet_linen_is_yellowed()
+        {
+            var tint = ArtMaterials.Load("linen", Aging.Light).GetColor("_BaseColor");
+            Assert.That(tint.r, Is.LessThan(0.9f), "not fresh white");
+            Assert.That(tint.b, Is.LessThan(tint.r - 0.1f), "aged ivory");
+        }
+
         static Texture2D Load(string path)
         {
             Assert.That(File.Exists(path), Is.True, path);

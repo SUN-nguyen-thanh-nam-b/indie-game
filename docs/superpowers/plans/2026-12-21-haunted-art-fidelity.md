@@ -590,7 +590,7 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
 
 **Files:**
 - Create: `tools/blender/cloth_drape.py`, `tools/blender/props_cloth.py`, `Assets/Game/Scripts/Core/PropCovers.cs`, `Assets/Game/Tests/EditMode/PropCoversTests.cs`.
-- Modify: `tools/art/polyhaven_assets.json` (+ `throw_pillows_01`), `build_props.py` (MODELS), `PropSizes.cs` (nhóm `cover`), `RoomFurnisher.cs` (`Cover`), `PropBudgetTests.cs`, `PolyHavenAssetsTests.cs` (`Caps["cover"]`).
+- Modify: `build_props.py` (MODELS), `PropSizes.cs` (nhóm `cover`), `RoomFurnisher.cs` (`Cover`), `PropBudgetTests.cs`, `PolyHavenAssetsTests.cs` (`Caps["cover"]`).
 
 **Interfaces:**
 - **Consumes:** role `linen`, `fabric_floral`, `wool_herringbone` (Task 8b); FBX của đồ chủ trong `Assets/Game/Art/Models/Props/`.
@@ -609,11 +609,11 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
 
   | Cover | Đồ chủ | Vật liệu |
   |---|---|---|
-  | `cloth_side_table` | `side_table` | `fabric_floral` |
-  | `cloth_side_table_b` | `side_table_b` | `linen` |
-  | `cloth_side_table_tall_01` | `side_table_tall_01` | `fabric_floral` |
-  | `runner_classicconsole_01` | `classicconsole_01` | `linen` |
-  | `throw_pillows_01` (Poly Haven) | `sofa_01` | — |
+  | `tablecloth_square` | `side_table` | `fabric_floral` |
+  | `tablecloth_round` | `side_table_b` | `linen` |
+  | `tablecloth_small` | `side_table_tall_01` | `fabric_floral` |
+  | `table_runner` | `classicconsole_01` | `linen` |
+  | `pillows_sofa` (tự dựng) | `sofa_01` | `fabric_velvet`, `fabric_floral` |
   | `throw_armchair` (chăn vắt) | `armchair_01` | `wool_herringbone` |
   | `throw_rockingchair` (chăn vắt) | `rockingchair_01` | `wool_herringbone` |
 
@@ -625,7 +625,7 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
   - Vải rủ chạm sàn, có lỗ rách nhỏ (`holes` = 2–4).
 - **Trần tam giác:** `cover` 6.000 cho đồ tự dựng; `Caps["cover"]` = 6.000 trong `PolyHavenAssetsTests`. Tấm phủ theo trần nhóm `solid` (10k).
 
-- [ ] **Step 1: Test thất bại** (`PropCoversTests` và `PropBudgetTests`)
+- [x] **Step 1: Test thất bại** (`PropCoversTests` và `PropBudgetTests`)
   - `Every_cover_names_a_known_host`: mọi tên thuộc nhóm `cover` có `PropCovers.Of`, và đồ chủ có trong `PropSizes`.
   - `Covers_sit_on_their_host`: với `s = Of(cover)`, `c = PropSizes.Of(cover)`, `h = PropSizes.Of(host)`:
     - `|offset.x| + c.x/2 ≤ h.x/2 + 0,08` và tương tự theo z;
@@ -633,19 +633,38 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
     - `offset.y + c.y ≤ h.y + 0,15`.
     - riêng cover `cloth_*`: `offset.y + c.y` nằm trong `h.y + [0; 0,015]`, để đồ bày trên khăn không lún, không lơ lửng.
   - `Cover_follows_its_host`: một `RoomFurnisher` thử đặt `side_table` yaw 90 rồi gọi `Cover`. Cover có cùng yaw, vị trí = chủ + offset đã quay, `Solid == false`.
-  - `Cover_without_host_is_unplaced`: gọi `Cover` ở khu không có chủ thì `Unplaced` chứa `"cloth_side_table@<area>"`.
+  - `Cover_without_host_is_unplaced`: gọi `Cover` ở khu không có chủ thì `Unplaced` chứa `"tablecloth_square@<area>"`.
   - `Cloth_has_real_folds`: mỗi cover và tấm phủ tự dựng có ≥ 1.500 tam giác (khối hộp phẳng chỉ ~12).
   - `PropBudgetTests.Covers_stay_under_6000_triangles`, cùng với tấm phủ trong `Solid_props_stay_under_10k_triangles`.
   - `Room_prefabs_hold_their_props` đã có sẵn. Thêm: renderer của cover không có `BoxCollider`.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3: Thử nhanh** `cloth_drape.drape` với một khăn trên `side_table` để chắc cloth chạy được khi không có giao diện (`-b`).
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3: Thử nhanh** `cloth_drape.drape` với một khăn trên `side_table` để chắc cloth chạy được khi không có giao diện (`-b`).
   - Nếu cloth không chạy trong `-b`: ghi lại và chuyển sang nếp giả bằng sóng sin (cách B ở spec). Đây là phương án dự phòng duy nhất.
-- [ ] **Step 4:** Cài đặt.
+- [x] **Step 4:** Cài đặt.
   - `props_cloth.py` dựng cover và tấm phủ. In offset cover dưới dạng `name x y z`, rồi chép vào `PropCovers.cs`.
-  - Thêm `throw_pillows_01` vào manifest với nhóm `cover`; chạy `import_polyhaven.py` và `CreatePolyHavenMaterials`.
+  - Gối: dựng `pillows_sofa` (xem ghi chú bên dưới; ban đầu định dùng `throw_pillows_01` của Poly Haven).
   - Đo kích thước, ghi `PropSizes`.
-- [ ] **Step 5:** Cả assembly. Mong đợi: PASS. Ảnh lưới: mỗi cover đặt trên đồ chủ, cộng 4 tấm phủ (`Builds/t-m8/t67-cloth.png`).
-- [ ] **Step 6:** Commit `feat: draped tablecloths, throws, pillows and dust sheets (Refs #67)`.
+- [x] **Step 5:** Cả assembly. Mong đợi: PASS. Ảnh lưới: mỗi cover đặt trên đồ chủ, cộng 4 tấm phủ (`Builds/t-m8/t67-cloth.png`).
+- [x] **Step 6:** Commit `feat: draped tablecloths, throws, pillows and dust sheets (Refs #67)`.
+
+**Ghi chú khi làm (#67):**
+- Đổi tên so với bảng ban đầu:
+  - `cloth_side_table_b` bị test biến thể hiểu là bản `_b` của `cloth_side_table`. Khăn đặt tên theo dáng: `tablecloth_square` / `tablecloth_round` / `tablecloth_small`, `table_runner`. Test kiểm độ cao mặt khăn dùng tiền tố `tablecloth_`.
+  - Gối Poly Haven `throw_pillows_01` có hoa văn zigzag hiện đại, lệch phong cách Victoria → bỏ, dựng `pillows_sofa`: 2 gối nhung + vải hoa, tựa lưng sofa. Ghế/lưng đo bằng ray cast vào model `sofa_01`. Không còn nhóm `cover` trong Poly Haven nên không thêm `Caps["cover"]`.
+- `cloth_drape.py`:
+  - `drape` (thả tấm phẳng) và `hang(name, size_xy, top, z, …, pleat=(sâu, chu kỳ))` (treo dọc, mép trên gấp sóng) dùng chung `_simulate`. `pinned(x, y, z)`.
+  - `hang` dành sẵn cho rèm #68.
+  - Va chạm `thickness_outer` 0,004 → mặt khăn cao hơn mặt bàn 0,011–0,012 m.
+- Vải không có cạnh mòn: vật thể đánh dấu `obj["soft"] = True` thì `wear_colors` bỏ bước inset mặt rộng và kênh R.
+  - Không có cờ này, bước inset làm tấm phủ đàn piano tăng từ 9.214 lên 15.310 tam giác.
+  - `WearColorTests` đảo chiều cho đồ mềm (nhóm `cover` và `sheeted_*`): R < 0,1.
+- Tấm phủ: số ô lưới tính sẵn cho vừa ~9.200 tam giác (`SHEET_QUADS` = 2.300), không decimate mạnh → mép vải đỡ răng cưa.
+  - Gương: treo bằng `hang`, có nếp sẵn (sâu 3 cm, chu kỳ 17 cm).
+  - Piano: tấm 3,4 × 2,5 m. Giữa các cạnh không chạm sàn, góc thì có.
+- `linen` tint (0,74; 0,68; 0,56) cho màu ngà cũ; test `FabricTests.Dust_sheet_linen_is_yellowed` (RED với tint trắng).
+- Offset cover (đã chép vào `PropCovers.cs`): khăn vuông (−0,014; 0,351; 0,003), tròn (0; 0,366; 0,002), nhỏ (−0,002; 0,464; 0,003), runner (−0,01; 0,62; 0,043), gối (−0,009; 0,366; −0,114), chăn ghế bành (0,167; 0,442; −0,237), chăn ghế bập bênh (−0,104; 0,496; −0,188).
+- Footprint tấm phủ lớn hơn đồ gốc vì vải dồn trên sàn: sofa 2,18 × 0,86, ghế bành 1,15 × 1,11, piano 2,14 × 1,06. #69 cần kiểm chỗ trống khi thay.
+- Dựng 11 món mất ~45 s. Cả assembly 781/781. Ảnh `Builds/t-m8/t67-cloth.png`.
 
 ### Task 8d: Rèm cửa sổ xếp nếp và rèm rách cho khu nặng (#68)
 

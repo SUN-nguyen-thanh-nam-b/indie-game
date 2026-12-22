@@ -158,7 +158,7 @@ Bạn muốn nhiều đồ vải hơn: khăn trải bàn, thảm sàn, rèm cử
 - **Khăn trải bàn:** khớp từng loại bàn đang dùng, rủ qua mép. Đồ bày trên bàn vẫn đặt lên được.
 - **Rèm cửa sổ:** nhung xếp nếp, có dây vén. Khu nặng dùng bản rách, sờn gấu.
 - **Tấm phủ bụi** [Claude đề xuất, bạn đồng ý]: vải trắng trùm sofa, ghế bành, piano, gương. Mỗi món là một model riêng, kích thước và va chạm giữ như đồ gốc.
-- **Gối và chăn:** `throw_pillows_01` (Poly Haven) và chăn vắt trên ghế.
+- **Gối và chăn:** gối tự dựng (nhung, vải hoa) tựa lưng sofa và chăn vắt trên ghế. (Gối `throw_pillows_01` của Poly Haven có hoa văn zigzag hiện đại nên không dùng.)
 - **Bày:** parlor có thảm lớn, khăn trải bàn, rèm mới, phủ bụi một phần. Nursery có thảm sờn, chăn gối, rèm rách, phủ bụi nhiều hơn.
 - **Luật giữ nguyên:** trần tam giác, không chắn lối, FPS ≥ 60, ghi nguồn mọi asset.
 - **Để builder quyết:** số mẫu thảm cụ thể, cách xếp từng món trong phòng.

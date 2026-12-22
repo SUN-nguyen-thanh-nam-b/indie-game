@@ -21,6 +21,9 @@ namespace Game.Tests.EditMode
                 .Select(path => path.Replace('\\', '/'))
                 .Where(path => !PropSizes.IsPolyHaven(Path.GetFileNameWithoutExtension(path)));
 
+        static bool Soft(string prop) =>
+            PropSizes.Has(prop) && (PropSizes.Group(prop) == PropSizes.CoverGroup || prop.StartsWith("sheeted_"));
+
         [TestCaseSource(nameof(SelfBuiltModels))]
         public void Self_built_models_carry_wear_colors(string path)
         {
@@ -32,7 +35,11 @@ namespace Game.Tests.EditMode
                 var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
                 var colors = mesh.colors;
                 Assert.That(colors.Length, Is.EqualTo(mesh.vertexCount), $"{path}: {mesh.name} has no vertex colours");
-                if (renderer.sharedMaterials.Any(m => m != null && ArtMaterials.IsRole(m.name)))
+                if (Soft(Path.GetFileNameWithoutExtension(path)))
+                {
+                    Assert.That(colors.Max(c => c.r), Is.LessThan(0.1f), $"{path}: cloth has no hard edge to wear");
+                }
+                else if (renderer.sharedMaterials.Any(m => m != null && ArtMaterials.IsRole(m.name)))
                 {
                     Assert.That(colors.Max(c => c.r), Is.GreaterThan(0.5f), $"{path}: {mesh.name} has no worn edge");
                     Assert.That(colors.Min(c => c.r), Is.LessThan(0.1f), $"{path}: {mesh.name} is worn all over");

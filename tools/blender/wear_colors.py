@@ -83,16 +83,20 @@ def _bake_modifiers(obj):
 
 
 def bake_wear_colors(obj):
-    """Write the "Col" corner colours (R edge wear, G cavity) on a mesh object; modifiers are applied first."""
+    """Write the "Col" corner colours (R edge wear, G cavity) on a mesh object; modifiers are applied first.
+
+    A `soft` object (cloth) has no hard edges to wear: it keeps its faces and gets cavity only."""
     _bake_modifiers(obj)
+    soft = bool(obj.get("soft"))
     mesh = obj.data
     for attribute in [a for a in mesh.color_attributes if a.name == "Col"]:
         mesh.color_attributes.remove(attribute)
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    _inset_broad_faces(bm)
+    if not soft:
+        _inset_broad_faces(bm)
     bm.normal_update()
-    sharp = _sharp_edges(bm)
+    sharp = set() if soft else _sharp_edges(bm)
     cavity = _cavity(bm)
     layer = bm.loops.layers.float_color.new("Col")
     for face in bm.faces:

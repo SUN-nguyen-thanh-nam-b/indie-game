@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Game.Core
 {
-    public sealed class RoomFurnisher
+    public sealed partial class RoomFurnisher
     {
         const float Step = 0.05f;
         const float RowGap = 0.1f;
