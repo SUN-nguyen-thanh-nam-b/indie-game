@@ -38,7 +38,7 @@ namespace Game.Core
             ["throw_rockingchair"] = new Vector3(0.334f, 0.509f, 0.162f),
             ["sheeted_sofa"] = new Vector3(2.178f, 0.799f, 0.859f),
             ["sheeted_armchair"] = new Vector3(1.154f, 1.071f, 1.108f),
-            ["sheeted_piano"] = new Vector3(2.143f, 1.322f, 1.057f),
+            ["sheeted_piano"] = new Vector3(1.926f, 1.312f, 0.887f),
             ["sheeted_mirror"] = new Vector3(0.822f, 0.954f, 0.063f),
             ["kitchen_counter"] = new Vector3(3.68f, 1.04f, 0.52f),
             ["bookshelf"] = new Vector3(5.48f, 2f, 0.5f),

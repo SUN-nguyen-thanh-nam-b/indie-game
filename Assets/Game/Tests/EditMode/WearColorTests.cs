@@ -21,8 +21,10 @@ namespace Game.Tests.EditMode
                 .Select(path => path.Replace('\\', '/'))
                 .Where(path => !PropSizes.IsPolyHaven(Path.GetFileNameWithoutExtension(path)));
 
-        static bool Soft(string prop) =>
-            PropSizes.Has(prop) && (PropSizes.Group(prop) == PropSizes.CoverGroup || prop.StartsWith("sheeted_"));
+        static readonly string[] FabricRoles = { "linen", "fabric_floral", "fabric_velvet", "wool_herringbone" };
+
+        static bool Cloth(string prop) =>
+            PropSizes.Has(prop) && (PropSizes.Group(prop) == PropSizes.CoverGroup || prop.StartsWith("sheeted_") || PropSizes.IsWindow(prop));
 
         [TestCaseSource(nameof(SelfBuiltModels))]
         public void Self_built_models_carry_wear_colors(string path)
@@ -30,19 +32,26 @@ namespace Game.Tests.EditMode
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var renderers = model.GetComponentsInChildren<MeshRenderer>(true);
             Assert.That(renderers, Is.Not.Empty, path);
+            var cloth = Cloth(Path.GetFileNameWithoutExtension(path));
             foreach (var renderer in renderers)
             {
                 var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
                 var colors = mesh.colors;
                 Assert.That(colors.Length, Is.EqualTo(mesh.vertexCount), $"{path}: {mesh.name} has no vertex colours");
-                if (Soft(Path.GetFileNameWithoutExtension(path)))
+                var materials = renderer.sharedMaterials;
+                var fabric = Enumerable.Range(0, mesh.subMeshCount)
+                    .Where(i => cloth && i < materials.Length && materials[i] != null && FabricRoles.Contains(materials[i].name)).ToList();
+                var soft = new HashSet<int>(fabric.SelectMany(mesh.GetTriangles));
+                if (soft.Count > 0)
                 {
-                    Assert.That(colors.Max(c => c.r), Is.LessThan(0.1f), $"{path}: cloth has no hard edge to wear");
+                    Assert.That(soft.Max(v => colors[v].r), Is.LessThan(0.1f), $"{path}: cloth has no hard edge to wear");
                 }
-                else if (renderer.sharedMaterials.Any(m => m != null && ArtMaterials.IsRole(m.name)))
+
+                var hard = Enumerable.Range(0, mesh.vertexCount).Where(v => !soft.Contains(v)).Select(v => colors[v].r).ToList();
+                if (hard.Count > 0 && materials.Where((m, i) => !fabric.Contains(i)).Any(m => m != null && ArtMaterials.IsRole(m.name)))
                 {
-                    Assert.That(colors.Max(c => c.r), Is.GreaterThan(0.5f), $"{path}: {mesh.name} has no worn edge");
-                    Assert.That(colors.Min(c => c.r), Is.LessThan(0.1f), $"{path}: {mesh.name} is worn all over");
+                    Assert.That(hard.Max(), Is.GreaterThan(0.5f), $"{path}: {mesh.name} has no worn edge");
+                    Assert.That(hard.Min(), Is.LessThan(0.1f), $"{path}: {mesh.name} is worn all over");
                 }
             }
         }

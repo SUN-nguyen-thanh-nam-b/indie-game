@@ -103,6 +103,18 @@ namespace Game.Tests.EditMode
             Assert.That(triangles, Is.GreaterThanOrEqualTo(1500), window);
         }
 
+        [TestCase("parlor", 1, 2, 1)]
+        [TestCase("nursery", 1, 2, 2)]
+        public void Sample_rooms_are_dressed_in_fabric(string room, int rugs, int covers, int sheets)
+        {
+            var props = RoomDressing.For(room).Select(p => p.Prop).ToList();
+            Assert.That(props.Count(p => p.StartsWith("rug_medallion_")), Is.GreaterThanOrEqualTo(rugs), "medallion rugs");
+            Assert.That(props.Count(p => PropSizes.Group(p) == PropSizes.CoverGroup), Is.GreaterThanOrEqualTo(covers), "covers");
+            Assert.That(props.Count(p => p.StartsWith("sheeted_")), Is.GreaterThanOrEqualTo(sheets), "dust sheets");
+            Assert.That(RoomDressing.RealItemCount(room), Is.GreaterThanOrEqualTo(70));
+            Assert.That(RoomDressing.Unplaced(room), Is.Empty);
+        }
+
         static Texture2D Load(string path)
         {
             Assert.That(File.Exists(path), Is.True, path);

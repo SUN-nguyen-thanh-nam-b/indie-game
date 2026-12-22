@@ -142,7 +142,6 @@ def _simulate(sheet, spec, colliders, frames, pinned, stiffness, air, max_triang
         decimate(sheet, max_triangles)
     for polygon in sheet.data.polygons:
         polygon.use_smooth = True
-    sheet["soft"] = True
     return sheet
 
 

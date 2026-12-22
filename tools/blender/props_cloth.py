@@ -41,16 +41,17 @@ def _floor():
     return cd.proxy("Floor", (8.0, 0.02, 8.0), (0.0, -0.01, 0.0))
 
 
-def _sheet(name, host, size_xz, center_xz=(0.0, 0.0), holes=3, seed=0, frames=70):
+def _sheet(name, host, size_xz, center_xz=(0.0, 0.0), holes=3, seed=0, frames=70, keep_host=False, quads=SHEET_QUADS):
+    """A dust sheet over `host`. With keep_host the host stays under the sheet (its legs show below a short sheet)."""
     hosts = cd.import_host(host)
     floor = _floor()
     top = _bounds(hosts)[1][1]
-    cells = round(math.sqrt(SHEET_QUADS * size_xz[0] / size_xz[1]))
+    cells = round(math.sqrt(quads * size_xz[0] / size_xz[1]))
     sheet = cd.drape(name, size_xz, top + 0.04, hosts + [floor], "linen", cells=cells, frames=frames, holes=holes, seed=seed,
                      center_xz=center_xz, max_triangles=SHEET_TRIANGLES)
-    cd.remove(hosts + [floor])
+    cd.remove([floor] if keep_host else hosts + [floor])
     print(f"SHEET {name} {host} cells {cells} tris {cd.triangles(sheet)}")
-    return us.settle([sheet])
+    return us.settle([sheet] + (hosts if keep_host else []))
 
 
 def tablecloth_square():
@@ -145,7 +146,7 @@ def sheeted_armchair():
 
 
 def sheeted_piano():
-    return _sheet("Sheet", "upright_piano", (3.4, 2.5), holes=4, seed=9, frames=80)
+    return _sheet("Sheet", "upright_piano", (2.6, 1.8), holes=4, seed=9, frames=80, keep_host=True, quads=1900)
 
 
 def sheeted_mirror():

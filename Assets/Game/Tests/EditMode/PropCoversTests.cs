@@ -70,6 +70,23 @@ namespace Game.Tests.EditMode
             Assert.That(furnisher.Unplaced, Is.Empty);
         }
 
+        [TestCase("tablecloth_square", "side_table", 0f)]
+        [TestCase("throw_armchair", "armchair_01", 90f)]
+        [TestCase("pillows_sofa", "sofa_01", 180f)]
+        public void Cover_claims_no_floor_beyond_its_host(string cover, string host, float yaw)
+        {
+            var plan = RoomPlans.For("parlor");
+            var spot = RoomPlanWalls.Usable(plan, plan.Main.Id).center;
+            var furnisher = new RoomFurnisher("parlor").Add(RoomDressing.At(host, spot, yaw));
+            furnisher.Cover(plan.Main.Id, cover);
+
+            var placed = furnisher.Props.Single(p => p.Prop == host);
+            var laid = furnisher.Props.Single(p => p.Prop == cover);
+            var hostRect = new Rect(placed.Position - placed.Footprint / 2f, placed.Footprint);
+            Assert.That(hostRect.Contains(laid.Position - laid.Footprint / 2f + Vector2.one * 1e-4f), Is.True, "min corner");
+            Assert.That(hostRect.Contains(laid.Position + laid.Footprint / 2f - Vector2.one * 1e-4f), Is.True, "max corner");
+        }
+
         [Test]
         public void Cover_without_host_is_unplaced()
         {

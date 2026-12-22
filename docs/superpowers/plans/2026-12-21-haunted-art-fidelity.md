@@ -706,19 +706,32 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
 
 **Files:** `RoomDressingLayouts.Ground.cs` (parlor), `.Upper.cs` (nursery), `FabricTests.cs`.
 
-- [ ] **Step 1: Test thất bại** `FabricTests.Sample_rooms_are_dressed_in_fabric`:
+- [x] **Step 1: Test thất bại** `FabricTests.Sample_rooms_are_dressed_in_fabric`:
   - parlor có ≥ 1 `rug_medallion_*`, ≥ 2 cover, ≥ 1 `sheeted_*`;
   - nursery có ≥ 1 thảm, ≥ 2 cover, ≥ 2 `sheeted_*`;
   - `RealItemCount` của cả hai vẫn ≥ 70, `Unplaced` rỗng.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Sửa layout, theo spec 4.6b:
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Sửa layout, theo spec 4.6b:
   - parlor: thảm Ba Tư lớn ở phòng chính thay `rug`, thảm chạy ở hành lang, khăn trên bàn, gối trên sofa, 1–2 món phủ bụi;
   - nursery: thảm sờn, chăn trên ghế bập bênh, khăn lanh, 2–3 món phủ bụi.
   - Đồ bày trên món bị phủ (ví dụ chân nến trên piano) thì bỏ, vì món đã phủ.
-- [ ] **Step 4:** `CreateRoomPrefabs`, cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Build. Kiểm 2 bản: nav 134/134, nhắm 119/119. FPS sảnh, parlor, nursery ≥ 60 (`m8/fps60.py`, 1920×1080).
-- [ ] **Step 6:** Chụp lại 4 góc mỗi khu, ghép `Builds/t-m8/slice2.png`. Commit `feat: dress the sample rooms in fabric (Refs #69)`.
-- [ ] **Step 7: DỪNG.** Gửi bạn `slice.png` và `slice2.png`, FPS, dung lượng. Đây là bước duyệt giai đoạn 1 (thay Step 6 của Task 8).
+- [x] **Step 4:** `CreateRoomPrefabs`, cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Build. Kiểm 2 bản: nav 134/134, nhắm 119/119. FPS sảnh, parlor, nursery ≥ 60 (`m8/fps60.py`, 1920×1080).
+- [x] **Step 6:** Chụp lại 4 góc mỗi khu, ghép `Builds/t-m8/slice2.png`. Commit `feat: dress the sample rooms in fabric (Refs #69)`.
+- [x] **Step 7: DỪNG.** Gửi bạn `slice.png` và `slice2.png`, FPS, dung lượng. Đây là bước duyệt giai đoạn 1 (thay Step 6 của Task 8).
+
+**Ghi chú khi làm (#69):**
+- parlor (86 món thật):
+  - `rug_medallion_red` (2,6; 4,9; yaw 90) ở phòng chính, ngoài vùng trống tâm và lối cửa; `rug_medallion_green` thay `rug` trước lò sưởi; `runner_carpet` ở `east_passage`.
+  - Khăn: `tablecloth_round`, `tablecloth_square`, `tablecloth_small`; gối `pillows_sofa`.
+  - Phủ bụi: `sheeted_armchair` thay ghế bành giữa hàng S, `sheeted_piano` ở tường E `music_room` (bỏ chân nến trên piano).
+- nursery (78 món thật): `rug_medallion_green` (bản sờn tự đổi theo `Aging.Heavy`) ở `schoolroom`; `table_runner` trên console; `tablecloth_square` + `throw_rockingchair` ở `nanny_room`; phủ bụi `sheeted_piano` (`schoolroom`), `sheeted_armchair` (`night_nursery`, tường E), `sheeted_mirror` (`toy_store`, tường W).
+- `sheeted_piano` giữ đàn bên trong, tấm vải 2,6 × 1,8 m chỉ trùm nửa trên → chân đàn lộ dưới mép vải, chân đế 1,93 × 0,89 (bản 3,4 × 2,5 không có đàn bên trong: rộng 2,14 m, không tường nào vừa, và nhìn được khoảng rỗng dưới mép vải).
+  - Vì vậy cờ "mềm" bỏ khỏi object trong `_simulate`, chỉ còn trên vật liệu; `WearColorTests` xét theo từng vật liệu: mặt vải (`linen`, `fabric_*`, `wool_herringbone`) của đồ vải không mòn, phần cứng còn lại vẫn phải có cạnh mòn.
+- `RoomFurnisher.Cover`: chân đế của đồ phủ được kẹp vào trong chân đế đồ chủ (`OnHost`). Phần vải rủ quá mép bàn vài cm ở độ cao mặt bàn, không chắn lối; trước đó 3 khăn bị test lối cửa / tường trong bắt. Test `Cover_claims_no_floor_beyond_its_host`.
+- Cả assembly 791/791. Build 654 MB (`totalSizeBytes` 684.436.810). 2 bản: nav 134/134, nhắm 119/119.
+- FPS 1920×1080 (avg 1/dt): sảnh 127, parlor 160, nursery 170.
+- Ảnh: `Builds/t-m8/slice2.png` (8 góc nhắm vào đồ vải), `slice2-same-angles.png` (đúng 4 góc của `slice.png` để so), `t67-cloth.png`, `t68-curtains.png`.
 
 ## Giai đoạn 2: nhân ra 13 khu còn lại
 
