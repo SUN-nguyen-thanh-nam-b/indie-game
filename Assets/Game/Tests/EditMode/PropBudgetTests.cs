@@ -16,14 +16,14 @@ namespace Game.Tests.EditMode
 
         static readonly string[] NewSolid =
         {
-            "sofa", "wingback_chair", "grandfather_clock", "upright_piano", "bookcase", "standing_mirror", "coat_rack",
+            "wingback_chair", "upright_piano", "bookcase", "standing_mirror", "coat_rack",
             "washstand", "vanity", "toilet", "rocking_horse", "dress_form", "ironing_board", "shelf_unit", "crate_stack",
-            "pedestal_bust", "potted_palm", "covered_chair",
+            "pedestal", "potted_palm", "sheeted_chair",
         };
 
         static readonly string[] NewClutter =
         {
-            "book_stack", "books_row", "scattered_papers", "candles", "candelabra", "bottles", "tea_set", "plate_stack",
+            "book_stack", "books_row", "scattered_papers", "candles", "candelabra", "bottles", "plate_stack",
             "fabric_rolls", "toy_blocks", "broken_frame", "letters", "jars",
         };
 

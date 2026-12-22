@@ -755,7 +755,39 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
 - **Kiểm:** 819/819 EditMode. Build 691 MB. 2 bản: nav 134/134, nhắm 119/119. FPS parlor 129, nursery 152. Ảnh 4 khu nặng ở `Builds/t-m8/t61-surfaces.png`; 11 khu nhẹ không đổi bề mặt.
 
 ### Task 10: Thay hoặc dựng lại 53 loại đồ cũ (#62)
-- [ ] Test `WearColorTests.No_old_style_props_remain`: mỗi prop trong `PropSizes.Names` hoặc có trong `polyhaven_assets.json`, hoặc FBX có wear colors và nằm trong danh sách `Rebuilt` của test. FAIL → mỗi món: tìm bản Poly Haven hợp (Task 3) hoặc dựng lại chi tiết (`props_*.py`), đo lại `PropSizes` → `Every_requested_prop_finds_a_place` vẫn xanh → build, 2 bản → commit `feat: replace the old blocky props (Refs #N)`.
+- [x] Test `WearColorTests.No_old_style_props_remain`: mỗi prop trong `PropSizes.Names` hoặc có trong `polyhaven_assets.json`, hoặc FBX có wear colors và nằm trong danh sách `Rebuilt` của test. FAIL → mỗi món: tìm bản Poly Haven hợp (Task 3) hoặc dựng lại chi tiết (`props_*.py`), đo lại `PropSizes` → `Every_requested_prop_finds_a_place` vẫn xanh → build, 2 bản → commit `feat: replace the old blocky props (Refs #N)`.
+
+**Ghi chú khi làm (#62):**
+- **Test:**
+  - `OldStyle` là 53 tên có trong `PropSizes` lúc bắt đầu M8. Tên nào còn dùng thì phải nằm trong `Rebuilt`.
+  - `Rebuilt_props_take_the_haunted_materials`: mọi vật liệu của món dựng lại là vai trò hoặc thuộc `Accents` (`mirror_glass`, `glass_green`, `glass_brown`, `web`). Phải có ít nhất một vai trò, trừ nhóm dressing (mạng nhện cố ý dùng màu trơn).
+- **Đổi sang Poly Haven (6 món):**
+  - armchair → armchair_01, sofa → sofa_01, rocking_chair → rockingchair_01;
+  - grandfather_clock → vintage_grandfather_clock_01, tea_set → tea_set_01;
+  - table_lamp → vintage_oil_lamp, đổi luôn trong helper `Lamp()`.
+  - Đã xoá builder, FBX và dòng `PropSizes` của bản cũ.
+- **Dựng lại chi tiết:**
+  - Phần chung tách ra `tools/blender/furniture_parts.py`: chân tiện, tấm, đệm, gờ, núm, `loft` (vỏ superellipse qua các vòng).
+  - `unity_space.turned_box`: hộp nghiêng rồi xoay, dùng cho lá cọ.
+  - Bếp, tủ bếp, bồn tắm chân sư tử, lò sưởi nằm trong file mới `props_service_fixtures.py`.
+  - Mọi món chỉ dùng vật liệu vai trò, nên nhận shader HauntedLit và màu mòn cạnh.
+- **Quyết định:**
+  - **pedestal_bust → pedestal + món đặt trên.** Bệ cột khía rãnh tự dựng. Món trên lần lượt là marble_bust_01, antique_ceramic_vase_01, marble_bust_01, brass_vase_02 (cú pháp `"pedestal+X"`, 23 chỗ).
+  - **covered_chair → sheeted_chair:** tấm vải phủ lên chair_b, mô phỏng vải như đàn piano phủ vải.
+  - **Bỏ prop `rug`:** `Rug()` mặc định dùng `rug_medallion_red`. Thư viện dùng bản xanh 2.38×1.5 m vì bản đỏ 3.18 m chắn cửa.
+  - Gáy sách đánh dấu `soft` để không bị chèn viền mòn: tủ sách 21k → 9.3k tam giác.
+  - sheeted_piano giảm lưới của đàn bên dưới (`host_triangles=1200`): 20k → 9.4k.
+  - Phím đàn không vát: piano 12.3k → 4.2k.
+- **Kích thước đổi nên phải xếp lại:**
+  - Ghế bành ở phòng đọc: `Wall(..., N, -1.55)`.
+  - Đèn đứng thư viện: (-3.05, 7.55).
+  - Giường thu về 1.61×2.1 để không vượt tường trong.
+  - Cửa sổ đóng ván 1.1 m, cân tâm.
+  - Mạng nhện góc 0.583 m.
+- **Kiểm:**
+  - 857/857 EditMode. Build 702 MB.
+  - 2 bản: nav 134/134, nhắm 119/119. FPS parlor 148, nursery 180.
+  - Ảnh: `Builds/t-m8/t62-props.png` (25 món dựng lại), `Builds/t-m8/t62-rooms.png` (parlor, library, bedroom, dining_room).
 
 ### Task 11: Đồ mới và mật độ cho mọi khu (#63)
 - [ ] Test:

@@ -21,6 +21,7 @@ import props_nursery  # noqa: E402
 import props_overgrowth  # noqa: E402
 import props_parlor  # noqa: E402
 import props_rugs  # noqa: E402
+import props_service_fixtures  # noqa: E402
 import props_variants  # noqa: E402
 import props_victorian  # noqa: E402
 import props_windows  # noqa: E402
@@ -33,10 +34,7 @@ COLUMNS = (-2.4, -1.2, 0.0, 1.2, 2.4)
 HALF_COLUMN = 0.3
 INNER = 2.7
 BANDS = ((0.4, 0.6), (1.2, 1.4))
-BOOK_COLOURS = (
-    "leather", "fabric", ("book_green", (0.08, 0.16, 0.1)), ("book_red", (0.28, 0.06, 0.05)),
-    ("book_blue", (0.06, 0.08, 0.18)), ("book_tan", (0.45, 0.35, 0.22)),
-)
+BOOK_COLOURS = ("leather", "leather", "leather", "fabric_velvet", "wool_herringbone", "fabric_jacquard")
 
 
 def books(name, x_from, x_to, floor, ceiling, rng):
@@ -65,6 +63,10 @@ def bookshelf():
     ]
     boards = [0.0, BANDS[0][0] - T, BANDS[0][1], BANDS[1][0] - T, BANDS[1][1], 2.0 - T]
     parts += [us.box(f"Board{i}", (2 * INNER, T, SHELF_DEPTH), (0.0, y + T / 2, 0.0), WOOD) for i, y in enumerate(boards)]
+    parts += [us.box("Plinth", (2 * INNER + 0.08, 0.08, SHELF_DEPTH + 0.02), (0.0, 0.04, 0.0), WOOD, bevel=0.01),
+              us.box("Cornice", (2 * INNER + 0.1, 0.06, SHELF_DEPTH + 0.03), (0.0, 1.97, 0.0), WOOD, bevel=0.012)]
+    parts += [us.box(f"Pilaster{i}", (0.05, 1.86, 0.02), (x, 1.0, SHELF_DEPTH / 2 - 0.005), WOOD, bevel=0.008)
+              for i, x in enumerate((-INNER, INNER))]
     for level, (floor, ceiling) in enumerate(((T, BANDS[0][0] - T), (BANDS[0][1] + T, BANDS[1][0] - T), (BANDS[1][1] + T, 2.0 - T))):
         parts += books(f"Row{level}", -INNER, INNER, floor, ceiling, rng)
     for band, (floor, ceiling) in enumerate(BANDS):
@@ -72,12 +74,15 @@ def bookshelf():
             parts += [us.box(f"Divider{band}{i}{side}", (T, ceiling - floor, SHELF_DEPTH), (x, (floor + ceiling) / 2, 0.0), WOOD)
                       for side, x in (("L", x_from + T / 2), ("R", x_to - T / 2))]
             parts += books(f"Gap{band}{i}", x_from + T, x_to - T, floor, ceiling, rng)
+    for part in parts:
+        if part.active_material.name != WOOD:
+            part.active_material["soft"] = True
     return parts
 
 
 MODELS = {**props_furniture.MODELS, **props_fixtures.MODELS, **props_victorian.MODELS, **props_household.MODELS, **props_clutter.MODELS, **props_windows.MODELS,
           **props_nursery.MODELS, **props_parlor.MODELS, **props_variants.MODELS,
-          **props_overgrowth.MODELS, **props_rugs.MODELS, **props_cloth.MODELS, "bookshelf": bookshelf}
+          **props_overgrowth.MODELS, **props_rugs.MODELS, **props_cloth.MODELS, **props_service_fixtures.MODELS, "bookshelf": bookshelf}
 
 if __name__ == "__main__":
     folder = bc.output_path()

@@ -41,8 +41,10 @@ def _floor():
     return cd.proxy("Floor", (8.0, 0.02, 8.0), (0.0, -0.01, 0.0))
 
 
-def _sheet(name, host, size_xz, center_xz=(0.0, 0.0), holes=3, seed=0, frames=70, keep_host=False, quads=SHEET_QUADS):
-    """A dust sheet over `host`. With keep_host the host stays under the sheet (its legs show below a short sheet)."""
+def _sheet(name, host, size_xz, center_xz=(0.0, 0.0), holes=3, seed=0, frames=70, keep_host=False, quads=SHEET_QUADS,
+           host_triangles=None):
+    """A dust sheet over `host`. With keep_host the host stays under the sheet (its legs show below a short sheet),
+    cut down to `host_triangles` when given since little of it shows."""
     hosts = cd.import_host(host)
     floor = _floor()
     top = _bounds(hosts)[1][1]
@@ -50,6 +52,8 @@ def _sheet(name, host, size_xz, center_xz=(0.0, 0.0), holes=3, seed=0, frames=70
     sheet = cd.drape(name, size_xz, top + 0.04, hosts + [floor], "linen", cells=cells, frames=frames, holes=holes, seed=seed,
                      center_xz=center_xz, max_triangles=SHEET_TRIANGLES)
     cd.remove([floor] if keep_host else hosts + [floor])
+    for host_mesh in hosts if keep_host and host_triangles else []:
+        cd.decimate(host_mesh, host_triangles)
     print(f"SHEET {name} {host} cells {cells} tris {cd.triangles(sheet)}")
     return us.settle([sheet] + (hosts if keep_host else []))
 
@@ -145,8 +149,12 @@ def sheeted_armchair():
     return _sheet("Sheet", "armchair_01", (2.0, 2.1), center_xz=(0.0, -0.05), holes=2, seed=8)
 
 
+def sheeted_chair():
+    return _sheet("Sheet", "chair_b", (1.3, 1.3), center_xz=(0.0, -0.02), holes=1, seed=12, quads=1400)
+
+
 def sheeted_piano():
-    return _sheet("Sheet", "upright_piano", (2.6, 1.8), holes=4, seed=9, frames=80, keep_host=True, quads=1900)
+    return _sheet("Sheet", "upright_piano", (2.6, 1.8), holes=4, seed=9, frames=80, keep_host=True, quads=1900, host_triangles=1200)
 
 
 def sheeted_mirror():
@@ -166,5 +174,5 @@ MODELS = {
     "tablecloth_small": tablecloth_small, "table_runner": table_runner,
     "pillows_sofa": pillows_sofa, "throw_armchair": throw_armchair, "throw_rockingchair": throw_rockingchair,
     "sheeted_sofa": sheeted_sofa, "sheeted_armchair": sheeted_armchair, "sheeted_piano": sheeted_piano,
-    "sheeted_mirror": sheeted_mirror,
+    "sheeted_mirror": sheeted_mirror, "sheeted_chair": sheeted_chair,
 }

@@ -116,8 +116,14 @@ def fake_window_torn():
 
 def boarded_window():
     parts = frame()
-    for i, (y, tilt) in enumerate(((0.3, 0.06), (0.75, -0.04), (1.2, 0.08), (1.6, -0.05))):
-        parts.append(bc.box(f"Board{i}", (1.1, 0.025, 0.14), us.point(0.0, y, BACK + 0.1025), WOOD, rotation=(0.0, tilt, 0.0)))
+    boards = ((0.3, 0.06, 0.14, 1.06, 0.0), (0.72, -0.04, 0.17, 1.06, 0.0), (1.1, 0.42, 0.12, 0.8, 0.1), (1.58, -0.05, 0.15, 1.04, 0.0))
+    for i, (y, tilt, width, length, shift) in enumerate(boards):
+        z = BACK + 0.1025 + i * 0.004
+        parts.append(bc.box(f"Board{i}", (length, 0.025, width), us.point(shift, y, z), WOOD, bevel=0.004, rotation=(0.0, tilt, 0.0)))
+        ends = (-1,) if abs(tilt) > 0.3 else (-1, 1)
+        for j, side in enumerate(ends):
+            x = shift + side * (length / 2 - 0.06) * math.cos(tilt)
+            parts.append(us.ball(f"Nail{i}{j}", 0.009, (x, y - side * math.sin(tilt) * (length / 2 - 0.06), z + 0.014), METAL, segments=(6, 4)))
     return parts
 
 

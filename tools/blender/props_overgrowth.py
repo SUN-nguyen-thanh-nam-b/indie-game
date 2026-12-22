@@ -23,6 +23,12 @@ MOSS = ("moss", (0.08, 0.13, 0.04))
 MOSS_DRY = ("moss_dry", (0.15, 0.16, 0.07))
 
 
+def cobweb():
+    hub = (-0.21, 0.5, -0.21)
+    ends = [(-0.29, 0.6, 0.29), (-0.29, 0.32, 0.21), (-0.29, 0.05, -0.29), (0.21, 0.32, -0.29), (0.29, 0.6, -0.29), (0.05, 0.6, 0.05)]
+    return us.settle([sheet("Web", WEB, web(hub, ends, (0.58, 0.58, 0.58), fractions=(0.2, 0.42, 0.66, 0.9)))])
+
+
 def cobweb_span():
     hub = (-0.2, 0.42, -0.2)
     ends = [(-0.6, 0.7, 0.6), (-0.6, 0.25, 0.45), (-0.6, 0.0, 0.05), (0.05, 0.0, -0.6), (0.45, 0.25, -0.6), (0.6, 0.7, -0.6), (0.0, 0.7, 0.0)]
@@ -144,6 +150,6 @@ def moss_patch():
 
 
 MODELS = {
-    "cobweb_span": cobweb_span, "cobweb_drape": cobweb_drape, "mould_patch_a": mould_patch_a, "mould_patch_b": mould_patch_b,
+    "cobweb": cobweb, "cobweb_span": cobweb_span, "cobweb_drape": cobweb_drape, "mould_patch_a": mould_patch_a, "mould_patch_b": mould_patch_b,
     "mould_patch_c": mould_patch_c, "vine": vine, "weed_tuft": weed_tuft, "root": root, "moss_patch": moss_patch,
 }

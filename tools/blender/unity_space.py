@@ -37,6 +37,12 @@ def rolled_box(name, size, center, spec, roll=0.0, yaw=0.0, bevel=0.005):
     return bc.box(name, (sx, sz, sy), point(*center), spec, bevel=bevel, rotation=(0.0, roll, yaw))
 
 
+def turned_box(name, size, center, spec, pitch=0.0, yaw=0.0, bevel=0.005):
+    """Box pitched like `tilted_box`, then turned by `yaw` around Unity Y: a frond, a leaning plank, a splayed leg."""
+    sx, sy, sz = size
+    return bc.box(name, (sx, sz, sy), point(*center), spec, bevel=bevel, rotation=(pitch, 0.0, yaw))
+
+
 def rod(name, radius, length, center, spec, axis="y", segments=12):
     """Closed cylinder along a Unity axis."""
     return bs.cylinder(name, radius, length, point(*center), spec, rotation=AXIS_ROTATION[axis], segments=segments)

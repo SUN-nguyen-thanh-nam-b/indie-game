@@ -1,26 +1,23 @@
-"""Small clutter without colliders: books, papers, candles, glass, crockery, toys, cobwebs.
+"""Small clutter without colliders: books, papers, candles, bottles, crockery, cloth bolts, toys, a broken frame.
 
-Same conventions as props_furniture: Unity space, floor centre on the origin, front towards +Z.
-No bevels, to stay under 1,500 triangles each (PropBudgetTests). Sizes match PropSizes in the game code.
+Unity space, floor centre on the origin, front towards +Z; `us.settle` keeps each prop on the floor.
+Art-role materials, except bottle glass and the broken frame's shards. Few bevels, to stay under 1,500 triangles
+each (PropBudgetTests).
 """
 import math
 import random
 
-import bmesh
-import bpy
-
-import blender_common as bc
 import unity_space as us
 
 WOOD = "wood_dark"
 IRON = "metal_old"
+GILT = "brass"
 PAPER = "paper"
-PORCELAIN = ("porcelain", (0.88, 0.86, 0.8))
-WAX = ("wax", (0.86, 0.82, 0.68))
+WAX = "porcelain"
 GLASS_GREEN = ("glass_green", (0.08, 0.2, 0.1))
 GLASS_BROWN = ("glass_brown", (0.25, 0.12, 0.04))
-BOOK_COLOURS = ("leather", ("book_green", (0.08, 0.16, 0.1)), ("book_red", (0.28, 0.06, 0.05)),
-                ("book_blue", (0.06, 0.08, 0.18)), ("book_tan", (0.45, 0.35, 0.22)))
+SHARD = ("mirror_glass", (0.5, 0.55, 0.58))
+BOOK_COLOURS = ("leather", "leather", "leather", "fabric_velvet", "wool_herringbone", "fabric_jacquard")
 
 
 def flat(name, size, center, spec):
@@ -39,148 +36,164 @@ def book_row(name, x_from, x_to, floor, tallest, deepest, rng, z=0.0):
     return parts
 
 
+def book(name, size, center, cover, yaw=0.0):
+    """A closed book lying flat: boards and spine in `cover`, the page block showing on three edges."""
+    w, h, d = size
+    x, y, z = center
+    return [
+        us.turned_box(f"{name}Cover", (w, h, d), center, cover, yaw=yaw, bevel=0.003),
+        us.turned_box(f"{name}Pages", (w - 0.012, h * 0.7, d + 0.004), (x + 0.006 * math.cos(yaw), y, z - 0.006 * math.sin(yaw)), PAPER,
+                      yaw=yaw, bevel=0.0),
+    ]
+
+
 def book_stack():
     sizes = ((0.3, 0.045, 0.22), (0.27, 0.04, 0.2), (0.28, 0.05, 0.21), (0.24, 0.035, 0.18), (0.26, 0.04, 0.19), (0.22, 0.04, 0.17))
+    rng = random.Random(4)
     parts, y = [], 0.0
     for i, (w, h, d) in enumerate(sizes):
-        parts.append(flat(f"Book{i}", (w, h, d), (0.0, y + h / 2, 0.0), BOOK_COLOURS[i % len(BOOK_COLOURS)]))
+        parts += book(f"Book{i}", (w, h, d), (rng.uniform(-0.01, 0.01), y + h / 2, 0.0), BOOK_COLOURS[i % len(BOOK_COLOURS)], rng.uniform(-0.15, 0.15))
         y += h
-    return parts
+    return us.settle(parts)
 
 
 def books_row():
-    return book_row("Book", -0.3, 0.3, 0.0, 0.28, 0.2, random.Random(11))
+    parts = book_row("Book", -0.25, 0.25, 0.0, 0.26, 0.19, random.Random(11))
+    for i, side in enumerate((-1, 1)):
+        parts.append(us.box(f"End{i}", (0.012, 0.18, 0.12), (side * 0.27, 0.09, 0.0), GILT, bevel=0.003))
+        parts.append(us.box(f"EndFoot{i}", (0.06, 0.01, 0.12), (side * 0.25, 0.005, 0.0), GILT, bevel=0.0))
+    return us.settle(parts)
 
 
 def scattered_papers():
+    rng = random.Random(6)
     sheets = ((-0.25, -0.195, True), (0.25, 0.195, True), (-0.295, 0.15, False), (0.295, -0.15, False),
               (0.0, 0.0, True), (-0.08, 0.1, False), (0.1, -0.08, True), (0.05, 0.16, False))
     parts = []
     for i, (x, z, wide) in enumerate(sheets):
         size = (0.297, 0.002, 0.21) if wide else (0.21, 0.002, 0.297)
-        parts.append(flat(f"Sheet{i}", size, (x, 0.001 + i * 0.0024, z), PAPER))
-    return parts
+        parts.append(us.turned_box(f"Sheet{i}", size, (x, 0.004 + i * 0.003, z), PAPER, pitch=rng.uniform(-0.04, 0.04),
+                                   yaw=rng.uniform(-0.3, 0.3), bevel=0.0))
+    parts.append(us.ball("Crumple", 0.04, (0.3, 0.035, 0.22), PAPER, scale=(1.0, 0.8, 0.9), segments=(8, 6)))
+    return us.settle(parts)
+
+
+def taper(name, x, z, base, height, radius=0.011):
+    return [
+        us.rod(f"{name}Wax", radius, height, (x, base + height / 2, z), WAX, segments=8),
+        us.ball(f"{name}Drip", radius * 0.6, (x + radius * 0.7, base + height * 0.8, z), WAX, scale=(1.0, 2.2, 1.0), segments=(6, 4)),
+        us.rod(f"{name}Wick", 0.0015, 0.01, (x, base + height + 0.005, z), "leather", segments=4),
+    ]
 
 
 def candles():
-    parts = [flat("Dish", (0.25, 0.01, 0.18), (0.0, 0.005, 0.0), IRON)]
-    for i, (x, z, height) in enumerate(((-0.08, -0.03, 0.24), (0.02, 0.04, 0.18), (0.09, -0.02, 0.12))):
-        parts.append(us.rod(f"Candle{i}", 0.025, height, (x, 0.01 + height / 2, z), WAX, segments=10))
-    return parts
+    parts = [us.ball("Tray", 0.13, (0.0, 0.006, 0.0), IRON, scale=(1.0, 0.05, 0.7), segments=(18, 5)),
+             us.ball("Pool", 0.08, (0.0, 0.012, 0.0), WAX, scale=(1.2, 0.08, 0.8), segments=(12, 4))]
+    for i, (x, z, height) in enumerate(((-0.08, -0.03, 0.22), (0.02, 0.04, 0.16), (0.09, -0.02, 0.1))):
+        parts.append(us.rod(f"Socket{i}", 0.018, 0.025, (x, 0.024, z), IRON, segments=10))
+        parts += taper(f"Taper{i}", x, z, 0.036, height, radius=0.014)
+    return us.settle(parts)
 
 
 def candelabra():
     parts = [
-        us.cone("Base", 0.06, 0.03, 0.03, (0.0, 0.015, 0.0), IRON, segments=12),
-        us.rod("Stem", 0.012, 0.3, (0.0, 0.18, 0.0), IRON, segments=8),
-        flat("Arm", (0.33, 0.02, 0.02), (0.0, 0.33, 0.0), IRON),
+        us.ball("Foot", 0.065, (0.0, 0.02, 0.0), GILT, scale=(1.0, 0.35, 1.0), segments=(14, 6)),
+        us.cone("Stem", 0.014, 0.01, 0.26, (0.0, 0.17, 0.0), GILT, segments=10),
+        us.ball("Knop", 0.022, (0.0, 0.14, 0.0), GILT, scale=(1.0, 1.3, 1.0), segments=(10, 6)),
+        us.rolled_box("ArmL", (0.13, 0.012, 0.012), (-0.06, 0.29, 0.0), GILT, roll=-0.25),
+        us.rolled_box("ArmR", (0.13, 0.012, 0.012), (0.06, 0.29, 0.0), GILT, roll=0.25),
+        us.rod("CentreCup", 0.018, 0.03, (0.0, 0.33, 0.0), GILT, segments=10),
     ]
-    for i, x in enumerate((-0.155, 0.0, 0.155)):
-        parts.append(us.rod(f"Cup{i}", 0.02, 0.03, (x, 0.355, 0.0), IRON, segments=10))
-        parts.append(us.rod(f"Candle{i}", 0.012, 0.13, (x, 0.435, 0.0), WAX, segments=8))
-    return parts
+    parts += taper("Centre", 0.0, 0.0, 0.345, 0.13)
+    for i, side in enumerate((-1, 1)):
+        parts += [us.rod(f"Cup{i}", 0.018, 0.03, (side * 0.12, 0.315, 0.0), GILT, segments=10),
+                  us.ball(f"Pan{i}", 0.03, (side * 0.12, 0.3, 0.0), GILT, scale=(1.0, 0.2, 1.0), segments=(10, 4))]
+        parts += taper(f"Side{i}", side * 0.12, 0.0, 0.33, 0.09 + 0.03 * i)
+    return us.settle(parts)
 
 
 def bottles():
     parts = []
     for i, (x, z, height, glass) in enumerate(((-0.115, -0.04, 0.24, GLASS_GREEN), (-0.035, 0.04, 0.32, GLASS_BROWN),
                                                (0.045, -0.04, 0.2, GLASS_GREEN), (0.115, 0.04, 0.27, GLASS_BROWN))):
-        body = height * 0.68
-        parts.append(us.rod(f"Body{i}", 0.035, body, (x, body / 2, z), glass, segments=12))
-        parts.append(us.rod(f"Neck{i}", 0.012, height - body, (x, body + (height - body) / 2, z), glass, segments=8))
-    return parts
-
-
-def tea_set():
-    return [
-        flat("Tray", (0.45, 0.015, 0.3), (0.0, 0.0075, 0.0), IRON),
-        us.ball("Pot", 0.07, (-0.08, 0.075, 0.0), PORCELAIN, scale=(1.0, 0.85, 1.0)),
-        us.ball("Knob", 0.02, (-0.08, 0.16, 0.0), PORCELAIN),
-        flat("Spout", (0.08, 0.02, 0.02), (0.0, 0.08, 0.0), PORCELAIN),
-        us.rod("Cup0", 0.035, 0.05, (0.12, 0.04, -0.07), PORCELAIN, segments=12),
-        us.rod("Cup1", 0.035, 0.05, (0.13, 0.04, 0.08), PORCELAIN, segments=12),
-        us.cone("Bowl", 0.03, 0.045, 0.05, (-0.17, 0.04, 0.09), PORCELAIN, segments=12),
-    ]
+        body = height * 0.6
+        parts += [
+            us.rod(f"Body{i}", 0.035, body, (x, body / 2, z), glass, segments=12),
+            us.ball(f"Shoulder{i}", 0.035, (x, body, z), glass, scale=(1.0, 0.6, 1.0), segments=(12, 5)),
+            us.cone(f"Neck{i}", 0.014, 0.01, height - body - 0.03, (x, body + (height - body - 0.03) / 2 + 0.015, z), glass, segments=8),
+            us.rod(f"Cork{i}", 0.009, 0.02, (x, height - 0.01, z), WOOD, segments=6),
+            us.rod(f"Label{i}", 0.0365, body * 0.22, (x, body * 0.5, z), PAPER, segments=12),
+        ]
+    return us.settle(parts)
 
 
 def plate_stack():
-    return [us.rod(f"Plate{i}", 0.14, 0.012, (0.0, 0.006 + i * 0.015, 0.0), PORCELAIN, segments=20) for i in range(8)]
+    parts = []
+    for i in range(6):
+        y = 0.006 + i * 0.015
+        parts.append(us.cone(f"Plate{i}", 0.09, 0.14, 0.014, (0.003 * (i % 3), y, 0.0), WAX, segments=16))
+        parts.append(us.ring(f"Rim{i}", 0.135, 0.004, (0.003 * (i % 3), y + 0.007, 0.0), WAX, segments=(16, 3)))
+    parts += [us.cone("Cup", 0.03, 0.045, 0.055, (0.02, 0.125, 0.01), WAX, segments=14),
+              us.ring("CupHandle", 0.018, 0.004, (0.07, 0.125, 0.01), WAX, axis="z", segments=(10, 3))]
+    return us.settle(parts)
 
 
 def fabric_rolls():
-    rolls = ((0.9, 0.08, -0.145, ("cloth_red", (0.3, 0.05, 0.05))), (0.85, 0.08, 0.145, ("cloth_blue", (0.08, 0.1, 0.25))),
-             (0.8, 0.22, 0.0, "fabric"))
-    return [us.rod(f"Roll{i}", 0.08, length, (0.0, y, z), spec, axis="x", segments=14) for i, (length, y, z, spec) in enumerate(rolls)]
+    rolls = ((0.9, 0.08, -0.145, "fabric_velvet"), (0.85, 0.08, 0.145, "fabric_floral"), (0.8, 0.22, 0.0, "fabric_jacquard"))
+    parts = []
+    for i, (length, y, z, spec) in enumerate(rolls):
+        parts.append(us.rod(f"Roll{i}", 0.08, length, (0.0, y, z), spec, axis="x", segments=14))
+        parts.append(us.rod(f"Core{i}", 0.02, length + 0.02, (0.0, y, z), PAPER, axis="x", segments=8))
+    parts.append(us.box("Tail", (0.3, 0.004, 0.2), (0.3, 0.30, 0.0), "fabric_jacquard", bevel=0.0))
+    return us.settle(parts)
 
 
 def toy_blocks():
-    colours = (("toy_red", (0.6, 0.1, 0.08)), ("toy_blue", (0.1, 0.2, 0.55)), ("toy_yellow", (0.75, 0.6, 0.12)))
+    papers = ("wall_paper", "fabric_floral", "wall_paper", WOOD)
     spots = ((-0.19, 0.0375, -0.14), (0.19, 0.0375, 0.14), (-0.19, 0.0375, 0.14), (0.19, 0.0375, -0.14),
              (0.0, 0.0375, 0.0), (0.0, 0.1125, 0.0), (-0.07, 0.0375, 0.08), (0.08, 0.0375, -0.06))
-    return [flat(f"Block{i}", (0.075, 0.075, 0.075), spot, colours[i % 3]) for i, spot in enumerate(spots)]
-
-
-def cobweb():
-    """Ribbons from a top corner (-x, top, -z) to the far ends of the two walls and down the corner."""
-    corner = (-0.3, 0.6, -0.3)
-    ends = [(0.3, 0.6, -0.3), (-0.3, 0.6, 0.3), (-0.3, 0.0, -0.3), (0.3, 0.3, -0.3), (-0.3, 0.3, 0.3), (0.0, 0.6, 0.3)]
-    strands = [(corner, end) for end in ends]
-    for fraction in (0.35, 0.7, 1.0):
-        ring = [tuple(c + (e - c) * fraction for c, e in zip(corner, end)) for end in ends[:3]]
-        strands += [(ring[0], ring[1]), (ring[1], ring[2]), (ring[2], ring[0])]
-    bm = bmesh.new()
-    normal = (1 / math.sqrt(3),) * 3
-    for p, q in strands:
-        d = [b - a for a, b in zip(p, q)]
-        u = (d[1] * normal[2] - d[2] * normal[1], d[2] * normal[0] - d[0] * normal[2], d[0] * normal[1] - d[1] * normal[0])
-        length = math.sqrt(sum(c * c for c in u)) or 1.0
-        u = [c / length * 0.003 for c in u]
-        for flip in (False, True):
-            v = [bm.verts.new(us.point(*[a + s * b for a, b in zip(base, u)])) for base in (p, q) for s in (-1, 1)]
-            bm.faces.new((v[2], v[3], v[1], v[0]) if flip else (v[0], v[1], v[3], v[2]))
-    mesh = bpy.data.meshes.new("Web")
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(bc.material(("web", (0.72, 0.72, 0.7))))
-    web = bpy.data.objects.new("Web", mesh)
-    bpy.context.scene.collection.objects.link(web)
-    return [web]
+    rng = random.Random(2)
+    return us.settle([us.turned_box(f"Block{i}", (0.075, 0.075, 0.075), spot, papers[i % len(papers)], yaw=rng.uniform(-0.5, 0.5), bevel=0.006)
+                      for i, spot in enumerate(spots)])
 
 
 def broken_frame():
-    gilt = ("gilt", (0.45, 0.33, 0.12))
-    return [
-        flat("Canvas", (0.6, 0.01, 0.45), (0.0, 0.005, 0.0), ("canvas", (0.2, 0.16, 0.12))),
-        flat("Top", (0.7, 0.04, 0.06), (0.0, 0.02, -0.245), gilt),
-        flat("Bottom", (0.5, 0.04, 0.06), (-0.1, 0.02, 0.245), gilt),
-        flat("Left", (0.06, 0.04, 0.55), (-0.32, 0.02, 0.0), gilt),
-        flat("Right", (0.06, 0.04, 0.4), (0.32, 0.02, -0.075), gilt),
-        flat("Piece", (0.16, 0.04, 0.06), (0.27, 0.02, 0.245), gilt),
-    ] + [flat(f"Shard{i}", (0.06, 0.005, 0.04), (x, 0.0475, z), ("glass", (0.5, 0.55, 0.58)))
-         for i, (x, z) in enumerate(((-0.1, 0.05), (0.08, -0.1), (0.15, 0.12)))]
+    parts = [flat("Canvas", (0.6, 0.008, 0.45), (0.0, 0.004, 0.0), "leather")]
+    pieces = (((0.7, 0.035, 0.06), (0.0, 0.02, -0.245), 0.0), ((0.46, 0.035, 0.06), (-0.12, 0.02, 0.245), 0.04),
+              ((0.06, 0.035, 0.55), (-0.32, 0.02, 0.0), 0.0), ((0.06, 0.035, 0.38), (0.33, 0.02, -0.08), 0.08),
+              ((0.16, 0.035, 0.06), (0.32, 0.02, 0.3), 0.6))
+    parts += [us.turned_box(f"Rail{i}", size, center, GILT, yaw=yaw, bevel=0.004) for i, (size, center, yaw) in enumerate(pieces)]
+    parts += [us.turned_box(f"Shard{i}", (0.07, 0.004, 0.045), (x, 0.04, z), SHARD, yaw=yaw, bevel=0.0)
+              for i, (x, z, yaw) in enumerate(((-0.1, 0.05, 0.4), (0.08, -0.1, -0.7), (0.15, 0.12, 1.1), (-0.2, -0.12, 2.0)))]
+    return us.settle(parts)
 
 
 def letters():
-    spots = ((-0.065, 0.0, -0.07, True), (0.065, 0.0, 0.07, True), (0.12, 0.0, -0.07, False), (-0.1, 0.0, 0.08, False))
-    parts = [flat(f"Letter{i}", (0.22, 0.004, 0.11) if wide else (0.11, 0.004, 0.22), (x, 0.002 + i * 0.004, z), PAPER)
-             for i, (x, _, z, wide) in enumerate(spots)]
-    parts.append(flat("Bundle", (0.22, 0.03, 0.11), (-0.065, 0.015, -0.07), ("envelope", (0.78, 0.72, 0.6))))
-    parts.append(flat("Ribbon", (0.02, 0.031, 0.112), (-0.065, 0.0155, -0.07), ("ribbon", (0.4, 0.05, 0.06))))
-    return parts
+    spots = ((-0.065, -0.07, True, 0.1), (0.065, 0.07, True, -0.2), (0.12, -0.07, False, 0.15), (-0.1, 0.08, False, -0.1))
+    parts = [us.turned_box(f"Letter{i}", (0.22, 0.003, 0.11) if wide else (0.11, 0.003, 0.22), (x, 0.002 + i * 0.004, z), PAPER,
+                           yaw=yaw, bevel=0.0) for i, (x, z, wide, yaw) in enumerate(spots)]
+    parts += [
+        us.box("Bundle", (0.22, 0.03, 0.11), (-0.065, 0.032, -0.07), PAPER, bevel=0.002),
+        us.box("Ribbon", (0.02, 0.032, 0.114), (-0.065, 0.032, -0.07), "fabric_velvet", bevel=0.0),
+        us.ball("Seal", 0.012, (0.065, 0.012, 0.07), "fabric_velvet", scale=(1.0, 0.3, 1.0), segments=(8, 4)),
+    ]
+    return us.settle(parts)
 
 
 def jars():
-    glass = ("jar_glass", (0.45, 0.5, 0.42))
     parts = []
-    for i, (x, z, radius, height) in enumerate(((-0.115, -0.04, 0.06, 0.2), (0.02, 0.05, 0.05, 0.25), (0.125, -0.03, 0.05, 0.15))):
-        parts.append(us.rod(f"Jar{i}", radius, height - 0.02, (x, (height - 0.02) / 2, z), glass, segments=14))
-        parts.append(us.rod(f"Lid{i}", radius * 0.9, 0.02, (x, height - 0.01, z), IRON, segments=14))
-    return parts
+    for i, (x, z, radius, height, spec) in enumerate(((-0.115, -0.04, 0.06, 0.2, "leather"), (0.02, 0.05, 0.05, 0.25, WAX),
+                                                      (0.125, -0.03, 0.05, 0.15, "leather"))):
+        parts += [
+            us.cone(f"Jar{i}", radius * 0.85, radius, height - 0.03, (x, (height - 0.03) / 2, z), spec, segments=14),
+            us.ball(f"Cover{i}", radius * 1.1, (x, height - 0.025, z), "linen", scale=(1.0, 0.35, 1.0), segments=(12, 5)),
+            us.ring(f"String{i}", radius * 0.95, 0.003, (x, height - 0.035, z), "leather", segments=(14, 3)),
+        ]
+    return us.settle(parts)
 
 
 MODELS = {
     "book_stack": book_stack, "books_row": books_row, "scattered_papers": scattered_papers, "candles": candles,
-    "candelabra": candelabra, "bottles": bottles, "tea_set": tea_set, "plate_stack": plate_stack,
-    "fabric_rolls": fabric_rolls, "toy_blocks": toy_blocks, "cobweb": cobweb, "broken_frame": broken_frame,
-    "letters": letters, "jars": jars,
+    "candelabra": candelabra, "bottles": bottles, "plate_stack": plate_stack, "fabric_rolls": fabric_rolls,
+    "toy_blocks": toy_blocks, "broken_frame": broken_frame, "letters": letters, "jars": jars,
 }
