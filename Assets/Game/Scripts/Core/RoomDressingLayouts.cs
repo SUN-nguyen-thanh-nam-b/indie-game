@@ -14,7 +14,7 @@ namespace Game.Core
 
         static Dictionary<string, RoomFurnisher> byRoom;
 
-        public static Dictionary<string, RoomFurnisher> ByRoom => byRoom ??= Merge(GroundRooms(), UpperRooms(), BothFloorRooms());
+        public static Dictionary<string, RoomFurnisher> ByRoom => byRoom ??= Messy(Merge(GroundRooms(), UpperRooms(), BothFloorRooms()));
 
         static Dictionary<string, RoomFurnisher> Merge(params Dictionary<string, RoomFurnisher>[] groups)
         {
@@ -28,6 +28,19 @@ namespace Game.Core
             }
 
             return merged;
+        }
+
+        static Dictionary<string, RoomFurnisher> Messy(Dictionary<string, RoomFurnisher> rooms)
+        {
+            foreach (var (id, furnisher) in rooms)
+            {
+                foreach (var area in RoomPlans.For(id).Areas)
+                {
+                    furnisher.Mess(area.Id);
+                }
+            }
+
+            return rooms;
         }
 
         static RoomFurnisher Room(string id) => new(id);

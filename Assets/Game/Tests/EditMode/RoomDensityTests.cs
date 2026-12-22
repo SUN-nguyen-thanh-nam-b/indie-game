@@ -10,7 +10,7 @@ namespace Game.Tests.EditMode
 {
     public sealed class RoomDensityTests
     {
-        const int FinalPropsPerRoom = 70;
+        const int FinalPropsPerRoom = 80;
         const float LargeArea = 6f;
         const float WindowHeight = 0.9f;
         const float WallReach = 0.1f;

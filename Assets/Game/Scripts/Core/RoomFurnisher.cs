@@ -79,6 +79,12 @@ namespace Game.Core
             return this;
         }
 
+        public RoomFurnisher Mess(string area)
+        {
+            RoomMess.Dress(this, plan, area, aging);
+            return this;
+        }
+
         internal Rect Usable(string area) => RoomPlanWalls.Usable(plan, area);
 
         internal Rect Bounds(string area) => plan.Area(area).Bounds;

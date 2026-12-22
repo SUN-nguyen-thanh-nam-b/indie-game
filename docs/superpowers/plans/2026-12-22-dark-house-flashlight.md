@@ -270,20 +270,30 @@
   - `RoomMess.StorageAreas`: `IReadOnlySet<string>`. Builder liệt kê id khu thật trong `RoomPlans`: mọi khu của `kitchen` và `pantry`, khu hầm rượu, khu hành lang gia nhân;
   - `RoomMess.SackAndDirt`: `{ sack_*, dirt_pile, sand_pile, coal_spill }`, chỉ đặt trong `StorageAreas`.
 
-- [ ] **Bước 1: Viết test đỏ** (`RoomMessTests`, TestCaseSource 15 phòng):
+- [x] **Bước 1: Viết test đỏ** (`RoomMessTests`, TestCaseSource 15 phòng):
   - `Mess_follows_room_aging`: số món trong `RoomMess.Pieces` của phòng ≥ 20, phòng `RoomAging.Heavy` ≥ 30.
   - `Sacks_and_dirt_stay_in_storage`: mọi món `SackAndDirt` nằm trong usable rect của một khu thuộc `StorageAreas`.
   - `Every_room_has_a_toppled_piece`: 1–2 món thuộc `{chair_toppled, frame_fallen}`.
   - `Mess_keeps_lanes_and_has_no_collider`: món clutter của `Mess` không giao lối cửa, cũng không giao lối trước chỗ chứa 0,8 m (dùng helper của `Dressing_has_no_collider_and_keeps_lanes`). Món clutter không có collider trong prefab.
   - `RoomDensityTests.Rooms_meet_prop_density` với 80. `Unplaced` rỗng (test sẵn có).
-- [ ] **Bước 2: Chạy test, phải đỏ.**
-- [ ] **Bước 3: Làm `RoomMess.Dress(RoomFurnisher f, string area, Aging aging)`:**
+- [x] **Bước 2: Chạy test, phải đỏ.**
+- [x] **Bước 3: Làm `RoomMess.Dress(RoomFurnisher f, string area, Aging aging)`:**
   - Số vụn = `max(1, floor(usable m² / 4))`, nhân 1,5 nếu Heavy. Khu có cạnh ngắn < 1,6 m thì tối đa 1.
   - Đặt sát tường và góc (cách tường 0,05–0,3 m), xoay ngẫu nhiên theo seed của khu như `RoomDecay.Seed`, bỏ qua chỗ không vừa (best-effort giống `Decay`).
   - Đồ đổ ngã: 1–2 món mỗi phòng, ở khu lớn nhất trừ khu chính.
   - Rồi thêm đồ thật vào layout tới ≥ 80 món mỗi phòng.
-- [ ] **Bước 4: Test xanh.** Chạy `CreateRoomPrefabs`. Kiểm 2 máy `nav`, `aim`, `open`. Chụp ảnh lưới cả nhà (`house65.cs.txt`), bật đèn pin.
-- [ ] **Bước 5: Commit** `feat: abandoned-house mess in every room` (Refs #74).
+- [x] **Bước 4: Test xanh.** Chạy `CreateRoomPrefabs`. Kiểm 2 máy `nav`, `aim`, `open`. Chụp ảnh lưới cả nhà (`house65.cs.txt`), bật đèn pin.
+- [x] **Bước 5: Commit** `feat: abandoned-house mess in every room` (Refs #74).
+
+**Ghi chú khi làm (#74):**
+- `Mess` không gọi xen giữa chuỗi layout cạnh `Decay`. `RoomDressingLayouts` gọi `Mess(area)` cho mọi khu sau khi layout của phòng bày xong, để vụn không chiếm chỗ của đồ `Row`/`Scatter` có nhãn. Nhờ vậy `Unplaced` vẫn rỗng, và không khu nào bị sót.
+- Vụn đặt sát tường, cách tường 0,05–0,3 m, ưu tiên góc trước rồi vào giữa. Yaw và khoảng cách lấy theo seed của khu. Món nào không vừa thì bỏ qua.
+- Đồ đổ ngã (`chair_toppled`, `stool_toppled`; `frame_fallen` đã đổi ở #73): 1–2 món, đặt giữa sàn ở khu phụ lớn nhất. Nếu không vừa thì lùi sang khu phụ lớn kế tiếp. Ví dụ ở chapel, khu lớn nhất là hành lang nến rộng 1,9 m, ghế không lọt nên lùi sang khu khác.
+- `StorageAreas`: mọi khu của bếp và kho thực phẩm (trong đó có hầm rượu `wine_store` và hành lang gia nhân `service_hall`), thêm `under_stair_store` và `box_room`. Các khu khác chỉ có vụn. `fallen_beam` chỉ có ở phòng lão hoá nặng.
+- Kiểu tập hợp là `IReadOnlyCollection<string>`, vì Unity không công khai `IReadOnlySet`. Bên dưới vẫn là `HashSet`.
+- Không cần thêm đồ thật vào layout. Đồ của `Mess` đã tính là đồ thật, nên mỗi phòng có 98–122 món thật, 27–46 món `Mess`.
+- 2 máy (bản build mới): `complete=134`, `aimed 119`, mở rương đồng bộ.
+- Ảnh: `Builds/t-m9/t74-house.png` (15 phòng, bật đèn pin), `t74f-hall-0.png` và `t74f-pantry-1.png` (soi xuống sàn). Test: 1085/1085.
 
 ### Task 6: Đo, kiểm 2 máy, tài liệu, DỪNG để duyệt (#75)
 
