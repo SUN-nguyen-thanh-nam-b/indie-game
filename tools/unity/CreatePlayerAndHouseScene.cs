@@ -116,6 +116,8 @@ public static class CreatePlayerAndHouseScene
         doors.FindProperty("eyes").objectReferenceValue = eyes.transform;
         doors.ApplyModifiedPropertiesWithoutUndo();
 
+        PlayerFlashlightBuilder.Build(root, eyes.transform, serialized.FindProperty("controls").objectReferenceValue);
+
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
         return prefab;

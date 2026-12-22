@@ -1,0 +1,78 @@
+using System.Linq;
+using Game.Core;
+using Game.Player;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Game.Tests.EditMode
+{
+    public sealed class FlashlightTests
+    {
+        [Test]
+        public void Flashlight_is_bound_to_F()
+        {
+            var controls = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Game/Input/GameControls.inputactions");
+            var action = controls.FindAction("Player/Flashlight");
+            Assert.That(action, Is.Not.Null);
+            Assert.That(action.type, Is.EqualTo(InputActionType.Button));
+            Assert.That(action.bindings.Select(b => b.path), Has.Member("<Keyboard>/f"));
+        }
+
+        [Test]
+        public void Player_prefab_carries_a_flashlight()
+        {
+            var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab");
+            var eyes = player.transform.Find("Eyes");
+            Assert.That(eyes.Find("Flashlight"), Is.Not.Null, "Eyes/Flashlight");
+            var beam = eyes.Find("Flashlight").GetComponent<Light>();
+            Assert.That(beam.type, Is.EqualTo(LightType.Spot));
+            Assert.That(beam.range, Is.EqualTo(15f).Within(1e-4f));
+            Assert.That(beam.spotAngle, Is.EqualTo(55f).Within(1e-4f));
+            Assert.That(beam.innerSpotAngle, Is.EqualTo(30f).Within(1e-4f));
+            Assert.That(beam.useColorTemperature, Is.True);
+            Assert.That(beam.colorTemperature, Is.EqualTo(4000f));
+            Assert.That(beam.intensity, Is.EqualTo(FlashlightRules.Intensity).Within(1e-4f));
+
+            var aura = eyes.Find("Aura").GetComponent<Light>();
+            Assert.That(aura.type, Is.EqualTo(LightType.Point));
+            Assert.That(aura.range, Is.EqualTo(3f).Within(1e-4f));
+            Assert.That(aura.intensity, Is.EqualTo(0.3f).Within(1e-4f));
+            Assert.That(aura.shadows, Is.EqualTo(LightShadows.None));
+
+            Assert.That(player.GetComponent<PlayerFlashlight>(), Is.Not.Null);
+            Assert.That(player.GetComponent<PlayerLookSync>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void Ghosts_cannot_use_the_flashlight()
+        {
+            Assert.That(FlashlightRules.CanShine(true, false), Is.True);
+            Assert.That(FlashlightRules.CanShine(true, true), Is.False);
+            Assert.That(FlashlightRules.CanShine(false, false), Is.False);
+        }
+
+        [Test]
+        public void Only_the_owner_flashlight_casts_shadows()
+        {
+            Assert.That(FlashlightRules.Shadows(true), Is.EqualTo(LightShadows.Soft));
+            Assert.That(FlashlightRules.Shadows(false), Is.EqualTo(LightShadows.None));
+        }
+
+        [Test]
+        public void Pitch_is_sent_past_two_degrees()
+        {
+            Assert.That(FlashlightRules.ShouldSendPitch(0f, 1.9f), Is.False);
+            Assert.That(FlashlightRules.ShouldSendPitch(0f, 2.1f), Is.True);
+            Assert.That(FlashlightRules.ShouldSendPitch(10f, 7.5f), Is.True);
+        }
+
+        [Test]
+        public void Hud_shows_the_flashlight_hint()
+        {
+            var hud = System.IO.File.ReadAllText("Assets/Game/UI/Hud.uxml");
+            Assert.That(hud, Does.Contain("name=\"flashlight-hint\""));
+        }
+    }
+}

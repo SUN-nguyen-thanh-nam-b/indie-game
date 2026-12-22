@@ -1,0 +1,62 @@
+using Game.Core;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Game.Player
+{
+    public sealed class PlayerFlashlight : NetworkBehaviour
+    {
+        [SerializeField] InputActionAsset controls;
+        [SerializeField] Light beam;
+        [SerializeField] Light aura;
+
+        public readonly NetworkVariable<bool> IsOn = new(true, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        InputAction toggle;
+        PlayerLife life;
+
+        public override void OnNetworkSpawn()
+        {
+            life = GetComponent<PlayerLife>();
+            beam.shadows = FlashlightRules.Shadows(IsOwner);
+            IsOn.OnValueChanged += OnIsOnChanged;
+            life.Changed += Apply;
+            if (IsOwner)
+            {
+                toggle = controls.FindAction("Player/Flashlight", true);
+                toggle.performed += OnToggle;
+                toggle.Enable();
+            }
+
+            Apply();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            IsOn.OnValueChanged -= OnIsOnChanged;
+            life.Changed -= Apply;
+            if (toggle != null)
+            {
+                toggle.performed -= OnToggle;
+            }
+        }
+
+        void OnToggle(InputAction.CallbackContext context)
+        {
+            IsOn.Value = !IsOn.Value;
+        }
+
+        void OnIsOnChanged(bool previous, bool current)
+        {
+            Apply();
+        }
+
+        void Apply()
+        {
+            var ghost = life.IsGhost.Value;
+            beam.enabled = FlashlightRules.CanShine(IsOn.Value, ghost);
+            aura.enabled = IsOwner && !ghost;
+        }
+    }
+}

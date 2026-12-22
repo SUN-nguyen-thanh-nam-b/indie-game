@@ -180,7 +180,7 @@
     - `NetworkVariable<float> Pitch` (chủ sở hữu ghi khi `ShouldSendPitch`);
     - máy khác đặt `Eyes.localRotation = Euler(Pitch, 0, 0)`.
 
-- [ ] **Bước 1: Viết test đỏ:**
+- [x] **Bước 1: Viết test đỏ:**
   - `Flashlight_is_bound_to_F`: action `Player/Flashlight` tồn tại, binding `<Keyboard>/f`.
   - `Player_prefab_carries_a_flashlight`:
     - `Flashlight` là con của `Eyes`, Spot, range 15, spotAngle 55, innerSpotAngle 30, 4000 K.
@@ -190,14 +190,26 @@
   - `Only_the_owner_flashlight_casts_shadows`: `Shadows(true) == Soft`, `Shadows(false) == None`.
   - `Pitch_is_sent_past_two_degrees`: `(0, 1.9)` false; `(0, 2.1)` true; `(10, 7.5)` true.
   - `LocalizationCoverageTests` tự bắt `hud.flashlight` nếu thiếu tiếng nào. Thêm key vào danh sách mà test đó đọc, nếu test có danh sách.
-- [ ] **Bước 2: Chạy test, phải đỏ.**
-- [ ] **Bước 3: Làm.** Bỏ đèn spot tạm ở script chụp của Task 2. Chỉnh `intensity` của Flashlight bằng ảnh: tường cách 5 m nhìn rõ, không cháy trắng. Ghi số chốt vào hằng `FlashlightRules.Intensity` và vào test.
-- [ ] **Bước 4: Test xanh. Kiểm 2 máy:**
+- [x] **Bước 2: Chạy test, phải đỏ.**
+- [x] **Bước 3: Làm.** Bỏ đèn spot tạm ở script chụp của Task 2. Chỉnh `intensity` của Flashlight bằng ảnh: tường cách 5 m nhìn rõ, không cháy trắng. Ghi số chốt vào hằng `FlashlightRules.Intensity` và vào test.
+- [x] **Bước 4: Test xanh. Kiểm 2 máy:**
   - Host bấm F, client thấy đèn của host tắt rồi bật lại.
   - Host nhìn lên trần, client thấy luồng sáng chĩa lên.
   - Thành ma thì đèn tắt và F không bật lại được.
   - `test-furnish.py aim` ra `aimed 119`.
-- [ ] **Bước 5: Commit** `feat: player flashlight synced across clients` (Refs #72).
+- [x] **Bước 5: Commit** `feat: player flashlight synced across clients` (Refs #72).
+
+**Ghi chú khi làm (#72):**
+- `FlashlightRules.Intensity = 5`, chốt theo ảnh `Builds/t-m9/t72-flashlight.png`: tường cách khoảng 5 m nhìn rõ, tường sát mặt không cháy trắng.
+- `PlayerLookSync` đọc pitch từ `Eyes` trên máy chủ nhân vật, không sửa `FirstPersonController` (khác plan). Kết quả như nhau, ít đụng code hơn.
+- Phần dựng đèn tách ra `Game.Editor.PlayerFlashlightBuilder`, để `CreatePlayerAndHouseScene` giữ dưới 200 dòng. `Game.Editor` thêm tham chiếu `Game.Player`, test assembly thêm `Unity.InputSystem`.
+- Gợi ý `hud.flashlight` ("F: đèn pin" / "F: flashlight") nằm ở góc dưới trái, cách lề 320 px (cạnh dòng bộ đàm), do `FlashlightHud` hiện khi còn sống, ẩn khi là ma.
+- 2 máy (`m9/torch72.py`, bấm phím F thật qua Input System):
+  - Host bấm F thì client thấy đèn của host tắt, bấm lại thì sáng.
+  - Host ngẩng −60° thì client thấy `Eyes` của host ở −60°.
+  - Host thành ma thì đèn tắt, F không bật lại được.
+  - Đèn của mình đổ bóng `Soft`, đèn người khác `None`. Aura chỉ bật trên máy mình.
+- `complete=134`, `aimed 119`. Test: 940/940.
 
 ### Task 4: 16 loại đồ mới: đất, cát, bao tải, đổ nát, đồ đổ ngã (#73)
 
