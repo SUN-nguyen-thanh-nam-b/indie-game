@@ -16,6 +16,7 @@ namespace Game.Core
         const float Epsilon = 1e-3f;
 
         readonly RoomPlan plan;
+        readonly Aging aging;
         readonly RoomFurnisherSpace space;
         readonly List<PropPlacement> props = new();
         readonly List<string> unplaced = new();
@@ -23,6 +24,7 @@ namespace Game.Core
         public RoomFurnisher(string roomId)
         {
             plan = RoomPlans.For(roomId);
+            aging = RoomAging.For(roomId);
             space = new RoomFurnisherSpace(roomId, plan);
         }
 
@@ -55,7 +57,7 @@ namespace Game.Core
         public RoomFurnisher Painting(string area, DoorSide wall, string prop = "painting_frame") => Hang(area, wall, prop, PaintingHeight, 0f);
 
         public RoomFurnisher Window(string area, DoorSide wall, bool boarded = false) =>
-            Hang(area, wall, boarded ? "boarded_window" : "fake_window", WindowHeight, WindowStandoff);
+            Hang(area, wall, boarded ? "boarded_window" : aging == Aging.Heavy ? "fake_window_torn" : "fake_window", WindowHeight, WindowStandoff);
 
         public RoomFurnisher Scatter(string area, params string[] items)
         {

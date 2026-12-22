@@ -112,14 +112,14 @@ namespace Game.Tests.EditMode
             Assert.That(glow.globalIlluminationFlags & MaterialGlobalIlluminationFlags.RealtimeDirectEmission,
                 Is.Not.EqualTo(MaterialGlobalIlluminationFlags.None));
             Assert.That(glow.IsKeywordEnabled("_EMISSION"), Is.True);
-            foreach (var window in new[] { "fake_window", "boarded_window" })
+            foreach (var window in new[] { "fake_window", "fake_window_torn", "boarded_window" })
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Props}/{window}.fbx");
                 Assert.That(model, Is.Not.Null, window);
                 var slots = model.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Select(m => m.name);
                 Assert.That(slots, Has.Member("window_glow"), window);
                 var bounds = model.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh.bounds).First();
-                Assert.That(bounds.size.z, Is.LessThanOrEqualTo(0.12f + Tolerance), window);
+                Assert.That(bounds.size.z, Is.LessThanOrEqualTo(0.25f), $"{window} hugs the wall");
             }
         }
     }

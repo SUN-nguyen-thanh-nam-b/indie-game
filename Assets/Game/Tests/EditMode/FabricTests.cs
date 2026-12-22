@@ -76,6 +76,33 @@ namespace Game.Tests.EditMode
             Assert.That(tint.b, Is.LessThan(tint.r - 0.1f), "aged ivory");
         }
 
+        [Test]
+        public void Heavy_rooms_hang_torn_curtains()
+        {
+            var nursery = RoomDressing.For("nursery").Where(p => PropSizes.IsWindow(p.Prop)).Select(p => p.Prop).ToList();
+            Assert.That(nursery, Has.Some.EqualTo("fake_window_torn"));
+            Assert.That(nursery.Where(p => p != "fake_window_torn" && p != "boarded_window"), Is.Empty);
+            Assert.That(RoomDressing.For("parlor").Select(p => p.Prop), Has.None.EqualTo("fake_window_torn"));
+        }
+
+        [Test]
+        public void Torn_window_is_a_window()
+        {
+            Assert.That(PropSizes.IsWindow("fake_window_torn"), Is.True);
+            Assert.That(PropSizes.IsDressing("fake_window_torn"), Is.True);
+        }
+
+        [TestCase("fake_window")]
+        [TestCase("fake_window_torn")]
+        public void Curtains_have_real_folds(string window)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropFolder}/{window}.fbx");
+            Assert.That(model, Is.Not.Null, window);
+            var triangles = model.GetComponentsInChildren<MeshFilter>(true)
+                .Sum(f => Enumerable.Range(0, f.sharedMesh.subMeshCount).Sum(i => (int)f.sharedMesh.GetIndexCount(i) / 3));
+            Assert.That(triangles, Is.GreaterThanOrEqualTo(1500), window);
+        }
+
         static Texture2D Load(string path)
         {
             Assert.That(File.Exists(path), Is.True, path);

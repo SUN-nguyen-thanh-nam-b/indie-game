@@ -12,7 +12,6 @@ namespace Game.Tests.EditMode
         const float Epsilon = 1e-3f;
         const DoorMask AllDoors = DoorMask.North | DoorMask.East | DoorMask.South | DoorMask.West;
         static readonly string[] SampleRooms = { "parlor", "nursery" };
-        static readonly string[] Windows = { "fake_window", "boarded_window" };
         static readonly string[] HeavyOnly = { "vine", "root", "cobweb_span", "mould_patch_c" };
 
         static List<PropPlacement> Decor(string roomId) =>
@@ -77,7 +76,7 @@ namespace Game.Tests.EditMode
         public void Vines_start_at_windows()
         {
             var props = RoomDressing.For("nursery");
-            var windows = props.Where(prop => Windows.Contains(prop.Prop)).ToList();
+            var windows = props.Where(prop => PropSizes.IsWindow(prop.Prop)).ToList();
             var vines = props.Where(prop => prop.Prop == "vine").ToList();
 
             Assert.That(vines.Count, Is.EqualTo(windows.Count));
@@ -102,7 +101,7 @@ namespace Game.Tests.EditMode
         public void Real_item_count_leaves_out_dressing_and_windows()
         {
             var props = RoomDressing.For("nursery");
-            var real = props.Count(prop => PropSizes.Group(prop.Prop) != PropSizes.DressingGroup && !Windows.Contains(prop.Prop));
+            var real = props.Count(prop => PropSizes.Group(prop.Prop) != PropSizes.DressingGroup && !PropSizes.IsWindow(prop.Prop));
 
             Assert.That(RoomDressing.RealItemCount("nursery"), Is.EqualTo(real));
             Assert.That(PropSizes.IsDressing("boarded_window") && PropSizes.IsDressing("cobweb") && !PropSizes.IsDressing("chair"), Is.True);

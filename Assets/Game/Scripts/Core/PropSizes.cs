@@ -74,7 +74,8 @@ namespace Game.Core
             ["broken_frame"] = new Vector3(0.7f, 0.05f, 0.55f),
             ["letters"] = new Vector3(0.35f, 0.03f, 0.37f),
             ["jars"] = new Vector3(0.35f, 0.25f, 0.2f),
-            ["fake_window"] = new Vector3(1.3f, 1.92f, 0.12f),
+            ["fake_window"] = new Vector3(1.265f, 1.915f, 0.168f),
+            ["fake_window_torn"] = new Vector3(1.243f, 1.915f, 0.203f),
             ["boarded_window"] = new Vector3(1.11f, 1.8f, 0.12f),
             ["porcelain_doll"] = new Vector3(0.2f, 0.35f, 0.34f),
             ["music_box"] = new Vector3(0.23f, 0.23f, 0.18f),
@@ -141,7 +142,7 @@ namespace Game.Core
             "cobweb", "cobweb_span", "cobweb_drape", "mould_patch_a", "mould_patch_b", "mould_patch_c", "vine", "weed_tuft", "root", "moss_patch",
         };
 
-        static readonly HashSet<string> Windows = new() { "fake_window", "boarded_window" };
+        static readonly HashSet<string> Windows = new() { "fake_window", "fake_window_torn", "boarded_window" };
 
         public const string CoverGroup = "cover";
 
@@ -151,7 +152,9 @@ namespace Game.Core
             "throw_armchair", "throw_rockingchair",
         };
 
-        public static bool IsDressing(string prop) => Has(prop) && (Group(prop) == DressingGroup || Windows.Contains(prop));
+        public static bool IsWindow(string prop) => Windows.Contains(prop);
+
+        public static bool IsDressing(string prop) => Has(prop) && (Group(prop) == DressingGroup || IsWindow(prop));
 
         public static IEnumerable<string> Names => Sizes.Keys.Concat(PolyHaven.Keys);
 

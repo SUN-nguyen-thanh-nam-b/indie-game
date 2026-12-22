@@ -680,17 +680,27 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
   - `RoomFurnisher.Window` chọn `fake_window_torn` khi `RoomAging.For(roomId) == Aging.Heavy` và cửa sổ không đóng ván.
   - Cả 3 cửa sổ dùng chung một danh sách: `PropSizes.IsWindow(prop)`. `RoomDecay.Windows` và `RoomDensityTests` gọi hàm này thay cho mảng riêng.
 
-- [ ] **Step 1: Test thất bại** (`FabricTests`)
+- [x] **Step 1: Test thất bại** (`FabricTests`)
   - `Heavy_rooms_hang_torn_curtains`:
     - nursery: mọi cửa sổ là `fake_window_torn` hoặc `boarded_window`;
     - parlor: không có `fake_window_torn`.
   - `Torn_window_is_a_window`: `PropSizes.IsWindow("fake_window_torn")` và `IsDressing` đều đúng.
   - `Curtains_have_real_folds`: `fake_window` và `fake_window_torn` có ≥ 1.500 tam giác.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Cài đặt. `build_props.py` cho 2 cửa sổ, đo kích thước, rồi `CreateRoomPrefabs`.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Cài đặt. `build_props.py` cho 2 cửa sổ, đo kích thước, rồi `CreateRoomPrefabs`.
   - `Vines_start_at_windows` (#58) phải còn xanh, vì dây leo bám vào mọi cửa sổ kể cả bản rách.
-- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
-- [ ] **Step 5:** Commit `feat: pleated and torn window curtains (Refs #68)`.
+- [x] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [x] **Step 5:** Commit `feat: pleated and torn window curtains (Refs #68)`.
+
+**Ghi chú khi làm (#68):**
+- Rèm dựng bằng `cloth_drape.hang` với `place` riêng: mỗi tấm co về mép ngoài quanh dây vén (bóp 62 % ở 0,9 m), nếp sâu thêm ở chỗ bóp để chiều dài vải mỗi hàng không đổi (`_depth_for` giải ngược độ dài cung sóng sin). Ghim ở thanh treo và ở hàng dây vén.
+- `fake_window_torn`: tấm trái vẫn vén nhưng có 4 lỗ và gấu tả tơi (`trim` cắt gấu theo 9 đoạn ngẫu nhiên tới 28 cm); tấm phải không vén, chỉ còn nửa trong móc → nửa ngoài tuột, gập xuống.
+- `hang` có thêm `place`, `trim`, `rows` (số hàng dọc riêng → 20 × 40 ô mỗi tấm).
+- Rèm ghép chung với khung gỗ nên cờ mềm chuyển sang vật liệu: `_simulate` đặt `material["soft"]`; `wear_colors` bỏ inset và cạnh mòn trên mặt dùng vật liệu đó, khung vẫn mòn bình thường.
+- Cửa sổ có rèm được `settle` (tâm x, z ở gốc) như prop khác. Kích thước: `fake_window` 1,265 × 1,915 × 0,168 (9.184 tam giác), `fake_window_torn` 1,243 × 1,915 × 0,203 (8.304).
+  - Lần đầu rèm rộng 1,385 m → 3 bức tường hẹp (`dining_room/linen_press`, `library/archive`, `study/clerk_room`) hết chỗ. Thu mép ngoài 0,64 → 0,59 m, thanh treo 1,3 → 1,24 m.
+- `RoomTrimTests.Window_glow_keeps_its_emission`: độ sâu cửa sổ ≤ 0,25 m (trước 0,12, rèm có nếp sâu hơn); `RoomDecayTests` và `RoomDensityTests` dùng `PropSizes.IsWindow`.
+- Khu nặng (pantry, kitchen, bathroom, nursery) đều treo rèm rách. Cả assembly 786/786. Ảnh `Builds/t-m8/t68-curtains.png`. Kiểm 2 bản dồn sang #69 (build chung).
 
 ### Task 8e: Bày đồ vải ở parlor và nursery, đo lại, DỪNG để duyệt (#69)
 

@@ -8,11 +8,9 @@ namespace Game.Core
         const float StainElevation = 0.2f;
         const float BesideElevation = 1.3f;
         const int VineSteps = 10;
-        static readonly string[] Windows = { "fake_window", "boarded_window" };
-
         static void AroundWindows(RoomFurnisher furnisher, string area, Rect usable, bool heavy)
         {
-            foreach (var window in furnisher.Props.Where(p => Windows.Contains(p.Prop) && usable.Contains(p.Position)).ToList())
+            foreach (var window in furnisher.Props.Where(p => PropSizes.IsWindow(p.Prop) && usable.Contains(p.Position)).ToList())
             {
                 if (heavy)
                 {

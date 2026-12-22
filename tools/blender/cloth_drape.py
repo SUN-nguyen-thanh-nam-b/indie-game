@@ -37,17 +37,18 @@ def proxy(name, size, center):
     return us.box(name, size, center, ("collider", (1.0, 0.0, 1.0)), bevel=0.0)
 
 
-def _sheet_mesh(name, size, cells, place, holes, rng):
+def _sheet_mesh(name, size, cells, place, holes, rng, trim=None, rows=None):
     """A grid over the flat sheet `size` (metres); `place(a, b)` puts flat point (a, b) in Unity space.
 
-    UVs are the flat coordinates, so the weave keeps its scale however the sheet is folded."""
+    UVs are the flat coordinates, so the weave keeps its scale however the sheet is folded. A cell whose centre fails
+    `trim(a, b)` is cut away (a ragged hem)."""
     sa, sb = size
     na = cells
-    nb = max(2, round(cells * sb / sa))
+    nb = rows or max(2, round(cells * sb / sa))
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     flat = {}
-    rows = []
+    grid = []
     for j in range(nb + 1):
         row = []
         for i in range(na + 1):
@@ -55,14 +56,14 @@ def _sheet_mesh(name, size, cells, place, holes, rng):
             vert = bm.verts.new(us.point(*place(a, b)))
             flat[vert] = (a, b)
             row.append(vert)
-        rows.append(row)
+        grid.append(row)
     cuts = [(rng.uniform(-sa * 0.4, sa * 0.4), rng.uniform(-sb * 0.4, sb * 0.4), rng.uniform(0.015, 0.04)) for _ in range(holes)]
     for j in range(nb):
         for i in range(na):
-            corners = (rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i])
+            corners = (grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i])
             ca = sum(flat[v][0] for v in corners) / 4
             cb = sum(flat[v][1] for v in corners) / 4
-            if any(math.hypot(ca - x, cb - y) < r for x, y, r in cuts):
+            if any(math.hypot(ca - x, cb - y) < r for x, y, r in cuts) or (trim is not None and not trim(ca, cb)):
                 continue
             face = bm.faces.new(corners)
             for loop in face.loops:
@@ -86,21 +87,25 @@ def drape(name, size_xz, drop_from, colliders, spec, cells=64, frames=40, pinned
 
 
 def hang(name, size_xy, top, z, colliders, spec, cells=40, frames=60, pleat=(0.0, 0.2), holes=0, seed=0, pinned=None,
-         stiffness=1.0, air=3.0, max_triangles=None):
-    """A sheet hung in the x-y plane from `top`, its width gathered into pleats of depth/period `pleat`."""
+         stiffness=1.0, air=3.0, max_triangles=None, place=None, trim=None, rows=None):
+    """A sheet hung in the x-y plane from `top`, its width gathered into pleats of depth/period `pleat`.
+
+    `place(a, b)` replaces the plain pleated layout; b runs from -height/2 at the top edge to +height/2 at the hem."""
     depth, period = pleat
     height = size_xy[1]
 
-    def place(a, b):
+    def pleated(a, b):
         fall = (b + height / 2) / height
         return a, top - fall * height, z + depth * math.sin(2 * math.pi * a / period) * (1 - 0.5 * fall)
 
-    sheet = _sheet_mesh(name, size_xy, cells, place, holes, random.Random(seed))
+    sheet = _sheet_mesh(name, size_xy, cells, place or pleated, holes, random.Random(seed), trim, rows)
     return _simulate(sheet, spec, colliders, frames, pinned, stiffness, air, max_triangles)
 
 
 def _simulate(sheet, spec, colliders, frames, pinned, stiffness, air, max_triangles):
-    sheet.data.materials.append(bc.material(spec))
+    fabric = bc.material(spec)
+    fabric["soft"] = True
+    sheet.data.materials.append(fabric)
     if pinned is not None:
         group = sheet.vertex_groups.new(name="Pin")
         group.add([v.index for v in sheet.data.vertices if pinned(-v.co.x, v.co.z, -v.co.y)], 1.0, "REPLACE")

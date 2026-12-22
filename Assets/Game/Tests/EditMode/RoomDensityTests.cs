@@ -15,7 +15,6 @@ namespace Game.Tests.EditMode
         const float LargeArea = 6f;
         const float WindowHeight = 0.9f;
         const float WallReach = 0.1f;
-        static readonly string[] Windows = { "fake_window", "boarded_window" };
 
         static IEnumerable<string> RoomIds() =>
             AssetDatabase.LoadAssetAtPath<RoomCatalog>("Assets/Game/House/RoomCatalog.asset").AllRooms.Select(room => room.Id);
@@ -78,7 +77,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void Windows_hang_on_outer_walls()
         {
-            var windows = RoomIds().SelectMany(id => RoomDressing.For(id).Where(prop => Windows.Contains(prop.Prop))
+            var windows = RoomIds().SelectMany(id => RoomDressing.For(id).Where(prop => PropSizes.IsWindow(prop.Prop))
                 .Select(prop => (id, prop))).ToList();
             Assert.That(windows.Count, Is.GreaterThanOrEqualTo(15));
             foreach (var (id, window) in windows)

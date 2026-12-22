@@ -25,11 +25,11 @@ def _width(face):
     return face.calc_area() / longest if longest > 0 else 0.0
 
 
-def _sharp_edges(bm):
+def _sharp_edges(bm, soft=frozenset()):
     width = {face: _width(face) for face in bm.faces}
     sharp = set()
     for edge in bm.edges:
-        if len(edge.link_faces) != 2:
+        if len(edge.link_faces) != 2 or any(f in soft for f in edge.link_faces):
             continue
         a, b = edge.link_faces
         angle = a.normal.angle(b.normal, 0.0)
@@ -39,9 +39,9 @@ def _sharp_edges(bm):
     return sharp
 
 
-def _inset_broad_faces(bm):
-    sharp = _sharp_edges(bm)
-    broad = [f for f in bm.faces if _width(f) > 4 * BAND and any(e in sharp for e in f.edges)]
+def _inset_broad_faces(bm, soft):
+    sharp = _sharp_edges(bm, soft)
+    broad = [f for f in bm.faces if f not in soft and _width(f) > 4 * BAND and any(e in sharp for e in f.edges)]
     if broad:
         bmesh.ops.inset_individual(bm, faces=broad, thickness=BAND, depth=0.0, use_even_offset=True)
 
@@ -85,18 +85,22 @@ def _bake_modifiers(obj):
 def bake_wear_colors(obj):
     """Write the "Col" corner colours (R edge wear, G cavity) on a mesh object; modifiers are applied first.
 
-    A `soft` object (cloth) has no hard edges to wear: it keeps its faces and gets cavity only."""
+    Cloth has no hard edges to wear: faces of a `soft` object, or with a `soft` material, keep their shape and get
+    cavity only."""
     _bake_modifiers(obj)
-    soft = bool(obj.get("soft"))
     mesh = obj.data
+    soft_slots = {i for i, m in enumerate(mesh.materials) if m is not None and m.get("soft")}
     for attribute in [a for a in mesh.color_attributes if a.name == "Col"]:
         mesh.color_attributes.remove(attribute)
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    if not soft:
-        _inset_broad_faces(bm)
+
+    def soft():
+        return {f for f in bm.faces if obj.get("soft") or f.material_index in soft_slots}
+
+    _inset_broad_faces(bm, soft())
     bm.normal_update()
-    sharp = set() if soft else _sharp_edges(bm)
+    sharp = _sharp_edges(bm, soft())
     cavity = _cavity(bm)
     layer = bm.loops.layers.float_color.new("Col")
     for face in bm.faces:
