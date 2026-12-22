@@ -62,7 +62,7 @@
 
 ---
 
-### Task 1: Boss lọt cửa, NavMesh bỏ qua đồ (#?)
+### Task 1: Boss lọt cửa, NavMesh bỏ qua đồ (#70)
 
 **Files:**
 - Modify: `tools/unity/CreateMonsterPrefabs.cs:35` (bán kính 0,7 → 0,45; thu `BossBody` theo tỉ lệ 0,45 / 0,7 trên trục X và Z)
@@ -98,9 +98,9 @@
 - [ ] **Bước 4: Chạy toàn bộ test, phải xanh.** Rồi kiểm 2 máy:
   - `test-furnish.py nav` ra `complete=134`.
   - `boss46.py`: boss qua ít nhất 3 cửa, lẹm khung cửa ≤ 0,05 m, và đi thẳng qua ít nhất 1 món đồ có collider (log vị trí trùng hộp va chạm).
-- [ ] **Bước 5: Commit** `feat: boss fits doorways and walks through props` (Refs #?).
+- [ ] **Bước 5: Commit** `feat: boss fits doorways and walks through props` (Refs #70).
 
-### Task 2: Nhà tối, 5 điểm sáng chập chờn (#?)
+### Task 2: Nhà tối, 5 điểm sáng chập chờn (#71)
 
 **Files:**
 - Modify: `Assets/Game/Editor/AreaLightBuilder.cs` → đổi tên thành `LampMountBuilder.cs` (chỉ tạo `LampMount_<area>`, giữ `MinLitArea`, độ cao treo như cũ)
@@ -135,9 +135,9 @@
   - `LightFlicker` (MonoBehaviour, chỉ chạy trên máy mình): `intensity = baseIntensity * Flicker(Mathf.PerlinNoise(Time.time * 3f, seed))`. Seed theo vị trí.
   - Chạy `CreateAtmosphere` và `CreateRoomPrefabs`.
 - [ ] **Bước 4: Test xanh. Chụp ảnh:** `shots64.py` (tạm bật một đèn spot ở camera chụp, cho tới khi Task 3 xong) và một ảnh không đèn ở hall để thấy điểm sáng.
-- [ ] **Bước 5: Commit** `feat: dark house with five flickering landmark lights` (Refs #?).
+- [ ] **Bước 5: Commit** `feat: dark house with five flickering landmark lights` (Refs #71).
 
-### Task 3: Đèn pin (#?)
+### Task 3: Đèn pin (#72)
 
 **Files:**
 - Modify: `Assets/Game/Input/GameControls.inputactions` (action `Flashlight`, Button, `<Keyboard>/f`)
@@ -181,9 +181,9 @@
   - Host nhìn lên trần, client thấy luồng sáng chĩa lên.
   - Thành ma thì đèn tắt và F không bật lại được.
   - `test-furnish.py aim` ra `aimed 119`.
-- [ ] **Bước 5: Commit** `feat: player flashlight synced across clients` (Refs #?).
+- [ ] **Bước 5: Commit** `feat: player flashlight synced across clients` (Refs #72).
 
-### Task 4: 16 loại đồ mới: đất, cát, bao tải, đổ nát, đồ đổ ngã (#?)
+### Task 4: 16 loại đồ mới: đất, cát, bao tải, đổ nát, đồ đổ ngã (#73)
 
 **Files:**
 - Create: `tools/blender/props_mess.py` (theo mẫu `props_overgrowth.py`: vertex color mòn, vật liệu role, xuất FBX vào thư mục Props)
@@ -215,9 +215,9 @@
   - Trần tam giác: clutter 4000, solid 15000.
   - Bao tải dùng vải bố thô màu nâu xám. Đất, cát, than có hạt vụn trên bề mặt.
 - [ ] **Bước 4: Test xanh.** Chụp lưới 16 món (`slice64.cs.txt` hoặc ảnh lưới như Task 8c cũ).
-- [ ] **Bước 5: Commit** `feat: dirt, sand, sacks and debris props` (Refs #?).
+- [ ] **Bước 5: Commit** `feat: dirt, sand, sacks and debris props` (Refs #73).
 
-### Task 5: Bày bừa bộn mọi khu, mật độ 80 (#?)
+### Task 5: Bày bừa bộn mọi khu, mật độ 80 (#74)
 
 **Files:**
 - Create: `Assets/Game/Scripts/Core/RoomMess.cs` (dưới 200 dòng, tách `RoomMess.Pools.cs` nếu cần)
@@ -246,9 +246,9 @@
   - Đồ đổ ngã: 1–2 món mỗi phòng, ở khu lớn nhất trừ khu chính.
   - Rồi thêm đồ thật vào layout tới ≥ 80 món mỗi phòng.
 - [ ] **Bước 4: Test xanh.** Chạy `CreateRoomPrefabs`. Kiểm 2 máy `nav`, `aim`, `open`. Chụp ảnh lưới cả nhà (`house65.cs.txt`), bật đèn pin.
-- [ ] **Bước 5: Commit** `feat: abandoned-house mess in every room` (Refs #?).
+- [ ] **Bước 5: Commit** `feat: abandoned-house mess in every room` (Refs #74).
 
-### Task 6: Đo, kiểm 2 máy, tài liệu, DỪNG để duyệt (#?)
+### Task 6: Đo, kiểm 2 máy, tài liệu, DỪNG để duyệt (#75)
 
 **Files:**
 - Modify: `docs/project-roadmap.md` (nếu có) hoặc mục roadmap trong thiết kế chính (thêm M9), plan này ("Ghi chú khi làm")
@@ -262,5 +262,5 @@
   - hai lượt Haunt `walls_hunger` (`test-boss.py`) và `midnight_rite` (`test-rite.py`), mỗi lượt một phiên mới.
   - Xong thì `bash test-house.sh stop`.
 - [ ] **Bước 4: Ảnh** `Builds/t-m9/house.png` (bật đèn pin) và `Builds/t-m9/landmarks.png` (5 điểm sáng).
-- [ ] **Bước 5: Tài liệu.** Roadmap thêm M9; thiết kế chính mục 7 trỏ tới thiết kế này. Commit `docs: milestone 9 results` (Refs #?).
+- [ ] **Bước 5: Tài liệu.** Roadmap thêm M9; thiết kế chính mục 7 trỏ tới thiết kế này. Commit `docs: milestone 9 results` (Refs #75).
 - [ ] **Bước 6: DỪNG**, gửi ảnh và bảng FPS để bạn duyệt độ tối và độ sáng của đèn pin.
