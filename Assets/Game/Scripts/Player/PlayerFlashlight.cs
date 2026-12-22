@@ -56,7 +56,7 @@ namespace Game.Player
         {
             var ghost = life.IsGhost.Value;
             beam.enabled = FlashlightRules.CanShine(IsOn.Value, ghost);
-            aura.enabled = IsOwner && !ghost;
+            aura.enabled = FlashlightRules.ShowsAura(IsOwner, ghost);
         }
     }
 }

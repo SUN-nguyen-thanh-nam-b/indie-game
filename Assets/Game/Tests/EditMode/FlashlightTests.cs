@@ -46,6 +46,15 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Ghosts_keep_the_aura_on_their_own_screen()
+        {
+            Assert.That(FlashlightRules.ShowsAura(true, false), Is.True);
+            Assert.That(FlashlightRules.ShowsAura(true, true), Is.True);
+            Assert.That(FlashlightRules.ShowsAura(false, false), Is.False);
+            Assert.That(FlashlightRules.ShowsAura(false, true), Is.False);
+        }
+
+        [Test]
         public void Ghosts_cannot_use_the_flashlight()
         {
             Assert.That(FlashlightRules.CanShine(true, false), Is.True);

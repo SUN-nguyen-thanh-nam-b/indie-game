@@ -103,6 +103,22 @@ namespace Game.Tests.EditMode
             Assert.That(loose, Is.Empty);
         }
 
+        [TestCaseSource(nameof(RoomIds))]
+        public void Solid_mess_lines_up_with_a_wall(string roomId)
+        {
+            var plan = RoomPlans.For(roomId);
+            var askew = Mess(roomId).Where(prop => prop.Solid && !Toppled.Contains(prop.Prop)).Where(prop =>
+            {
+                var usable = AreaOf(plan, prop.Position).Value;
+                var min = prop.Position - prop.Footprint / 2f;
+                var max = prop.Position + prop.Footprint / 2f;
+                var turn = prop.Prop == "fallen_beam" ? 90f : 0f;
+                var walls = new[] { (min.y - usable.yMin, 0f), (usable.yMax - max.y, 180f), (min.x - usable.xMin, 90f), (usable.xMax - max.x, 270f) };
+                return !walls.Any(wall => wall.Item1 <= WallReach + Epsilon && Mathf.Abs(Mathf.DeltaAngle(prop.Yaw, wall.Item2 + turn)) < 0.5f);
+            }).Select(prop => $"{prop.Prop}@{prop.Position} yaw {prop.Yaw}").ToList();
+            Assert.That(askew, Is.Empty);
+        }
+
         [Test]
         public void Mess_keeps_lanes_and_has_no_collider()
         {

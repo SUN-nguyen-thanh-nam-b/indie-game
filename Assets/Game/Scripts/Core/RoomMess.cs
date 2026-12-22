@@ -16,6 +16,7 @@ namespace Game.Core
         static readonly string[] Debris = { "dirt_patch", "plaster_chunks", "broken_planks", "broken_crockery", "dead_leaves", "rubble_pile" };
         static readonly string[] Stores = { "sack_full", "dirt_pile", "sack_slumped", "sand_pile", "sack_stack", "coal_spill", "sack_torn" };
         static readonly string[] Toppled = { "chair_toppled", "stool_toppled" };
+        const string LeaningPiece = "fallen_beam";
 
         public static readonly IReadOnlyCollection<string> SackAndDirt = new HashSet<string>(Stores);
 
@@ -96,13 +97,14 @@ namespace Game.Core
 
         static IEnumerable<PropPlacement> AlongWalls(string prop, Rect usable, int salt, int firstWall)
         {
-            var yaw = salt * 53 % 360;
             var solid = !PropSizes.IsClutter(prop);
-            var footprint = RoomDressing.At(prop, Vector2.zero, yaw, 0f, solid).Footprint;
-            var standoff = Mathf.Lerp(MinStandoff, MaxStandoff, Mathf.Repeat(salt * 0.618f, 1f));
+            var leaning = prop == LeaningPiece;
+            var standoff = leaning ? MinStandoff : Mathf.Lerp(MinStandoff, MaxStandoff, Mathf.Repeat(salt * 0.618f, 1f));
             for (var k = 0; k < Sides.Length; k++)
             {
                 var wall = Sides[(firstWall + k) % Sides.Length];
+                var yaw = solid ? WallYaw(wall) + (leaning ? 90f : 0f) : salt * 53 % 360;
+                var footprint = RoomDressing.At(prop, Vector2.zero, yaw, 0f, solid).Footprint;
                 var alongX = wall is DoorSide.North or DoorSide.South;
                 var half = (alongX ? footprint.x : footprint.y) / 2f;
                 var depth = (alongX ? footprint.y : footprint.x) / 2f + standoff;
@@ -121,6 +123,14 @@ namespace Game.Core
                 }
             }
         }
+
+        static float WallYaw(DoorSide wall) => wall switch
+        {
+            DoorSide.South => 0f,
+            DoorSide.North => 180f,
+            DoorSide.West => 90f,
+            _ => 270f,
+        };
 
         static int Seed(string area) => area.Sum(c => c);
     }

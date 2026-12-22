@@ -60,22 +60,22 @@ namespace Game.Tests.EditMode
         {
             WithRoomNavMesh(roomId, (definition, plan) =>
             {
-                var doors = Sides.Where(side => (definition.Doors & Doors.ToMask(side)) != 0).Select(Inside).ToList();
-                var targets = doors.Skip(1).ToList();
+                var sides = Sides.Where(side => (definition.Doors & Doors.ToMask(side)) != 0).ToList();
+                var targets = sides.Select(Outside).ToList();
                 if (!roomId.StartsWith("stairs"))
                 {
                     var center = RoomPlanWalls.Usable(plan, plan.Main.Id).center;
                     targets.Add(new Vector3(center.x, 0f, center.y));
                 }
 
-                var start = OnMesh(doors[0], $"{roomId}: first door");
+                var start = OnMesh(Inside(sides[0]), $"{roomId}: first door");
                 foreach (var target in targets)
                 {
                     var path = new NavMeshPath();
                     NavMesh.CalculatePath(start, OnMesh(target, $"{roomId}: {target}"), NavMesh.AllAreas, path);
                     Assert.That(path.status, Is.EqualTo(NavMeshPathStatus.PathComplete), $"{roomId}: to {target}");
                 }
-            });
+            }, true);
         }
 
         [Test]
@@ -102,17 +102,22 @@ namespace Game.Tests.EditMode
 
         static Rect Inset(Rect rect, float by) => Rect.MinMaxRect(rect.xMin + by, rect.yMin + by, rect.xMax - by, rect.yMax - by);
 
-        static void WithRoomNavMesh(string roomId, System.Action<RoomDefinition, RoomPlan> check)
+        static void WithRoomNavMesh(string roomId, System.Action<RoomDefinition, RoomPlan> check, bool openDoors = false)
         {
             var definition = Catalog().Find(roomId);
             var room = (GameObject)PrefabUtility.InstantiatePrefab(definition.Prefab);
             var instance = default(NavMeshDataInstance);
             try
             {
+                if (openDoors)
+                {
+                    OpenDoors(room, definition);
+                }
+
                 Physics.SyncTransforms();
                 var sources = new List<NavMeshBuildSource>();
                 NavMeshBuilder.CollectSources(room.transform, HouseNavMesh.SourceMask, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sources);
-                var bounds = new Bounds(new Vector3(0f, HouseGrid.FloorHeight / 2f, 0f), new Vector3(HouseGrid.CellSize + 2f, HouseGrid.FloorHeight + 2f, HouseGrid.CellSize + 2f));
+                var bounds = new Bounds(new Vector3(0f, HouseGrid.FloorHeight / 2f, 0f), new Vector3(HouseGrid.CellSize + 6f, HouseGrid.FloorHeight + 2f, HouseGrid.CellSize + 6f));
                 var data = NavMeshBuilder.BuildNavMeshData(HouseNavMesh.BuildSettings(), sources, bounds, Vector3.zero, Quaternion.identity);
                 instance = NavMesh.AddNavMeshData(data);
                 check(definition, RoomPlans.For(roomId));
@@ -126,6 +131,29 @@ namespace Game.Tests.EditMode
 
                 Object.DestroyImmediate(room);
             }
+        }
+
+        static void OpenDoors(GameObject room, RoomDefinition definition)
+        {
+            foreach (var door in room.GetComponentsInChildren<DoorView>(true))
+            {
+                door.Apply(DoorState.Open);
+            }
+
+            foreach (var side in Sides.Where(side => (definition.Doors & Doors.ToMask(side)) != 0))
+            {
+                var porch = new GameObject("Porch").AddComponent<BoxCollider>();
+                porch.transform.SetParent(room.transform, false);
+                porch.size = new Vector3(3f, 0.2f, 3f);
+                porch.transform.position = Outside(side) + Vector3.down * 0.1f;
+            }
+        }
+
+        static Vector3 Outside(DoorSide side)
+        {
+            var door = HouseGrid.DoorWorldPosition(new GridCell(0, 0, 0), side);
+            var flat = new Vector3(door.x, 0f, door.z);
+            return flat + flat.normalized * 1.2f;
         }
 
         static Vector3 Inside(DoorSide side)

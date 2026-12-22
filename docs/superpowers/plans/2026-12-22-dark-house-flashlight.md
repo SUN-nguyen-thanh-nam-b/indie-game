@@ -350,3 +350,22 @@
   - `Builds/t-m9/house.png`: 15 khu, bật đèn pin.
   - `Builds/t-m9/landmarks.png`: 5 điểm sáng, tắt đèn pin, mỗi khu 4 hướng.
 - Tài liệu: lộ trình thêm dòng M9; mục 7 của thiết kế chính trỏ tới thiết kế nhà tối.
+
+## Review cuối (sau #75)
+
+Reviewer độc lập không thấy lỗi nghiêm trọng; 5 điểm trong "Điểm cần soi kỹ khi review" đều đạt. Đã sửa 3 lỗi quan trọng, mỗi lỗi có test đỏ trước rồi xanh. Test: 1101/1101.
+
+- **Ma vẫn có aura 3 m trên máy mình.** Spec chỉ bỏ đèn pin của ma; thiết kế chính cho ma đi lại và quan sát tự do. Thêm `FlashlightRules.ShowsAura` và test `Ghosts_keep_the_aura_on_their_own_screen`.
+- **Test qua cửa giờ đi ra ngoài cửa thật.** Test mở mọi cửa, đặt sàn tạm bên ngoài và đòi có đường từ trong khu ra ngoài. Thử nâng bán kính agent lên 0,62 m thì 15/15 khu đỏ.
+- **Đồ có va chạm của `Mess` xoay theo tường.** Bao tải, đống gạch nằm dọc tường; `fallen_beam` tựa đầu cao vào tường, cách 0,05 m. Test `Solid_mess_lines_up_with_a_wall`.
+- **Client mất cập nhật (I-4).** Không phải lỗi của M9. Script kiểm `explore` mở khoảng 20 cửa trong một khung hình, sau đó client vẫn kết nối nhưng không nhận thêm cập nhật nào. Mở từng cửa cách nhau 0,6 s thì client đủ 15 phòng và mở rương đồng bộ. Với bản build mới:
+  - `nav` 134, `aim` 119, mở rương đồng bộ;
+  - `midnight_rite`: người sống sót thắng, client hiện "The survivors win";
+  - ma có aura.
+- Lỗi nhỏ để lại, bạn quyết định:
+  - luồng đèn người khác nhảy từng nấc 2°;
+  - đồ đổ ngã chỉ đặt khi bày khu cuối;
+  - `toggle.Enable()` thừa, và F vẫn bật/tắt khi đang mở chuột;
+  - mất layer `Props` thì không báo lỗi;
+  - còn code chết trong `RoomPrefabPlanTests` và `AtmosphereTests`;
+  - thư viện dùng `floor_lamp` thay vì `vintage_oil_lamp`.

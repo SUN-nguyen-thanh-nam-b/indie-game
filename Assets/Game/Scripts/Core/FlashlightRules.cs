@@ -15,6 +15,8 @@ namespace Game.Core
 
         public static bool CanShine(bool wantsOn, bool isGhost) => wantsOn && !isGhost;
 
+        public static bool ShowsAura(bool isOwner, bool isGhost) => isOwner;
+
         public static LightShadows Shadows(bool isOwner) => isOwner ? LightShadows.Soft : LightShadows.None;
 
         public static bool ShouldSendPitch(float sent, float now) => Mathf.Abs(now - sent) > PitchStep;
