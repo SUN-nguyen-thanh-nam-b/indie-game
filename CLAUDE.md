@@ -3,7 +3,7 @@
 ## Ngôn ngữ
 
 - **Mọi tài liệu viết bằng tiếng Việt**: thiết kế, kế hoạch, báo cáo, README, ghi chú, nội dung issue/PR.
-- Trả lời trong chat bằng tiếng Việt.
+- **Luôn trả lời trong chat bằng tiếng Việt**, không có ngoại lệ: kể cả khi đang chạy skill viết bằng tiếng Anh, sau khi context bị nén, hay khi báo cáo kết quả task. Chỉ tên code, lệnh, đường dẫn giữ nguyên tiếng Anh.
 - Code (tên biến, hàm, class, file) giữ tiếng Anh theo quy ước của Unity/C#.
 - Thuật ngữ game giữ nguyên khi đã quen dùng: Haunt, Omen, Event, Item, Might, Speed, Sanity, Knowledge, host, prefab.
 
