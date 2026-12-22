@@ -72,7 +72,7 @@ namespace Game.Editor
 
             var plan = RoomPlans.For(id);
             InteriorWallBuilder.Build(root, plan, wallHeight, wall);
-            AreaLightBuilder.Build(root, plan, ramp);
+            LampMountBuilder.Build(root, plan, ramp);
             RoomDustBuilder.Build(root, plan);
             var meshes = new RoomMeshBundle(id);
             AreaSurfaceDresser.Dress(root, plan, doors, wallHeight, meshes, !stairwell, !ramp);
@@ -81,6 +81,7 @@ namespace Game.Editor
             ContainerBuilder.Place(root, id, containerBody, containerLid, meshes);
             meshes.RemoveUnused();
             RoomPropPlacer.Place(root, id);
+            LandmarkLightBuilder.Build(root, id);
             RoomAgingApplier.Apply(root.gameObject, RoomAging.For(id));
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, path);

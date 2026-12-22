@@ -20,7 +20,7 @@ public static class CreateAtmosphere
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.02f, 0.022f, 0.03f);
+        RenderSettings.ambientLight = new Color(0.006f, 0.007f, 0.01f);
         RenderSettings.reflectionIntensity = 0.15f;
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.Linear;

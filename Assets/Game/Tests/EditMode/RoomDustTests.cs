@@ -73,15 +73,5 @@ namespace Game.Tests.EditMode
             Assert.That(pixels.GetPixel(0, 0).a, Is.EqualTo(0f), "clear corner");
             Object.DestroyImmediate(pixels);
         }
-
-        [Test]
-        public void Side_lights_stay_dim()
-        {
-            foreach (var room in Catalog().AllRooms)
-            {
-                var side = room.Prefab.GetComponentsInChildren<Light>(true).Where(l => l.shadows == LightShadows.None);
-                Assert.That(side.Select(l => l.intensity), Has.All.InRange(1.5f, 3f), room.Id);
-            }
-        }
     }
 }

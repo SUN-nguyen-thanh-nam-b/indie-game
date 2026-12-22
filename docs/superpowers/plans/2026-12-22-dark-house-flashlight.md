@@ -126,7 +126,7 @@
   - `static float LandmarkLights.Flicker(float noise01)`, trả `Mathf.Lerp(MinFlicker, 1f, Mathf.Clamp01(noise01))`;
   - `static PropPlacement? LandmarkLights.Anchor(string roomId)`: món nguồn đầu tiên trong `RoomDressing.For(roomId)` nằm trong usable rect của `plan.Main`; null nếu không có.
 
-- [ ] **Bước 1: Viết test đỏ** (thay `Each_room_has_one_warm_shadowed_light_hanging_in_its_lamp` và `Grand_rooms_hang_their_main_light_in_a_chandelier`):
+- [x] **Bước 1: Viết test đỏ** (thay `Each_room_has_one_warm_shadowed_light_hanging_in_its_lamp` và `Grand_rooms_hang_their_main_light_in_a_chandelier`):
   - `Only_landmark_rooms_have_a_light` (TestCaseSource 15 phòng):
     - Phòng trong `LandmarkLights.Rooms` có đúng 1 `Light`: Point, 2000 K, intensity 1,5, range 5, `shadows == None`, có `LightFlicker`.
     - Phòng khác có 0 `Light`.
@@ -138,12 +138,20 @@
     - Phòng trong `MainLamps` có đúng 1 `chandelier_02` treo ở `HouseGrid.RoomHeight`.
   - `Flicker_stays_between_sixty_and_full`: `Flicker(-1)=0.6`, `Flicker(0)=0.6`, `Flicker(0.5)=0.8`, `Flicker(2)=1`.
   - `House_scene_is_darker_with_close_fog`: ánh sáng nền là `{r: 0.006, g: 0.007, b: 0.01, a: 1}`.
-- [ ] **Bước 2: Chạy test, phải đỏ.**
-- [ ] **Bước 3: Làm:**
+- [x] **Bước 2: Chạy test, phải đỏ.**
+- [x] **Bước 3: Làm:**
   - `LightFlicker` (MonoBehaviour, chỉ chạy trên máy mình): `intensity = baseIntensity * Flicker(Mathf.PerlinNoise(Time.time * 3f, seed))`. Seed theo vị trí.
   - Chạy `CreateAtmosphere` và `CreateRoomPrefabs`.
-- [ ] **Bước 4: Test xanh. Chụp ảnh:** `shots64.py` (tạm bật một đèn spot ở camera chụp, cho tới khi Task 3 xong) và một ảnh không đèn ở hall để thấy điểm sáng.
-- [ ] **Bước 5: Commit** `feat: dark house with five flickering landmark lights` (Refs #71).
+- [x] **Bước 4: Test xanh. Chụp ảnh:** `shots64.py` (tạm bật một đèn spot ở camera chụp, cho tới khi Task 3 xong) và một ảnh không đèn ở hall để thấy điểm sáng.
+- [x] **Bước 5: Commit** `feat: dark house with five flickering landmark lights` (Refs #71).
+
+**Ghi chú khi làm (#71):**
+- Nguồn sáng thêm `stove` (bếp) và `floor_lamp` (thư viện), vì khu chính của hai khu này không có đèn dầu hay nến. Hai món này khớp đúng lý do trong thiết kế ("bếp lò còn hơi lửa", "đèn dầu bàn đọc"). Nhà nguyện dùng nến dưới sàn của khu `nave`, vì bàn thờ nằm ở `side_chapel` chứ không ở khu chính.
+- Bỏ 6 test cũ dựa trên đèn từng khu: `Prefabs_light_every_lit_area`, `Only_the_main_light_casts_shadows`, `Side_lights_stay_dim`, `Room_lights_cast_shadows_so_players_see_their_own`, `Each_room_has_one_warm_shadowed_light_hanging_in_its_lamp`, `Grand_rooms_hang_their_main_light_in_a_chandelier`. Thay bằng `DarkHouseLightingTests`. Bóng của chính mình sẽ do đèn pin đổ (Task 3).
+- `WallTrimDresser` đặt hoa trần theo `LampMount_*` thay cho `Light_*`.
+- Cửa sổ giả vẫn phát ánh xanh như ánh trăng. Em giữ lại vì giúp định hướng.
+- Test: 934/934. 2 máy: `complete=134`, `aimed 119`.
+- Ảnh: `Builds/t-m9/t71-landmarks.png` (5 khu, mỗi khu 4 hướng, không đèn pin) và `Builds/t-m9/t71-torch.png` (15 khu, đèn pin tạm cường độ 6).
 
 ### Task 3: Đèn pin (#72)
 

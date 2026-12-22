@@ -10,7 +10,6 @@ namespace Game.Tests.EditMode
 {
     public class RoomPrefabPlanTests
     {
-        const float MinLitArea = 4f;
         const float Touch = 0.01f;
 
         static IEnumerable<RoomDefinition> Rooms() =>
@@ -67,39 +66,6 @@ namespace Game.Tests.EditMode
                     var blocking = colliders.Where(c => WorldBox(c).Intersects(opening)).Select(c => c.name).ToList();
                     Assert.That(blocking, Is.Empty, $"{room.Id}: doorway at {doorway.Center}");
                 }
-            }
-        }
-
-        [Test]
-        public void Prefabs_light_every_lit_area()
-        {
-            foreach (var room in Rooms())
-            {
-                var plan = RoomPlans.For(room.Id);
-                var lit = plan.Areas.Where(a => Area(RoomPlanWalls.Usable(plan, a.Id)) >= MinLitArea).ToList();
-                var lights = room.Prefab.GetComponentsInChildren<Light>(true).Where(l => l.name.StartsWith("Light_")).ToList();
-                Assert.That(lights.Select(l => l.name), Is.EquivalentTo(lit.Select(a => $"Light_{a.Id}")), room.Id);
-                foreach (var area in lit)
-                {
-                    var light = lights.Single(l => l.name == $"Light_{area.Id}");
-                    var spot = light.transform.position;
-                    Assert.That(RoomPlanWalls.Usable(plan, area.Id).Contains(new Vector2(spot.x, spot.z)), Is.True, $"{room.Id}:{area.Id}");
-                    Assert.That(light.colorTemperature, Is.EqualTo(2700f), $"{room.Id}:{area.Id}");
-                }
-
-                var lamps = Named(room.Prefab, n => n.StartsWith("pendant_lantern")).Count()
-                    + room.Prefab.transform.Cast<Transform>().Count(t => t.name == "chandelier_02");
-                Assert.That(lamps, Is.EqualTo(room.Id == "stairs_lower" ? 0 : lit.Count), room.Id);
-            }
-        }
-
-        [Test]
-        public void Only_the_main_light_casts_shadows()
-        {
-            foreach (var room in Rooms())
-            {
-                var shadowed = room.Prefab.GetComponentsInChildren<Light>(true).Where(l => l.shadows != LightShadows.None).ToList();
-                Assert.That(shadowed.Select(l => l.name), Is.EqualTo(new[] { $"Light_{RoomPlans.For(room.Id).Main.Id}" }), room.Id);
             }
         }
 

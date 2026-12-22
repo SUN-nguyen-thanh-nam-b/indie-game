@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Game.Core;
 using Game.House;
 using UnityEditor;
@@ -19,6 +20,8 @@ namespace Game.Editor
             ["parlor"] = "chandelier_02", ["hall"] = "chandelier_02", ["dining_room"] = "chandelier_02",
             ["library"] = "chandelier_02", ["gallery"] = "chandelier_02", ["bedroom"] = "chandelier_02",
         };
+
+        public static string MainLampOf(string roomId) => MainLamps.GetValueOrDefault(roomId);
 
         public static void Dress(Transform room, string roomId, RoomTheme theme, DoorMask doors, bool ramp)
         {
@@ -67,10 +70,11 @@ namespace Game.Editor
                 return;
             }
 
-            foreach (var light in room.GetComponentsInChildren<Light>())
+            var mainMount = $"LampMount_{RoomPlans.For(roomId).Main.Id}";
+            foreach (var mount in room.Cast<Transform>().Where(t => t.name.StartsWith("LampMount_")).ToList())
             {
-                var spot = new Vector3(light.transform.localPosition.x, HouseGrid.RoomHeight, light.transform.localPosition.z);
-                var prop = light.shadows != LightShadows.None ? MainLamps.GetValueOrDefault(roomId) : null;
+                var spot = new Vector3(mount.localPosition.x, HouseGrid.RoomHeight, mount.localPosition.z);
+                var prop = mount.name == mainMount ? MainLampOf(roomId) : null;
                 var lamp = prop != null ? Chandelier(prop, room, spot) : Place("pendant_lantern", room, spot, true);
                 foreach (var renderer in lamp.GetComponentsInChildren<Renderer>())
                 {

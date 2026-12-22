@@ -40,7 +40,7 @@ namespace Game.Tests.EditMode
             Assert.That(Setting(scene, "m_FogMode"), Is.EqualTo("1"), "linear");
             Assert.That(float.Parse(Setting(scene, "m_LinearFogStart")), Is.EqualTo(3f).Within(1e-4f));
             Assert.That(float.Parse(Setting(scene, "m_LinearFogEnd")), Is.EqualTo(18f).Within(1e-4f));
-            Assert.That(Setting(scene, "m_AmbientSkyColor"), Is.EqualTo("{r: 0.02, g: 0.022, b: 0.03, a: 1}"));
+            Assert.That(Setting(scene, "m_AmbientSkyColor"), Is.EqualTo("{r: 0.006, g: 0.007, b: 0.01, a: 1}"));
         }
 
         [Test]
@@ -108,60 +108,6 @@ namespace Game.Tests.EditMode
             Assert.That(material.globalIlluminationFlags & MaterialGlobalIlluminationFlags.RealtimeDirectEmission,
                 Is.Not.EqualTo(MaterialGlobalIlluminationFlags.None), $"{material.name}: URP drops _EMISSION without this flag");
             Assert.That(material.IsKeywordEnabled("_EMISSION"), Is.True, material.name);
-        }
-
-        [Test]
-        public void Each_room_has_one_warm_shadowed_light_hanging_in_its_lamp()
-        {
-            var catalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>("Assets/Game/House/RoomCatalog.asset");
-            foreach (var room in catalog.AllRooms)
-            {
-                var lights = room.Prefab.GetComponentsInChildren<Light>(true);
-                var main = lights.Single(l => l.shadows != LightShadows.None);
-                Assert.That(lights.Count(l => l.shadows != LightShadows.None), Is.EqualTo(1), room.Id);
-                Assert.That(main.useColorTemperature, Is.True, room.Id);
-                Assert.That(main.colorTemperature, Is.EqualTo(2700f), room.Id);
-
-                var lamp = room.Prefab.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => IsLamp(t) && Above(t, main));
-                if (lamp == null)
-                {
-                    Assert.That(room.Id, Is.EqualTo("stairs_lower"), "only the ramp room has no hanging lamp");
-                    continue;
-                }
-
-                var offset = main.transform.position - lamp.position;
-                Assert.That(new Vector2(offset.x, offset.z).magnitude, Is.LessThan(0.01f), room.Id);
-                Assert.That(-offset.y, Is.InRange(0.6f, 0.9f), $"{room.Id}: below the shade, not inside it");
-                Assert.That(lamp.GetComponentsInChildren<Renderer>().All(r => r.shadowCastingMode == ShadowCastingMode.Off), Is.True, room.Id);
-            }
-        }
-
-        [TestCase("parlor")]
-        [TestCase("hall")]
-        [TestCase("dining_room")]
-        [TestCase("library")]
-        [TestCase("gallery")]
-        [TestCase("bedroom")]
-        public void Grand_rooms_hang_their_main_light_in_a_chandelier(string roomId)
-        {
-            var catalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>("Assets/Game/House/RoomCatalog.asset");
-            var parlor = catalog.AllRooms.Single(r => r.Id == roomId).Prefab;
-            var main = parlor.GetComponentsInChildren<Light>(true).Single(l => l.shadows != LightShadows.None);
-            var chandelier = parlor.transform.Cast<Transform>().Where(t => t.name == "chandelier_02").ToList();
-
-            Assert.That(chandelier, Has.Count.EqualTo(1));
-            Assert.That(Above(chandelier[0], main), Is.True);
-            Assert.That(chandelier[0].position.y, Is.EqualTo(HouseGrid.RoomHeight).Within(0.01f), "hangs from the ceiling");
-            var model = chandelier[0].GetChild(0);
-            Assert.That(model.localPosition.y, Is.EqualTo(-PropSizes.Of("chandelier_02").y).Within(0.01f), "the model hangs under the mount");
-        }
-
-        static bool IsLamp(Transform t) => t.name.StartsWith("pendant_lantern") || t.name == "chandelier_02";
-
-        static bool Above(Transform lamp, Light light)
-        {
-            var offset = light.transform.position - lamp.position;
-            return new Vector2(offset.x, offset.z).magnitude < 0.01f;
         }
 
         static string Setting(string scene, string key)

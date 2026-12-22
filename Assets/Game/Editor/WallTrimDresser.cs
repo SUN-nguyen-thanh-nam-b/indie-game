@@ -1,3 +1,4 @@
+using System.Linq;
 using Game.Core;
 using UnityEngine;
 
@@ -84,12 +85,12 @@ namespace Game.Editor
 
         static void Rosettes(Transform room, Transform trim, RoomPlan plan)
         {
-            foreach (var light in room.GetComponentsInChildren<Light>())
+            foreach (var mount in room.Cast<Transform>().Where(t => t.name.StartsWith("LampMount_")).ToList())
             {
-                var areaId = light.name.Substring("Light_".Length);
+                var areaId = mount.name.Substring("LampMount_".Length);
                 if (!plan.Area(areaId).Theme.Coffered)
                 {
-                    var spot = light.transform.localPosition;
+                    var spot = mount.localPosition;
                     Piece(trim, "ceiling_rosette", $"Rosette_{areaId}", new Vector3(spot.x, HouseGrid.RoomHeight, spot.z));
                 }
             }
