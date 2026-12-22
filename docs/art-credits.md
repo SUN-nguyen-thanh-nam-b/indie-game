@@ -79,6 +79,7 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 | `Textures/dust/dust_mote.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/RoomDustBuilder.cs` vẽ bằng code: chấm trắng 64 px, mờ dần ra mép; dùng cho hạt bụi bay |
 | `Materials/wall_plaster_stained` | Plaster007 (CC0) | Cùng texture với `wall_plaster`, nhuộm vàng ố |
 | `Textures/wall_damask_*`, `wall_damask_*_peeling` | Tự vẽ, không dùng nguồn ngoài | `tools/blender/paint_damask.py` vẽ hoa văn damask bằng hình học (lá, cánh hoa, xoắn) đối xứng gương, lặp half-drop; 3 phối màu; bản bong tróc để lộ lớp trát |
+| `Textures/wall_plaster_peeling`, `floor_tiles_peeling`, `floor_wood_peeling` | Plaster007, Tiles141, WoodFloor041 (CC0) + lớp mục tự vẽ | `tools/blender/paint_decay.py` vẽ chồng lên texture gốc: vết nứt Voronoi, vệt nước chảy, ẩm mốc, vảy vữa bong; gạch ố, mẻ mép, mất viên lộ vữa lót; gỗ ố nước có viền, mục đen, vết cào dọc thớ. Dùng cho khu nặng |
 | `Materials/brass` | Metal064 (CC0) | Cùng texture với `metal_old`, nhuộm màu đồng thau, độ kim loại 0,9 |
 | `Materials/window_glow` | Không dùng texture | Màu tối, phát sáng xanh lạnh yếu, đặt trong `CreateArtMaterials.cs` |
 

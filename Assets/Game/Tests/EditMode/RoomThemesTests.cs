@@ -25,6 +25,19 @@ namespace Game.Tests.EditMode
         }
 
         [TestCaseSource(nameof(Rooms))]
+        public void Heavy_rooms_show_decayed_surfaces(string roomId)
+        {
+            if (RoomAging.For(roomId) != Aging.Heavy)
+            {
+                return;
+            }
+
+            var roles = RoomPlans.For(roomId).Areas.SelectMany(a => new[] { a.Theme.Floor, a.Theme.Wall, a.Theme.Ceiling }).Distinct();
+            var plain = roles.Where(role => !ArtMaterials.Load(role, Aging.Heavy).GetTexture("_BaseMap").name.Contains("peeling")).ToList();
+            Assert.That(plain, Is.Empty, $"{roomId}: cracked, stained or peeling surfaces");
+        }
+
+        [TestCaseSource(nameof(Rooms))]
         public void Every_area_uses_a_named_theme(string roomId)
         {
             var unnamed = RoomPlans.For(roomId).Areas.Where(area => !RoomThemes.All.Contains(area.Theme)).Select(area => area.Id);

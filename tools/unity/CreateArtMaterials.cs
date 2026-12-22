@@ -80,7 +80,7 @@ public static class CreateArtMaterials
         var path = Directory.GetFiles(folder).Select(p => p.Replace('\\', '/')).FirstOrDefault(p => p.EndsWith(suffix));
         if (path == null)
         {
-            throw new FileNotFoundException($"{folder}: missing *{suffix}; run tools/art/fetch_cc0_textures.py, fetch_polyhaven.py or tools/blender/paint_damask.py");
+            throw new FileNotFoundException($"{folder}: missing *{suffix}; run tools/art/fetch_cc0_textures.py, fetch_polyhaven.py, tools/blender/paint_damask.py or paint_decay.py");
         }
         return path;
     }

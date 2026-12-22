@@ -19,6 +19,7 @@ namespace Game.Tests.EditMode
             "linen", "fabric_floral", "carpet_dirty", "wool_herringbone", "rug_medallion_red", "rug_medallion_green",
         };
 
+        static readonly string[] DecayedSurfaces = { "floor_tiles", "floor_wood", "wall_plaster", "wall_plaster_stained" };
         static readonly string[] LargeSurfaces = { "wall_damask_red", "wall_damask_green", "wall_damask_navy", "floor_parquet", "rug_medallion_red", "rug_medallion_green" };
 
         [Test]
@@ -45,9 +46,9 @@ namespace Game.Tests.EditMode
             Assert.That(heavy.shader.name, Is.EqualTo(ArtMaterials.HauntedShader));
             Assert.That(heavy.name, Is.EqualTo($"{role}_heavy"));
             Assert.That(light.IsKeywordEnabled("_WEAR_VERTEX") && heavy.IsKeywordEnabled("_WEAR_VERTEX"), Is.True, "reads wear colours");
-            if (role.StartsWith("wall_damask_") || role.StartsWith("rug_medallion_"))
+            if (role.StartsWith("wall_damask_") || role.StartsWith("rug_medallion_") || DecayedSurfaces.Contains(role))
             {
-                Assert.That(heavy.GetTexture("_BaseMap").name, Does.Contain("peeling"), "heavy damask peels, heavy rugs wear");
+                Assert.That(heavy.GetTexture("_BaseMap").name, Does.Contain("peeling"), "heavy walls peel, floors crack and stain, rugs wear");
             }
             else
             {

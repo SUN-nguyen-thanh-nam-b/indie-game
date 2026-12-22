@@ -26,9 +26,10 @@ BACKING = np.array((0.74, 0.68, 0.56))
 
 def save(name, folder, pixels, data):
     os.makedirs(folder, exist_ok=True)
-    image = bpy.data.images.new(name, SIZE, SIZE, alpha=False)
+    height, width = pixels.shape[:2]
+    image = bpy.data.images.new(name, width, height, alpha=False)
     image.colorspace_settings.name = "Non-Color" if data else "sRGB"
-    rgba = np.concatenate([np.clip(pixels, 0, 1), np.ones((SIZE, SIZE, 1))], axis=-1)
+    rgba = np.concatenate([np.clip(pixels, 0, 1), np.ones((height, width, 1))], axis=-1)
     image.pixels.foreach_set(rgba.astype(np.float32).ravel())
     image.filepath_raw = os.path.join(folder, f"{name}.jpg")
     image.file_format = "JPEG"

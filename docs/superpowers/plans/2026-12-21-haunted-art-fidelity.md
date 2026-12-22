@@ -736,7 +736,23 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
 ## Giai đoạn 2: nhân ra 13 khu còn lại
 
 ### Task 9: Bề mặt và vật liệu cho mọi khu (#61)
-- [ ] Test `RoomPrefabPlanTests.Prefabs_use_the_room_aging` mở rộng cho cả 15 khu; `RoomThemesTests` kiểm khu nặng dùng `_peeling`. FAIL → cài (dữ liệu theme theo phòng con) → PASS → build, 2 bản, ảnh 15 khu → commit `feat: haunted surfaces in every room (Refs #N)`.
+- [x] Test `RoomPrefabPlanTests.Prefabs_use_the_room_aging` mở rộng cho cả 15 khu; `RoomThemesTests` kiểm khu nặng dùng `_peeling`. FAIL → cài (dữ liệu theme theo phòng con) → PASS → build, 2 bản, ảnh 15 khu → commit `feat: haunted surfaces in every room (Refs #N)`.
+
+**Ghi chú khi làm (#61):**
+- **Theme đã đủ từ trước.** Cả 15 khu đã có theme riêng cho từng phòng con (damask, vữa, gạch). Phần còn thiếu là bản mục của sàn gạch, tường vữa và sàn gỗ: khu nặng (bếp, kho, phòng tắm, nhà trẻ) vẫn dùng texture y như khu nhẹ, chỉ khác shader.
+- **Test:**
+  - `RoomThemesTests.Heavy_rooms_show_decayed_surfaces`: mọi vai trò Floor/Wall/Ceiling của khu nặng phải có BaseMap tên chứa `peeling`. Lúc đầu đỏ ở cả 4 khu.
+  - `ArtMaterialsTests` thêm danh sách `DecayedSurfaces` (floor_tiles, floor_wood, wall_plaster, wall_plaster_stained).
+  - `Prefabs_use_the_room_aging` chạy trên cả 15 khu, mức cũ lấy từ `RoomAging.For`.
+- **`tools/blender/paint_decay.py`** đọc texture CC0 gốc rồi vẽ chồng lên. Mọi trường đều lặp liền, mỗi ô 2 m.
+  - **Vữa:** vết nứt Voronoi méo theo noise, vệt nước chảy dọc, mảng ẩm, vảy vữa bong thành cụm.
+  - **Gạch:** sạn bẩn, ron đen, mẻ mép, nứt gãy khúc, 2/36 viên mất còn mảnh vỡ trên lớp vữa lót.
+  - **Gỗ:** ố nước có viền, mục đen lốm đốm, vết cào dọc thớ, bẩn.
+- **Bỏ lỗ vữa lộ lati.** Bản đầu có mảng vữa rơi lộ lati, nhưng ô 2 m lặp nên trên tường thấy rõ cùng một hình lặp đi lặp lại. Thay bằng vảy nhỏ 2–4 cm gom theo cụm. Mảng hỏng lớn để Task 12 làm bằng đồ trang trí (Decay).
+- **Vết nứt:** đường đồng mức của noise ra nét cong như sợi tóc, nên đổi sang cạnh Voronoi để có nứt gãy khúc như vữa và gạch thật.
+- `paint_damask.save` lấy kích thước từ mảng điểm ảnh (texture gốc 1K, damask 2K).
+- **Prefab không cần đổi.** `CreateRoomPrefabs` chạy lại chỉ đổi fileID ngẫu nhiên: so sau khi bỏ số thì nội dung trùng khớp, vì material heavy giữ nguyên GUID. Đã revert phần đổi này.
+- **Kiểm:** 819/819 EditMode. Build 691 MB. 2 bản: nav 134/134, nhắm 119/119. FPS parlor 129, nursery 152. Ảnh 4 khu nặng ở `Builds/t-m8/t61-surfaces.png`; 11 khu nhẹ không đổi bề mặt.
 
 ### Task 10: Thay hoặc dựng lại 53 loại đồ cũ (#62)
 - [ ] Test `WearColorTests.No_old_style_props_remain`: mỗi prop trong `PropSizes.Names` hoặc có trong `polyhaven_assets.json`, hoặc FBX có wear colors và nằm trong danh sách `Rebuilt` của test. FAIL → mỗi món: tìm bản Poly Haven hợp (Task 3) hoặc dựng lại chi tiết (`props_*.py`), đo lại `PropSizes` → `Every_requested_prop_finds_a_place` vẫn xanh → build, 2 bản → commit `feat: replace the old blocky props (Refs #N)`.
