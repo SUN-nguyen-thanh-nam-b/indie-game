@@ -19,6 +19,7 @@ ROLES = (
     "wall_plaster_stained", "window_glow",
     "wall_damask_red", "wall_damask_green", "wall_damask_navy",
     "floor_parquet", "fabric_velvet", "fabric_jacquard", "brass", "porcelain",
+    "linen", "fabric_floral", "carpet_dirty", "wool_herringbone", "rug_medallion_red", "rug_medallion_green",
 )
 
 

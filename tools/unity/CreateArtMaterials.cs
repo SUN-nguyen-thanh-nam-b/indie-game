@@ -11,17 +11,23 @@ public static class CreateArtMaterials
     const int LargeTextureSize = 2048;
     const string Peeling = "_peeling";
 
-    static readonly string[] LargeSurfaces = { "wall_damask_red", "wall_damask_green", "wall_damask_navy", "floor_parquet" };
+    static readonly string[] LargeSurfaces = { "wall_damask_red", "wall_damask_green", "wall_damask_navy", "floor_parquet", "rug_medallion_red", "rug_medallion_green" };
 
     static readonly System.Collections.Generic.Dictionary<string, float> Metallic = new() { ["brass"] = 0.9f };
 
     const string Glow = "window_glow";
+
+    static readonly System.Collections.Generic.Dictionary<string, float> DustScale = new()
+    {
+        ["rug_medallion_red"] = 0.35f, ["rug_medallion_green"] = 0.35f, ["carpet_dirty"] = 0.35f,
+    };
 
     static readonly System.Collections.Generic.Dictionary<string, Color> Tints = new()
     {
         ["wall_paper"] = new Color(0.86f, 0.8f, 0.66f),
         ["wall_plaster_stained"] = new Color(0.74f, 0.66f, 0.5f),
         ["brass"] = new Color(0.78f, 0.6f, 0.3f),
+        ["fabric_floral"] = new Color(1f, 0.62f, 0.55f),
     };
 
     static readonly System.Collections.Generic.Dictionary<string, string> TextureSource = new()
@@ -46,7 +52,7 @@ public static class CreateArtMaterials
             material.EnableKeyword("_WEAR_VERTEX");
             material.SetFloat("_WearVertex", 1f);
             material.SetFloat("_Metallic", Metallic.TryGetValue(role, out var metallic) ? metallic : 0f);
-            HauntedLook.Apply(material, Aging.Light);
+            Look(material, role, Aging.Light);
             EditorUtility.SetDirty(material);
             Heavy(material, role, Directory.Exists(folder + Peeling) ? folder + Peeling : null, maxSize);
             report += $"{role} smoothness={smoothness:F2}; ";
@@ -128,8 +134,17 @@ public static class CreateArtMaterials
         {
             SetTextures(heavy, peelingFolder, maxSize);
         }
-        HauntedLook.Apply(heavy, Aging.Heavy);
+        Look(heavy, role, Aging.Heavy);
         EditorUtility.SetDirty(heavy);
+    }
+
+    static void Look(Material material, string role, Aging aging)
+    {
+        HauntedLook.Apply(material, aging);
+        if (DustScale.TryGetValue(role, out var scale))
+        {
+            material.SetFloat("_Dust", material.GetFloat("_Dust") * scale);
+        }
     }
 
     static Material MaterialFor(string role, string shader) => MaterialAt(ArtMaterials.PathFor(role), shader);

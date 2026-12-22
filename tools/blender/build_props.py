@@ -19,6 +19,7 @@ import props_household  # noqa: E402
 import props_nursery  # noqa: E402
 import props_overgrowth  # noqa: E402
 import props_parlor  # noqa: E402
+import props_rugs  # noqa: E402
 import props_variants  # noqa: E402
 import props_victorian  # noqa: E402
 import props_windows  # noqa: E402
@@ -75,7 +76,7 @@ def bookshelf():
 
 MODELS = {**props_furniture.MODELS, **props_fixtures.MODELS, **props_victorian.MODELS, **props_household.MODELS, **props_clutter.MODELS, **props_windows.MODELS,
           **props_nursery.MODELS, **props_parlor.MODELS, **props_variants.MODELS,
-          **props_overgrowth.MODELS, "bookshelf": bookshelf}
+          **props_overgrowth.MODELS, **props_rugs.MODELS, "bookshelf": bookshelf}
 
 if __name__ == "__main__":
     folder = bc.output_path()

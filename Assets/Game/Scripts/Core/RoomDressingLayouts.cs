@@ -44,7 +44,7 @@ namespace Game.Core
         static PropPlacement Painting(string room, string area, DoorSide wall, float along) =>
             RoomDressing.OnWall("painting_frame", RoomPlans.Usable(room, area), wall, along, PaintingHeight, false);
 
-        static PropPlacement Rug(float x, float z, float yaw) => RoomDressing.At("rug", new Vector2(x, z), yaw, 0f, false);
+        static PropPlacement Rug(float x, float z, float yaw, string prop = "rug") => RoomDressing.At(prop, new Vector2(x, z), yaw, 0f, false);
 
         static PropPlacement At(string prop, float x, float z, float yaw) => RoomDressing.At(prop, new Vector2(x, z), yaw);
     }

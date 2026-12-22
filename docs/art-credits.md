@@ -32,6 +32,10 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 | [herringbone_parquet](https://polyhaven.com/a/herringbone_parquet) | texture | 2k | `floor_parquet` | sàn phòng sang (theme Grand) |
 | [velour_velvet](https://polyhaven.com/a/velour_velvet) | texture | 1k | `fabric_velvet` | ghế bọc nhung, rèm |
 | [quatrefoil_jacquard_fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) | texture | 1k | `fabric_jacquard` | sofa, gối, khăn trải |
+| [rough_linen](https://polyhaven.com/a/rough_linen) | texture | 1k | `linen` | tấm phủ bụi, khăn lanh |
+| [floral_jacquard](https://polyhaven.com/a/floral_jacquard) | texture | 1k | `fabric_floral` | khăn trải bàn |
+| [dirty_carpet](https://polyhaven.com/a/dirty_carpet) | texture | 1k | `carpet_dirty` | thảm chạy hành lang |
+| [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) | texture | 1k | `wool_herringbone` | chăn vắt ghế |
 | [Chandelier_02](https://polyhaven.com/a/Chandelier_02) | model | 2k | `chandelier_02` | đèn chùm phòng chính |
 | [vintage_grandfather_clock_01](https://polyhaven.com/a/vintage_grandfather_clock_01) | model | 2k | `vintage_grandfather_clock_01` | đồng hồ đứng |
 | [ArmChair_01](https://polyhaven.com/a/ArmChair_01) | model | 1k | `armchair_01` | ghế bành phòng khách |
@@ -71,6 +75,7 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 |---|---|---|
 | `Textures/survivor/survivor_atlas.png` | Fabric087, Leather037 (CC0) | `tools/blender/survivor_atlas.py` ghép 4 ô: áo và quần (vải nhuộm màu), da (giày, tóc), màu da trơn |
 | `Textures/seal/seal_circle.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/SealTexturePainter.cs` vẽ bằng code: 2 vòng tròn, sao 7 cánh, ký hiệu hình học |
+| `Textures/rug_medallion_red`, `rug_medallion_green` (+ `_peeling`) | Tự vẽ, không dùng nguồn ngoài | `tools/blender/paint_rug.py` + `rug_motif.py` vẽ thảm Ba Tư bằng hình học: viền hoa thị và dây leo, huy chương giữa, lưới chéo; bản `_peeling` sờn lối đi, bạc màu, ố, lỗ mọt |
 | `Textures/dust/dust_mote.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/RoomDustBuilder.cs` vẽ bằng code: chấm trắng 64 px, mờ dần ra mép; dùng cho hạt bụi bay |
 | `Materials/wall_plaster_stained` | Plaster007 (CC0) | Cùng texture với `wall_plaster`, nhuộm vàng ố |
 | `Textures/wall_damask_*`, `wall_damask_*_peeling` | Tự vẽ, không dùng nguồn ngoài | `tools/blender/paint_damask.py` vẽ hoa văn damask bằng hình học (lá, cánh hoa, xoắn) đối xứng gương, lặp half-drop; 3 phối màu; bản bong tróc để lộ lớp trát |

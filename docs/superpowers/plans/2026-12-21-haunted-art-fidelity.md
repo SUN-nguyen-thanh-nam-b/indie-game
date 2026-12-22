@@ -540,29 +540,51 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
 **Interfaces:**
 - Produces:
   - **4 role từ Poly Haven** (kind `texture`): `linen` ← `rough_linen`, `fabric_floral` ← `floral_jacquard`, `carpet_dirty` ← `dirty_carpet`, `wool_herringbone` ← `poly_wool_herringbone`.
-  - **2 role thảm tự vẽ**: `rug_oriental_a` (nền đỏ sẫm, viền xanh đen), `rug_oriental_b` (nền xanh rêu, viền đỏ). Texture 2048 px, không lặp.
+  - **2 role thảm tự vẽ**: `rug_medallion_red` (nền đỏ sẫm, viền xanh đen), `rug_medallion_green` (nền xanh rêu, viền đỏ). Texture 2048 px, không lặp.
     - Bản nặng nằm trong `<role>_peeling/`, theo cơ chế sẵn có của `CreateArtMaterials.Heavy`: sờn mòn lối đi giữa, bạc màu, vết ố.
-  - **3 model thảm**: `rug_oriental_a` (3 × 2 m), `rug_oriental_b` (2,2 × 1,5 m), `runner_carpet` (2,8 × 0,8 m, role `carpet_dirty`).
+  - **3 model thảm**: `rug_medallion_red` (3 × 2 m), `rug_medallion_green` (2,2 × 1,5 m), `runner_carpet` (2,8 × 0,8 m, role `carpet_dirty`).
     - Mép quăn nhẹ ở 1–2 góc, có tua rua ở hai đầu ngắn. Không cần mô phỏng vải.
     - UV của hai thảm Ba Tư phủ đúng 0..1 trên cả tấm.
   - **`Rug(x, z, yaw, prop = "rug")`** trong `RoomDressingLayouts.cs`.
 
-- [ ] **Step 1: Test thất bại** (`FabricTests`)
+- [x] **Step 1: Test thất bại** (`FabricTests`)
   - `Fabric_roles_exist`: `ArtMaterials.Roles` chứa cả 6 role mới. Bản nhẹ và nặng đã được `ArtMaterialsTests` kiểm sẵn.
-  - `Oriental_rugs_show_one_whole_pattern`: mọi đỉnh mesh dùng vật liệu `rug_oriental_*` có UV trong [−0,01; 1,01].
-  - `Rug_patterns_have_a_worn_version`: có `Textures/rug_oriental_a_peeling/rug_oriental_a_peeling_Color.jpg` và tương tự cho `b`. Ảnh nặng khác ảnh nhẹ: trung bình sai khác kênh ≥ 0,03.
+  - `Oriental_rugs_show_one_whole_pattern`: mọi đỉnh mesh dùng vật liệu `rug_medallion_*` có UV trong [−0,01; 1,01].
+  - `Rug_patterns_have_a_worn_version`: có `Textures/rug_medallion_red_peeling/rug_medallion_red_peeling_Color.jpg` và tương tự cho `b`. Ảnh nặng khác ảnh nhẹ: trung bình sai khác kênh ≥ 0,03.
   - `Rugs_lie_flat`: chiều cao (`PropSizes.Of(...).y`) của 3 thảm ≤ 0,06.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Cài đặt theo thứ tự:
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Cài đặt theo thứ tự:
   1. `fetch_polyhaven.py`;
   2. `blender -b --factory-startup -P tools/blender/paint_rug.py -- Assets/Game/Art/Textures`;
   3. `CreateArtMaterials`;
-  4. `build_props.py -- Assets/Game/Art/Models/Props rug_oriental_a rug_oriental_b runner_carpet`;
+  4. `build_props.py -- Assets/Game/Art/Models/Props rug_medallion_red rug_medallion_green runner_carpet`;
   5. đo bounds, rồi ghi `PropSizes`.
 
-  Thảm thêm vào cùng nhóm với `rug`. Ghi credits: 4 dòng Poly Haven do `credits_section.py` sinh, cộng 1 dòng "tự vẽ" cho `rug_oriental_*`.
-- [ ] **Step 4:** Cả assembly. Mong đợi: PASS. Ảnh lưới 3 thảm dưới đèn trung tính (`Builds/t-m8/t66-rugs.png`).
-- [ ] **Step 5:** Commit `feat: fabric materials and painted oriental rugs (Refs #66)`.
+  Thảm thêm vào cùng nhóm với `rug`. Ghi credits: 4 dòng Poly Haven do `credits_section.py` sinh, cộng 1 dòng "tự vẽ" cho `rug_medallion_*`.
+- [x] **Step 4:** Cả assembly. Mong đợi: PASS. Ảnh lưới 3 thảm dưới đèn trung tính (`Builds/t-m8/t66-rugs.png`).
+- [x] **Step 5:** Commit `feat: fabric materials and painted oriental rugs (Refs #66)`.
+
+**Ghi chú khi làm (#66):**
+- **Đổi tên** tên dự kiến `rug_oriental_a/b` → `rug_medallion_red` / `rug_medallion_green` (cả role, texture, model, test).
+  - Lý do: đuôi `_b` bị `Variants_are_their_own_models_in_their_base_group` hiểu là biến thể của một món gốc.
+- **Thảm tự vẽ** (`paint_rug.py` + `rug_motif.py`):
+  - texture 2048 × 1366 phủ cả tấm 3 × 2 m;
+  - viền hoa thị nối bằng dây leo có lá, huy chương giữa nhiều lớp với vòng chấm, 2 hình thoi hai đầu, góc 1/4 huy chương, lưới chéo và hoa nhỏ xen kẽ;
+  - màu tối, có vệt loang (abrash) như thảm dệt tay.
+  - Bản đầu sáng và thưa như tranh hoạt hình, nên đã thêm chi tiết và hạ màu.
+- **Bản nặng** dùng lại cơ chế thư mục `<role>_peeling` của damask: sờn trơ sợi nền dọc lối đi giữa, bạc màu 40%, vết ố, lỗ mọt.
+  - `ArtMaterialsTests` cho phép `rug_medallion_*` có texture nặng riêng như damask.
+- **Bụi shader** phủ mặt nằm ngang làm thảm bạc trắng, mất hoa văn.
+  - `CreateArtMaterials.DustScale` nhân `_Dust` ×0,35 cho 2 thảm và `carpet_dirty`.
+  - Test `FabricTests.Rugs_keep_their_colours_under_dust`: nhẹ ≤ 0,15, nặng ≤ 0,3.
+- **Vải hoa** `floral_jacquard` gốc màu xám, được nhuộm `(1, 0.62, 0.55)` thành tím rượu nhạt.
+- **Model thảm** (`props_rugs.py`):
+  - lưới 40 ô, dày 1 cm (`Solidify`), một góc quăn 3,5 cm, mặt gợn 2 mm, tua rua 5–9 cm ở hai đầu ngắn;
+  - tam giác: 7.988 / 5.688 / 4.052, dưới trần 10k của nhóm solid.
+  - Kích thước tính cả tua rua: 3,18 × 2,0 m, 2,38 × 1,5 m, 2,98 × 0,8 m.
+- **`rug` cũ giữ nguyên** cho các khu khác; giai đoạn 2 sẽ thay. `Rug(x, z, yaw, prop = "rug")` đã nhận tên thảm.
+- **Kết quả:** 761/761 test xanh. Ảnh `Builds/t-m8/t66-rugs.png` (hàng trên bản nhẹ, hàng dưới bản nặng).
+  - Chưa build, chưa kiểm 2 bản vì chưa đặt vào phòng; việc đó làm ở Task 8e.
 
 ### Task 8c: Mô phỏng vải: khăn trải bàn, gối, chăn, tấm phủ bụi (#67)
 
@@ -656,7 +678,7 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
 **Files:** `RoomDressingLayouts.Ground.cs` (parlor), `.Upper.cs` (nursery), `FabricTests.cs`.
 
 - [ ] **Step 1: Test thất bại** `FabricTests.Sample_rooms_are_dressed_in_fabric`:
-  - parlor có ≥ 1 `rug_oriental_*`, ≥ 2 cover, ≥ 1 `sheeted_*`;
+  - parlor có ≥ 1 `rug_medallion_*`, ≥ 2 cover, ≥ 1 `sheeted_*`;
   - nursery có ≥ 1 thảm, ≥ 2 cover, ≥ 2 `sheeted_*`;
   - `RealItemCount` của cả hai vẫn ≥ 70, `Unplaced` rỗng.
 - [ ] **Step 2:** Chạy. Mong đợi: FAIL.
