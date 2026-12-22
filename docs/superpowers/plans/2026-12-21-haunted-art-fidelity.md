@@ -74,6 +74,10 @@ Thứ tự: làm mẫu parlor và nursery trước, bạn duyệt ảnh, rồi n
 3. **Chỗ chứa dựng lại lệch kích thước hoặc tâm xoay nắp**, làm hỏng mở/nhắm. Test: Task 4 `Rebuilt_containers_keep_size_and_hinge`.
 4. **Thiếu dòng nguồn cho asset**, hoặc asset nằm trong repo mà không có trong danh sách tải. Test: Task 3 `Every_poly_haven_asset_is_credited`.
 5. **Đồ trang trí có collider hoặc nằm trong lối cửa.** Test: Task 6 `Dressing_has_no_collider_and_keeps_lanes`.
+6. **Đồ vải (8b–8e):**
+   - Đồ bày trên bàn có khăn bị lún hoặc lơ lửng. Test: Task 8c `Covers_sit_on_their_host`, với cover `cloth_*` thì `offset.y + c.y` nằm trong `h.y + [0; 0,015]`.
+   - Cover vẫn được đặt khi đồ chủ không có chỗ. Test: Task 8c `Cover_without_host_is_unplaced`.
+   - Vải chỉ một mặt nên biến mất khi nhìn từ dưới. Cách chặn: `Solidify` 3 mm, kiểm bằng mắt trong ảnh lưới của Task 8c.
 
 ---
 
@@ -517,6 +521,153 @@ Lấy nội dung Task 8 của plan nhà chật:
   - mảng trát lộ ra ở giấy bong tróc của nursery khá sáng so với phòng tối;
   - mạng nhện hình nan quạt hiện thành nét trắng rõ khi gần đèn;
   - ngựa kéo (`pull_horse`) trông đơn giản.
+
+### Đồ vải cho khu mẫu (spec 4.6b, thêm 2026-12-22)
+
+Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới đây làm trước khi duyệt lại; bước DỪNG của Task 8 chuyển sang Task 8e.
+
+**Chung cho 8b–8e:**
+- Vật liệu vải mới là vai trò (role), có bản nhẹ và nặng như mọi role.
+- Hình vải: mô phỏng cloth trong Blender, áp modifier thành mesh tĩnh, thêm `Solidify` 3 mm để nhìn được cả mặt dưới, rồi decimate cho vừa trần.
+- Mọi asset mới ghi vào `art-credits.md`.
+
+### Task 8b: Vải Poly Haven, thảm Ba Tư tự vẽ (#66)
+
+**Files:**
+- Modify: `tools/art/polyhaven_assets.json`, `Assets/Game/Editor/ArtMaterials.cs` (`roles`), `tools/unity/CreateArtMaterials.cs` (`LargeSurfaces`), `tools/blender/props_fixtures.py` (thay `rug`), `Assets/Game/Scripts/Core/PropSizes.cs`, `RoomDressingLayouts.cs` (`Rug`), `docs/art-credits.md`.
+- Create: `tools/blender/paint_rug.py`, `tools/blender/rug_motif.py`, `tools/blender/props_rugs.py`, `Assets/Game/Tests/EditMode/FabricTests.cs`.
+
+**Interfaces:**
+- Produces:
+  - **4 role từ Poly Haven** (kind `texture`): `linen` ← `rough_linen`, `fabric_floral` ← `floral_jacquard`, `carpet_dirty` ← `dirty_carpet`, `wool_herringbone` ← `poly_wool_herringbone`.
+  - **2 role thảm tự vẽ**: `rug_oriental_a` (nền đỏ sẫm, viền xanh đen), `rug_oriental_b` (nền xanh rêu, viền đỏ). Texture 2048 px, không lặp.
+    - Bản nặng nằm trong `<role>_peeling/`, theo cơ chế sẵn có của `CreateArtMaterials.Heavy`: sờn mòn lối đi giữa, bạc màu, vết ố.
+  - **3 model thảm**: `rug_oriental_a` (3 × 2 m), `rug_oriental_b` (2,2 × 1,5 m), `runner_carpet` (2,8 × 0,8 m, role `carpet_dirty`).
+    - Mép quăn nhẹ ở 1–2 góc, có tua rua ở hai đầu ngắn. Không cần mô phỏng vải.
+    - UV của hai thảm Ba Tư phủ đúng 0..1 trên cả tấm.
+  - **`Rug(x, z, yaw, prop = "rug")`** trong `RoomDressingLayouts.cs`.
+
+- [ ] **Step 1: Test thất bại** (`FabricTests`)
+  - `Fabric_roles_exist`: `ArtMaterials.Roles` chứa cả 6 role mới. Bản nhẹ và nặng đã được `ArtMaterialsTests` kiểm sẵn.
+  - `Oriental_rugs_show_one_whole_pattern`: mọi đỉnh mesh dùng vật liệu `rug_oriental_*` có UV trong [−0,01; 1,01].
+  - `Rug_patterns_have_a_worn_version`: có `Textures/rug_oriental_a_peeling/rug_oriental_a_peeling_Color.jpg` và tương tự cho `b`. Ảnh nặng khác ảnh nhẹ: trung bình sai khác kênh ≥ 0,03.
+  - `Rugs_lie_flat`: chiều cao (`PropSizes.Of(...).y`) của 3 thảm ≤ 0,06.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Cài đặt theo thứ tự:
+  1. `fetch_polyhaven.py`;
+  2. `blender -b --factory-startup -P tools/blender/paint_rug.py -- Assets/Game/Art/Textures`;
+  3. `CreateArtMaterials`;
+  4. `build_props.py -- Assets/Game/Art/Models/Props rug_oriental_a rug_oriental_b runner_carpet`;
+  5. đo bounds, rồi ghi `PropSizes`.
+
+  Thảm thêm vào cùng nhóm với `rug`. Ghi credits: 4 dòng Poly Haven do `credits_section.py` sinh, cộng 1 dòng "tự vẽ" cho `rug_oriental_*`.
+- [ ] **Step 4:** Cả assembly. Mong đợi: PASS. Ảnh lưới 3 thảm dưới đèn trung tính (`Builds/t-m8/t66-rugs.png`).
+- [ ] **Step 5:** Commit `feat: fabric materials and painted oriental rugs (Refs #66)`.
+
+### Task 8c: Mô phỏng vải: khăn trải bàn, gối, chăn, tấm phủ bụi (#67)
+
+**Files:**
+- Create: `tools/blender/cloth_drape.py`, `tools/blender/props_cloth.py`, `Assets/Game/Scripts/Core/PropCovers.cs`, `Assets/Game/Tests/EditMode/PropCoversTests.cs`.
+- Modify: `tools/art/polyhaven_assets.json` (+ `throw_pillows_01`), `build_props.py` (MODELS), `PropSizes.cs` (nhóm `cover`), `RoomFurnisher.cs` (`Cover`), `PropBudgetTests.cs`, `PolyHavenAssetsTests.cs` (`Caps["cover"]`).
+
+**Interfaces:**
+- **Consumes:** role `linen`, `fabric_floral`, `wool_herringbone` (Task 8b); FBX của đồ chủ trong `Assets/Game/Art/Models/Props/`.
+- **`cloth_drape.py`:**
+  ```python
+  drape(name, size_xz, drop_from, colliders, spec, cells=64, frames=40, pinned=None, holes=0, seed=0) -> bpy.types.Object
+  ```
+  - Tạo lưới phẳng `cells × cells` cao `drop_from` (Unity y), gắn modifier Cloth; `colliders` nhận modifier Collision.
+  - `pinned(x, z) -> bool` chọn đỉnh bị ghim. `holes` = số lỗ rách cắt trước khi mô phỏng.
+  - Chạy `frame_set` 1..`frames`, áp modifier, `Solidify` 3 mm.
+  - `import_host(prop) -> list[Object]` nhập FBX đồ chủ làm vật cản.
+- **Nhóm `cover`** (`PropSizes.CoverGroup = "cover"`): đồ vải đặt chồng lên một đồ chủ.
+  - Model vẫn theo quy ước chung: đáy ở y = 0, tâm x, z ở gốc.
+  - `PropCovers.Of(cover) -> (string host, Vector3 offset)`: offset là toạ độ tâm đáy của cover trong hệ toạ độ của đồ chủ. Script Blender in ra offset; chép vào `PropCovers.cs`.
+- **Cover cụ thể:**
+
+  | Cover | Đồ chủ | Vật liệu |
+  |---|---|---|
+  | `cloth_side_table` | `side_table` | `fabric_floral` |
+  | `cloth_side_table_b` | `side_table_b` | `linen` |
+  | `cloth_side_table_tall_01` | `side_table_tall_01` | `fabric_floral` |
+  | `runner_classicconsole_01` | `classicconsole_01` | `linen` |
+  | `throw_pillows_01` (Poly Haven) | `sofa_01` | — |
+  | `throw_armchair` (chăn vắt) | `armchair_01` | `wool_herringbone` |
+  | `throw_rockingchair` (chăn vắt) | `rockingchair_01` | `wool_herringbone` |
+
+- **`RoomFurnisher.Cover(string area, string cover) -> RoomFurnisher`:**
+  - Với mỗi đồ chủ đã đặt có tâm trong `Bounds(area)`, thêm cover ở `vị trí chủ + offset quay theo yaw chủ`, elevation `chủ + offset.y`, cùng yaw, `Solid = false`.
+  - Không có đồ chủ thì ghi `Miss("{cover}@{area}", 1)`.
+- **Tấm phủ bụi** là đồ thay thế, không phải cover: `sheeted_sofa`, `sheeted_armchair`, `sheeted_piano`, `sheeted_mirror`.
+  - Thuộc cùng nhóm với đồ gốc (`sofa_01`, `armchair_01`, `upright_piano`, `ornate_mirror_01`), vật liệu `linen`.
+  - Vải rủ chạm sàn, có lỗ rách nhỏ (`holes` = 2–4).
+- **Trần tam giác:** `cover` 6.000 cho đồ tự dựng; `Caps["cover"]` = 6.000 trong `PolyHavenAssetsTests`. Tấm phủ theo trần nhóm `solid` (10k).
+
+- [ ] **Step 1: Test thất bại** (`PropCoversTests` và `PropBudgetTests`)
+  - `Every_cover_names_a_known_host`: mọi tên thuộc nhóm `cover` có `PropCovers.Of`, và đồ chủ có trong `PropSizes`.
+  - `Covers_sit_on_their_host`: với `s = Of(cover)`, `c = PropSizes.Of(cover)`, `h = PropSizes.Of(host)`:
+    - `|offset.x| + c.x/2 ≤ h.x/2 + 0,08` và tương tự theo z;
+    - `offset.y ≥ 0`;
+    - `offset.y + c.y ≤ h.y + 0,15`.
+    - riêng cover `cloth_*`: `offset.y + c.y` nằm trong `h.y + [0; 0,015]`, để đồ bày trên khăn không lún, không lơ lửng.
+  - `Cover_follows_its_host`: một `RoomFurnisher` thử đặt `side_table` yaw 90 rồi gọi `Cover`. Cover có cùng yaw, vị trí = chủ + offset đã quay, `Solid == false`.
+  - `Cover_without_host_is_unplaced`: gọi `Cover` ở khu không có chủ thì `Unplaced` chứa `"cloth_side_table@<area>"`.
+  - `Cloth_has_real_folds`: mỗi cover và tấm phủ tự dựng có ≥ 1.500 tam giác (khối hộp phẳng chỉ ~12).
+  - `PropBudgetTests.Covers_stay_under_6000_triangles`, cùng với tấm phủ trong `Solid_props_stay_under_10k_triangles`.
+  - `Room_prefabs_hold_their_props` đã có sẵn. Thêm: renderer của cover không có `BoxCollider`.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3: Thử nhanh** `cloth_drape.drape` với một khăn trên `side_table` để chắc cloth chạy được khi không có giao diện (`-b`).
+  - Nếu cloth không chạy trong `-b`: ghi lại và chuyển sang nếp giả bằng sóng sin (cách B ở spec). Đây là phương án dự phòng duy nhất.
+- [ ] **Step 4:** Cài đặt.
+  - `props_cloth.py` dựng cover và tấm phủ. In offset cover dưới dạng `name x y z`, rồi chép vào `PropCovers.cs`.
+  - Thêm `throw_pillows_01` vào manifest với nhóm `cover`; chạy `import_polyhaven.py` và `CreatePolyHavenMaterials`.
+  - Đo kích thước, ghi `PropSizes`.
+- [ ] **Step 5:** Cả assembly. Mong đợi: PASS. Ảnh lưới: mỗi cover đặt trên đồ chủ, cộng 4 tấm phủ (`Builds/t-m8/t67-cloth.png`).
+- [ ] **Step 6:** Commit `feat: draped tablecloths, throws, pillows and dust sheets (Refs #67)`.
+
+### Task 8d: Rèm cửa sổ xếp nếp và rèm rách cho khu nặng (#68)
+
+**Files:**
+- Modify: `tools/blender/props_windows.py`, `PropSizes.cs` (`Windows`), `RoomFurnisher.cs` (`Window`), `RoomDecay.Windows.cs` và `RoomDensityTests.cs` (danh sách cửa sổ).
+- Test: `FabricTests.cs`.
+
+**Interfaces:**
+- **Consumes:** `cloth_drape.drape` (Task 8c), role `fabric_velvet`.
+- **Produces:**
+  - `fake_window` dựng lại: rèm nhung 2 bên, ghim ở thanh treo, xếp nếp, thắt dây vén ở độ cao 0,9 m. Khung, kính và vị trí treo giữ nguyên.
+  - `fake_window_torn`: cùng khung, rèm có 3–6 lỗ rách, gấu tả tơi, một bên tuột khỏi nửa số móc.
+  - `RoomFurnisher.Window` chọn `fake_window_torn` khi `RoomAging.For(roomId) == Aging.Heavy` và cửa sổ không đóng ván.
+  - Cả 3 cửa sổ dùng chung một danh sách: `PropSizes.IsWindow(prop)`. `RoomDecay.Windows` và `RoomDensityTests` gọi hàm này thay cho mảng riêng.
+
+- [ ] **Step 1: Test thất bại** (`FabricTests`)
+  - `Heavy_rooms_hang_torn_curtains`:
+    - nursery: mọi cửa sổ là `fake_window_torn` hoặc `boarded_window`;
+    - parlor: không có `fake_window_torn`.
+  - `Torn_window_is_a_window`: `PropSizes.IsWindow("fake_window_torn")` và `IsDressing` đều đúng.
+  - `Curtains_have_real_folds`: `fake_window` và `fake_window_torn` có ≥ 1.500 tam giác.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Cài đặt. `build_props.py` cho 2 cửa sổ, đo kích thước, rồi `CreateRoomPrefabs`.
+  - `Vines_start_at_windows` (#58) phải còn xanh, vì dây leo bám vào mọi cửa sổ kể cả bản rách.
+- [ ] **Step 4:** Cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Commit `feat: pleated and torn window curtains (Refs #68)`.
+
+### Task 8e: Bày đồ vải ở parlor và nursery, đo lại, DỪNG để duyệt (#69)
+
+**Files:** `RoomDressingLayouts.Ground.cs` (parlor), `.Upper.cs` (nursery), `FabricTests.cs`.
+
+- [ ] **Step 1: Test thất bại** `FabricTests.Sample_rooms_are_dressed_in_fabric`:
+  - parlor có ≥ 1 `rug_oriental_*`, ≥ 2 cover, ≥ 1 `sheeted_*`;
+  - nursery có ≥ 1 thảm, ≥ 2 cover, ≥ 2 `sheeted_*`;
+  - `RealItemCount` của cả hai vẫn ≥ 70, `Unplaced` rỗng.
+- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
+- [ ] **Step 3:** Sửa layout, theo spec 4.6b:
+  - parlor: thảm Ba Tư lớn ở phòng chính thay `rug`, thảm chạy ở hành lang, khăn trên bàn, gối trên sofa, 1–2 món phủ bụi;
+  - nursery: thảm sờn, chăn trên ghế bập bênh, khăn lanh, 2–3 món phủ bụi.
+  - Đồ bày trên món bị phủ (ví dụ chân nến trên piano) thì bỏ, vì món đã phủ.
+- [ ] **Step 4:** `CreateRoomPrefabs`, cả assembly. Mong đợi: PASS.
+- [ ] **Step 5:** Build. Kiểm 2 bản: nav 134/134, nhắm 119/119. FPS sảnh, parlor, nursery ≥ 60 (`m8/fps60.py`, 1920×1080).
+- [ ] **Step 6:** Chụp lại 4 góc mỗi khu, ghép `Builds/t-m8/slice2.png`. Commit `feat: dress the sample rooms in fabric (Refs #69)`.
+- [ ] **Step 7: DỪNG.** Gửi bạn `slice.png` và `slice2.png`, FPS, dung lượng. Đây là bước duyệt giai đoạn 1 (thay Step 6 của Task 8).
 
 ## Giai đoạn 2: nhân ra 13 khu còn lại
 

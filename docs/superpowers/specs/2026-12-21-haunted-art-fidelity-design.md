@@ -140,6 +140,29 @@ Shader viết bằng HLSL dạng text, tương thích SRP Batcher. Cách viết 
 - **chapel** và **stairs_lower**: tường đá có rêu ở mức vừa.
 - **Không va chạm:** rêu, cây dại và mạng nhện đều không có collider, nên không ảnh hưởng NavMesh, đường boss hay đường người chơi.
 
+### 4.6b Đồ vải [đã chốt 2026-12-22, bổ sung sau khi xem ảnh giai đoạn 1]
+Bạn muốn nhiều đồ vải hơn: khăn trải bàn, thảm sàn, rèm cửa. Vải phải trông như vải thật, có nếp, có độ rủ, có hoa văn; không phải khối phẳng như `rug` và rèm của cửa sổ giả hiện nay.
+
+- **Làm ở đâu, khi nào** [đã chốt]: thêm vào 2 khu mẫu ngay trong giai đoạn 1, duyệt chung với ảnh giai đoạn 1. Giai đoạn 2 nhân ra các khu khác.
+- **Cách dựng hình** [đã chốt: cách A]:
+
+  | Cách | Đánh đổi |
+  |---|---|
+  | **A. Mô phỏng vải (cloth) trong Blender, bake thành mesh tĩnh** | **Được chọn.** Nếp và độ rủ thật; tốn công hơn, phải giảm tam giác |
+  | B. Nếp vải giả bằng sóng sin | Nhanh nhưng nếp đều, nhìn ra là giả |
+  | C. Chỉ dùng đồ có sẵn | Poly Haven không có thảm, rèm, khăn trải bàn |
+
+  Thảm sàn vốn phẳng: chỉ quăn mép nhẹ, không cần mô phỏng.
+- **Vật liệu mới** (Poly Haven, CC0): `rough_linen` (tấm phủ, khăn lanh), `floral_jacquard` (khăn trải bàn), `dirty_carpet` (thảm chạy), `poly_wool_herringbone` (chăn, gối).
+- **Thảm Ba Tư tự vẽ:** 2–3 mẫu hoa văn (viền, ô giữa, tua rua), làm bằng script như damask. Khu nặng dùng bản sờn, bạc màu, có vết ố.
+- **Khăn trải bàn:** khớp từng loại bàn đang dùng, rủ qua mép. Đồ bày trên bàn vẫn đặt lên được.
+- **Rèm cửa sổ:** nhung xếp nếp, có dây vén. Khu nặng dùng bản rách, sờn gấu.
+- **Tấm phủ bụi** [Claude đề xuất, bạn đồng ý]: vải trắng trùm sofa, ghế bành, piano, gương. Mỗi món là một model riêng, kích thước và va chạm giữ như đồ gốc.
+- **Gối và chăn:** `throw_pillows_01` (Poly Haven) và chăn vắt trên ghế.
+- **Bày:** parlor có thảm lớn, khăn trải bàn, rèm mới, phủ bụi một phần. Nursery có thảm sờn, chăn gối, rèm rách, phủ bụi nhiều hơn.
+- **Luật giữ nguyên:** trần tam giác, không chắn lối, FPS ≥ 60, ghi nguồn mọi asset.
+- **Để builder quyết:** số mẫu thảm cụ thể, cách xếp từng món trong phòng.
+
 ### 4.7 Không đổi
 - Mặt bằng phòng con và luật xếp đồ của #50: lối cửa, vùng trống tâm khu, lối trước chỗ chứa, khe hẹp. Đồ mới vẫn đi qua `RoomFurnisher`.
 - Chỗ đặt và kích thước chỗ chứa, đồ nhặt, luật chơi, mạng.
