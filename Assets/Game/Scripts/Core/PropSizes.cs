@@ -99,6 +99,22 @@ namespace Game.Core
             ["weed_tuft"] = new Vector3(0.23f, 0.34f, 0.18f),
             ["root"] = new Vector3(0.5f, 0.82f, 0.3f),
             ["moss_patch"] = new Vector3(1.04f, 0.06f, 0.21f),
+            ["dirt_pile"] = new Vector3(0.899f, 0.206f, 0.817f),
+            ["sand_pile"] = new Vector3(0.84f, 0.206f, 0.84f),
+            ["dirt_patch"] = new Vector3(1.072f, 0.042f, 1.1f),
+            ["coal_spill"] = new Vector3(0.659f, 0.068f, 0.728f),
+            ["sack_torn"] = new Vector3(0.622f, 0.244f, 0.751f),
+            ["plaster_chunks"] = new Vector3(0.647f, 0.044f, 0.64f),
+            ["broken_planks"] = new Vector3(1.061f, 0.092f, 0.8f),
+            ["broken_crockery"] = new Vector3(0.432f, 0.06f, 0.375f),
+            ["dead_leaves"] = new Vector3(0.714f, 0.037f, 0.617f),
+            ["sack_full"] = new Vector3(0.498f, 0.74f, 0.397f),
+            ["sack_slumped"] = new Vector3(0.626f, 0.43f, 0.459f),
+            ["sack_stack"] = new Vector3(1.242f, 0.59f, 0.474f),
+            ["rubble_pile"] = new Vector3(1.033f, 0.301f, 1f),
+            ["fallen_beam"] = new Vector3(2.444f, 1.257f, 0.365f),
+            ["chair_toppled"] = new Vector3(0.959f, 0.45f, 0.446f),
+            ["stool_toppled"] = new Vector3(0.52f, 0.357f, 0.34f),
         };
 
         static readonly HashSet<string> Clutter = new()
@@ -125,6 +141,8 @@ namespace Game.Core
             "gramophone",
             "candles_b",
             "candles_c",
+            "dirt_pile", "sand_pile", "dirt_patch", "coal_spill", "sack_torn",
+            "plaster_chunks", "broken_planks", "broken_crockery", "dead_leaves",
         };
 
         public const string DressingGroup = "dressing";

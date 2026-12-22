@@ -232,18 +232,27 @@
     - `chair_toppled`: mô hình ghế có sẵn xoay nằm nghiêng và xuất thành model riêng. Builder chọn ghế gốc và ghi tên ghế vào ghi chú.
   - Hai món đổ ngã (`chair_toppled`, `frame_fallen`) thay cho "xoay món có sẵn" trong thiết kế, vì `PropPlacement` chỉ có yaw.
 
-- [ ] **Bước 1: Viết test đỏ** (`MessPropsTests`):
+- [x] **Bước 1: Viết test đỏ** (`MessPropsTests`):
   - `Mess_props_are_known` (TestCase cho 16 tên): `PropSizes.Has`, FBX tồn tại ở `RoomPropPlacer.Folder`.
   - `Low_mess_is_clutter_and_tall_mess_is_solid`: `size.y < 0.3f` ⇔ `IsClutter`; còn lại không clutter, không dressing.
   - `Mess_props_are_credited`: mỗi tên có một dòng trong `docs/art-credits.md`.
   - `Real_prop_types_reach_140`.
   - Các test sẵn có về trần tam giác, vertex color và quy ước model (đáy y=0, lưng −Z) phải chạy được trên đồ mới. Nếu chúng chỉ duyệt danh sách cố định thì thêm tên mới vào danh sách đó.
-- [ ] **Bước 2: Chạy test, phải đỏ.**
-- [ ] **Bước 3: Dựng 16 model** bằng `blender -b --factory-startup -P tools/blender/props_mess.py`, log ra file.
+- [x] **Bước 2: Chạy test, phải đỏ.**
+- [x] **Bước 3: Dựng 16 model** bằng `blender -b --factory-startup -P tools/blender/props_mess.py`, log ra file.
   - Trần tam giác: clutter 4000, solid 15000.
   - Bao tải dùng vải bố thô màu nâu xám. Đất, cát, than có hạt vụn trên bề mặt.
-- [ ] **Bước 4: Test xanh.** Chụp lưới 16 món (`slice64.cs.txt` hoặc ảnh lưới như Task 8c cũ).
-- [ ] **Bước 5: Commit** `feat: dirt, sand, sacks and debris props` (Refs #73).
+- [x] **Bước 4: Test xanh.** Chụp lưới 16 món (`slice64.cs.txt` hoặc ảnh lưới như Task 8c cũ).
+- [x] **Bước 5: Commit** `feat: dirt, sand, sacks and debris props` (Refs #73).
+
+**Ghi chú khi làm (#73):**
+- `frame_fallen` đổi thành `stool_toppled` (ghế đẩu ba chân đổ nghiêng). Lý do: đã có `broken_frame` (khung tranh rơi) từ M8, làm thêm một khung rơi nữa là trùng.
+- `chair_toppled` là ghế `props_furniture.chair()` có sẵn, xoay 90° quanh trục Z rồi đặt lại xuống sàn.
+- Trần tam giác theo test sẵn có (clutter < 1500, solid < 10000), chặt hơn mức 4000/15000 ghi trong plan. Cả 16 món đều qua.
+- Thêm 4 vật liệu Poly Haven (CC0): `hessian_230` → `burlap`, `dirt` → `soil`, `dense_sand` → `sand`, `rubble` → `rubble`. Đã ghi nguồn vào `docs/art-credits.md`; role thêm vào `ArtMaterials`, `blender_common.ROLES` và `ArtMaterialsTests`.
+- Đống đất, cát, gạch vụn dùng mặt cong hình chuông (`mound`), chân thoải dần. Bản đầu dựng từ hình cầu ép dẹt nên trông như bánh phô mai, thành đứng.
+- 9 món thấp (< 0,3 m) là clutter, 7 món còn lại là solid. `sack_torn` là clutter.
+- Ảnh: `Builds/t-m9/t73-mess-props.png`. Test: 1001/1001.
 
 ### Task 5: Bày bừa bộn mọi khu, mật độ 80 (#74)
 

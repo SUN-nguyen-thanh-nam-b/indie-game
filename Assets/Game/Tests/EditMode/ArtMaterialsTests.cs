@@ -17,6 +17,7 @@ namespace Game.Tests.EditMode
             "wall_damask_red", "wall_damask_green", "wall_damask_navy",
             "floor_parquet", "fabric_velvet", "fabric_jacquard", "brass", "porcelain",
             "linen", "fabric_floral", "carpet_dirty", "wool_herringbone", "rug_medallion_red", "rug_medallion_green",
+            "burlap", "soil", "sand", "rubble",
         };
 
         static readonly string[] DecayedSurfaces = { "floor_tiles", "floor_wood", "wall_plaster", "wall_plaster_stained" };

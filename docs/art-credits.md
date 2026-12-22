@@ -36,6 +36,10 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 | [floral_jacquard](https://polyhaven.com/a/floral_jacquard) | texture | 1k | `fabric_floral` | khăn trải bàn |
 | [dirty_carpet](https://polyhaven.com/a/dirty_carpet) | texture | 1k | `carpet_dirty` | thảm chạy hành lang |
 | [poly_wool_herringbone](https://polyhaven.com/a/poly_wool_herringbone) | texture | 1k | `wool_herringbone` | chăn vắt ghế |
+| [hessian_230](https://polyhaven.com/a/hessian_230) | texture | 1k | `burlap` | bao tải |
+| [dirt](https://polyhaven.com/a/dirt) | texture | 1k | `soil` | đống đất, vệt đất |
+| [dense_sand](https://polyhaven.com/a/dense_sand) | texture | 1k | `sand` | đống cát |
+| [rubble](https://polyhaven.com/a/rubble) | texture | 1k | `rubble` | gạch vữa đổ nát |
 | [Chandelier_02](https://polyhaven.com/a/Chandelier_02) | model | 2k | `chandelier_02` | đèn chùm phòng chính |
 | [vintage_grandfather_clock_01](https://polyhaven.com/a/vintage_grandfather_clock_01) | model | 2k | `vintage_grandfather_clock_01` | đồng hồ đứng |
 | [ArmChair_01](https://polyhaven.com/a/ArmChair_01) | model | 1k | `armchair_01` | ghế bành phòng khách |
@@ -109,3 +113,5 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 ## Model
 
 Mọi model tự dựng bằng script Blender trong `tools/blender/`.
+
+Đồ bừa bộn nhà hoang (`tools/blender/props_mess.py`, tự dựng, texture Poly Haven CC0 `burlap`/`soil`/`sand`/`rubble`): `dirt_pile`, `sand_pile`, `dirt_patch`, `coal_spill`, `sack_torn`, `plaster_chunks`, `broken_planks`, `broken_crockery`, `dead_leaves`, `sack_full`, `sack_slumped`, `sack_stack`, `rubble_pile`, `fallen_beam`, `chair_toppled`, `stool_toppled`.

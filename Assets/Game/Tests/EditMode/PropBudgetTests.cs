@@ -45,14 +45,14 @@ namespace Game.Tests.EditMode
             "vine", "weed_tuft", "root", "moss_patch",
         };
 
-        static string[] AllSolid => NewSolid.Concat(VictorianSolid).ToArray();
+        static string[] AllSolid => NewSolid.Concat(VictorianSolid).Concat(MessPropsTests.Solid).ToArray();
 
-        static string[] AllClutter => NewClutter.Concat(VictorianClutter).ToArray();
+        static string[] AllClutter => NewClutter.Concat(VictorianClutter).Concat(MessPropsTests.Clutter).ToArray();
 
         [Test]
-        public void Real_prop_types_reach_110()
+        public void Real_prop_types_reach_140()
         {
-            Assert.That(PropSizes.Names.Count(p => !PropSizes.IsDressing(p)), Is.GreaterThanOrEqualTo(110));
+            Assert.That(PropSizes.Names.Count(p => !PropSizes.IsDressing(p)), Is.GreaterThanOrEqualTo(140));
         }
 
         [Test]
