@@ -1,0 +1,266 @@
+# Nhà tối, đèn pin, boss xuyên đồ, nhà bừa bộn (milestone 9): Kế hoạch thực hiện
+
+> **Dành cho agent thực hiện:** BẮT BUỘC dùng skill superpowers:subagent-driven-development (khuyên dùng) hoặc superpowers:executing-plans để làm theo từng task. Các bước dùng checkbox (`- [ ]`) để theo dõi.
+
+**Mục tiêu:** Nhà gần như tối hẳn, chỉ 5 khu còn điểm sáng chập chờn. Mỗi người chơi có đèn pin (F). Boss lọt cửa và đi xuyên đồ. Thêm 16 loại đồ (đất, cát, bao tải, đổ nát, đồ đổ ngã) và lớp bừa bộn ở mọi khu.
+
+**Kiến trúc:**
+- **Đèn:** `AreaLightBuilder` không tạo `Light` nữa, chỉ tạo điểm treo đèn (`LampMount_<area>`), và `RoomShellDresser` treo đèn ở đó như cũ.
+  - Điểm sáng là dữ liệu thuần trong `Game.Core` (`LandmarkLights`).
+  - `LandmarkLightBuilder` (Editor) đặt một `Light` lên đèn dầu hoặc nến của khu.
+- **Đèn pin:** `PlayerFlashlight` (NetworkBehaviour, người sở hữu ghi `IsOn`) và `PlayerLookSync` (đồng bộ pitch của `Eyes`). Luật thuần nằm trong `FlashlightRules` (Core).
+- **NavMesh:** va chạm của đồ và chỗ chứa nằm trên layer `Props` (layer 8). `HouseNavMesh` bỏ layer này khi gom nguồn dựng.
+- **Bừa bộn:** bước DSL mới `RoomFurnisher.Mess(area)` gọi `RoomMess.Dress`, giống `Decay`. Đồ mới dựng trong Blender (`props_mess.py`).
+
+**Công nghệ:** Unity 6000.7.1f1, URP 17.7, NGO, Input System, Blender 5.3.1.
+
+**Thiết kế:** `docs/superpowers/specs/2026-12-22-dark-house-flashlight-design.md`, đọc hết.
+
+## Ràng buộc chung
+
+- **Không đổi:**
+  - `RoomPlans` (mặt bằng);
+  - `RoomContainerLayouts` (119 chỗ chứa);
+  - luật lối cửa, vùng trống tâm khu 2,5 m;
+  - luật chơi, Haunt, voice;
+  - hậu kỳ (vignette 0,35, grain 0,25, saturation −20);
+  - sương mù 3–18 m.
+- **Đồ mới:**
+  - Cao < 0,3 m thì thuộc nhóm `clutter`: không va chạm, tính là đồ thật.
+  - Cao hơn thì là `solid`.
+  - Không máu, không đồ sau khoảng năm 1900, không nội dung Betrayal hay Invokyr.
+  - Tự dựng thì ghi một dòng "self-made" trong `docs/art-credits.md`.
+- **Ngưỡng cuối:**
+  - ≥ 80 món thật mỗi phòng;
+  - ≥ 140 loại đồ thật;
+  - `Mess` ≥ 20 món mỗi phòng, phòng nặng (`pantry`, `kitchen`, `bathroom`, `nursery`) ≥ 30;
+  - `RoomDressing.Unplaced` rỗng;
+  - ≥ 90 FPS ở mọi khu (build Development 1920×1080, Apple M4, không khoá FPS, mở hết cửa, trung bình 10 s).
+- **Quy ước:**
+  - tài liệu tiếng Việt; code, tên file, commit tiếng Anh;
+  - file code < 200 dòng;
+  - chữ UI đi qua bảng Localization "UI".
+- **Lệnh** (chạy trong `~/Projects/indie-game`):
+  - Biên dịch: `unity recompile .`, rồi `unity command console get | grep -o 'error CS[^"]*'`.
+  - Test: `unity command test run --mode editor --filter Game.Tests.EditMode --filter-type Assembly > out.txt`.
+  - Generator: `unity command script run --wait --file tools/unity/<X>.cs --entry <X>.Run`. Thứ tự: `CreateArtMaterials` → `CreatePolyHavenMaterials` → `CreateRoomPrefabs` → `CreatePlayerAndHouseScene` / `CreateMonsterPrefabs` / `CreateAtmosphere` tuỳ task.
+  - Trước commit: `git checkout -- ProjectSettings/ProjectSettings.asset Assets/Settings/UniversalRenderPipelineGlobalSettings.asset`, trả về HEAD `ShadeBody`/`BossBody.mat` nếu chỉ đổi rác. Không add `ProjectSettings/Packages/com.unity.dedicated-server/` và `com.unity.services.core/`.
+- **Mỗi task xong:**
+  - toàn bộ test xanh;
+  - kiểm 2 bản chạy bằng các script trong scratchpad (`test-house-hd.sh`, `test-furnish.py nav|aim|open`: `complete=134`, `aimed 119`);
+  - tick task kèm "Ghi chú khi làm";
+  - commit "Refs #N".
+  - Build và đo FPS: bắt buộc ở Task 6; ở task khác chỉ khi task ghi rõ.
+
+## Điểm cần soi kỹ khi review
+
+1. **Khe đi lại ở cửa bị voxel lấp** (1,2 − 2 × 0,45 = 0,3 m), boss đứng kẹt ngoài cửa. Test: Task 1 `Nav_mesh_crosses_every_open_door`.
+2. **Đồ hoặc chỗ chứa còn nằm ngoài layer `Props`** nên vẫn cắt NavMesh, boss đi vòng như cũ. Test: Task 1 `Props_and_containers_sit_on_the_props_layer`.
+3. **Ma vẫn bật được đèn pin, hoặc đèn vẫn sáng sau khi chết.** Test: Task 3 `Ghosts_cannot_use_the_flashlight`, cộng kiểm 2 máy ở Task 6.
+4. **Đèn của người khác đổ bóng** (tụt FPS khi đủ 5 người), hoặc đèn của mình không đổ bóng. Test: Task 3 `Only_the_owner_flashlight_casts_shadows`.
+5. **Vụn `Mess` lấn lối cửa hoặc có collider.** Test: Task 5 `Mess_keeps_lanes_and_has_no_collider`.
+
+---
+
+### Task 1: Boss lọt cửa, NavMesh bỏ qua đồ (#?)
+
+**Files:**
+- Modify: `tools/unity/CreateMonsterPrefabs.cs:35` (bán kính 0,7 → 0,45; thu `BossBody` theo tỉ lệ 0,45 / 0,7 trên trục X và Z)
+- Modify: `Assets/Game/Scripts/Haunt/HouseNavMesh.cs`
+- Modify: `Assets/Game/Editor/RoomPropPlacer.cs`, `Assets/Game/Editor/ContainerBuilder.cs` (đặt layer `Props`)
+- Modify: `ProjectSettings/TagManager.asset` (layer 8 = `Props`)
+- Create: `Assets/Game/Tests/EditMode/BossPassageTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `HouseNavMesh.AgentRadius = 0.45f`;
+  - `HouseNavMesh.VoxelSize = 0.05f`;
+  - `public static NavMeshBuildSettings HouseNavMesh.BuildSettings()`;
+  - `public static int HouseNavMesh.SourceMask` (mọi layer trừ `Props`);
+  - `public const string PropLayers.Props = "Props"` trong `Game.Core`.
+
+- [ ] **Bước 1: Viết test đỏ** trong `BossPassageTests`:
+  - `Boss_hitbox_fits_a_door`: capsule của `Boss.prefab` có `radius * 2 <= HouseGrid.DoorWidth - 0.3f` và `height <= HouseGrid.DoorHeight - 0.2f`. Bounds của renderer `BossBody` theo X/Z ≤ `2 * radius + 0.1f`.
+  - `Nav_mesh_fits_the_boss`: `HouseNavMesh.AgentRadius >= radius của boss`; `BuildSettings().overrideVoxelSize` là true, `voxelSize == 0.05f`.
+  - `Props_and_containers_sit_on_the_props_layer`: với mọi room prefab trong `RoomCatalog`, mọi `Collider` nằm dưới holder `Props` hoặc dưới một chỗ chứa có `gameObject.layer == LayerMask.NameToLayer("Props")`. Collider của vỏ khu (tường, sàn, khung cửa, cầu thang) không ở layer đó.
+  - `Nav_mesh_crosses_every_open_door` (TestCaseSource theo 15 room id):
+    - Instantiate prefab ở gốc toạ độ.
+    - `NavMeshBuilder.CollectSources(root, HouseNavMesh.SourceMask, PhysicsColliders, …)`, dựng bằng `BuildSettings()`.
+    - Với mỗi cạnh có cửa, `NavMesh.CalculatePath` từ tâm khu chính tới điểm cách tâm cửa 0,5 m vào trong phải ra `PathComplete`.
+    - Riêng `stairs_*`: lấy điểm đầu và cuối dốc thay cho tâm.
+- [ ] **Bước 2: Chạy test, phải đỏ** trên assertion (bán kính 0,7; collider đang ở layer Default).
+- [ ] **Bước 3: Làm:**
+  - Thêm layer 8 `Props`. `RoomPropPlacer` và `ContainerBuilder` gán layer cho mọi object có collider của đồ và chỗ chứa.
+  - `HouseNavMesh`: dùng `SourceMask`, `AgentRadius` 0,45 và voxel 0,05.
+  - `CreateMonsterPrefabs`: boss 0,45.
+  - `DoorView.blocker` giữ layer cũ (cửa đóng vẫn chặn NavMesh).
+  - Chạy lại `CreateRoomPrefabs` và `CreateMonsterPrefabs`.
+- [ ] **Bước 4: Chạy toàn bộ test, phải xanh.** Rồi kiểm 2 máy:
+  - `test-furnish.py nav` ra `complete=134`.
+  - `boss46.py`: boss qua ít nhất 3 cửa, lẹm khung cửa ≤ 0,05 m, và đi thẳng qua ít nhất 1 món đồ có collider (log vị trí trùng hộp va chạm).
+- [ ] **Bước 5: Commit** `feat: boss fits doorways and walks through props` (Refs #?).
+
+### Task 2: Nhà tối, 5 điểm sáng chập chờn (#?)
+
+**Files:**
+- Modify: `Assets/Game/Editor/AreaLightBuilder.cs` → đổi tên thành `LampMountBuilder.cs` (chỉ tạo `LampMount_<area>`, giữ `MinLitArea`, độ cao treo như cũ)
+- Modify: `Assets/Game/Editor/RoomShellDresser.cs:70-79` (treo đèn ở mọi `LampMount_*`; khu chính của phòng có trong `MainLamps` thì treo đèn chùm)
+- Create: `Assets/Game/Scripts/Core/LandmarkLights.cs`, `Assets/Game/Editor/LandmarkLightBuilder.cs`, `Assets/Game/Scripts/House/LightFlicker.cs`
+- Modify: `tools/unity/CreateAtmosphere.cs:23` (ánh sáng nền `(0.006f, 0.007f, 0.01f)`)
+- Modify: `Assets/Game/Tests/EditMode/AtmosphereTests.cs`
+- Modify (nếu khu chưa có đèn dầu/nến ở khu chính): `RoomDressingLayouts.*.cs`
+
+**Interfaces:**
+- Produces:
+  - `LandmarkLights.Rooms`: `IReadOnlyList<string>` = `hall, kitchen, chapel, library, bedroom`;
+  - `LandmarkLights.Sources`: `{ "wooden_lantern_01", "candles", "candles_b", "candles_c" }`;
+  - hằng `Kelvin = 2000f`, `Intensity = 1.5f`, `Range = 5f`, `MinFlicker = 0.6f`;
+  - `static float LandmarkLights.Flicker(float noise01)`, trả `Mathf.Lerp(MinFlicker, 1f, Mathf.Clamp01(noise01))`;
+  - `static PropPlacement? LandmarkLights.Anchor(string roomId)`: món nguồn đầu tiên trong `RoomDressing.For(roomId)` nằm trong usable rect của `plan.Main`; null nếu không có.
+
+- [ ] **Bước 1: Viết test đỏ** (thay `Each_room_has_one_warm_shadowed_light_hanging_in_its_lamp` và `Grand_rooms_hang_their_main_light_in_a_chandelier`):
+  - `Only_landmark_rooms_have_a_light` (TestCaseSource 15 phòng):
+    - Phòng trong `LandmarkLights.Rooms` có đúng 1 `Light`: Point, 2000 K, intensity 1,5, range 5, `shadows == None`, có `LightFlicker`.
+    - Phòng khác có 0 `Light`.
+  - `Landmark_light_sits_on_its_lantern`:
+    - `Anchor(roomId)` khác null.
+    - Light cách tâm món nguồn theo XZ < 0,05 m, và cao hơn đáy món trong khoảng `[0; size.y + 0.1]`.
+  - `Every_area_still_hangs_a_dark_lamp`:
+    - Số `pendant_lantern*` + `chandelier_02` của mỗi phòng bằng số khu có usable ≥ `MinLitArea` (`stairs_lower` = 0).
+    - Phòng trong `MainLamps` có đúng 1 `chandelier_02` treo ở `HouseGrid.RoomHeight`.
+  - `Flicker_stays_between_sixty_and_full`: `Flicker(-1)=0.6`, `Flicker(0)=0.6`, `Flicker(0.5)=0.8`, `Flicker(2)=1`.
+  - `House_scene_is_darker_with_close_fog`: ánh sáng nền là `{r: 0.006, g: 0.007, b: 0.01, a: 1}`.
+- [ ] **Bước 2: Chạy test, phải đỏ.**
+- [ ] **Bước 3: Làm:**
+  - `LightFlicker` (MonoBehaviour, chỉ chạy trên máy mình): `intensity = baseIntensity * Flicker(Mathf.PerlinNoise(Time.time * 3f, seed))`. Seed theo vị trí.
+  - Chạy `CreateAtmosphere` và `CreateRoomPrefabs`.
+- [ ] **Bước 4: Test xanh. Chụp ảnh:** `shots64.py` (tạm bật một đèn spot ở camera chụp, cho tới khi Task 3 xong) và một ảnh không đèn ở hall để thấy điểm sáng.
+- [ ] **Bước 5: Commit** `feat: dark house with five flickering landmark lights` (Refs #?).
+
+### Task 3: Đèn pin (#?)
+
+**Files:**
+- Modify: `Assets/Game/Input/GameControls.inputactions` (action `Flashlight`, Button, `<Keyboard>/f`)
+- Create: `Assets/Game/Scripts/Core/FlashlightRules.cs`, `Assets/Game/Scripts/Player/PlayerFlashlight.cs`, `Assets/Game/Scripts/Player/PlayerLookSync.cs`
+- Modify: `Assets/Game/Scripts/Player/FirstPersonController.cs` (ghi pitch cho `PlayerLookSync`)
+- Modify: `tools/unity/CreatePlayerAndHouseScene.cs` (dưới `Eyes`: `Flashlight` (Spot) và `Aura` (Point); thêm 2 component)
+- Modify: HUD: label `flashlight-hint` trong UXML của `WalkieHud`, hiện khi còn sống, ẩn khi là ma
+- Modify: bảng Localization "UI": key `hud.flashlight` = "F: đèn pin" / "F: flashlight"
+- Create: `Assets/Game/Tests/EditMode/FlashlightTests.cs`
+
+**Interfaces:**
+- Produces:
+  - `FlashlightRules`:
+    - `const float Range = 15f, OuterAngle = 55f, InnerAngle = 30f, Kelvin = 4000f, AuraRange = 3f, AuraIntensity = 0.3f, PitchStep = 2f`;
+    - `static bool CanShine(bool wantsOn, bool isGhost) => wantsOn && !isGhost`;
+    - `static LightShadows Shadows(bool isOwner)` (owner → Soft, còn lại → None);
+    - `static bool ShouldSendPitch(float sent, float now)`, true khi `|now − sent| > PitchStep`.
+  - `PlayerFlashlight`:
+    - `NetworkVariable<bool> IsOn` (mặc định true, chủ sở hữu ghi);
+    - bấm F thì đảo `IsOn`;
+    - `light.enabled = CanShine(IsOn.Value, life.IsGhost.Value)` trên mọi máy;
+    - Aura chỉ bật trên máy chủ sở hữu.
+  - `PlayerLookSync`:
+    - `NetworkVariable<float> Pitch` (chủ sở hữu ghi khi `ShouldSendPitch`);
+    - máy khác đặt `Eyes.localRotation = Euler(Pitch, 0, 0)`.
+
+- [ ] **Bước 1: Viết test đỏ:**
+  - `Flashlight_is_bound_to_F`: action `Player/Flashlight` tồn tại, binding `<Keyboard>/f`.
+  - `Player_prefab_carries_a_flashlight`:
+    - `Flashlight` là con của `Eyes`, Spot, range 15, spotAngle 55, innerSpotAngle 30, 4000 K.
+    - `Aura` là Point, range 3, intensity 0,3, `shadows == None`.
+    - Có `PlayerFlashlight`, `PlayerLookSync`.
+  - `Ghosts_cannot_use_the_flashlight`: `CanShine(true,false)` true; `CanShine(true,true)` false; `CanShine(false,false)` false.
+  - `Only_the_owner_flashlight_casts_shadows`: `Shadows(true) == Soft`, `Shadows(false) == None`.
+  - `Pitch_is_sent_past_two_degrees`: `(0, 1.9)` false; `(0, 2.1)` true; `(10, 7.5)` true.
+  - `LocalizationCoverageTests` tự bắt `hud.flashlight` nếu thiếu tiếng nào. Thêm key vào danh sách mà test đó đọc, nếu test có danh sách.
+- [ ] **Bước 2: Chạy test, phải đỏ.**
+- [ ] **Bước 3: Làm.** Bỏ đèn spot tạm ở script chụp của Task 2. Chỉnh `intensity` của Flashlight bằng ảnh: tường cách 5 m nhìn rõ, không cháy trắng. Ghi số chốt vào hằng `FlashlightRules.Intensity` và vào test.
+- [ ] **Bước 4: Test xanh. Kiểm 2 máy:**
+  - Host bấm F, client thấy đèn của host tắt rồi bật lại.
+  - Host nhìn lên trần, client thấy luồng sáng chĩa lên.
+  - Thành ma thì đèn tắt và F không bật lại được.
+  - `test-furnish.py aim` ra `aimed 119`.
+- [ ] **Bước 5: Commit** `feat: player flashlight synced across clients` (Refs #?).
+
+### Task 4: 16 loại đồ mới: đất, cát, bao tải, đổ nát, đồ đổ ngã (#?)
+
+**Files:**
+- Create: `tools/blender/props_mess.py` (theo mẫu `props_overgrowth.py`: vertex color mòn, vật liệu role, xuất FBX vào thư mục Props)
+- Modify: `Assets/Game/Scripts/Core/PropSizes.cs` (kích thước, nhóm), `docs/art-credits.md`
+- Modify: `Assets/Game/Tests/EditMode/PropBudgetTests.cs` (`Real_prop_types_reach_140`)
+- Create: `Assets/Game/Tests/EditMode/MessPropsTests.cs`
+
+**Interfaces:**
+- Produces: tên đồ và nhóm.
+  - **`clutter`** (cao < 0,3 m):
+    - `dirt_pile`, `sand_pile`, `dirt_patch`, `coal_spill`;
+    - `sack_torn` (bao rách nằm bẹp, hạt vãi ra; cao < 0,3 m nên theo luật chung là clutter);
+    - `plaster_chunks`, `broken_planks`, `broken_crockery`, `dead_leaves`, `frame_fallen`.
+  - **`solid`**:
+    - `sack_full`, `sack_slumped`, `sack_stack`;
+    - `rubble_pile` (cao > 0,3 m);
+    - `fallen_beam`;
+    - `chair_toppled`: mô hình ghế có sẵn xoay nằm nghiêng và xuất thành model riêng. Builder chọn ghế gốc và ghi tên ghế vào ghi chú.
+  - Hai món đổ ngã (`chair_toppled`, `frame_fallen`) thay cho "xoay món có sẵn" trong thiết kế, vì `PropPlacement` chỉ có yaw.
+
+- [ ] **Bước 1: Viết test đỏ** (`MessPropsTests`):
+  - `Mess_props_are_known` (TestCase cho 16 tên): `PropSizes.Has`, FBX tồn tại ở `RoomPropPlacer.Folder`.
+  - `Low_mess_is_clutter_and_tall_mess_is_solid`: `size.y < 0.3f` ⇔ `IsClutter`; còn lại không clutter, không dressing.
+  - `Mess_props_are_credited`: mỗi tên có một dòng trong `docs/art-credits.md`.
+  - `Real_prop_types_reach_140`.
+  - Các test sẵn có về trần tam giác, vertex color và quy ước model (đáy y=0, lưng −Z) phải chạy được trên đồ mới. Nếu chúng chỉ duyệt danh sách cố định thì thêm tên mới vào danh sách đó.
+- [ ] **Bước 2: Chạy test, phải đỏ.**
+- [ ] **Bước 3: Dựng 16 model** bằng `blender -b --factory-startup -P tools/blender/props_mess.py`, log ra file.
+  - Trần tam giác: clutter 4000, solid 15000.
+  - Bao tải dùng vải bố thô màu nâu xám. Đất, cát, than có hạt vụn trên bề mặt.
+- [ ] **Bước 4: Test xanh.** Chụp lưới 16 món (`slice64.cs.txt` hoặc ảnh lưới như Task 8c cũ).
+- [ ] **Bước 5: Commit** `feat: dirt, sand, sacks and debris props` (Refs #?).
+
+### Task 5: Bày bừa bộn mọi khu, mật độ 80 (#?)
+
+**Files:**
+- Create: `Assets/Game/Scripts/Core/RoomMess.cs` (dưới 200 dòng, tách `RoomMess.Pools.cs` nếu cần)
+- Modify: `Assets/Game/Scripts/Core/RoomFurnisher.cs` (`Mess(string area)`), `RoomDressingLayouts.{Ground,Upper,Both}.cs` (gọi `.Mess(area)` cho mọi khu, cạnh `.Decay(area)`; thêm đồ thật tới ≥ 80)
+- Modify: `Assets/Game/Tests/EditMode/RoomDensityTests.cs` (`FinalPropsPerRoom = 80`)
+- Create: `Assets/Game/Tests/EditMode/RoomMessTests.cs`
+
+**Interfaces:**
+- Consumes: 16 tên đồ của Task 4.
+- Produces:
+  - `RoomFurnisher Mess(string area)`;
+  - `RoomMess.Pieces`: `IReadOnlySet<string>`, 16 tên của Task 4;
+  - `RoomMess.StorageAreas`: `IReadOnlySet<string>`. Builder liệt kê id khu thật trong `RoomPlans`: mọi khu của `kitchen` và `pantry`, khu hầm rượu, khu hành lang gia nhân;
+  - `RoomMess.SackAndDirt`: `{ sack_*, dirt_pile, sand_pile, coal_spill }`, chỉ đặt trong `StorageAreas`.
+
+- [ ] **Bước 1: Viết test đỏ** (`RoomMessTests`, TestCaseSource 15 phòng):
+  - `Mess_follows_room_aging`: số món trong `RoomMess.Pieces` của phòng ≥ 20, phòng `RoomAging.Heavy` ≥ 30.
+  - `Sacks_and_dirt_stay_in_storage`: mọi món `SackAndDirt` nằm trong usable rect của một khu thuộc `StorageAreas`.
+  - `Every_room_has_a_toppled_piece`: 1–2 món thuộc `{chair_toppled, frame_fallen}`.
+  - `Mess_keeps_lanes_and_has_no_collider`: món clutter của `Mess` không giao lối cửa, cũng không giao lối trước chỗ chứa 0,8 m (dùng helper của `Dressing_has_no_collider_and_keeps_lanes`). Món clutter không có collider trong prefab.
+  - `RoomDensityTests.Rooms_meet_prop_density` với 80. `Unplaced` rỗng (test sẵn có).
+- [ ] **Bước 2: Chạy test, phải đỏ.**
+- [ ] **Bước 3: Làm `RoomMess.Dress(RoomFurnisher f, string area, Aging aging)`:**
+  - Số vụn = `max(1, floor(usable m² / 4))`, nhân 1,5 nếu Heavy. Khu có cạnh ngắn < 1,6 m thì tối đa 1.
+  - Đặt sát tường và góc (cách tường 0,05–0,3 m), xoay ngẫu nhiên theo seed của khu như `RoomDecay.Seed`, bỏ qua chỗ không vừa (best-effort giống `Decay`).
+  - Đồ đổ ngã: 1–2 món mỗi phòng, ở khu lớn nhất trừ khu chính.
+  - Rồi thêm đồ thật vào layout tới ≥ 80 món mỗi phòng.
+- [ ] **Bước 4: Test xanh.** Chạy `CreateRoomPrefabs`. Kiểm 2 máy `nav`, `aim`, `open`. Chụp ảnh lưới cả nhà (`house65.cs.txt`), bật đèn pin.
+- [ ] **Bước 5: Commit** `feat: abandoned-house mess in every room` (Refs #?).
+
+### Task 6: Đo, kiểm 2 máy, tài liệu, DỪNG để duyệt (#?)
+
+**Files:**
+- Modify: `docs/project-roadmap.md` (nếu có) hoặc mục roadmap trong thiết kế chính (thêm M9), plan này ("Ghi chú khi làm")
+
+- [ ] **Bước 1: Build** macOS Development. Ghi dung lượng.
+- [ ] **Bước 2: FPS cả 15 khu** bằng `m8/fps65.py`. Mỗi khu ≥ 90 FPS. Ghi bảng vào ghi chú và comment lên issue.
+- [ ] **Bước 3: Kiểm 2 máy đủ bộ:**
+  - `nav` = 134, `aim` = 119, `open`;
+  - boss qua cửa (`boss46.py`);
+  - đèn pin: bật/tắt, pitch, ma;
+  - hai lượt Haunt `walls_hunger` (`test-boss.py`) và `midnight_rite` (`test-rite.py`), mỗi lượt một phiên mới.
+  - Xong thì `bash test-house.sh stop`.
+- [ ] **Bước 4: Ảnh** `Builds/t-m9/house.png` (bật đèn pin) và `Builds/t-m9/landmarks.png` (5 điểm sáng).
+- [ ] **Bước 5: Tài liệu.** Roadmap thêm M9; thiết kế chính mục 7 trỏ tới thiết kế này. Commit `docs: milestone 9 results` (Refs #?).
+- [ ] **Bước 6: DỪNG**, gửi ảnh và bảng FPS để bạn duyệt độ tối và độ sáng của đèn pin.
