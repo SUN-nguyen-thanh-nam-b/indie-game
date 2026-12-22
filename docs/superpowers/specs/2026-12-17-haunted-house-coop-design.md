@@ -149,6 +149,8 @@ Con số chỉ số, thiết kế và xác suất xúc xắc, công thức haunt
 
 Phong cách hình ảnh đã chốt ở [Nhà ma chi tiết](2026-12-21-haunted-art-fidelity-design.md): Victoria gothic chung, sang trọng một thời nay bị bỏ hoang, có khu cũ nhẹ và khu cũ nặng.
 
+Ánh sáng và độ bừa bộn chốt ở [Nhà tối, đèn pin](2026-12-22-dark-house-flashlight-design.md): nhà gần như tối hẳn, chỉ còn 5 điểm sáng chập chờn, mỗi người soi đường bằng đèn pin; nhà bừa bộn như nhà hoang; boss và Shade đi xuyên đồ.
+
 ## 8. Bản chơi thử đầu tiên [đề xuất]
 - 3–5 người vào bằng mã phòng qua Relay + Lobby; voice gần và bộ đàm qua Vivox.
 - Khoảng 10–15 phòng trên 2 tầng.

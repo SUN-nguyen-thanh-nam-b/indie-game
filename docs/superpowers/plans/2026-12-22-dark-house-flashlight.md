@@ -300,14 +300,53 @@
 **Files:**
 - Modify: `docs/project-roadmap.md` (nếu có) hoặc mục roadmap trong thiết kế chính (thêm M9), plan này ("Ghi chú khi làm")
 
-- [ ] **Bước 1: Build** macOS Development. Ghi dung lượng.
-- [ ] **Bước 2: FPS cả 15 khu** bằng `m8/fps65.py`. Mỗi khu ≥ 90 FPS. Ghi bảng vào ghi chú và comment lên issue.
-- [ ] **Bước 3: Kiểm 2 máy đủ bộ:**
+- [x] **Bước 1: Build** macOS Development. Ghi dung lượng.
+- [x] **Bước 2: FPS cả 15 khu** bằng `m8/fps65.py`. Mỗi khu ≥ 90 FPS. Ghi bảng vào ghi chú và comment lên issue.
+- [x] **Bước 3: Kiểm 2 máy đủ bộ:**
   - `nav` = 134, `aim` = 119, `open`;
   - boss qua cửa (`boss46.py`);
   - đèn pin: bật/tắt, pitch, ma;
   - hai lượt Haunt `walls_hunger` (`test-boss.py`) và `midnight_rite` (`test-rite.py`), mỗi lượt một phiên mới.
   - Xong thì `bash test-house.sh stop`.
-- [ ] **Bước 4: Ảnh** `Builds/t-m9/house.png` (bật đèn pin) và `Builds/t-m9/landmarks.png` (5 điểm sáng).
-- [ ] **Bước 5: Tài liệu.** Roadmap thêm M9; thiết kế chính mục 7 trỏ tới thiết kế này. Commit `docs: milestone 9 results` (Refs #75).
-- [ ] **Bước 6: DỪNG**, gửi ảnh và bảng FPS để bạn duyệt độ tối và độ sáng của đèn pin.
+- [x] **Bước 4: Ảnh** `Builds/t-m9/house.png` (bật đèn pin) và `Builds/t-m9/landmarks.png` (5 điểm sáng).
+- [x] **Bước 5: Tài liệu.** Roadmap thêm M9; thiết kế chính mục 7 trỏ tới thiết kế này. Commit `docs: milestone 9 results` (Refs #75).
+- [x] **Bước 6: DỪNG**, gửi ảnh và bảng FPS để bạn duyệt độ tối và độ sáng của đèn pin.
+
+**Ghi chú khi làm (#75):**
+- Build macOS Development: 798 MB. Dùng lại bản build sau #74, vì từ đó tới giờ chỉ sửa tài liệu.
+- FPS ở 1920×1080, trên máy client, đứng cách tâm khu 2 m. Mọi khu đều ≥ 90:
+
+  | Khu | FPS | Khung chậm nhất |
+  |---|---|---|
+  | bathroom | 493 | 5,6 ms |
+  | bedroom | 478 | 6,3 ms |
+  | chapel | 477 | 8,1 ms |
+  | dining_room | 521 | 6,2 ms |
+  | gallery | 484 | 18,4 ms |
+  | hall | 185 | 24,4 ms |
+  | kitchen | 508 | 7,4 ms |
+  | library | 522 | 88,2 ms (khựng 1 lần) |
+  | nursery | 211 | 15,2 ms |
+  | pantry | 212 | 15,8 ms |
+  | parlor | 183 | 17,1 ms |
+  | sewing_room | 194 | 9,8 ms |
+  | stairs_lower | 172 | 26,2 ms |
+  | stairs_upper | 180 | 16,4 ms |
+  | study | 214 | 28,8 ms |
+
+  Thấp nhất là 172 (stairs_lower). Ở M8, hall đạt 131.
+- Kiểm 2 máy:
+  - `complete=134`, `aimed 119`, mở rương đồng bộ.
+  - Boss: dùng `boss70.py` (bản M9 của `boss46.py`). Boss đuổi tới host, đi xuyên `bed` và `rubble_pile`, không lẹm khung cửa. Ram cầu thang lún 13 cm, cùng lỗi đo đã chấp nhận ở #70.
+  - Đèn pin (`torch72.py`): F tắt/bật đồng bộ, pitch −60° đồng bộ, ma không có đèn, bóng `Soft`/`None` đúng.
+- Lượt Haunt `walls_hunger`: người sống sót thắng, máy host hiện tiếng Việt, client hiện tiếng Anh.
+- Lượt Haunt `midnight_rite`, lần 1 (setup, a, b, c):
+  - Ở bước (a), Shade tới chỗ host đứng yên nhanh hơn M8 khoảng 1,5 s vì giờ đi thẳng qua đồ (đúng mục 4.3 của thiết kế). Host chết, Kẻ phản bội thắng.
+  - Kẻ phản bội đứng sát Shade mà Might vẫn là 4.
+- Lượt `midnight_rite`, lần 2 (phiên mới, setup, b, c):
+  - Phá 3 dấu niêm thì người sống sót thắng. Thanh tiến độ trên máy host chạy 54% → 95%.
+  - Lần này lệnh đọc màn kết quả của client trả về rỗng. Ở lần 1, client vẫn hiện "The traitor wins".
+- Ảnh:
+  - `Builds/t-m9/house.png`: 15 khu, bật đèn pin.
+  - `Builds/t-m9/landmarks.png`: 5 điểm sáng, tắt đèn pin, mỗi khu 4 hướng.
+- Tài liệu: lộ trình thêm dòng M9; mục 7 của thiết kế chính trỏ tới thiết kế nhà tối.
