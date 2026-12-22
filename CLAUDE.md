@@ -1,5 +1,7 @@
 # CLAUDE.md — indie-game
 
+Game co-op kinh dị góc nhìn thứ nhất cho 3–5 người, trong một ngôi nhà ma sinh ngẫu nhiên gồm 15 khu trên 2 tầng. Dự án dùng framework Claude Code Game Studios (49 agent trong `.claude/`); cấu hình nằm ở `project.yaml`.
+
 ## Ngôn ngữ
 
 - **Mọi tài liệu viết bằng tiếng Việt**: thiết kế, kế hoạch, báo cáo, README, ghi chú, nội dung issue/PR.
@@ -25,3 +27,52 @@
 ## Tài liệu chính
 
 - Thiết kế game: `docs/superpowers/specs/2026-12-17-haunted-house-coop-design.md`
+- Kịch bản Haunt: `design/narrative/haunts/`, mỗi kịch bản một file
+
+## Ràng buộc nội dung
+
+- Không dùng nội dung, tên hay luật riêng của Betrayal at House on the Hill. Không bắt chước hình ảnh riêng của Invokyr.
+- Không có máu me ghê rợn. Đồ vật trong nhà không có món nào ra đời sau khoảng năm 1900.
+- Mọi chữ trên UI phải đi qua bảng Localization "UI" (`tools/unity/localization/ui-strings.tsv`), có đủ tiếng Việt và tiếng Anh.
+- Mọi asset phải ghi nguồn và giấy phép (CC0 hoặc tự làm) trong `docs/art-credits.md`.
+- Mỗi file code dưới 200 dòng.
+
+## Technology Stack
+
+- **Engine**: Unity 6000.7.1f1 (URP 17.7)
+- **Language**: C#
+- **Build System**: Unity Build Pipeline, chạy qua Unity CLI (xem mục Unity)
+- **Asset Pipeline**: Unity Asset Import Pipeline; model đồ đạc dựng bằng Blender (`tools/blender/`)
+- **Version Control**: Git, làm việc thẳng trên `main`
+
+## Engine Version Reference
+
+<!-- ENGINE-REFERENCE-IMPORT: the line under this comment is engine-specific.
+     /setup-engine and /project-settings (engine.name) rewrite it. -->
+@docs/engine-reference/unity/VERSION.md
+
+## Claude Code Game Studios
+
+- Cấu trúc thư mục: @.claude/docs/directory-structure.md
+- Riêng dự án này để code ở `Assets/Game/Scripts` và test ở `Assets/Game/Tests`; hai đường dẫn này đã được ghi đè trong `project.yaml`.
+- Quy tắc phối hợp agent: @.claude/docs/coordination-rules.md
+- Chuẩn code: @.claude/docs/coding-standards.md
+- `project.yaml` là nơi lưu cấu hình chính. `.claude/docs/technical-preferences.md` chỉ là bản dự phòng cũ.
+
+### Cách làm việc với người dùng
+
+Người dùng là người quyết, agent không tự chạy một mình. Mỗi việc đi theo trình tự: Hỏi → Phương án → Quyết định → Bản nháp → Duyệt.
+
+- Agent phải hỏi "Tôi ghi vào [đường dẫn] được không?" trước khi dùng Write hoặc Edit. Không cần hỏi với `production/session-state/active.md`, với bộ nhớ của agent, và với file mới mà subagent tạo ở đúng đường dẫn skill điều phối đã chỉ định (xem `.claude/rules/agent-memory.md`).
+- Cho người dùng xem bản nháp hoặc bản tóm tắt trước khi xin duyệt. Thay đổi trên nhiều file thì xin duyệt cả bộ một lần.
+- Không commit khi người dùng chưa bảo.
+- Câu hỏi bị bỏ qua không được tính là câu trả lời: không làm gì cả, hỏi lại bằng chữ rồi chờ.
+- Nếu Claude Code được mở ở thư mục khác thì phải cảnh báo trước, vì hook, luật cấm và chế độ hỏi trước chỉ được nạp khi Claude Code khởi động tại thư mục này.
+
+Chi tiết xem `docs/COLLABORATIVE-DESIGN-PRINCIPLE.md`. Lần đầu dùng thì chạy `/start` hoặc `/help`.
+
+### Quản lý context
+
+- `production/session-state/active.md` là điểm lưu của phiên. Đọc file này đầu tiên sau khi context bị nén, sau khi crash hoặc sau `/clear`.
+- Script trong `.claude/scripts/` chỉ đưa ra quan sát, không đưa ra phán quyết.
+- Khi cần tra thêm thì đọc `.claude/docs/context-management.md`.
