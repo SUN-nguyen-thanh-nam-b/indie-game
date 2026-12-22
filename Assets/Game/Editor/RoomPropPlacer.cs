@@ -33,6 +33,7 @@ namespace Game.Editor
                     var box = model.AddComponent<BoxCollider>();
                     box.size = size;
                     box.center = new Vector3(0f, size.y / 2f, 0f);
+                    model.layer = LayerMask.NameToLayer(PropLayers.Props);
                 }
             }
         }

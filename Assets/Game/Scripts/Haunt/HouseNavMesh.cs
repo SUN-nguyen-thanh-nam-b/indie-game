@@ -9,8 +9,11 @@ namespace Game.Haunt
     [RequireComponent(typeof(HouseNetwork))]
     public sealed class HouseNavMesh : MonoBehaviour
     {
-        public const float AgentRadius = 0.35f;
+        public const float AgentRadius = 0.45f;
         public const float AgentHeight = 1.9f;
+        public const float VoxelSize = 0.05f;
+
+        public static int SourceMask => ~(1 << LayerMask.NameToLayer(PropLayers.Props));
 
         readonly List<NavMeshBuildSource> sources = new();
         readonly List<NavMeshBuildMarkup> markups = new();
@@ -48,7 +51,7 @@ namespace Game.Haunt
         {
             dirty = false;
             Physics.SyncTransforms();
-            NavMeshBuilder.CollectSources(transform, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
+            NavMeshBuilder.CollectSources(transform, SourceMask, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
             var settings = BuildSettings();
             var bounds = HouseBounds();
             if (data == null)
@@ -75,13 +78,15 @@ namespace Game.Haunt
             dirty |= IsBuilt;
         }
 
-        static NavMeshBuildSettings BuildSettings()
+        public static NavMeshBuildSettings BuildSettings()
         {
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = AgentRadius;
             settings.agentHeight = AgentHeight;
             settings.agentClimb = 0.4f;
             settings.agentSlope = 45f;
+            settings.overrideVoxelSize = true;
+            settings.voxelSize = VoxelSize;
             return settings;
         }
 

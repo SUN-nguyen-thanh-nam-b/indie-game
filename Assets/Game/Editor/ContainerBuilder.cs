@@ -53,6 +53,10 @@ namespace Game.Editor
                 view.FindProperty("content").objectReferenceValue = Content(root, hinge, spot.Kind, size);
                 view.FindProperty("models").objectReferenceValue = catalog;
                 view.ApplyModifiedPropertiesWithoutUndo();
+                foreach (var collider in root.GetComponentsInChildren<Collider>(true))
+                {
+                    collider.gameObject.layer = LayerMask.NameToLayer(PropLayers.Props);
+                }
             }
         }
 

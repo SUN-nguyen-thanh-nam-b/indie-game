@@ -32,7 +32,7 @@ public static class CreateMonsterPrefabs
             ["monster_eyes"] = eyes,
         };
         Save(ShadePath, MonsterKind.Shade, 1.9f, 0.35f, swaps);
-        Save(BossPath, MonsterKind.Boss, 2f, 0.7f, swaps);
+        Save(BossPath, MonsterKind.Boss, 2f, 0.45f, swaps);
         AssetDatabase.SaveAssets();
         return $"shade={ShadePath} boss={BossPath}";
     }
@@ -62,6 +62,13 @@ public static class CreateMonsterPrefabs
         body.name = "Body";
         body.transform.SetParent(root.transform, false);
         var renderer = body.GetComponentInChildren<MeshRenderer>();
+        var girth = Mathf.Max(renderer.bounds.size.x, renderer.bounds.size.z);
+        if (girth > 2f * radius)
+        {
+            var squeeze = 2f * radius / girth;
+            body.transform.localScale = new Vector3(squeeze, 1f, squeeze);
+        }
+
         ArtMaterials.Remap(body);
         renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m != null && swaps.TryGetValue(m.name, out var swap) ? swap : m).ToArray();
 

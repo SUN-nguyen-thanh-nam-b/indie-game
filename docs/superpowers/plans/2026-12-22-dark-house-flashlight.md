@@ -79,7 +79,7 @@
   - `public static int HouseNavMesh.SourceMask` (mọi layer trừ `Props`);
   - `public const string PropLayers.Props = "Props"` trong `Game.Core`.
 
-- [ ] **Bước 1: Viết test đỏ** trong `BossPassageTests`:
+- [x] **Bước 1: Viết test đỏ** trong `BossPassageTests`:
   - `Boss_hitbox_fits_a_door`: capsule của `Boss.prefab` có `radius * 2 <= HouseGrid.DoorWidth - 0.3f` và `height <= HouseGrid.DoorHeight - 0.2f`. Bounds của renderer `BossBody` theo X/Z ≤ `2 * radius + 0.1f`.
   - `Nav_mesh_fits_the_boss`: `HouseNavMesh.AgentRadius >= radius của boss`; `BuildSettings().overrideVoxelSize` là true, `voxelSize == 0.05f`.
   - `Props_and_containers_sit_on_the_props_layer`: với mọi room prefab trong `RoomCatalog`, mọi `Collider` nằm dưới holder `Props` hoặc dưới một chỗ chứa có `gameObject.layer == LayerMask.NameToLayer("Props")`. Collider của vỏ khu (tường, sàn, khung cửa, cầu thang) không ở layer đó.
@@ -88,17 +88,25 @@
     - `NavMeshBuilder.CollectSources(root, HouseNavMesh.SourceMask, PhysicsColliders, …)`, dựng bằng `BuildSettings()`.
     - Với mỗi cạnh có cửa, `NavMesh.CalculatePath` từ tâm khu chính tới điểm cách tâm cửa 0,5 m vào trong phải ra `PathComplete`.
     - Riêng `stairs_*`: lấy điểm đầu và cuối dốc thay cho tâm.
-- [ ] **Bước 2: Chạy test, phải đỏ** trên assertion (bán kính 0,7; collider đang ở layer Default).
-- [ ] **Bước 3: Làm:**
+- [x] **Bước 2: Chạy test, phải đỏ** trên assertion (bán kính 0,7; collider đang ở layer Default).
+- [x] **Bước 3: Làm:**
   - Thêm layer 8 `Props`. `RoomPropPlacer` và `ContainerBuilder` gán layer cho mọi object có collider của đồ và chỗ chứa.
   - `HouseNavMesh`: dùng `SourceMask`, `AgentRadius` 0,45 và voxel 0,05.
   - `CreateMonsterPrefabs`: boss 0,45.
   - `DoorView.blocker` giữ layer cũ (cửa đóng vẫn chặn NavMesh).
   - Chạy lại `CreateRoomPrefabs` và `CreateMonsterPrefabs`.
-- [ ] **Bước 4: Chạy toàn bộ test, phải xanh.** Rồi kiểm 2 máy:
+- [x] **Bước 4: Chạy toàn bộ test, phải xanh.** Rồi kiểm 2 máy:
   - `test-furnish.py nav` ra `complete=134`.
   - `boss46.py`: boss qua ít nhất 3 cửa, lẹm khung cửa ≤ 0,05 m, và đi thẳng qua ít nhất 1 món đồ có collider (log vị trí trùng hộp va chạm).
-- [ ] **Bước 5: Commit** `feat: boss fits doorways and walks through props` (Refs #70).
+- [x] **Bước 5: Commit** `feat: boss fits doorways and walks through props` (Refs #70).
+
+**Ghi chú khi làm (#70):**
+- Boss: capsule 0,45 m, agent 0,45 m. Khối hình rộng 1,04 m nên generator thu theo X/Z cho vừa 0,9 m (Shade 0,704 m → thu 0,7 %).
+- Test `Nav_mesh_runs_under_props` chỉ xét đồ có tâm cách tường khu ≥ 0,6 m: đồ sát tường có tâm trong bán kính agent nên không bao giờ nằm trên NavMesh. Với mask cũ, test đỏ (ghế, bàn, thùng của parlor, kitchen…).
+- `Nav_mesh_crosses_every_open_door` xanh ngay từ đầu với 0,35 m; giữ làm chốt chặn sau khi tăng lên 0,45 m và voxel 0,05.
+- Dựng lại NavMesh cả nhà lúc chạy: 15 ms lần đầu, 1 ms các lần sau.
+- 2 máy: `complete=134`, `aimed 119`. Boss đi qua 4 ô (3 cửa, có cầu thang), lẹm khung cửa 0 cm. Lẹm lớn nhất 12 cm ở dốc cầu thang: hộp đo phẳng nằm trên mặt dốc, không phải cửa. Đường NavMesh đi thẳng qua bàn ăn, giường, tủ, thùng, tượng (6/12 món thử; 6 món còn lại có điểm đầu/cuối rơi sang phòng con bên kia tường).
+- Test: 909/909.
 
 ### Task 2: Nhà tối, 5 điểm sáng chập chờn (#71)
 
