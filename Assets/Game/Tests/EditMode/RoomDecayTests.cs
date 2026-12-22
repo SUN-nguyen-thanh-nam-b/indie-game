@@ -11,8 +11,10 @@ namespace Game.Tests.EditMode
         const float VineReach = 0.5f;
         const float Epsilon = 1e-3f;
         const DoorMask AllDoors = DoorMask.North | DoorMask.East | DoorMask.South | DoorMask.West;
-        static readonly string[] SampleRooms = { "parlor", "nursery" };
         static readonly string[] HeavyOnly = { "vine", "root", "cobweb_span", "mould_patch_c" };
+
+        static IEnumerable<string> RoomIds() =>
+            UnityEditor.AssetDatabase.LoadAssetAtPath<Game.House.RoomCatalog>("Assets/Game/House/RoomCatalog.asset").AllRooms.Select(room => room.Id);
 
         static List<PropPlacement> Decor(string roomId) =>
             RoomDressing.For(roomId).Where(prop => PropSizes.Group(prop.Prop) == PropSizes.DressingGroup).ToList();
@@ -37,21 +39,31 @@ namespace Game.Tests.EditMode
             Assert.That(nursery, Is.GreaterThan(2f * parlor), $"nursery {nursery:F3}/m2 vs parlor {parlor:F3}/m2");
         }
 
-        [Test]
-        public void Decay_follows_the_room_aging()
+        [TestCaseSource(nameof(RoomIds))]
+        public void Decay_follows_the_room_aging(string roomId)
         {
-            var parlor = Decor("parlor").Select(prop => prop.Prop).ToList();
-            var nursery = Decor("nursery").Select(prop => prop.Prop).ToList();
+            var decor = Decor(roomId).Select(prop => prop.Prop).ToList();
 
-            Assert.That(parlor.Where(HeavyOnly.Contains), Is.Empty);
-            Assert.That(parlor, Does.Contain("cobweb").And.Contain("cobweb_drape").And.Contain("mould_patch_a").And.Contain("weed_tuft"));
-            Assert.That(HeavyOnly.Where(prop => !nursery.Contains(prop)), Is.Empty);
+            Assert.That(decor, Does.Contain("cobweb").And.Contain("cobweb_drape"));
+            if (RoomAging.For(roomId) == Aging.Heavy)
+            {
+                Assert.That(HeavyOnly.Where(prop => !decor.Contains(prop)), Is.Empty);
+            }
+            else
+            {
+                Assert.That(decor.Where(HeavyOnly.Contains), Is.Empty);
+                Assert.That(decor, Does.Contain("mould_patch_a"));
+                if (RoomDressing.For(roomId).Any(prop => prop.Prop == "boarded_window"))
+                {
+                    Assert.That(decor, Does.Contain("weed_tuft"));
+                }
+            }
         }
 
         [Test]
         public void Dressing_has_no_collider_and_keeps_lanes()
         {
-            foreach (var roomId in SampleRooms)
+            foreach (var roomId in RoomIds())
             {
                 var plan = RoomPlans.For(roomId);
                 var lanes = RoomPlanTestGeometry.DoorwayLanes(plan);
@@ -87,10 +99,10 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void Mossy_stone_adds_moss_along_the_walls()
+        public void Stone_walls_grow_moss()
         {
-            var plain = new RoomFurnisher("chapel").Decay("nave", Aging.Light, false).Props;
-            var mossy = new RoomFurnisher("chapel").Decay("nave", Aging.Light, true).Props;
+            var plain = new RoomFurnisher("chapel").Decay("vestry").Props;
+            var mossy = new RoomFurnisher("chapel").Decay("nave").Props;
 
             Assert.That(plain.Count(prop => prop.Prop == "moss_patch"), Is.Zero);
             Assert.That(mossy.Count(prop => prop.Prop == "moss_patch"), Is.InRange(2, 3));

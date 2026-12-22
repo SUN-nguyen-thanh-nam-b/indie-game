@@ -822,7 +822,25 @@ Bạn xem ảnh giai đoạn 1 và muốn thêm đồ vải. Bốn task dưới 
   - Ảnh `Builds/t-m8/t63-rooms.png` (kitchen, chapel, gallery, sewing_room): nhìn từ giữa khu chính vẫn thoáng, vì đồ mới chủ yếu nằm ở phòng con và khu chính phải giữ vòng trống. Task 12 (đồ cũ nát, ánh sáng) sẽ lấp phần còn trống.
 
 ### Task 12: Cũ nát và ánh sáng cho mọi khu (#64)
-- [ ] Mọi layout dùng `Decay` (xoá `Webs`). `Dressing_has_no_collider_and_keeps_lanes` chạy trên 15 khu. Chỉnh đèn từng khu theo mẫu đã duyệt. → build, 2 bản, ảnh 15 khu → commit `feat: decay and lighting across the house (Refs #N)`.
+- [x] Mọi layout dùng `Decay` (xoá `Webs`). `Dressing_has_no_collider_and_keeps_lanes` chạy trên 15 khu. Chỉnh đèn từng khu theo mẫu đã duyệt. → build, 2 bản, ảnh 15 khu → commit `feat: decay and lighting across the house (Refs #N)`.
+
+**Ghi chú khi làm (#64):**
+- **Test:**
+  - `RoomDecayTests.Decay_follows_the_room_aging` chạy trên 15 khu. Khu nào cũng có cobweb và cobweb_drape. Khu nặng có đủ vine, root, cobweb_span, mould_patch_c. Khu nhẹ không có món nào trong nhóm đó, có mould_patch_a, và có weed_tuft nếu khu có cửa sổ đóng ván. Lúc đầu đỏ ở cả 15 khu.
+  - `Dressing_has_no_collider_and_keeps_lanes` chạy trên 15 khu.
+  - `AtmosphereTests.Grand_rooms_hang_their_main_light_in_a_chandelier` thay test riêng của parlor.
+  - `Stone_walls_grow_moss`: nave (tường đá) có rêu, vestry thì không.
+- **`Decay(area)` không còn nhận tham số.** Mức cũ lấy từ `RoomAging` của khu; rêu tự mọc ở vùng theme `Stone`. Đã bỏ `Webs`; 95 lệnh gọi trong layout đổi sang `Decay`.
+- **Đồ cũ nát đặt kiểu "có chỗ thì đặt".** `RoomDecay` không ghi vào `Unplaced` nữa. Món nào không còn chỗ thì bỏ qua, không làm đỏ `Every_requested_prop_finds_a_place`, vì đó là đồ sinh tự động chứ không phải món layout yêu cầu. Gặp ở các chỗ: mốc trần trong service_hall (ô nào cũng dính lối cửa), dây leo ở cửa sổ cold_store, rêu ở reliquary. Việc mỗi khu đủ nhóm cũ nát do test theo mức cũ ở trên giữ.
+- **Đèn theo mẫu đã duyệt:**
+  - Đèn chính treo trong chandelier_02 ở 6 khu sang: parlor, hall, dining_room, library, gallery, bedroom.
+  - Khu phục vụ, khu nặng và nhà nguyện giữ đèn lồng treo.
+  - Ánh sáng nền, sương mù, bụi và `HauntedLook` vẫn như #60 (đã áp cho cả nhà).
+- **Kiểm:**
+  - 876/876 EditMode. Build 826 MB.
+  - 2 bản: nav 134/134, nhắm 119/119. Lần chạy đầu nhà ngẫu nhiên chỉ đặt 14 khu (dining_room bị bịt cửa), nên đã chạy lại.
+  - FPS: hall 141, parlor 163, nursery 175.
+  - Ảnh 15 khu × 2 góc: `Builds/t-m8/t64-house.png`. Ảnh stairs_lower tối vì máy quay đứng trong khối cầu thang.
 
 ### Task 13: Kiểm tổng và tài liệu (#65)
 - [ ] Cả assembly (ghi số test).

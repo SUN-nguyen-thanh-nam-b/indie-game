@@ -8,25 +8,25 @@ namespace Game.Core
         const float StainElevation = 0.2f;
         const float BesideElevation = 1.3f;
         const int VineSteps = 10;
-        static void AroundWindows(RoomFurnisher furnisher, string area, Rect usable, bool heavy)
+        static void AroundWindows(RoomFurnisher furnisher, Rect usable, bool heavy)
         {
             foreach (var window in furnisher.Props.Where(p => PropSizes.IsWindow(p.Prop) && usable.Contains(p.Position)).ToList())
             {
                 if (heavy)
                 {
-                    Vine(furnisher, area, usable, window);
+                    Vine(furnisher, usable, window);
                     continue;
                 }
 
-                Stain(furnisher, area, usable, window);
+                Stain(furnisher, usable, window);
                 if (window.Prop == "boarded_window")
                 {
-                    Hang(furnisher, $"weed_tuft@{area}", "weed_tuft", usable, Side(window.Yaw), Along(usable, window), 0f, 0f);
+                    Hang(furnisher, "weed_tuft", usable, Side(window.Yaw), Along(usable, window), 0f, 0f);
                 }
             }
         }
 
-        static void Stain(RoomFurnisher furnisher, string area, Rect usable, PropPlacement window)
+        static void Stain(RoomFurnisher furnisher, Rect usable, PropPlacement window)
         {
             var wall = Side(window.Yaw);
             var along = Along(usable, window);
@@ -35,17 +35,17 @@ namespace Game.Core
             var candidates = Offsets(along, 2).Select(offset => OnWall("mould_patch_a", usable, wall, offset, StainElevation, WallStandoff))
                 .Concat(new[] { along - beside, along + beside }.Select(offset => OnWall("mould_patch_a", usable, wall, offset, BesideElevation, WallStandoff)))
                 .Concat(Offsets(along, 2).Select(offset => OnWall("mould_patch_a", usable, wall, offset, above, WallStandoff)));
-            furnisher.Try($"mould_patch_a@{area}", candidates, usable);
+            furnisher.Try(null, candidates, usable);
         }
 
-        static void Vine(RoomFurnisher furnisher, string area, Rect usable, PropPlacement window)
+        static void Vine(RoomFurnisher furnisher, Rect usable, PropPlacement window)
         {
             var wall = Side(window.Yaw);
             var along = Along(usable, window);
             var half = RoomDressing.Size(window.Prop).x / 2f;
             var candidates = Enumerable.Range(0, VineSteps).SelectMany(k => new[] { along - half - k * Step, along + half + k * Step })
                 .Select(offset => OnWall("vine", usable, wall, offset, window.Elevation, WallStandoff));
-            furnisher.Try($"vine@{area}", candidates, usable);
+            furnisher.Try(null, candidates, usable);
         }
 
         static DoorSide Side(float yaw) => Mathf.RoundToInt(Mathf.Repeat(yaw, 360f)) switch

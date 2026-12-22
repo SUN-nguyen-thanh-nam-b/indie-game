@@ -14,7 +14,11 @@ namespace Game.Editor
         const float Wall = 0.2f;
         const float WallCenter = HouseGrid.CellSize / 2f - Wall / 2f;
         const float SeamOverlap = 0.02f;
-        static readonly Dictionary<string, string> MainLamps = new() { ["parlor"] = "chandelier_02" };
+        static readonly Dictionary<string, string> MainLamps = new()
+        {
+            ["parlor"] = "chandelier_02", ["hall"] = "chandelier_02", ["dining_room"] = "chandelier_02",
+            ["library"] = "chandelier_02", ["gallery"] = "chandelier_02", ["bedroom"] = "chandelier_02",
+        };
 
         public static void Dress(Transform room, string roomId, RoomTheme theme, DoorMask doors, bool ramp)
         {

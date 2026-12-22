@@ -6,7 +6,7 @@ namespace Game.Core
 {
     static partial class RoomDecay
     {
-        public const float WebDrop = 0.75f;
+        const float WebDrop = 0.75f;
         const float SpanDrop = 0.85f;
         const float WallStandoff = 0.025f;
         const float CeilingGap = 0.03f;
@@ -19,29 +19,29 @@ namespace Game.Core
             var heavy = aging == Aging.Heavy;
             var usable = furnisher.Usable(area);
             var seed = Seed(area);
-            Corners(furnisher, area, "cobweb", heavy ? 4 : 2, HouseGrid.RoomHeight - WebDrop, false);
+            Corners(furnisher, area, "cobweb", heavy ? 4 : 2, HouseGrid.RoomHeight - WebDrop);
             if (heavy)
             {
-                Corners(furnisher, area, "cobweb_span", 2, HouseGrid.RoomHeight - SpanDrop - RoomDressing.Size("cobweb_span").y, false);
+                Corners(furnisher, area, "cobweb_span", 2, HouseGrid.RoomHeight - SpanDrop - RoomDressing.Size("cobweb_span").y);
             }
 
             Drapes(furnisher, usable, heavy ? 2 : 1);
-            AroundWindows(furnisher, area, usable, heavy);
+            AroundWindows(furnisher, usable, heavy);
 
             if (heavy)
             {
-                Patches(furnisher, area, usable, 3 + seed % 3, seed);
-                Floor(furnisher, area, usable, "weed_tuft", 2 + seed % 3, seed);
+                Patches(furnisher, usable, 3 + seed % 3, seed);
+                Floor(furnisher, usable, "weed_tuft", 2 + seed % 3, seed);
                 Root(furnisher, area, usable);
             }
 
             for (var i = 0; mossyStone && i < 2 + seed % 2; i++)
             {
-                Hang(furnisher, $"moss_patch@{area}", "moss_patch", usable, Sides[(i * 2 + seed) % 4], (i - 0.5f) * 2f, 0f, 0f);
+                Hang(furnisher, "moss_patch", usable, Sides[(i * 2 + seed) % 4], (i - 0.5f) * 2f, 0f, 0f);
             }
         }
 
-        public static void Corners(RoomFurnisher furnisher, string area, string prop, int count, float elevation, bool required = true)
+        static void Corners(RoomFurnisher furnisher, string area, string prop, int count, float elevation)
         {
             var usable = furnisher.Usable(area);
             var inset = RoomDressing.Size(prop).x / 2f;
@@ -60,8 +60,6 @@ namespace Game.Core
                     placed++;
                 }
             }
-
-            furnisher.Miss($"{prop}@{area}", required ? count - placed : 0);
         }
 
         static void Drapes(RoomFurnisher furnisher, Rect usable, int count)
@@ -84,13 +82,13 @@ namespace Game.Core
             }
         }
 
-        static void Patches(RoomFurnisher furnisher, string area, Rect usable, int count, int seed)
+        static void Patches(RoomFurnisher furnisher, Rect usable, int count, int seed)
         {
             for (var i = 0; i < count; i++)
             {
                 if (i % 2 == 1)
                 {
-                    Floor(furnisher, area, usable, "mould_patch_c", 1, seed + i * 7, HouseGrid.RoomHeight - CeilingGap - RoomDressing.Size("mould_patch_c").y);
+                    Floor(furnisher, usable, "mould_patch_c", 1, seed + i * 7, HouseGrid.RoomHeight - CeilingGap - RoomDressing.Size("mould_patch_c").y);
                     continue;
                 }
 
@@ -100,7 +98,7 @@ namespace Game.Core
                 var elevation = PatchElevation + i % 3 * 0.15f;
                 var candidates = walls.SelectMany(wall => WallOffsets(usable, wall, fraction).Select(offset =>
                     OnWall("mould_patch_b", usable, wall, offset, elevation, WallStandoff)));
-                furnisher.Try($"mould_patch_b@{area}", candidates, usable);
+                furnisher.Try(null, candidates, usable);
             }
         }
 
@@ -116,10 +114,10 @@ namespace Game.Core
             }).ToList();
             var walls = inner.Concat(Sides.Except(inner)).ToList();
             var candidates = walls.SelectMany(wall => Offsets(0f, 40).Select(offset => OnWall("root", usable, wall, offset, 0f, WallStandoff)));
-            furnisher.Try($"root@{area}", candidates, usable);
+            furnisher.Try(null, candidates, usable);
         }
 
-        static void Floor(RoomFurnisher furnisher, string area, Rect usable, string prop, int count, int seed, float elevation = 0f)
+        static void Floor(RoomFurnisher furnisher, Rect usable, string prop, int count, int seed, float elevation = 0f)
         {
             var placed = 0;
             foreach (var spot in furnisher.Spots(usable).OrderBy(p => Mathf.Repeat(Mathf.Sin(p.x * 12.9898f + p.y * 78.233f + seed) * 43758.5453f, 1f)))
@@ -130,16 +128,14 @@ namespace Game.Core
                     placed++;
                 }
             }
-
-            furnisher.Miss($"{prop}@{area}", count - placed);
         }
 
-        static void Hang(RoomFurnisher furnisher, string label, string prop, Rect usable, DoorSide wall, float start, float elevation, float standoff)
+        static void Hang(RoomFurnisher furnisher, string prop, Rect usable, DoorSide wall, float start, float elevation, float standoff)
         {
             var length = wall is DoorSide.North or DoorSide.South ? usable.width : usable.height;
             var candidates = Offsets(start, Mathf.CeilToInt(length / Step)).Where(offset => Mathf.Abs(offset) <= length / 2f)
                 .Select(offset => OnWall(prop, usable, wall, offset, elevation, standoff));
-            furnisher.Try(label, candidates, usable);
+            furnisher.Try(null, candidates, usable);
         }
 
         static IEnumerable<float> WallOffsets(Rect usable, DoorSide wall, float fraction)

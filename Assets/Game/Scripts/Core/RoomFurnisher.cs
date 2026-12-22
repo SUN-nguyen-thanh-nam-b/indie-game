@@ -73,15 +73,9 @@ namespace Game.Core
             return this;
         }
 
-        public RoomFurnisher Webs(string area, int count)
+        public RoomFurnisher Decay(string area)
         {
-            RoomDecay.Corners(this, area, "cobweb", count, HouseGrid.RoomHeight - RoomDecay.WebDrop);
-            return this;
-        }
-
-        public RoomFurnisher Decay(string area, Aging aging, bool mossyStone)
-        {
-            RoomDecay.Dress(this, area, aging, mossyStone);
+            RoomDecay.Dress(this, area, aging, plan.Area(area).Theme.Equals(RoomThemes.Stone));
             return this;
         }
 

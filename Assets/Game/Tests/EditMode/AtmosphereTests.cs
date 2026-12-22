@@ -136,11 +136,16 @@ namespace Game.Tests.EditMode
             }
         }
 
-        [Test]
-        public void Parlor_main_light_hangs_in_a_chandelier()
+        [TestCase("parlor")]
+        [TestCase("hall")]
+        [TestCase("dining_room")]
+        [TestCase("library")]
+        [TestCase("gallery")]
+        [TestCase("bedroom")]
+        public void Grand_rooms_hang_their_main_light_in_a_chandelier(string roomId)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<RoomCatalog>("Assets/Game/House/RoomCatalog.asset");
-            var parlor = catalog.AllRooms.Single(r => r.Id == "parlor").Prefab;
+            var parlor = catalog.AllRooms.Single(r => r.Id == roomId).Prefab;
             var main = parlor.GetComponentsInChildren<Light>(true).Single(l => l.shadows != LightShadows.None);
             var chandelier = parlor.transform.Cast<Transform>().Where(t => t.name == "chandelier_02").ToList();
 
