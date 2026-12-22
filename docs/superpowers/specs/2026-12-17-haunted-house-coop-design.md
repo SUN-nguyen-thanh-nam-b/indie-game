@@ -60,6 +60,7 @@ Lý do: chủ dự án thích cách board game dùng xúc xắc khi khám phá v
 - Khi người chơi mở cánh cửa chưa nối với phòng nào, **host** chọn ngẫu nhiên một phòng hợp lệ (vừa lưới, khớp cửa, đúng tầng) rồi tạo phòng đó cho mọi người.
 - Tầng: tầng trệt / tầng trên / tầng hầm như board game là được; luật nối tầng cụ thể **[để người làm]**.
 - Số phòng cho bản chơi thử đầu tiên: xem mục 8.
+- Mỗi khu 16 m chia thành 3–7 phòng con, có tường trong và cửa vòm; tâm khu chính để trống cho Haunt. Xem [nhà kiểu Victoria, phòng chia nhỏ](2026-12-21-cramped-victorian-house-design.md).
 
 ### 5.2 Nhân vật và chỉ số
 Bốn chỉ số, mỗi chỉ số đồng thời quyết định sức mạnh khi chơi thời gian thực **[đã chốt]**:

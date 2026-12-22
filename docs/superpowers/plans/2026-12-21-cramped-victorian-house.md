@@ -394,28 +394,43 @@ Task này vẫn dùng bộ đồ hiện có. Số chỗ chứa giữ như `RoomC
 - đặt ở tâm phòng chính, hộp phát 5 × 3 × 5 m;
 - tối đa 60 hạt, không đổ bóng, không va chạm.
 
-- [ ] **Step 1: Sửa test cho thất bại:**
+- [x] **Step 1: Sửa test cho thất bại:**
   - ambient mới `(0.02, 0.022, 0.03)`;
   - sương mù tuyến tính 3–18 m (nhà chật, nhìn không xa);
   - mỗi prefab có đúng 1 `Dust` nằm trong `Usable(Main)`.
-- [ ] **Step 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Step 3:** Cài đặt. Chỉnh cường độ đèn phụ trong khoảng 1,5–3 cho đến khi ảnh chụp có vùng tối giữa các phòng con mà vẫn thấy lối đi. Ghi giá trị cuối vào "Ghi chú khi làm".
-- [ ] **Step 4:** Chạy cả assembly. Mong đợi: PASS.
-- [ ] **Step 5: Đo FPS** bản build Development 1920×1080, không khoá FPS (`test-atmos.py fps`), ở sảnh và phòng tầng trên. Cần ≥ 90; khung tệ nhất ghi lại.
+- [x] **Step 2:** Chạy. Mong đợi: FAIL.
+- [x] **Step 3:** Cài đặt. Chỉnh cường độ đèn phụ trong khoảng 1,5–3 cho đến khi ảnh chụp có vùng tối giữa các phòng con mà vẫn thấy lối đi. Ghi giá trị cuối vào "Ghi chú khi làm".
+- [x] **Step 4:** Chạy cả assembly. Mong đợi: PASS.
+- [x] **Step 5: Đo FPS** bản build Development 1920×1080, không khoá FPS (`test-atmos.py fps`), ở sảnh và phòng tầng trên. Cần ≥ 90; khung tệ nhất ghi lại.
 
   Nếu dưới 90, thử lần lượt:
   1. gộp mesh đồ vụn theo khu (`StaticBatchingUtility.Combine`);
   2. giảm tầm đèn phụ;
   3. tắt bóng của đèn phòng chính ở khu không có người (để sau nếu cần).
-- [ ] **Step 6:** Commit `feat: darken the house and add dust to main rooms (Refs #N)`.
+- [x] **Step 6:** Commit `feat: darken the house and add dust to main rooms (Refs #N)`.
+
+**Ghi chú khi làm (#51):**
+- Làm trong milestone 8, xem [Nhà ma chi tiết](2026-12-21-haunted-art-fidelity.md): ánh sáng và không khí ở #60, đo FPS toàn nhà ở #65.
+- **Giá trị cuối:** ambient (0.02, 0.022, 0.03), sương mù tuyến tính 3–18 m, mỗi khu một `Dust` (tối đa 60 hạt) trong `Usable(Main)`, đèn phụ 2.5.
+- **FPS** (Development, 1920 × 1080): cả 15 khu đạt 131–191; sảnh 131, tầng trên 138–191. Không cần bước giảm tải nào.
+- Mỗi khu có một khung hình giật 48–83 ms; chưa rõ nguyên nhân.
 
 ### Task 9: Kiểm tổng và cập nhật tài liệu
 
 **Files:**
 - Modify: `docs/superpowers/plans/2026-12-17-demo-roadmap.md` (thêm dòng "Nhà chật" giữa M5a và M5b), `docs/superpowers/specs/2026-12-17-haunted-house-coop-design.md` mục 5.1 (thêm một dòng: khu chia phòng con, link tới thiết kế này), `docs/art-credits.md`
 
-- [ ] **Step 1:** Chạy cả assembly. Mong đợi: PASS, ghi số test.
-- [ ] **Step 2:** Build, chơi 2 bản một ván trọn từ khám phá đến hết Haunt bằng `walls_hunger` (boss), rồi một ván `midnight_rite` (dấu niêm). Không kẹt, không xuyên tường; chỗ chứa mở được.
-- [ ] **Step 3:** Cập nhật tài liệu, tick mọi task, commit `docs: record the cramped victorian house milestone (Refs #N)`.
+- [x] **Step 1:** Chạy cả assembly. Mong đợi: PASS, ghi số test.
+- [x] **Step 2:** Build, chơi 2 bản một ván trọn từ khám phá đến hết Haunt bằng `walls_hunger` (boss), rồi một ván `midnight_rite` (dấu niêm). Không kẹt, không xuyên tường; chỗ chứa mở được.
+- [x] **Step 3:** Cập nhật tài liệu, tick mọi task, commit `docs: record the cramped victorian house milestone (Refs #N)`.
+
+**Ghi chú khi làm (#52):**
+- **Test:** 876/876 EditMode.
+- **Build:** dùng bản build của commit 85040cb (826 MB); từ đó tới giờ không đổi code.
+- **Haunt:** ván `walls_hunger` và ván `midnight_rite` đã chơi trọn trong #65; cả hai kết thúc với phe người sống sót thắng, kết quả hiện ở cả host lẫn client.
+- **Không kẹt:** nav 134/134 điểm đi tới được.
+- **Không xuyên tường:** boss lún sâu nhất 5.9 cm, ở dốc cầu thang (#63).
+- **Chỗ chứa mở được:** trên 2 bản, mở mỗi loại một cái (rương, ngăn kéo, thùng gỗ, tủ áo, tủ chạn). Host và client cùng thấy `open=True` và cùng góc nắp. Nhắm trúng 119/119 chỗ chứa.
+- **Tài liệu:** roadmap đánh dấu M7 xong; mục 5.1 thiết kế chính thêm dòng khu chia phòng con; `art-credits.md` đã đủ từ milestone 8.
 
 Playtest #43 nên chạy sau Task 9, để nhóm bạn chơi trên căn nhà mới.
