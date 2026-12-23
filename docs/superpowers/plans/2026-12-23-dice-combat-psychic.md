@@ -18,6 +18,8 @@
 
 **Thiết kế:** `docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`, đọc hết.
 
+**Issue:** milestone 10 "Đánh nhau bằng xúc xắc ngầm, đòn tâm linh", #78–#82 tương ứng Task 1–5.
+
 ## Ràng buộc chung
 
 - **Con số từ thiết kế:**
