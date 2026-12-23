@@ -83,7 +83,7 @@ Bốn chỉ số, mỗi chỉ số đồng thời quyết định sức mạnh k
 Khoảng giá trị và chỉ số khởi đầu của từng nhân vật **[để người làm]**.
 
 ### 5.3 Xúc xắc
-- Chỉ tung xúc xắc **khi gặp sự kiện lúc khám phá**, không dùng khi đánh nhau **[đã chốt]**.
+- Tung xúc xắc khi gặp sự kiện lúc khám phá, và **khi đánh nhau** (đọ xúc xắc ngầm, không hiển thị) **[đã chốt 2026-12-23, thay cho "không dùng khi đánh nhau"]**. Xem [thiết kế đánh nhau](2026-12-23-combat-stat-damage-design.md).
 - Hiển thị bằng xúc xắc thật (trên tay hoặc trên màn hình); người tung không bị khóa di chuyển, nhưng lúc khám phá không nên bị nguy hiểm.
 - Số xúc xắc = giá trị chỉ số liên quan, so với một ngưỡng mục tiêu. Mặt xúc xắc và xác suất **[để người làm]** (tự thiết kế, chỉnh qua chơi thử).
 
@@ -94,7 +94,7 @@ Khoảng giá trị và chỉ số khởi đầu của từng nhân vật **[đ�
 - Nội dung (bao nhiêu, gồm những gì) **[để người làm]**, chữ tự viết hoàn toàn.
 
 ### 5.5 Đánh nhau [đã chốt]
-Thời gian thực, góc nhìn thứ nhất: chạy, né, đánh, dùng vật phẩm. Chỉ số ảnh hưởng đến các con số (xem 5.2). Không dùng xúc xắc khi đánh nhau.
+Thời gian thực, góc nhìn thứ nhất: chạy, né, đánh, dùng vật phẩm. Từ 2026-12-23: mỗi đòn đánh là một lần đọ xúc xắc ngầm giữa hai bên (trúng thì trừ chỉ số theo cặp, trượt thì hiện "Miss"); đòn tâm linh bắn ra từ Item mang đòn tâm linh. Chi tiết: [thiết kế đánh nhau](2026-12-23-combat-stat-damage-design.md).
 
 ### 5.6 Kịch bản Haunt
 - Hai loại **[đã chốt]**: kịch bản có kẻ phản bội (lộ mặt với mọi người) và kịch bản không có kẻ phản bội, cả nhóm cùng đối đầu một con boss.
