@@ -11,10 +11,12 @@ namespace Game.Haunt
     public sealed class MonsterBrain : NetworkBehaviour
     {
         const float ThinkInterval = 0.25f;
+        const float HeadHeight = 1.7f;
 
         readonly List<PlayerLife> players = new();
         readonly List<(Vector3, bool, bool)> candidates = new();
         Monster monster;
+        PsychicCaster caster;
         NavMeshAgent agent;
         float nextThink;
         float nextHitAt;
@@ -24,6 +26,7 @@ namespace Game.Haunt
         void Awake()
         {
             monster = GetComponent<Monster>();
+            caster = GetComponent<PsychicCaster>();
             agent = GetComponent<NavMeshAgent>();
             agent.enabled = false;
         }
@@ -73,6 +76,13 @@ namespace Game.Haunt
             if (agent.isOnNavMesh)
             {
                 agent.SetDestination(target.transform.position);
+            }
+
+            if (monster.Attack == AttackKind.Psychic)
+            {
+                var head = transform.position + Vector3.up * HeadHeight;
+                caster.TryCastServer(head, (PsychicCaster.Chest(target) - head).normalized, monster.Stats.Dice);
+                return;
             }
 
             if (Vector3.Distance(transform.position, target.transform.position) <= monster.Stats.Reach && Time.time >= nextHitAt)

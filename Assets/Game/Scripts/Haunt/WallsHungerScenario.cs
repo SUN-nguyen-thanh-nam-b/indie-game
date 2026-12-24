@@ -39,6 +39,10 @@ namespace Game.Haunt
             var positions = heroes.Select(life => life.transform.position).ToList();
             var cell = HauntRooms.Farthest(house.Layout.Rooms.Select(room => room.Cell), positions);
             boss = spawner.SpawnServer(MonsterKind.Boss, HouseGrid.ToWorld(cell), heroes.Count);
+            if (HauntScenarios.Find(haunt.ScenarioId)?.BossAttack == AttackKind.Psychic)
+            {
+                boss.UsePsychicServer();
+            }
         }
     }
 }

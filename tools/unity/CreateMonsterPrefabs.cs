@@ -83,6 +83,10 @@ public static class CreateMonsterPrefabs
         flash.FindProperty("body").objectReferenceValue = renderer;
         flash.ApplyModifiedPropertiesWithoutUndo();
         root.AddComponent<HitPopup>();
+        if (kind == MonsterKind.Boss)
+        {
+            PsychicBoltBuilder.AddCaster(root);
+        }
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
         Object.DestroyImmediate(root);

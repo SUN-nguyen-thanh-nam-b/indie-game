@@ -16,6 +16,14 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Existing_scenarios_keep_physical_bosses()
+        {
+            Assert.That(HauntScenarios.Find("walls_hunger")?.BossAttack, Is.EqualTo(AttackKind.Physical));
+            Assert.That(HauntScenarios.Find("midnight_rite")?.BossAttack, Is.EqualTo(AttackKind.Physical));
+            Assert.That(new HauntScenario("psychic_test", false, AttackKind.Psychic).BossAttack, Is.EqualTo(AttackKind.Psychic));
+        }
+
+        [Test]
         public void Solo_player_always_gets_the_boss()
         {
             var picked = Enumerable.Range(1, 50).Select(seed => HauntScenarios.Pick(1, new System.Random(seed)).Id);

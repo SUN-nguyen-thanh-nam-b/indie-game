@@ -4,14 +4,16 @@ namespace Game.Core
 {
     public readonly struct HauntScenario
     {
-        public HauntScenario(string id, bool hasTraitor)
+        public HauntScenario(string id, bool hasTraitor, AttackKind bossAttack = AttackKind.Physical)
         {
             Id = id;
             HasTraitor = hasTraitor;
+            BossAttack = bossAttack;
         }
 
         public string Id { get; }
         public bool HasTraitor { get; }
+        public AttackKind BossAttack { get; }
     }
 
     public static class HauntScenarios

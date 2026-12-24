@@ -18,6 +18,8 @@ GameObject:
   - component: {fileID: 7713373551225716307}
   - component: {fileID: 6071441594259381474}
   - component: {fileID: 5277308568022178126}
+  - component: {fileID: 6638838046428943035}
+  - component: {fileID: 6364161355599073714}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -53,7 +55,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2784421947
+  GlobalObjectIdHash: 1108089267
   InScenePlacedSourceGlobalObjectIdHash: 0
   GhostObject: {fileID: 0}
   HasGhost: 0
@@ -229,6 +231,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dfe6987ae1e274353b74f19a55c74219, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Player::Game.Player.HitPopup
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &6638838046428943035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3146174137109742305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 205f6a52acd1d48719db199959769b5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PsychicBoltView
+  boltMaterial: {fileID: 2100000, guid: e7804c827b01f41fdb3b3b39f503de8a, type: 2}
+--- !u!114 &6364161355599073714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3146174137109742305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3d0eb533134b4194a8c420de6e5e882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PsychicCaster
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1001 &6186282272583584268
 PrefabInstance:

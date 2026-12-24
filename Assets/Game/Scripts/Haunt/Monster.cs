@@ -1,5 +1,6 @@
 using System;
 using Game.Core;
+using Game.Player;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace Game.Haunt
 
         public MonsterKind Kind => kind;
         public MonsterStats Stats { get; private set; }
+        public AttackKind Attack { get; private set; } = AttackKind.Physical;
         public CombatSide Side => CombatSide.Monster;
         public bool IsAlive => health.Value > 0;
         public float HealthFraction => Mathf.Clamp01((float)health.Value / Mathf.Max(1, maxHealth.Value));
@@ -39,6 +41,17 @@ namespace Game.Haunt
         public void Prepare(int heroCount)
         {
             Stats = MonsterKinds.StatsFor(kind, heroCount);
+        }
+
+        public void UsePsychicServer()
+        {
+            RequireServer();
+            if (!TryGetComponent<PsychicCaster>(out _))
+            {
+                throw new InvalidOperationException($"{name} has no psychic attack.");
+            }
+
+            Attack = AttackKind.Psychic;
         }
 
         public int DefenceLevel(AttackKind kind) => Stats.Dice;

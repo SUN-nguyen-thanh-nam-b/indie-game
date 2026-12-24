@@ -451,21 +451,31 @@ effect.psychic_attack	Có đòn tâm linh (chuột phải)	Psychic attack (right
   - `Monster.Attack`
   - `Monster.UsePsychicServer()`
 
-- [ ] **Bước 1: Viết test hỏng.** `Existing_scenarios_keep_physical_bosses`: `HauntScenarios.Find("walls_hunger")?.BossAttack == AttackKind.Physical`, và tương tự với `midnight_rite`.
-- [ ] **Bước 2:** Chạy. Mong đợi: lỗi biên dịch, rồi FAIL sau khi thêm stub.
-- [ ] **Bước 3: Cài đặt.**
+- [x] **Bước 1: Viết test hỏng.** `Existing_scenarios_keep_physical_bosses`: `HauntScenarios.Find("walls_hunger")?.BossAttack == AttackKind.Physical`, và tương tự với `midnight_rite`.
+- [x] **Bước 2:** Chạy. Mong đợi: lỗi biên dịch, rồi FAIL sau khi thêm stub.
+- [x] **Bước 3: Cài đặt.**
   - `WallsHungerScenario` gọi `boss.UsePsychicServer()` khi `scenario.BossAttack == Psychic`.
   - `MonsterBrain`, nhánh `monster.Attack == Psychic`:
     - vẫn đi theo người sống gần nhất như cũ;
     - không vung đòn;
     - mỗi lần suy nghĩ gọi `caster.TryCastServer(head, hướng tới mục tiêu, monster.Stats.Dice)`. Phần chọn người nhìn thấy trong 12 m, thời gian chờ 8 giây và phe `CombatSide.Monster` đều nằm trong caster.
   - Shade luôn đánh vật lý; chỉ boss có `PsychicCaster`.
-- [ ] **Bước 4:** Chạy `CreateMonsterPrefabs`, rồi toàn bộ EditMode. Mong đợi: PASS.
-- [ ] **Bước 5: Kiểm 2 bản chạy** (`walls_hunger`, `script eval` gọi `UsePsychicServer()` trên boss vừa sinh):
+- [x] **Bước 4:** Chạy `CreateMonsterPrefabs`, rồi toàn bộ EditMode. Mong đợi: PASS.
+- [x] **Bước 5: Kiểm 2 bản chạy** (`walls_hunger`, `script eval` gọi `UsePsychicServer()` trên boss vừa sinh):
   - Boss bắn người sống trong tầm nhìn.
   - Không bắn người đứng sau tường.
   - Boss vật lý mặc định vẫn vung đòn và hiện số hoặc chữ "Miss".
-- [ ] **Bước 6: Tài liệu.**
+- [x] **Bước 6: Tài liệu.**
   - Thêm dòng M10 vào roadmap: "Đánh nhau bằng xúc xắc ngầm, đòn tâm linh", kèm kết quả kiểm.
   - Plan này có "Ghi chú khi làm" cho từng task.
-- [ ] **Bước 7:** Commit `feat: psychic boss option and combat docs` "Refs #N".
+- [x] **Bước 7:** Commit `feat: psychic boss option and combat docs` "Refs #N".
+
+**Ghi chú khi làm (Task 5):**
+- Chỉ boss có `PsychicCaster`/`PsychicBoltView` (gắn bằng `PsychicBoltBuilder.AddCaster` trong `CreateMonsterPrefabs`). `UsePsychicServer()` báo lỗi nếu quái không có caster.
+- Boss tâm linh bắn từ đầu (cao 1,7 m), nhắm người sống gần nhất; caster tự kiểm tầm nhìn, tầm 12 m và thời gian chờ 8 giây.
+- Prefab boss đổi danh sách NetworkBehaviour, nên bản build của client phải build lại cùng lúc.
+- Kết quả kiểm 2 bản chạy (`walls_hunger`):
+  - Boss vật lý mặc định: đứng cạnh client 5 giây thì vung 4 đòn (0, 2, 0, 0); client 4/4 còn 3/3; chữ hiện trên cả hai máy.
+  - Gọi `UsePsychicServer()` khi host đứng sau tường: `TryCastServer` trả false (raycast chạm `WallRight`, `WallLeft`), `ReadyAt` vẫn 0.
+  - Boss tâm linh đuổi theo client, bắn mỗi 8 giây: 0 (Miss), 2, 2, 2. Client 4/4 Sanity/Knowledge chết ở điểm thứ 5.
+- Thấy thêm: một đòn 2 điểm làm chết ở điểm thứ nhất thì điểm thứ hai vẫn trừ tiếp (Sanity 1, Knowledge 1). Người chơi lúc đó đã là hồn ma nên không ảnh hưởng gì.
