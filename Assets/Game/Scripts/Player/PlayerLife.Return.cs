@@ -30,11 +30,17 @@ namespace Game.Player
         {
             RequireServer();
             GetComponent<PlayerRelocator>().MoveServer(position);
-            AwaitingReturn.Value = false;
             IsGhost.Value = false;
+            AwaitingReturn.Value = false;
             traits.SetServer(keep.Sheet);
             GetComponent<PlayerBag>().RestoreServer(keep.Items);
             GetComponent<PlayerWalkie>().SetHasWalkieServer(keep.HasWalkie);
+        }
+
+        public void EndWaitServer()
+        {
+            RequireServer();
+            AwaitingReturn.Value = false;
         }
 
         void OnReturnChanged(bool previous, bool current) => Changed?.Invoke();

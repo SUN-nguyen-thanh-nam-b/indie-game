@@ -106,6 +106,7 @@ namespace Game.Haunt
             foreach (var life in PlayersInGame().Values)
             {
                 life.SetCanFightServer(false);
+                life.EndWaitServer();
             }
 
             GetComponent<MonsterSpawner>().FreezeAllServer();

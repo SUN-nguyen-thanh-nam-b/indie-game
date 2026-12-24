@@ -122,8 +122,19 @@ namespace Game.Player
                 while (voice != null && voice.IsAvailable && !(routeApplied && appliedRoute.Equals(CurrentRoute)))
                 {
                     var route = CurrentRoute;
+                    routeApplied = false;
                     await voice.SetRadioJoinedAsync(route.InRadio);
+                    if (!route.Equals(CurrentRoute))
+                    {
+                        continue;
+                    }
+
                     await voice.SetGhostJoinedAsync(route.InGhost);
+                    if (!route.Equals(CurrentRoute))
+                    {
+                        continue;
+                    }
+
                     await voice.SetTransmitAsync(route.Transmit);
                     appliedRoute = route;
                     routeApplied = true;
