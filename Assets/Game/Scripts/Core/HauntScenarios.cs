@@ -23,12 +23,14 @@ namespace Game.Core
         public const string WallsHunger = "walls_hunger";
         public const string MidnightRite = "midnight_rite";
         public const string LastSeance = "the_last_seance";
+        public const string NannysLullaby = "nannys_lullaby";
 
         public static IReadOnlyList<HauntScenario> All { get; } = new[]
         {
             new HauntScenario(WallsHunger, hasTraitor: false),
             new HauntScenario(MidnightRite, hasTraitor: true),
             new HauntScenario(LastSeance, hasTraitor: false, AttackKind.Psychic, hasEndingLines: true),
+            new HauntScenario(NannysLullaby, hasTraitor: true, hasEndingLines: true),
         };
 
         public static HauntScenario? Find(string id)

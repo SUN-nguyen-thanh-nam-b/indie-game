@@ -22,6 +22,9 @@ namespace Game.Core
     public static class PsychicRules
     {
         public const float Range = 12f;
+
+        public static bool HasAttack(bool granted, IEnumerable<string> items) => granted || ItemBonus.HasPsychicAttack(items);
+
         public const float BoltSpeed = 9f;
         public const float Cooldown = 8f;
         public const float AimHalfAngle = 15f;

@@ -43,7 +43,7 @@ namespace Game.UI
                 return;
             }
 
-            if (!life.IsAlive || !life.CanFight.Value || !ItemBonus.HasPsychicAttack(bag.Items))
+            if (!life.IsAlive || !life.CanFight.Value || !PsychicRules.HasAttack(caster.Granted.Value, bag.Items))
             {
                 label.style.display = DisplayStyle.None;
                 return;

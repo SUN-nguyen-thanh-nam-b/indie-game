@@ -163,6 +163,7 @@ public static class CreatePlayerAndHouseScene
         candles.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SeanceCandlesPath);
         candles.ApplyModifiedPropertiesWithoutUndo();
         house.AddComponent<HauntAnnouncer>();
+        house.AddComponent<NannysLullabyScenario>();
 
         var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
         var points = new Transform[SpawnCount];

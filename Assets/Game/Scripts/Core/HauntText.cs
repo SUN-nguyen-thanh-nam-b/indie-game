@@ -37,6 +37,7 @@ namespace Game.Core
         static readonly Dictionary<string, string[]> ScenarioLines = new()
         {
             [HauntScenarios.LastSeance] = new[] { "relit", "seal_broken" },
+            [HauntScenarios.NannysLullaby] = new[] { "cradle_asleep", "cradle_woken", "lullaby_near" },
         };
 
         public static string AreaKey(string roomId) => $"area.{roomId}";

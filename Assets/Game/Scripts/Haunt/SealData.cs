@@ -23,13 +23,7 @@ namespace Game.Haunt
         public GridCell Cell => new(X, Z, Floor);
         public bool Broken => Progress >= 1f;
 
-        public bool Contains(Vector3 position)
-        {
-            var offset = position - HouseGrid.ToWorld(Cell);
-            var sameFloor = Mathf.Abs(offset.y) < HouseGrid.FloorHeight / 2f;
-            offset.y = 0f;
-            return sameFloor && offset.magnitude <= SealProgress.Radius;
-        }
+        public bool Contains(Vector3 position) => HauntRooms.IsNear(Cell, position, SealProgress.Radius);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {

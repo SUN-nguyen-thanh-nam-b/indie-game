@@ -50,6 +50,14 @@ namespace Game.Core
             return picked;
         }
 
+        public static bool IsNear(GridCell cell, Vector3 position, float radius)
+        {
+            var offset = position - HouseGrid.ToWorld(cell);
+            var sameFloor = Math.Abs(offset.y) < HouseGrid.FloorHeight / 2f;
+            offset.y = 0f;
+            return sameFloor && offset.magnitude <= radius;
+        }
+
         static List<GridCell> Shuffled(IEnumerable<GridCell> cells, System.Random random)
         {
             var list = cells.ToList();

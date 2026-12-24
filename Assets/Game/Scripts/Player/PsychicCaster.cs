@@ -14,6 +14,7 @@ namespace Game.Player
         static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         public readonly NetworkVariable<double> ReadyAt = new();
+        public readonly NetworkVariable<bool> Granted = new();
 
         sealed class Bolt
         {
@@ -56,7 +57,7 @@ namespace Game.Player
 
             var now = NetworkManager.ServerTime.Time;
             var canFight = life == null || life.CanFight.Value;
-            var hasItem = bag == null || ItemBonus.HasPsychicAttack(bag.Items);
+            var hasItem = bag == null || PsychicRules.HasAttack(Granted.Value, bag.Items);
             if (!PsychicRules.CanCast(canFight, self.IsAlive, hasItem, now, ReadyAt.Value))
             {
                 return false;

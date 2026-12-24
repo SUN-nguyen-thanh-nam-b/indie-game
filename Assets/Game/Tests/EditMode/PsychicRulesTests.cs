@@ -7,6 +7,14 @@ namespace Game.Tests.EditMode
     public sealed class PsychicRulesTests
     {
         [Test]
+        public void Granted_psychic_needs_no_item() =>
+            Assert.That((PsychicRules.HasAttack(true, new string[0]), PsychicRules.HasAttack(false, new string[0])), Is.EqualTo((true, false)));
+
+        [Test]
+        public void Planchette_still_gives_the_attack() =>
+            Assert.That(PsychicRules.HasAttack(false, new[] { "planchette" }), Is.True);
+
+        [Test]
         public void Pick_ignores_allies_ghosts_hidden_far_and_off_aim()
         {
             var list = new[]
