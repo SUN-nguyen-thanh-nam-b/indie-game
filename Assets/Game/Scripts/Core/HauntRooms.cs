@@ -50,6 +50,14 @@ namespace Game.Core
             return picked;
         }
 
+        public static IReadOnlyList<GridCell> Free(IEnumerable<GridCell> rooms, IEnumerable<GridCell> taken)
+        {
+            var all = rooms.ToList();
+            var blocked = new HashSet<GridCell>(taken);
+            var free = all.Where(room => !blocked.Contains(room)).ToList();
+            return free.Count > 0 ? free : all;
+        }
+
         public static bool IsNear(GridCell cell, Vector3 position, float radius)
         {
             var offset = position - HouseGrid.ToWorld(cell);

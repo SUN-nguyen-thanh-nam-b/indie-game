@@ -4,6 +4,7 @@ using Game.Exploration;
 using Game.Haunt;
 using Game.House;
 using Game.Player;
+using Game.UI;
 using Game.Voice;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -23,6 +24,7 @@ public static class CreatePlayerAndHouseScene
     const string BossPath = "Assets/Game/Prefabs/Boss.prefab";
     const string SealPath = "Assets/Game/Prefabs/Seal.prefab";
     const string SeanceCandlesPath = "Assets/Game/Prefabs/SeanceCandles.prefab";
+    const string CradlePath = "Assets/Game/Prefabs/Cradle.prefab";
     const int SpawnCount = 5;
 
     public static string Run()
@@ -164,6 +166,12 @@ public static class CreatePlayerAndHouseScene
         candles.ApplyModifiedPropertiesWithoutUndo();
         house.AddComponent<HauntAnnouncer>();
         house.AddComponent<NannysLullabyScenario>();
+        var cradles = new SerializedObject(house.AddComponent<CradleView>());
+        cradles.FindProperty("cradlePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(CradlePath);
+        cradles.ApplyModifiedPropertiesWithoutUndo();
+        var sight = new SerializedObject(house.AddComponent<TraitorSightView>());
+        sight.FindProperty("sightMaterial").objectReferenceValue = TraitorSightBuilder.SightMaterial();
+        sight.ApplyModifiedPropertiesWithoutUndo();
 
         var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
         var points = new Transform[SpawnCount];

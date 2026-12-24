@@ -102,5 +102,14 @@ namespace Game.Tests.EditMode
         public void Preferred_room_not_opened_is_ignored() =>
             Assert.That(HauntRooms.PickObjectives(new[] { new GridCell(1, 0, 0) }, new GridCell[0], 1, new GridCell(5, 0, 0), new System.Random(1)),
                 Is.EqualTo(new[] { new GridCell(1, 0, 0) }));
+
+        [Test]
+        public void Free_rooms_skip_taken_ones_unless_nothing_is_left()
+        {
+            var a = new GridCell(1, 0, 0);
+            var b = new GridCell(2, 0, 0);
+            Assert.That(HauntRooms.Free(new[] { a, b }, new[] { b }), Is.EqualTo(new[] { a }));
+            Assert.That(HauntRooms.Free(new[] { b }, new[] { b }), Is.EqualTo(new[] { b }));
+        }
     }
 }

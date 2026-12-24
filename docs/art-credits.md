@@ -118,4 +118,4 @@ Mọi model tự dựng bằng script Blender trong `tools/blender/`.
 
 Đồ nhặt được (`tools/blender/build_pickups.py`, tự dựng, không dùng nguồn ngoài): `spare_walkie`, `tonic`, `old_map`, `chamomile_tea`, `cracked_doll`, `black_candle`, `rusted_key`, `bone_whistle`, `planchette` (bàn cầu cơ hình trái tim, mắt kính tròn, 3 chân dạ).
 
-Vật cần làm trong Haunt (`tools/unity/CreateObjectivePrefabs.cs`, không dùng nguồn mới): `SeanceCandles` = model `candles` (`tools/blender/props_clutter.py`, tự dựng) cộng một đèn điểm vàng ấm.
+Vật cần làm trong Haunt (`tools/unity/CreateObjectivePrefabs.cs`, không dùng nguồn mới): `SeanceCandles` = model `candles` (`tools/blender/props_clutter.py`, tự dựng) cộng một đèn điểm vàng ấm; `Cradle` = model `crib` (`tools/blender/props_fixtures.py`, tự dựng) cộng đèn xanh mờ bật khi nôi ngủ. Vật liệu `TraitorSight` dùng shader tự viết `Assets/Game/Shaders/TraitorSight.shader`, không texture.

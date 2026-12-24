@@ -90,9 +90,6 @@ namespace Game.Haunt
 
             var rooms = house.Layout.Rooms.ToList();
             var cells = rooms.Select(room => room.Cell).ToList();
-            var far = HauntRooms.Farthest(cells, heroes.Select(life => life.transform.position).ToList());
-            traitor.GetComponent<PlayerRelocator>().MoveServer(HouseGrid.ToWorld(far) + Vector3.up * 0.1f);
-
             GridCell? nursery = rooms.Any(room => room.Id == NurseryId) ? rooms.First(room => room.Id == NurseryId).Cell : null;
             var start = house.Catalog.StartingRooms.Select(room => room.Cell);
             cradles.Clear();
@@ -101,6 +98,9 @@ namespace Game.Haunt
                 cradles.Add(new CradleData(cell, CradleState.Awake, 0f));
             }
 
+            var free = HauntRooms.Free(cells, Cradles.Select(cradle => cradle.Cell));
+            var far = HauntRooms.Farthest(free, heroes.Select(life => life.transform.position).ToList());
+            traitor.GetComponent<PlayerRelocator>().MoveServer(HouseGrid.ToWorld(far) + Vector3.up * 0.1f);
             SpawnGuards(heroes.Count);
         }
 
