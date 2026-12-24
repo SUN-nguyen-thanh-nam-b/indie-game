@@ -479,3 +479,23 @@ effect.psychic_attack	Có đòn tâm linh (chuột phải)	Psychic attack (right
   - Gọi `UsePsychicServer()` khi host đứng sau tường: `TryCastServer` trả false (raycast chạm `WallRight`, `WallLeft`), `ReadyAt` vẫn 0.
   - Boss tâm linh đuổi theo client, bắn mỗi 8 giây: 0 (Miss), 2, 2, 2. Client 4/4 Sanity/Knowledge chết ở điểm thứ 5.
 - Thấy thêm: một đòn 2 điểm làm chết ở điểm thứ nhất thì điểm thứ hai vẫn trừ tiếp (Sanity 1, Knowledge 1). Người chơi lúc đó đã là hồn ma nên không ảnh hưởng gì.
+
+## Review cuối
+
+- Review toàn nhánh (reviewer opus, ngữ cảnh mới): không có lỗi Critical.
+- Đã sửa trong commit `14a4412`. Mỗi lỗi có test thấy đỏ trước rồi mới xanh; cả bộ test 1146/1146.
+  - Boss tâm linh chọn người gần nhất mà nó nhìn thấy trong tầm 12 m (`PsychicRules.PickNearest`), không còn áp nón ngắm của người chơi.
+  - Có test cho nhánh trượt của `CombatHits.Apply`.
+  - Chữ trúng/trượt bị ẩn khi tường chắn giữa camera và mục tiêu (`PopupSight.Clear`).
+- Để sau:
+  - Cấp phát bộ nhớ mỗi khung hình (`HasPsychicAttack`).
+  - `FindObjectsByType` chạy mỗi lần bắn.
+  - Bolt đang bay vẫn trừ chỉ số khi Haunt đã kết thúc.
+  - Ô chỉ số nháy với mọi lần giảm, không chỉ khi trúng đòn.
+  - planchette vô dụng trong `walls_hunger`.
+  - `CastRpc` vẫn gửi khi không bắn được.
+  - Chữ "Miss" dự phòng là tiếng Anh cứng.
+  - Client sửa đổi có thể tự ngắm hướng.
+  - `build_pickups.py` dài 222 dòng.
+  - Chưa thử `CastRpc` từ client ở xa.
+  - Host và client phải build cùng commit.
