@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Game.UI
 {
-    public sealed class TraitorSightView : MonoBehaviour
+    public sealed partial class TraitorSightView : MonoBehaviour
     {
         const float MarkerRadius = 0.6f;
         const float MarkerHeight = 2.4f;
@@ -29,6 +29,7 @@ namespace Game.UI
             }
 
             Clear(cradleMarkers);
+            ClearPeople();
         }
 
         void Update()
@@ -38,6 +39,7 @@ namespace Game.UI
             if (haunt == null || life == null)
             {
                 Clear(cradleMarkers);
+                ClearPeople();
                 return;
             }
 
@@ -45,6 +47,7 @@ namespace Game.UI
             var isTraitor = haunt.HasTraitor && haunt.TraitorClientId == NetworkManager.Singleton.LocalClientId;
             var live = haunt.Phase == HauntPhase.Haunt && life.IsAlive;
             ShowCradles(TraitorSight.ShowsCradles(isTraitor, live, haunt.ScenarioId));
+            ShowPeople(haunt, isTraitor, live, life);
         }
 
         void LateUpdate()
@@ -106,9 +109,9 @@ namespace Game.UI
             }
         }
 
-        GameObject Marker(Vector3 floor, float radius, float height)
+        GameObject Marker(Vector3 floor, float radius, float height, PrimitiveType shape = PrimitiveType.Cylinder)
         {
-            var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            var marker = GameObject.CreatePrimitive(shape);
             marker.name = "TraitorSightMarker";
             Destroy(marker.GetComponent<Collider>());
             marker.transform.position = floor + Vector3.up * (height / 2f);
