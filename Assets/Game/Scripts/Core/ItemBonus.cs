@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Game.Core
 {
@@ -26,6 +27,20 @@ namespace Game.Core
             }
 
             return bonus;
+        }
+
+        public static bool HasPsychicAttack(IEnumerable<string> items)
+        {
+            foreach (var id in items)
+            {
+                var card = CardLibrary.Find(id);
+                if (card != null && card.Kind == CardKind.Item && card.Outcomes[0].Effects.Any(effect => effect.Kind == EffectKind.PsychicAttack))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public static int Level(TraitValue baseValue, int bonus) => Math.Min(TraitValue.Max, baseValue.Level + bonus);

@@ -14,6 +14,7 @@ namespace Game.Core
         ChangeTrait,
         LoseWalkie,
         GainWalkie,
+        PsychicAttack,
     }
 
     public readonly struct CardEffect
@@ -31,6 +32,7 @@ namespace Game.Core
 
         public static CardEffect LoseWalkie => new(EffectKind.LoseWalkie, default, 0);
         public static CardEffect GainWalkie => new(EffectKind.GainWalkie, default, 0);
+        public static CardEffect PsychicAttack => new(EffectKind.PsychicAttack, default, 0);
 
         public static CardEffect ChangeTrait(Trait trait, int amount) => new(EffectKind.ChangeTrait, trait, amount);
     }

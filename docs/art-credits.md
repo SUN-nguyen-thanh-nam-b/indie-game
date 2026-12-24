@@ -115,3 +115,5 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 Mọi model tự dựng bằng script Blender trong `tools/blender/`.
 
 Đồ bừa bộn nhà hoang (`tools/blender/props_mess.py`, tự dựng, texture Poly Haven CC0 `burlap`/`soil`/`sand`/`rubble`): `dirt_pile`, `sand_pile`, `dirt_patch`, `coal_spill`, `sack_torn`, `plaster_chunks`, `broken_planks`, `broken_crockery`, `dead_leaves`, `sack_full`, `sack_slumped`, `sack_stack`, `rubble_pile`, `fallen_beam`, `chair_toppled`, `stool_toppled`.
+
+Đồ nhặt được (`tools/blender/build_pickups.py`, tự dựng, không dùng nguồn ngoài): `spare_walkie`, `tonic`, `old_map`, `chamomile_tea`, `cracked_doll`, `black_candle`, `rusted_key`, `bone_whistle`, `planchette` (bàn cầu cơ hình trái tim, mắt kính tròn, 3 chân dạ).

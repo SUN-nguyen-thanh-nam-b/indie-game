@@ -49,6 +49,7 @@ namespace Game.UI
         {
             EffectKind.LoseWalkie => CardText.LoseWalkieKey,
             EffectKind.GainWalkie => CardText.GainWalkieKey,
+            EffectKind.PsychicAttack => CardText.PsychicAttackKey,
             _ => CardText.TraitKey(effect.Trait),
         };
 

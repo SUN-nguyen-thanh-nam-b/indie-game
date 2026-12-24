@@ -6,6 +6,7 @@ namespace Game.Core
     {
         public const string LoseWalkieKey = "effect.lose_walkie";
         public const string GainWalkieKey = "effect.gain_walkie";
+        public const string PsychicAttackKey = "effect.psychic_attack";
 
         public static string TitleKey(string cardId) => $"card.{cardId}.title";
 

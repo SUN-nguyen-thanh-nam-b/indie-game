@@ -39,6 +39,7 @@ namespace Game.Core
             Flat("tonic", CardKind.Item, Change(Trait.Might, 1)),
             Flat("old_map", CardKind.Item, Change(Trait.Knowledge, 1)),
             Flat("chamomile_tea", CardKind.Item, Change(Trait.Sanity, 1)),
+            Flat("planchette", CardKind.Item, CardEffect.PsychicAttack),
             Flat("cracked_doll", CardKind.Omen, Change(Trait.Sanity, -1)),
             Flat("black_candle", CardKind.Omen, Change(Trait.Knowledge, 1)),
             Flat("rusted_key", CardKind.Omen, Change(Trait.Might, 1)),
@@ -48,7 +49,7 @@ namespace Game.Core
         static readonly Dictionary<CardKind, string[]> Decks = new()
         {
             [CardKind.Event] = All.Where(card => card.Kind == CardKind.Event).Select(card => card.Id).ToArray(),
-            [CardKind.Item] = new[] { "spare_walkie", "spare_walkie", "tonic", "old_map", "chamomile_tea" },
+            [CardKind.Item] = new[] { "spare_walkie", "spare_walkie", "tonic", "old_map", "chamomile_tea", "planchette" },
             [CardKind.Omen] = All.Where(card => card.Kind == CardKind.Omen).Select(card => card.Id).ToArray(),
         };
 

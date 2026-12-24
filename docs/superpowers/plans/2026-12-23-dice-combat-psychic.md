@@ -259,7 +259,7 @@ Trong `MonsterKindsTests`: thay các assert `Damage` bằng `shade.Dice == 3` v�
 **Interfaces:**
 - Produces: `ItemBonus.HasPsychicAttack(IEnumerable<string> items) -> bool`; thẻ `"planchette"` (CardKind.Item).
 
-- [ ] **Bước 1: Viết test hỏng.**
+- [x] **Bước 1: Viết test hỏng.**
 
 ```csharp
 [Test] public void Planchette_grants_the_psychic_attack_and_no_trait()
@@ -275,8 +275,8 @@ Trong `MonsterKindsTests`: thay các assert `Damage` bằng `shade.Dice == 3` v�
 
 Trong `CardPanelTextTests`: `KeysFor(Card("planchette"), 0)` tương đương `{ "card.planchette.title", "card.planchette.body", "effect.psychic_attack" }`.
 
-- [ ] **Bước 2:** Chạy các lớp test đó. Mong đợi: FAIL.
-- [ ] **Bước 3: Cài đặt thẻ và chữ.**
+- [x] **Bước 2:** Chạy các lớp test đó. Mong đợi: FAIL.
+- [x] **Bước 3: Cài đặt thẻ và chữ.**
   - `Flat("planchette", CardKind.Item, CardEffect.PsychicAttack)`, thêm một lần vào bộ Item.
   - Thêm vào tsv:
 
@@ -286,14 +286,20 @@ card.planchette.body	Miếng gỗ nhỏ tự trượt về phía người gần 
 effect.psychic_attack	Có đòn tâm linh (chuột phải)	Psychic attack (right mouse)
 ```
 
-- [ ] **Bước 4: Mô hình.**
+- [x] **Bước 4: Mô hình.**
   - Hàm `planchette()` trong `build_pickups.py`: miếng gỗ hình trái tim dài khoảng 0,12 m, 3 chân nhỏ, một lỗ tròn có mắt kính.
   - Mô hình có 400–4000 tam giác, chất liệu gỗ sẫm có sẵn.
   - Chạy Blender như các món khác, rồi `CreatePickupModels`.
   - Trong `PickupModelCatalogTests`, test `Pickup_models_have_more_detail` đổi nguồn sang `OldTriangles.Keys`. `planchette` vẫn được `Every_item_and_omen_has_a_model_without_colliders` kiểm.
   - Thêm dòng "self-made" vào `docs/art-credits.md`.
-- [ ] **Bước 5:** Chạy `CreateLocalizationAssets`, rồi toàn bộ EditMode. Mong đợi: PASS, kể cả `LocalizationCoverageTests`.
-- [ ] **Bước 6:** Commit `feat: planchette item that grants the psychic attack` "Refs #N".
+- [x] **Bước 5:** Chạy `CreateLocalizationAssets`, rồi toàn bộ EditMode. Mong đợi: PASS, kể cả `LocalizationCoverageTests`.
+- [x] **Bước 6:** Commit `feat: planchette item that grants the psychic attack` "Refs #N".
+
+**Ghi chú khi làm (Task 3):**
+- Bộ Item giờ có 6 thẻ. Đã đổi test cũ `Decks_have_six_events_five_items_four_omens` thành `..._six_items_...`.
+- `Pickup_models_have_more_detail` chỉ kiểm 8 món cũ (`OldTriangles.Keys`). `planchette` có test riêng `Planchette_model_is_detailed_but_light` (400–4000 tam giác); mô hình hiện có 2084 tam giác, 0,10 × 0,125 m, cao 0,022 m.
+- Tấm gỗ trái tim dựng bằng `heart_slab`: đường cong tham số, mặt trên và dưới là quạt tam giác từ một điểm bên trong. Nếu để Blender tự chia mặt lõm thì FBX sinh gai.
+- Chỉ dựng riêng `planchette` (script bọc ngoài repo, gọi `MODELS["planchette"]`), để 8 FBX cũ không bị xuất lại.
 
 ---
 

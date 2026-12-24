@@ -33,10 +33,10 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void Decks_have_six_events_five_items_four_omens()
+        public void Decks_have_six_events_six_items_four_omens()
         {
             Assert.That(CardLibrary.DeckFor(CardKind.Event).Count, Is.EqualTo(6));
-            Assert.That(CardLibrary.DeckFor(CardKind.Item).Count, Is.EqualTo(5));
+            Assert.That(CardLibrary.DeckFor(CardKind.Item).Count, Is.EqualTo(6));
             Assert.That(CardLibrary.DeckFor(CardKind.Omen).Count, Is.EqualTo(4));
             Assert.That(CardLibrary.DeckFor(CardKind.Item).Count(id => id == "spare_walkie"), Is.EqualTo(2));
         }

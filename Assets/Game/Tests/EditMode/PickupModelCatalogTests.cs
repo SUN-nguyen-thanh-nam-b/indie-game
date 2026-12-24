@@ -86,12 +86,21 @@ namespace Game.Tests.EditMode
             ["old_map"] = 164, ["rusted_key"] = 676, ["spare_walkie"] = 368, ["tonic"] = 380,
         };
 
-        [TestCaseSource(nameof(Carried))]
+        static IEnumerable<string> Rebuilt() => OldTriangles.Keys;
+
+        [TestCaseSource(nameof(Rebuilt))]
         public void Pickup_models_have_more_detail(string cardId)
         {
             var triangles = ContainerModelTests.Triangles($"Assets/Game/Art/Models/Pickups/{cardId}.fbx");
             Assert.That(triangles, Is.GreaterThanOrEqualTo(2 * OldTriangles[cardId]));
             Assert.That(triangles, Is.LessThanOrEqualTo(4000));
+        }
+
+        [Test]
+        public void Planchette_model_is_detailed_but_light()
+        {
+            var triangles = ContainerModelTests.Triangles("Assets/Game/Art/Models/Pickups/planchette.fbx");
+            Assert.That(triangles, Is.InRange(400, 4000));
         }
 
         [Test]

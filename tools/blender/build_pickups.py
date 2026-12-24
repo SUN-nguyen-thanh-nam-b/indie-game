@@ -8,6 +8,8 @@ import math
 import os
 import sys
 
+import bmesh
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import blender_common as bc  # noqa: E402
@@ -27,6 +29,8 @@ BONE = ("bone", (0.82, 0.77, 0.64))
 RIBBON = ("ribbon_red", (0.45, 0.06, 0.05))
 CRACK = ("crack_dark", (0.05, 0.04, 0.04))
 CORD = ("cord", (0.3, 0.22, 0.12))
+LENS = ("glass_clear", (0.55, 0.6, 0.58))
+FELT = ("felt_dark", (0.08, 0.06, 0.05))
 HALF_PI = math.pi / 2
 ALONG_X = (0.0, HALF_PI, 0.0)
 ALONG_Y = (HALF_PI, 0.0, 0.0)
@@ -170,10 +174,44 @@ def bone_whistle():
     return parts
 
 
+def heart_slab(name, width, length, thickness, bottom, spec, points=48):
+    """Flat heart with its point toward +Y, standing on `bottom`; caps are fans from an inner point."""
+    bm = bmesh.new()
+    rings = ([], [])
+    for i in range(points):
+        t = 2 * math.pi * i / points
+        x = 16 * math.sin(t) ** 3 * width / 32
+        y = -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t) + 2.5) * length / 29
+        rings[0].append(bm.verts.new((x, y, 0.0)))
+        rings[1].append(bm.verts.new((x, y, thickness)))
+    low, high = bm.verts.new((0.0, 0.0, 0.0)), bm.verts.new((0.0, 0.0, thickness))
+    for i in range(points):
+        j = (i + 1) % points
+        bm.faces.new((low, rings[0][j], rings[0][i]))
+        bm.faces.new((high, rings[1][i], rings[1][j]))
+        bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bs._finish(name, bm, (0.0, 0.0, bottom), spec, (0.0, 0.0, 0.0), False, 0.25)
+
+
+def planchette():
+    parts = [
+        heart_slab("Board", 0.1, 0.125, 0.01, 0.008, "wood_dark"),
+        bs.torus("Inlay", 0.024, 0.0012, (0.0, 0.0, 0.018), "metal_old", segments=(32, 6)),
+        bs.torus("Rim", 0.014, 0.0025, (0.0, 0.0, 0.0195), "metal_old"),
+        bs.sphere("Lens", 0.013, (0.0, 0.0, 0.0195), LENS, scale=(1.0, 1.0, 0.15)),
+    ]
+    parts += [bs.cylinder(f"Leg{i}", 0.005, 0.008, (x, y, 0.004), FELT, segments=16)
+              for i, (x, y) in enumerate(((-0.03, -0.035), (0.03, -0.035), (0.0, 0.04)))]
+    parts += [bs.sphere(f"Stud{i}", 0.003, (x, y, 0.0185), "metal_old", segments=SMALL)
+              for i, (x, y) in enumerate(((-0.03, -0.035), (0.03, -0.035), (0.0, 0.04)))]
+    return parts
+
+
 MODELS = {
     "spare_walkie": spare_walkie, "tonic": tonic, "old_map": old_map, "chamomile_tea": chamomile_tea,
     "cracked_doll": cracked_doll, "black_candle": black_candle, "rusted_key": rusted_key,
-    "bone_whistle": bone_whistle,
+    "bone_whistle": bone_whistle, "planchette": planchette,
 }
 
 if __name__ == "__main__":

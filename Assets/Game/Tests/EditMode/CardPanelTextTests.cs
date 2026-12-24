@@ -70,5 +70,13 @@ namespace Game.Tests.EditMode
 
             Assert.That(keys, Is.EquivalentTo(new[] { "card.tonic.title", "card.tonic.body", "trait.might" }));
         }
+
+        [Test]
+        public void Planchette_keys_name_the_psychic_attack()
+        {
+            var keys = CardPanelText.KeysFor(Card("planchette"), 0).ToList();
+
+            Assert.That(keys, Is.EquivalentTo(new[] { "card.planchette.title", "card.planchette.body", "effect.psychic_attack" }));
+        }
     }
 }

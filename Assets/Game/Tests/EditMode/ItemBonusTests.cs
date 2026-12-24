@@ -1,3 +1,4 @@
+using System.Linq;
 using Game.Core;
 using NUnit.Framework;
 
@@ -38,6 +39,24 @@ namespace Game.Tests.EditMode
         {
             Assert.That(ItemBonus.Level(new TraitValue(1, 2), 1), Is.EqualTo(2));
             Assert.That(ItemBonus.Level(new TraitValue(4, 0), 0), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void Planchette_grants_the_psychic_attack_and_no_trait()
+        {
+            Assert.That(ItemBonus.HasPsychicAttack(new[] { "planchette" }), Is.True);
+            Assert.That(ItemBonus.HasPsychicAttack(new[] { "tonic", "spare_walkie" }), Is.False);
+            Assert.That(ItemBonus.HasPsychicAttack(new string[0]), Is.False);
+            foreach (var trait in new[] { Trait.Might, Trait.Speed, Trait.Sanity, Trait.Knowledge })
+            {
+                Assert.That(ItemBonus.For(trait, new[] { "planchette" }), Is.EqualTo(0));
+            }
+        }
+
+        [Test]
+        public void Item_deck_holds_one_planchette()
+        {
+            Assert.That(CardLibrary.DeckFor(CardKind.Item).Count(id => id == "planchette"), Is.EqualTo(1));
         }
     }
 }
