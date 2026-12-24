@@ -1,6 +1,7 @@
 using System;
 using Game.Core;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace Game.Haunt
 {
@@ -21,6 +22,14 @@ namespace Game.Haunt
 
         public GridCell Cell => new(X, Z, Floor);
         public bool Broken => Progress >= 1f;
+
+        public bool Contains(Vector3 position)
+        {
+            var offset = position - HouseGrid.ToWorld(Cell);
+            var sameFloor = Mathf.Abs(offset.y) < HouseGrid.FloorHeight / 2f;
+            offset.y = 0f;
+            return sameFloor && offset.magnitude <= SealProgress.Radius;
+        }
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {

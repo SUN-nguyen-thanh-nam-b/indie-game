@@ -17,6 +17,7 @@ namespace Game.UI
         LocalizedTextBindings bindings;
         LocalizedString sealsText;
         LocalizedString progressText;
+        ISealSource bound;
         int shownBroken = -1;
         int shownPercent = -1;
 
@@ -25,52 +26,76 @@ namespace Game.UI
             var root = GetComponent<UIDocument>().rootVisualElement;
             sealsLabel = root.Q<Label>("seals");
             progressLabel = root.Q<Label>("seal-progress");
-            bindings = new LocalizedTextBindings();
-            sealsText = bindings.Bind(HauntText.SealsKey, value => sealsLabel.text = value);
-            sealsText.Arguments = new object[] { 0, SealProgress.SealCount };
-            progressText = bindings.Bind(HauntText.SealProgressKey, value => progressLabel.text = value);
-            progressText.Arguments = new object[] { 0 };
             Show(sealsLabel, false);
             Show(progressLabel, false);
         }
 
         void OnDisable()
         {
-            bindings?.Dispose();
-            shownBroken = -1;
-            shownPercent = -1;
+            Unbind();
         }
 
         void Update()
         {
-            var haunt = HauntNetwork.Instance;
-            var active = haunt != null && haunt.Phase == HauntPhase.Haunt && haunt.ScenarioId == HauntScenarios.MidnightRite;
-            var rite = active ? haunt.GetComponent<MidnightRiteScenario>() : null;
-            if (rite == null || !rite.Seals.Any())
+            var source = ActiveSource();
+            if (source == null || !source.Seals.Any())
             {
                 Show(sealsLabel, false);
                 Show(progressLabel, false);
                 return;
             }
 
-            var broken = rite.SealsBroken;
+            if (source != bound)
+            {
+                BindTo(source);
+            }
+
+            var broken = source.SealsBroken;
             if (broken != shownBroken)
             {
                 shownBroken = broken;
-                sealsText.Arguments = new object[] { broken, SealProgress.SealCount };
+                sealsText.Arguments = new object[] { broken, source.Seals.Count() };
                 sealsText.RefreshString();
             }
 
             Show(sealsLabel, true);
-            ShowProgress(rite);
+            ShowProgress(source);
         }
 
-        void ShowProgress(MidnightRiteScenario rite)
+        static ISealSource ActiveSource()
+        {
+            var haunt = HauntNetwork.Instance;
+            return haunt != null && haunt.Phase == HauntPhase.Haunt
+                ? haunt.GetComponents<ISealSource>().FirstOrDefault(source => source.IsActive)
+                : null;
+        }
+
+        void BindTo(ISealSource source)
+        {
+            Unbind();
+            bound = source;
+            bindings = new LocalizedTextBindings();
+            sealsText = bindings.Bind(source.CountKey, value => sealsLabel.text = value);
+            sealsText.Arguments = new object[] { 0, source.Seals.Count() };
+            progressText = bindings.Bind(source.ProgressKey, value => progressLabel.text = value);
+            progressText.Arguments = new object[] { 0 };
+        }
+
+        void Unbind()
+        {
+            bindings?.Dispose();
+            bindings = null;
+            bound = null;
+            shownBroken = -1;
+            shownPercent = -1;
+        }
+
+        void ShowProgress(ISealSource source)
         {
             var player = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClient?.PlayerObject : null;
             var life = player != null ? player.GetComponent<PlayerLife>() : null;
             var breaking = life != null && life.IsAlive && life.Side == CombatSide.Hero
-                ? rite.Seals.Where(seal => !seal.Broken && MidnightRiteScenario.IsInside(seal, player.transform.position)).ToList()
+                ? source.Seals.Where(seal => !seal.Broken && seal.Contains(player.transform.position)).ToList()
                 : null;
             if (breaking == null || breaking.Count == 0)
             {

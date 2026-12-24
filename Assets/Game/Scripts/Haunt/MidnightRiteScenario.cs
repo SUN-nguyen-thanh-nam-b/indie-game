@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Game.Haunt
 {
     [RequireComponent(typeof(HauntNetwork), typeof(MonsterSpawner))]
-    public sealed class MidnightRiteScenario : NetworkBehaviour
+    public sealed class MidnightRiteScenario : NetworkBehaviour, IHauntScenario, ISealSource
     {
         const float TickSeconds = 0.25f;
         const float ShadeOffset = 2f;
@@ -22,6 +22,11 @@ namespace Game.Haunt
         float nextTick;
 
         public event Action SealsChanged;
+
+        public string Id => HauntScenarios.MidnightRite;
+        public string CountKey => HauntText.SealsKey;
+        public string ProgressKey => HauntText.SealProgressKey;
+        public bool IsActive => haunt.Phase == HauntPhase.Haunt && haunt.ScenarioId == Id;
 
         public IEnumerable<SealData> Seals
         {
@@ -36,15 +41,6 @@ namespace Game.Haunt
 
         public int SealsBroken => Seals.Count(seal => seal.Broken);
 
-        public static bool IsInside(SealData seal, Vector3 position)
-        {
-            var center = HouseGrid.ToWorld(seal.Cell);
-            var offset = position - center;
-            var sameFloor = Mathf.Abs(offset.y) < HouseGrid.FloorHeight / 2f;
-            offset.y = 0f;
-            return sameFloor && offset.magnitude <= SealProgress.Radius;
-        }
-
         void Awake()
         {
             haunt = GetComponent<HauntNetwork>();
@@ -55,25 +51,25 @@ namespace Game.Haunt
         public override void OnNetworkSpawn()
         {
             seals.OnListChanged += OnSealsChanged;
-            if (IsServer)
-            {
-                haunt.HauntStartedServer += OnHauntStarted;
-            }
         }
 
         public override void OnNetworkDespawn()
         {
             seals.OnListChanged -= OnSealsChanged;
-            haunt.HauntStartedServer -= OnHauntStarted;
         }
 
-        void OnHauntStarted()
+        public ulong PickTraitorServer(HauntStartContext context)
         {
-            if (haunt.ScenarioId != HauntScenarios.MidnightRite)
-            {
-                return;
-            }
+            var clients = context.Players.Keys.ToList();
+            return clients[context.Random.Next(clients.Count)];
+        }
 
+        public bool TryHandleDeathServer(PlayerLife life) => false;
+
+        public HauntWinner EvaluateServer(HauntSnapshot snapshot) => MidnightRiteRules.Evaluate(snapshot, SealsBroken);
+
+        public void BeginServer()
+        {
             var living = haunt.LivingPlayersServer();
             var heroes = living.Where(life => life.Side == CombatSide.Hero).ToList();
             var traitor = living.FirstOrDefault(life => life.OwnerClientId == haunt.TraitorClientId);
@@ -120,7 +116,7 @@ namespace Game.Haunt
         }
 
         static int BestKnowledgeInside(SealData seal, IEnumerable<PlayerLife> heroes) =>
-            heroes.Where(hero => IsInside(seal, hero.transform.position))
+            heroes.Where(hero => seal.Contains(hero.transform.position))
                 .Select(hero => hero.GetComponent<PlayerTraits>().Level(Trait.Knowledge))
                 .DefaultIfEmpty(0)
                 .Max();

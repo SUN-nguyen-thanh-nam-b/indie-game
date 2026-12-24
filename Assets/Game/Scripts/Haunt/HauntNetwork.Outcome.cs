@@ -12,10 +12,6 @@ namespace Game.Haunt
 
         float nextOutcomeCheck;
 
-        public bool BossAlive => TryGetComponent<WallsHungerScenario>(out var walls) && walls.BossAlive;
-
-        public int SealsBroken => TryGetComponent<MidnightRiteScenario>(out var rite) ? rite.SealsBroken : 0;
-
         public IReadOnlyList<PlayerLife> LivingPlayersServer() => PlayersInGame().Values.Where(life => life.IsAlive).ToList();
 
         void EvaluateOutcomeServer()
@@ -26,26 +22,11 @@ namespace Game.Haunt
             }
 
             nextOutcomeCheck = Time.time + OutcomeCheckInterval;
-            var livingHeroes = 0;
-            var traitorAlive = false;
-            foreach (var (clientId, life) in PlayersInGame())
-            {
-                if (!life.IsAlive)
-                {
-                    continue;
-                }
-
-                if (life.Side == CombatSide.Hero)
-                {
-                    livingHeroes++;
-                }
-                else if (clientId == TraitorClientId)
-                {
-                    traitorAlive = true;
-                }
-            }
-
-            var winner = HauntOutcome.Evaluate(ScenarioId, livingHeroes, traitorAlive, BossAlive, SealsBroken);
+            var players = PlayersInGame();
+            var snapshot = HauntSnapshot.From(
+                players.Select(pair => (pair.Value.IsAlive, pair.Value.Side, pair.Key == TraitorClientId)),
+                HasTraitor && players.ContainsKey(TraitorClientId));
+            var winner = ActiveScenario.EvaluateServer(snapshot);
             if (winner != HauntWinner.None)
             {
                 EndServer(winner);

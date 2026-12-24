@@ -150,8 +150,9 @@ public static class CreatePlayerAndHouseScene
         monsters.FindProperty("bossPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Monster>(BossPath);
         monsters.ApplyModifiedPropertiesWithoutUndo();
         house.AddComponent<WallsHungerScenario>();
-        house.AddComponent<MidnightRiteScenario>();
+        var rite = house.AddComponent<MidnightRiteScenario>();
         var seals = new SerializedObject(house.AddComponent<SealView>());
+        seals.FindProperty("source").objectReferenceValue = rite;
         seals.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SealPath);
         seals.ApplyModifiedPropertiesWithoutUndo();
 

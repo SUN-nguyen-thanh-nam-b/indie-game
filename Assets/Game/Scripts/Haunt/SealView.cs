@@ -5,25 +5,25 @@ using UnityEngine;
 
 namespace Game.Haunt
 {
-    [RequireComponent(typeof(MidnightRiteScenario))]
     public sealed class SealView : MonoBehaviour
     {
         const float Lift = 0.02f;
 
+        [SerializeField] MonoBehaviour source;
         [SerializeField] GameObject sealPrefab;
 
         readonly Dictionary<GridCell, GameObject> shown = new();
-        MidnightRiteScenario rite;
+        ISealSource seals;
 
         void Awake()
         {
-            rite = GetComponent<MidnightRiteScenario>();
-            rite.SealsChanged += Rebuild;
+            seals = (ISealSource)source;
+            seals.SealsChanged += Rebuild;
         }
 
         void OnDestroy()
         {
-            rite.SealsChanged -= Rebuild;
+            seals.SealsChanged -= Rebuild;
             foreach (var view in shown.Values.Where(view => view != null))
             {
                 Destroy(view);
@@ -32,7 +32,7 @@ namespace Game.Haunt
 
         void Rebuild()
         {
-            var unbroken = new HashSet<GridCell>(rite.Seals.Where(seal => !seal.Broken).Select(seal => seal.Cell));
+            var unbroken = new HashSet<GridCell>(seals.Seals.Where(seal => !seal.Broken).Select(seal => seal.Cell));
             foreach (var cell in unbroken.Where(cell => !shown.ContainsKey(cell)))
             {
                 shown[cell] = Instantiate(sealPrefab, HouseGrid.ToWorld(cell) + Vector3.up * Lift, Quaternion.identity);

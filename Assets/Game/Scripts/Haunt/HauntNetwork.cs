@@ -63,6 +63,7 @@ namespace Game.Haunt
         {
             RequireServer();
             var scenario = HauntScenarios.Find(scenarioId) ?? throw new ArgumentException($"Unknown scenario {scenarioId}", nameof(scenarioId));
+            var runner = FindScenario(scenario.Id);
             if (Phase != HauntPhase.Exploring)
             {
                 throw new InvalidOperationException($"The haunt already started ({ScenarioId}).");
@@ -90,6 +91,7 @@ namespace Game.Haunt
                 TraitorClientId = traitor,
                 Winner = HauntWinner.None,
             };
+            runner.BeginServer();
             HauntStartedServer?.Invoke();
         }
 
@@ -137,6 +139,7 @@ namespace Game.Haunt
                 return;
             }
 
+            omenOpener = clientId;
             var omenCount = exploration.OmenCount;
             var faces = Dice.Roll(HauntRoll.DiceCount, random);
             HauntRolledRpc(faces.Select(face => (byte)face).ToArray(), (byte)omenCount);
@@ -148,10 +151,8 @@ namespace Game.Haunt
 
         void StartRandomHauntServer()
         {
-            var clients = PlayersInGame().Keys.ToList();
-            var scenario = HauntScenarios.Pick(clients.Count, random);
-            var traitor = scenario.HasTraitor ? clients[random.Next(clients.Count)] : HauntStateData.NoTraitor;
-            StartHauntServer(scenario.Id, traitor);
+            var scenario = HauntScenarios.Pick(PlayersInGame().Count, random);
+            StartHauntServer(scenario.Id, PickTraitorServer(scenario));
         }
 
         SortedDictionary<ulong, PlayerLife> PlayersInGame()

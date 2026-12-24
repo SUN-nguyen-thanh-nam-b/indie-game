@@ -41,7 +41,12 @@ namespace Game.Haunt
 
         void OnSheetChangedServer(PlayerLife life, TraitSheet before, TraitSheet after)
         {
-            if (Phase == HauntPhase.Haunt && life.IsAlive && HauntDeath.Kills(before, after))
+            if (Phase != HauntPhase.Haunt || !life.IsAlive || !HauntDeath.Kills(before, after))
+            {
+                return;
+            }
+
+            if (!ActiveScenario.TryHandleDeathServer(life))
             {
                 life.BecomeGhostServer();
             }
