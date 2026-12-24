@@ -13,11 +13,12 @@ namespace Game.Core
         public const string SealProgressKey = "hud.seal_progress";
         public const string BossHealthKey = "hud.boss_health";
         public const string LeaveKey = "result.leave";
+        public const string ReturnWaitKey = "hud.return_wait";
 
         static readonly string[] HudKeys =
         {
             StartedKey, YouAreTraitorKey, TraitorRevealedKey, RollKey,
-            GhostKey, SealsKey, SealProgressKey, BossHealthKey, LeaveKey,
+            GhostKey, SealsKey, SealProgressKey, BossHealthKey, LeaveKey, ReturnWaitKey,
         };
 
         public static string TitleKey(string scenarioId) => $"haunt.{scenarioId}.title";

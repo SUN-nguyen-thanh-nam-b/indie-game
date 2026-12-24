@@ -26,7 +26,7 @@ namespace Game.Player
             : CurrentRoute.Transmit == VoiceTarget.ProximityAndRadio ? WalkieStatus.Talking
             : WalkieStatus.Ready;
 
-        VoiceRoute CurrentRoute => VoiceRouting.Resolve(HasWalkie.Value, pushToTalkHeld, life != null && life.IsGhost.Value);
+        VoiceRoute CurrentRoute => VoiceRouting.Resolve(HasWalkie.Value, pushToTalkHeld, life != null && life.IsGhost.Value, life != null && life.AwaitingReturn.Value);
 
         public override void OnNetworkSpawn()
         {

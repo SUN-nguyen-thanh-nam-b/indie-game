@@ -6,6 +6,14 @@ namespace Game.Tests.EditMode
     public sealed class VoiceRoutingTests
     {
         [Test]
+        public void Silenced_player_neither_hears_radio_nor_ghosts_nor_transmits() =>
+            Assert.That(VoiceRouting.Resolve(true, true, true, isSilenced: true), Is.EqualTo(new VoiceRoute(false, false, VoiceTarget.Silent)));
+
+        [Test]
+        public void Not_silenced_keeps_old_routes() =>
+            Assert.That(VoiceRouting.Resolve(true, true, false), Is.EqualTo(new VoiceRoute(true, false, VoiceTarget.ProximityAndRadio)));
+
+        [Test]
         public void HasWalkie_NotTalking()
         {
             var route = VoiceRouting.Resolve(true, false, isGhost: false);

@@ -54,6 +54,16 @@ namespace Game.Player
             items.Clear();
         }
 
+        public void RestoreServer(IEnumerable<string> cardIds)
+        {
+            RequireServer();
+            items.Clear();
+            foreach (var cardId in cardIds)
+            {
+                items.Add(new FixedString32Bytes(cardId));
+            }
+        }
+
         void RequireServer()
         {
             if (!IsServer)

@@ -45,6 +45,14 @@ namespace Game.Voice
 
             try
             {
+                if (target == VoiceTarget.Silent)
+                {
+                    await VivoxService.Instance.SetChannelTransmissionModeAsync(TransmissionMode.None);
+                    VivoxService.Instance.MuteOutputDevice();
+                    return;
+                }
+
+                VivoxService.Instance.UnmuteOutputDevice();
                 if (target == VoiceTarget.Ghost)
                 {
                     await TransmitToGhostsAsync(GhostChannel);

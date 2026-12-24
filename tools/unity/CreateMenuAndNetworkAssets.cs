@@ -127,6 +127,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<BossHealthHud>();
         hud.AddComponent<HauntResultHud>();
         hud.AddComponent<SealHud>();
+        hud.AddComponent<ReturnWaitHud>();
 
         return Save(scene, SessionService.GameScene);
     }

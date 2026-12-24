@@ -160,7 +160,7 @@ namespace Game.UI
 
         void ShowGhost()
         {
-            Show(ghost, localLife.IsGhost.Value);
+            Show(ghost, localLife.IsGhost.Value && !localLife.AwaitingReturn.Value);
         }
 
         static PlayerLife FindLocalLife()

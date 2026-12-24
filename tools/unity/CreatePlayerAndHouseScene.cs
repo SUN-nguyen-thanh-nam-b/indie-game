@@ -80,6 +80,7 @@ public static class CreatePlayerAndHouseScene
         eyes.GetComponent<AudioListener>().enabled = false;
 
         root.AddComponent<PlayerBag>();
+        root.AddComponent<PlayerRelocator>();
         root.AddComponent<PlayerTraits>();
         var life = new SerializedObject(root.AddComponent<PlayerLife>());
         life.FindProperty("body").objectReferenceValue = skin;

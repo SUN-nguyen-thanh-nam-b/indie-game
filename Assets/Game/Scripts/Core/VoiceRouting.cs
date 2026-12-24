@@ -7,6 +7,7 @@ namespace Game.Core
         Proximity,
         ProximityAndRadio,
         Ghost,
+        Silent,
     }
 
     public readonly struct VoiceRoute : IEquatable<VoiceRoute>
@@ -45,8 +46,13 @@ namespace Game.Core
 
     public static class VoiceRouting
     {
-        public static VoiceRoute Resolve(bool hasWalkie, bool pushToTalkHeld, bool isGhost)
+        public static VoiceRoute Resolve(bool hasWalkie, bool pushToTalkHeld, bool isGhost, bool isSilenced = false)
         {
+            if (isSilenced)
+            {
+                return new VoiceRoute(false, false, VoiceTarget.Silent);
+            }
+
             if (isGhost)
             {
                 return new VoiceRoute(false, true, VoiceTarget.Ghost);

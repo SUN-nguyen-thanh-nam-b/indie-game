@@ -61,6 +61,11 @@ namespace Game.Player
         void Update()
         {
             UpdateCursorLock();
+            if (life.AwaitingReturn.Value)
+            {
+                return;
+            }
+
             if (Cursor.lockState == CursorLockMode.Locked)
             {
                 Look(look.ReadValue<Vector2>() * lookSensitivity);

@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace Game.Player
 {
     [RequireComponent(typeof(PlayerTraits))]
-    public sealed class PlayerLife : NetworkBehaviour, IDamageable
+    public sealed partial class PlayerLife : NetworkBehaviour, IDamageable
     {
         [SerializeField] Renderer body;
         [SerializeField] Material traitorMaterial;
@@ -39,6 +39,7 @@ namespace Game.Player
             SideVar.OnValueChanged += OnSideChanged;
             IsGhost.OnValueChanged += OnGhostChanged;
             CanFight.OnValueChanged += OnFlagChanged;
+            AwaitingReturn.OnValueChanged += OnReturnChanged;
             LocalGhostChanged += ApplyLook;
             if (IsOwner)
             {
@@ -57,6 +58,7 @@ namespace Game.Player
             SideVar.OnValueChanged -= OnSideChanged;
             IsGhost.OnValueChanged -= OnGhostChanged;
             CanFight.OnValueChanged -= OnFlagChanged;
+            AwaitingReturn.OnValueChanged -= OnReturnChanged;
             LocalGhostChanged -= ApplyLook;
         }
 
@@ -86,9 +88,15 @@ namespace Game.Player
         public void TakeHitServer(int damage, AttackKind kind)
         {
             RequireServer();
-            if (IsAlive)
+            if (!IsAlive)
             {
-                traits.SetServer(PairedDamage.Apply(traits.Sheet, kind, damage));
+                return;
+            }
+
+            traits.SetServer(PairedDamage.Apply(traits.Sheet, kind, damage));
+            if (damage > 0)
+            {
+                HitTakenServer?.Invoke(damage);
             }
         }
 
