@@ -81,7 +81,7 @@ namespace Game.Haunt
             if (monster.Attack == AttackKind.Psychic)
             {
                 var head = transform.position + Vector3.up * HeadHeight;
-                caster.TryCastServer(head, (PsychicCaster.Chest(target) - head).normalized, monster.Stats.Dice);
+                caster.TryCastNearestServer(head, monster.Stats.Dice);
                 return;
             }
 

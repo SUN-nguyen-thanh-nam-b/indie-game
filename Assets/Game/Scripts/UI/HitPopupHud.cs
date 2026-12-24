@@ -96,7 +96,9 @@ namespace Game.UI
         {
             var t = popup.Age / LifeSeconds;
             var world = popup.Origin + Vector3.up * (RiseMeters * t);
-            var visible = camera != null && Vector3.Distance(camera.transform.position, world) <= MaxDistance;
+            var visible = camera != null
+                && Vector3.Distance(camera.transform.position, world) <= MaxDistance
+                && PopupSight.Clear(camera.transform.position, popup.Origin);
             var screen = visible ? camera.WorldToScreenPoint(world) : Vector3.zero;
             if (!visible || screen.z <= 0f || root.panel == null)
             {

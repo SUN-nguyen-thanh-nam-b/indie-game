@@ -43,6 +43,29 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Nearest_pick_takes_the_closest_visible_hostile_in_any_direction()
+        {
+            var list = new[]
+            {
+                new PsychicCandidate(new Vector3(0, 0, 5), true, true, false),
+                new PsychicCandidate(new Vector3(-9, 0, 0), true, true, true),
+                new PsychicCandidate(new Vector3(0, 0, -7), true, true, true),
+                new PsychicCandidate(new Vector3(3, 0, 0), false, true, true),
+                new PsychicCandidate(new Vector3(0, 0, 4), true, false, true),
+            };
+
+            Assert.That(PsychicRules.PickNearest(Vector3.zero, list), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Nearest_pick_ignores_anyone_past_range()
+        {
+            var list = new[] { new PsychicCandidate(new Vector3(0, 0, PsychicRules.Range + 0.5f), true, true, true) };
+
+            Assert.That(PsychicRules.PickNearest(Vector3.zero, list), Is.EqualTo(-1));
+        }
+
+        [Test]
         public void Cannot_cast_without_fight_life_item_or_cooldown()
         {
             Assert.That(PsychicRules.CanCast(true, true, true, 10, 10), Is.True);

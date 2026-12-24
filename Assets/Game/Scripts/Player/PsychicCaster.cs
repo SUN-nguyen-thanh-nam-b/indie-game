@@ -41,7 +41,13 @@ namespace Game.Player
 
         public static Vector3 Chest(Component body) => body.transform.position + Vector3.up * ChestHeight;
 
-        public bool TryCastServer(Vector3 origin, Vector3 aim, int attackerLevel)
+        public bool TryCastServer(Vector3 origin, Vector3 aim, int attackerLevel) =>
+            CastServer(origin, attackerLevel, () => PsychicRules.PickTarget(origin, aim, candidates));
+
+        public bool TryCastNearestServer(Vector3 origin, int attackerLevel) =>
+            CastServer(origin, attackerLevel, () => PsychicRules.PickNearest(origin, candidates));
+
+        bool CastServer(Vector3 origin, int attackerLevel, Func<int> pick)
         {
             if (!IsServer)
             {
@@ -56,7 +62,8 @@ namespace Game.Player
                 return false;
             }
 
-            var index = PickServer(origin, aim);
+            Gather(origin);
+            var index = pick();
             if (index < 0)
             {
                 return false;
@@ -80,7 +87,7 @@ namespace Game.Player
             return true;
         }
 
-        int PickServer(Vector3 origin, Vector3 aim)
+        void Gather(Vector3 origin)
         {
             lives.Clear();
             candidates.Clear();
@@ -95,8 +102,6 @@ namespace Game.Player
                 lives.Add(other);
                 candidates.Add(new PsychicCandidate(chest, CombatRules.AreHostile(self.Side, other.Side), other.IsAlive, Clear(origin, chest, other.transform)));
             }
-
-            return PsychicRules.PickTarget(origin, aim, candidates);
         }
 
         bool Clear(Vector3 from, Vector3 to, Transform target)

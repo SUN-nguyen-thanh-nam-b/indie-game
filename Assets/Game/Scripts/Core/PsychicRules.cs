@@ -37,7 +37,7 @@ namespace Game.Core
             {
                 var candidate = candidates[i];
                 var offset = candidate.Position - origin;
-                if (!candidate.Hostile || !candidate.Alive || !candidate.Visible || offset.magnitude > Range)
+                if (!Eligible(candidate, offset.magnitude))
                 {
                     continue;
                 }
@@ -52,6 +52,26 @@ namespace Game.Core
 
             return best;
         }
+
+        public static int PickNearest(Vector3 origin, IReadOnlyList<PsychicCandidate> candidates)
+        {
+            var best = -1;
+            var bestDistance = float.MaxValue;
+            for (var i = 0; i < candidates.Count; i++)
+            {
+                var distance = Vector3.Distance(origin, candidates[i].Position);
+                if (Eligible(candidates[i], distance) && distance < bestDistance)
+                {
+                    best = i;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        }
+
+        static bool Eligible(PsychicCandidate candidate, float distance) =>
+            candidate.Hostile && candidate.Alive && candidate.Visible && distance <= Range;
 
         public static bool CanCast(bool canFight, bool alive, bool hasItem, double now, double readyAt) =>
             canFight && alive && hasItem && now >= readyAt;

@@ -54,6 +54,25 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void A_miss_applies_nothing()
+        {
+            var target = new Fake(defence: 0);
+            CombatHits.Apply(target, 0, AttackKind.Physical);
+            Assert.That(target.Calls, Is.EqualTo(0));
+            Assert.That(target.Taken, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void A_hit_applies_its_damage_once()
+        {
+            var target = new Fake(defence: 0);
+            CombatHits.Apply(target, 2, AttackKind.Psychic);
+            Assert.That(target.Calls, Is.EqualTo(1));
+            Assert.That(target.Taken, Is.EqualTo(2));
+            Assert.That(target.Kind, Is.EqualTo(AttackKind.Psychic));
+        }
+
+        [Test]
         public void Dead_target_is_not_hit()
         {
             var target = new Fake(defence: 0) { Alive = false };
