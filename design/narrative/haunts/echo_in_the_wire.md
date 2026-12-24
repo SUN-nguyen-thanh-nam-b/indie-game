@@ -29,7 +29,7 @@ Tiếng Vọng trả lời Đêm Nến Đen năm 1896 nhưng chưa bao giờ có
 ## Quái và vật phẩm dùng
 | Thứ | Có sẵn / [MỚI] | Ghi chú |
 |---|---|---|
-| Boss "Tiếng Vọng" | Có sẵn (Boss: máu 6 mỗi người, sát thương 2, tốc độ 3) | Chỉ khác luật chọn mục tiêu |
+| Boss "Tiếng Vọng" | Có sẵn (Boss: máu 6 mỗi người, 5 xúc xắc, đòn cận chiến vật lý, tốc độ 3 m/s) | Khác Boss thường: đi xuyên tường, xuyên vật cản, xuyên trần/sàn và dịch chuyển được (xem "Quyết định đã chốt") |
 | Luật săn theo bộ đàm | [MỚI] | Mục tiêu = người đang bấm nút nói bộ đàm (xem bên dưới) |
 | Cờ mạng "đang bấm bộ đàm" | [MỚI] | Host hiện chưa biết ai đang bấm; client phải gửi cờ này |
 | 3 seal "chuông cộng hưởng" | Có sẵn | Chỉ đổi chữ |
@@ -80,8 +80,21 @@ Theo canon: nghe người sống, nói với nhau trên kênh ma. Kênh ma khôn
 | haunt.echo_in_the_wire.win_heroes | Tiếng rè tắt hẳn. Căn nhà nín lặng, và các bạn ra được. | The static dies. The house falls quiet, and you can leave. |
 | haunt.echo_in_the_wire.lose_heroes | Kênh vẫn còn rè, nhưng không ai trả lời nữa. | The channel still hisses, but no one answers anymore. |
 
+## Quyết định đã chốt (2026-12-24)
+Thay cho "Luật mục tiêu của Boss" ở trên. Boss có 3 trạng thái, host kiểm mỗi tick:
+
+| Trạng thái | Boss làm gì | Chuyển khi |
+|---|---|---|
+| Đứng chờ | Đứng yên tại chỗ | Có người sống trong bán kính 8 m (tính xuyên tường) thì sang Đuổi người đó. Quá 30 giây không ai vào thì sang Đi săn người sống gần nhất |
+| Đuổi / Đi săn | Lướt thẳng về phía mục tiêu với tốc độ 3 m/s (bằng người đi bộ), xuyên tường, vật cản, trần và sàn | Mục tiêu ra xa quá 15 m thì quay về Đứng chờ tại chỗ đó, đếm lại 30 giây |
+| Bất kỳ trạng thái nào | Có người bấm bộ đàm: Boss hiện ra cách người đó khoảng 2 m, rít tiếng rè khoảng 1 giây rồi đánh, sau đó Đuổi người đó | Giữa hai lần dịch chuyển phải cách 10 giây. Ai bấm trong 10 giây đó thì Boss chuyển sang Đuổi người vừa bấm, không dịch chuyển. Hai người bấm cùng lúc: tới người bấm trước |
+
+- Boss đánh cận chiến vật lý (trừ Might/Speed), theo luật xúc xắc ngầm của Milestone 10. Không dùng đòn tâm linh.
+- Boss đi 3 m/s, bằng người đi bộ, nên kịch bản này **cần cơ chế thể lực (stamina)** cho người chơi: chạy làm cạn thể lực, buộc người chơi đi bộ chờ hồi. Thể lực là tính năng chung cho mọi kịch bản, thiết kế riêng.
+- Nói bằng giọng gần, hoặc hồn ma nói trên kênh ma, không làm Boss dịch chuyển.
+- `static_burst` giữ như cũ.
+- Bỏ dòng chữ `boss_locked` và `boss_waiting`: cách Boss hiện ra đã đủ rõ.
+- Chi phí vẫn là thêm nhỏ: di chuyển thẳng bỏ qua bản đồ đường đi, dịch chuyển, bộ máy 3 trạng thái, cờ "đang bấm bộ đàm" từ client lên host.
+
 ## Câu hỏi mở
-- Boss có nên chậm lại một chút khi đang đuổi theo người bấm nút để người đó còn đường sống? (Hiện: tốc độ Boss gốc 3.)
-- Có cho hai người cùng bấm thì Boss chọn "gần nhất" hay "bấm sớm nhất"? (Đề xuất: gần nhất.)
-- Nút bấm bộ đàm có cần hiển thị cho người chơi biết "đang bị nghe" (biểu tượng) hay để họ tự phát hiện?
-- Có muốn tăng áp lực bằng cách khiến `static_burst` thêm khả năng làm hỏng bộ đàm trong kịch bản này không?
+- Bán kính 8 m, ngưỡng bỏ đuổi 15 m, 30 giây và 10 giây là số khởi đầu; chỉnh sau khi chơi thử và sau khi có thể lực.
