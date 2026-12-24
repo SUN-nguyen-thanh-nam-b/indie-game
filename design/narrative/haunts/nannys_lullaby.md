@@ -24,16 +24,17 @@ Bà Merrow vẫn ru hai đứa trẻ nhà Wexley như mọi đêm, kể cả khi
 ## Thiết lập khi Haunt bắt đầu
 - Kẻ phản bội hiện ngay là "người mặc đen"; xuất hiện tại phòng haunt (xa người sống nhất).
 - 3 chiếc nôi [MỚI], mỗi chiếc ở một khu khác nhau trong cánh trẻ con: `nursery`, `night_nursery`, `nanny_room`, `schoolroom`, `toy_store`. Chọn ngẫu nhiên 3 trong 5 khu, mỗi khu một nôi.
-- Shade: 1 cho mỗi 2 người sống, làm tròn lên (khác `midnight_rite`, nơi Shade nhiều hơn).
+- Shade: 1 cho mỗi 2 người sống, làm tròn lên (khác `midnight_rite`, nơi Shade nhiều hơn). Shade xuất hiện gần các nôi để canh nôi, không đứng ngẫu nhiên.
+- Kẻ phản bội được Might +2 khi lộ mặt.
 - Không có Boss. Không có seal.
 
 ## Quái và vật phẩm dùng
 | Thứ | Có sẵn / [MỚI] | Ghi chú |
 |---|---|---|
-| Kẻ phản bội | Có sẵn | Người chơi bình thường, góc nhìn thứ nhất |
-| Shade "đứa bé trong bóng" | Có sẵn (máu 3, sát thương 1, tốc độ 3.5) | Theo phe kẻ phản bội |
+| Kẻ phản bội | Có sẵn | Người chơi bình thường, góc nhìn thứ nhất. Có cả đòn vật lý (chuột trái) và đòn tâm linh "lời ru" (chuột phải) dù không cầm planchette |
+| Shade "đứa bé trong bóng" | Có sẵn (3 xúc xắc khi đánh và khi đỡ, tốc độ 3.5) | Theo phe kẻ phản bội; canh gần nôi |
 | Nôi (vật tương tác) | [MỚI] | Trạng thái: thức / đang ru / ngủ. Chỉ lưu id và trạng thái |
-| Hành động "ru" | [MỚI] | Chỉ kẻ phản bội dùng. Đứng trong 2 m, giữ 10 s, rời tầm hoặc bị đánh thì tiến độ về 0 |
+| Hành động "ru" | [MỚI] | Chỉ kẻ phản bội dùng. Đứng trong 2 m, giữ 10 s. Rời tầm, hoặc bị một đòn **trúng** (trừ ít nhất 1 điểm), thì tiến độ về 0; đòn trượt không làm mất tiến độ |
 | Hành động "lay tỉnh" | [MỚI] | Chỉ người sống dùng. Đứng trong 2 m, giữ 3 s |
 | `cracked_doll` | Có sẵn (Omen) | Chỉ dùng để chọn kẻ phản bội |
 
@@ -63,6 +64,7 @@ Theo canon: xem, nghe người sống, nói với nhau trên kênh ma. Không c�
 - [MỚI] Vật tương tác "nôi" với 3 trạng thái (thức, đang ru, ngủ) và hai hành động giữ nút (ru, lay tỉnh).
 - [MỚI] Một điều kiện thắng đếm: "cả 3 nôi đang ngủ".
 - Dùng sẵn: chọn kẻ phản bội theo Omen, Shade, win check "kẻ phản bội chết" và "mọi người sống chết".
+- Dùng lại đòn tâm linh của Milestone 10; chỉ thêm quyền cho kẻ phản bội dùng mà không cần planchette.
 - Cơ chế giống seal nhưng đổi phe và có trạng thái đảo ngược, nên không dùng lại nguyên được.
 
 ## Chữ hiển thị
@@ -77,8 +79,15 @@ Theo canon: xem, nghe người sống, nói với nhau trên kênh ma. Không c�
 | haunt.nannys_lullaby.win_heroes | Tiếng ru dứt. Cả nhà thở ra, và {player} nhớ lại tên mình. | The song stops. The house exhales, and {player} remembers their name. |
 | haunt.nannys_lullaby.win_traitor | Ba chiếc nôi đều lặng im. Bà vú mỉm cười, đêm nay đủ cả. | All three cradles are still. Nanny smiles. They are all here. |
 
+## Quyết định đã chốt (2026-12-24)
+- Kẻ phản bội được Might +2 khi lộ mặt. Không sống lại: hạ kẻ phản bội vẫn là đường thắng chính của người sống.
+- Shade xuất hiện gần các nôi để canh nôi.
+- Bà vú có đòn tâm linh "lời ru" (trừ Sanity/Knowledge) mà không cần planchette, cùng với đòn vật lý.
+- Chỉ đòn trúng mới làm tiến độ ru về 0; đòn trượt thì không.
+- Kẻ phản bội không bị chậm lại khi đang ru, vì đã phải đứng yên trong 2 m.
+- Kẻ phản bội thấy vị trí cả 3 nôi. Người sống tự tìm, nghe tiếng ru và đọc dòng chữ "Nôi ở {area} đã ngủ".
+- Không cần chữ riêng cho người cầm búp bê; dùng "{player}".
+- Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
+
 ## Câu hỏi mở
-- Số giây ru (10) và lay tỉnh (3) cần playtest; đây là con số khởi đầu, chưa phải thiết kế chốt.
-- Người ru có nên bị chậm lại khi đang giữ nút để người sống kịp phản ứng?
-- Cho kẻ phản bội thấy vị trí nôi trên bản đồ, hay để cả hai phe tự tìm?
-- Có cần chữ riêng "người mặc đen là người cầm búp bê" khi nó là người chơi bình thường, hay chỉ nói "{player}"?
+- Số giây ru (10) và lay tỉnh (3) là số khởi đầu; chỉnh sau khi chơi thử.
