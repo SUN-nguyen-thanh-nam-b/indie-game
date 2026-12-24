@@ -7,9 +7,10 @@ namespace Game.Tests.EditMode
     public sealed class HauntScenariosTests
     {
         [Test]
-        public void Two_scenarios_one_with_a_traitor()
+        public void Scenarios_and_who_has_a_traitor()
         {
-            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite" }));
+            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite", "the_last_seance" }));
+            Assert.That(HauntScenarios.Find("the_last_seance")?.HasTraitor, Is.False);
             Assert.That(HauntScenarios.Find("walls_hunger")?.HasTraitor, Is.False);
             Assert.That(HauntScenarios.Find("midnight_rite")?.HasTraitor, Is.True);
             Assert.That(HauntScenarios.Find("no_such_haunt"), Is.Null);
@@ -24,19 +25,27 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void Solo_player_always_gets_the_boss()
+        public void Last_seance_boss_is_psychic_with_ending_lines()
         {
-            var picked = Enumerable.Range(1, 50).Select(seed => HauntScenarios.Pick(1, new System.Random(seed)).Id);
-
-            Assert.That(picked, Is.All.EqualTo("walls_hunger"));
+            Assert.That(HauntScenarios.Find("the_last_seance")?.BossAttack, Is.EqualTo(AttackKind.Psychic));
+            Assert.That(HauntScenarios.Find("the_last_seance")?.HasEndingLines, Is.True);
+            Assert.That(HauntScenarios.Find("walls_hunger")?.HasEndingLines, Is.False);
         }
 
         [Test]
-        public void Both_scenarios_come_up_with_a_group()
+        public void Solo_player_never_gets_a_traitor_scenario()
         {
-            var picked = Enumerable.Range(1, 50).Select(seed => HauntScenarios.Pick(3, new System.Random(seed)).Id).Distinct();
+            var picked = Enumerable.Range(1, 80).Select(seed => HauntScenarios.Pick(1, new System.Random(seed)));
 
-            Assert.That(picked, Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite" }));
+            Assert.That(picked.Select(s => s.HasTraitor), Is.All.False);
+        }
+
+        [Test]
+        public void Every_scenario_comes_up_with_a_group()
+        {
+            var picked = Enumerable.Range(1, 200).Select(seed => HauntScenarios.Pick(3, new System.Random(seed)).Id).Distinct();
+
+            Assert.That(picked, Is.EquivalentTo(HauntScenarios.All.Select(s => s.Id)));
         }
     }
 }

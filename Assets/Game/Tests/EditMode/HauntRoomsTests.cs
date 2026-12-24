@@ -77,5 +77,30 @@ namespace Game.Tests.EditMode
 
             Assert.That(picks.Count(), Is.GreaterThan(1));
         }
+
+        [Test]
+        public void Objectives_use_opened_rooms_only_and_fill_from_start_rooms_last()
+        {
+            var a = new GridCell(1, 0, 0);
+            var b = new GridCell(2, 0, 0);
+            var hall = new GridCell(0, 0, 0);
+            var picked = HauntRooms.PickObjectives(new[] { a, hall, b }, new[] { hall }, 3, b, new System.Random(1));
+            Assert.That(picked[0], Is.EqualTo(b));
+            Assert.That(picked, Is.EquivalentTo(new[] { a, b, hall }));
+            Assert.That(HauntRooms.PickObjectives(new[] { a }, new GridCell[0], 3, null, new System.Random(1)), Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void Start_rooms_come_after_every_other_room()
+        {
+            var hall = new GridCell(0, 0, 0);
+            var picked = HauntRooms.PickObjectives(new[] { hall, new GridCell(1, 0, 0), new GridCell(2, 0, 0) }, new[] { hall }, 2, null, new System.Random(3));
+            Assert.That(picked, Has.No.Member(hall));
+        }
+
+        [Test]
+        public void Preferred_room_not_opened_is_ignored() =>
+            Assert.That(HauntRooms.PickObjectives(new[] { new GridCell(1, 0, 0) }, new GridCell[0], 1, new GridCell(5, 0, 0), new System.Random(1)),
+                Is.EqualTo(new[] { new GridCell(1, 0, 0) }));
     }
 }

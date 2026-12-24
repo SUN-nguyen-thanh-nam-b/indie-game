@@ -36,6 +36,20 @@ namespace Game.Core
             return picked;
         }
 
+        public static IReadOnlyList<GridCell> PickObjectives(IEnumerable<GridCell> opened, IEnumerable<GridCell> startingRooms, int count, GridCell? preferred, System.Random random)
+        {
+            var rooms = opened.Distinct().ToList();
+            var picked = new List<GridCell>();
+            if (preferred is { } first && rooms.Contains(first) && count > 0)
+            {
+                picked.Add(first);
+            }
+
+            var rest = rooms.Where(room => !picked.Contains(room));
+            picked.AddRange(PickSeals(rest, startingRooms, count - picked.Count, random));
+            return picked;
+        }
+
         static List<GridCell> Shuffled(IEnumerable<GridCell> cells, System.Random random)
         {
             var list = cells.ToList();

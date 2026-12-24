@@ -128,6 +128,8 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<HauntResultHud>();
         hud.AddComponent<SealHud>();
         hud.AddComponent<ReturnWaitHud>();
+        hud.AddComponent<HauntAnnouncementHud>();
+        hud.AddComponent<CandleRelightHud>();
 
         return Save(scene, SessionService.GameScene);
     }

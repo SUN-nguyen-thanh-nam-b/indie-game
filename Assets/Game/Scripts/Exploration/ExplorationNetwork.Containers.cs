@@ -20,6 +20,21 @@ namespace Game.Exploration
 
         public int OmenCount => heldOmens.Count;
 
+        public bool TryGetOmenHolder(string cardId, out ulong clientId)
+        {
+            foreach (var omen in heldOmens)
+            {
+                if (omen.CardId.ToString() == cardId)
+                {
+                    clientId = omen.OwnerClientId;
+                    return true;
+                }
+            }
+
+            clientId = 0;
+            return false;
+        }
+
         public event Action ContainersChanged;
         public event Action OmensChanged;
         public event Action<ulong> OmenPickedServer;

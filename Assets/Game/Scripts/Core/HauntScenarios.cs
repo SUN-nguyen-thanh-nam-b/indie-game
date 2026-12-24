@@ -4,8 +4,9 @@ namespace Game.Core
 {
     public readonly struct HauntScenario
     {
-        public HauntScenario(string id, bool hasTraitor, AttackKind bossAttack = AttackKind.Physical)
+        public HauntScenario(string id, bool hasTraitor, AttackKind bossAttack = AttackKind.Physical, bool hasEndingLines = false)
         {
+            HasEndingLines = hasEndingLines;
             Id = id;
             HasTraitor = hasTraitor;
             BossAttack = bossAttack;
@@ -14,17 +15,20 @@ namespace Game.Core
         public string Id { get; }
         public bool HasTraitor { get; }
         public AttackKind BossAttack { get; }
+        public bool HasEndingLines { get; }
     }
 
     public static class HauntScenarios
     {
         public const string WallsHunger = "walls_hunger";
         public const string MidnightRite = "midnight_rite";
+        public const string LastSeance = "the_last_seance";
 
         public static IReadOnlyList<HauntScenario> All { get; } = new[]
         {
             new HauntScenario(WallsHunger, hasTraitor: false),
             new HauntScenario(MidnightRite, hasTraitor: true),
+            new HauntScenario(LastSeance, hasTraitor: false, AttackKind.Psychic, hasEndingLines: true),
         };
 
         public static HauntScenario? Find(string id)

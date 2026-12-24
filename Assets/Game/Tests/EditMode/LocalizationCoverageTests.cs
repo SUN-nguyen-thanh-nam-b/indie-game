@@ -37,6 +37,15 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Every_area_has_a_name()
+        {
+            var areas = new[] { "library", "study", "bathroom", "chapel", "stairs_upper", "gallery", "bedroom", "nursery", "sewing_room", "hall", "stairs_lower", "parlor", "kitchen", "dining_room", "pantry" }
+                .Select(HauntText.AreaKey).ToList();
+            Assert.That(MissingIn("vi", areas), Is.Empty);
+            Assert.That(MissingIn("en", areas), Is.Empty);
+        }
+
+        [Test]
         public void Hud_keys_exist()
         {
             Assert.That(MissingIn("vi", HudKeys), Is.Empty);

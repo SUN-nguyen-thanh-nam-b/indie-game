@@ -13,6 +13,7 @@ namespace Game.UI
     {
         VisualElement panel;
         Label title;
+        Label ending;
         Button leave;
         LocalizedTextBindings bindings;
         HauntWinner shownWinner;
@@ -23,6 +24,7 @@ namespace Game.UI
             var root = GetComponent<UIDocument>().rootVisualElement;
             panel = root.Q("result-panel");
             title = root.Q<Label>("result-title");
+            ending = root.Q<Label>("result-ending");
             leave = root.Q<Button>("result-leave");
             panel.style.display = DisplayStyle.None;
             bindings = new LocalizedTextBindings();
@@ -46,6 +48,13 @@ namespace Game.UI
 
             shownWinner = haunt.Winner;
             bindings.Bind(title, HauntText.WinnerKey(haunt.Winner));
+            var endingKey = HauntText.EndingKey(haunt.ScenarioId, haunt.Winner);
+            if (endingKey != null)
+            {
+                bindings.Bind(ending, endingKey);
+            }
+
+            ending.style.display = endingKey != null ? DisplayStyle.Flex : DisplayStyle.None;
             panel.style.display = DisplayStyle.Flex;
             ReleasePlayer();
         }

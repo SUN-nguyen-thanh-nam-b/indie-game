@@ -22,6 +22,7 @@ public static class CreatePlayerAndHouseScene
     const string ShadePath = "Assets/Game/Prefabs/Shade.prefab";
     const string BossPath = "Assets/Game/Prefabs/Boss.prefab";
     const string SealPath = "Assets/Game/Prefabs/Seal.prefab";
+    const string SeanceCandlesPath = "Assets/Game/Prefabs/SeanceCandles.prefab";
     const int SpawnCount = 5;
 
     public static string Run()
@@ -156,6 +157,12 @@ public static class CreatePlayerAndHouseScene
         seals.FindProperty("source").objectReferenceValue = rite;
         seals.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SealPath);
         seals.ApplyModifiedPropertiesWithoutUndo();
+        var seance = house.AddComponent<LastSeanceScenario>();
+        var candles = new SerializedObject(house.AddComponent<SealView>());
+        candles.FindProperty("source").objectReferenceValue = seance;
+        candles.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SeanceCandlesPath);
+        candles.ApplyModifiedPropertiesWithoutUndo();
+        house.AddComponent<HauntAnnouncer>();
 
         var spawner = new GameObject("PlayerSpawner").AddComponent<PlayerSpawner>();
         var points = new Transform[SpawnCount];

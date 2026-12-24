@@ -34,6 +34,49 @@ namespace Game.Core
             _ => "result.monsters",
         };
 
+        static readonly Dictionary<string, string[]> ScenarioLines = new()
+        {
+            [HauntScenarios.LastSeance] = new[] { "relit", "seal_broken" },
+        };
+
+        public static string AreaKey(string roomId) => $"area.{roomId}";
+
+        public static string EndingKey(string scenarioId, HauntWinner winner)
+        {
+            if (HauntScenarios.Find(scenarioId) is not { HasEndingLines: true })
+            {
+                return null;
+            }
+
+            var line = winner switch
+            {
+                HauntWinner.Heroes => "win_heroes",
+                HauntWinner.Traitor => "win_traitor",
+                HauntWinner.Monsters => "lose_heroes",
+                _ => null,
+            };
+            return line == null ? null : ScenarioKey(scenarioId, line);
+        }
+
+        public static string ScenarioKey(string scenarioId, string line) => $"haunt.{scenarioId}.{line}";
+
+        public static IEnumerable<string> ScenarioKeys(string scenarioId)
+        {
+            if (ScenarioLines.TryGetValue(scenarioId, out var lines))
+            {
+                foreach (var line in lines)
+                {
+                    yield return ScenarioKey(scenarioId, line);
+                }
+            }
+
+            if (HauntScenarios.Find(scenarioId) is { HasEndingLines: true } scenario)
+            {
+                yield return EndingKey(scenarioId, HauntWinner.Heroes);
+                yield return EndingKey(scenarioId, scenario.HasTraitor ? HauntWinner.Traitor : HauntWinner.Monsters);
+            }
+        }
+
         public static IEnumerable<string> AllKeys()
         {
             foreach (var scenario in HauntScenarios.All)
@@ -43,6 +86,11 @@ namespace Game.Core
                 if (scenario.HasTraitor)
                 {
                     yield return TraitorGoalKey(scenario.Id);
+                }
+
+                foreach (var key in ScenarioKeys(scenario.Id))
+                {
+                    yield return key;
                 }
             }
 

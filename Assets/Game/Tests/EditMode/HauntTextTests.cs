@@ -1,0 +1,31 @@
+using System.Linq;
+using Game.Core;
+using NUnit.Framework;
+
+namespace Game.Tests.EditMode
+{
+    public sealed class HauntTextTests
+    {
+        [Test]
+        public void Ending_keys_follow_the_winner()
+        {
+            Assert.That(HauntText.EndingKey("the_last_seance", HauntWinner.Monsters), Is.EqualTo("haunt.the_last_seance.lose_heroes"));
+            Assert.That(HauntText.EndingKey("the_last_seance", HauntWinner.Heroes), Is.EqualTo("haunt.the_last_seance.win_heroes"));
+        }
+
+        [Test]
+        public void Old_scenarios_have_no_ending_line() =>
+            Assert.That(HauntText.EndingKey("walls_hunger", HauntWinner.Heroes), Is.Null);
+
+        [Test]
+        public void Area_keys_use_the_room_id() => Assert.That(HauntText.AreaKey("nursery"), Is.EqualTo("area.nursery"));
+
+        [Test]
+        public void Scenario_keys_include_endings_and_are_listed_in_all_keys()
+        {
+            var keys = HauntText.ScenarioKeys("the_last_seance").ToList();
+            Assert.That(keys, Has.Member("haunt.the_last_seance.win_heroes").And.Member("haunt.the_last_seance.relit"));
+            Assert.That(HauntText.AllKeys(), Is.SupersetOf(keys));
+        }
+    }
+}
