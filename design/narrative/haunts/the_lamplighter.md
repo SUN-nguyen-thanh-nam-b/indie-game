@@ -31,8 +31,8 @@ Trước khi nhà bị khoá, có người đi thắp đèn mỗi tối. Đêm N
 | Thứ | Có sẵn / [MỚI] | Ghi chú |
 |---|---|---|
 | Đèn khu (15) | Có sẵn dạng vật trang trí; **trạng thái và tương tác [MỚI]** | Dập: đứng trong 2 m, giữ 3 giây (chỉ kẻ phản bội). Thắp lại: đứng trong 2 m, giữ 4 giây (chỉ người sống). |
-| Shade | Có sẵn | Máu 3, sát thương 1, tốc độ 3.5, tầm 1.8 m. Mỗi lần dập thành công sinh 1 Shade ở khu có đèn đó. |
-| Trần Shade [MỚI] | Luật | Tổng Shade đang sống tối đa 3 mỗi người sống; vượt trần thì dập đèn vẫn tính đèn tối, không sinh Shade. |
+| Shade | Có sẵn | 3 xúc xắc, tốc độ 3.5, tầm 1.8 m. Mỗi lần dập thành công sinh 1 Shade ở khu có đèn đó. |
+| Trần Shade [MỚI] | Luật | Tổng Shade đang sống tối đa bằng số người chơi trừ 1 (tính cả 2 con lúc đầu); chạm trần thì dập đèn vẫn tính đèn tối, không sinh Shade. |
 | `black_candle` | Có sẵn | Kẻ phản bội dùng để dập; người sống không cần. |
 | `tonic`, `chamomile_tea` | Có sẵn | Gợi ý: để vài cái gần `lamp_room` và `bell_room` làm điểm nghỉ. |
 
@@ -74,15 +74,22 @@ Không có Boss nên không đụng giới hạn "một Boss". Thắng "giết k
 | haunt.the_lamplighter.title | Người thắp đèn | The Lamplighter |
 | haunt.the_lamplighter.hero_goal | Thắp lại đèn và sống tới tiếng chuông sáng. Không để quá 7 đèn tắt. | Relight the lamps and live to the dawn bell. Keep 7 or fewer dark. |
 | haunt.the_lamplighter.traitor_goal | Dập từng ngọn đèn. Mỗi ngọn tắt, một cái bóng bước ra. | Snuff every lamp. For each one that dies, a shadow steps out. |
-| haunt.the_lamplighter.lamp_out | Đèn ở {area} vừa tắt. Còn {count} đèn sáng. | The lamp in {area} just went out. {count} lamps still lit. |
+| haunt.the_lamplighter.lamp_out | Một ngọn đèn vừa tắt. Còn {count} đèn sáng. | A lamp just went out. {count} lamps still lit. |
 | haunt.the_lamplighter.lamp_lit | {player} thắp lại đèn ở {area}. | {player} relit the lamp in {area}. |
 | haunt.the_lamplighter.bell_warning | Chuông sáng sắp ngân. Còn {seconds} giây. | The dawn bell is near. {seconds} seconds left. |
 | haunt.the_lamplighter.win_heroes | Chuông ngân. Đèn còn sáng. Nhà chậm lại. | The bell tolls. The lamps still burn. The house slows. |
 | haunt.the_lamplighter.win_traitor | Quá nhiều đèn đã tắt. Cả nhà thức dậy. | Too many lamps have died. The whole house wakes. |
 
+## Quyết định đã chốt (2026-12-24)
+- Giữ kịch bản này cùng `count_in_the_dark`: một bên giữ đèn (giành lãnh thổ), một bên trốn tìm.
+- Trần Shade: tổng Shade đang sống tối đa bằng số người chơi trừ 1, tính cả 2 con lúc đầu.
+- Kẻ phản bội được Might +2 khi lộ mặt. Giết kẻ phản bội vẫn là người sống thắng ngay.
+- Thông báo đèn tắt không nói khu: "Một ngọn đèn vừa tắt. Còn {count} đèn sáng." Người sống tự tìm khu tối; hồn ma chỉ đường bằng tín hiệu hiện hình (issue #84).
+- Cần thêm một ngọn đèn nhỏ cho mỗi khu (game hiện chỉ có 5 đèn mốc ở `hall`, `kitchen`, `chapel`, `library`, `bedroom`), có trạng thái sáng/tắt.
+- Một bộ ngưỡng cho mọi cỡ nhóm (10 phút, 7/8 đèn, 12 đèn thua ngay); chỉnh khi chơi thử.
+- Chuông ngân mà có từ 8 đèn tắt thì kẻ phản bội thắng.
+- Không thêm luật đèn sáng làm Shade chậm.
+- Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
+
 ## Câu hỏi mở
-- 10 phút [ĐẾM NGƯỢC], ngưỡng 7/8 đèn tắt, ngưỡng 12 đèn thua ngay cần thử thực tế; nhóm 3 và nhóm 5 người có cần ngưỡng khác nhau?
-- Thông báo "đèn ở {area} vừa tắt" cho tất cả có làm bộ đàm bớt quan trọng? Có thể chỉ báo "một đèn vừa tắt" kèm tiếng, không nêu khu.
-- Kẻ phản bội thắng nếu chuông ngân mà đèn tắt >= 8 hay chỉ khi hết người? Hiện: cả hai đều thắng.
-- Cặp "đèn chậm lại Shade" (Shade chậm 0.5 lần trong 5 m quanh đèn sáng) có đáng thêm không? Hiện không, vì thêm chi phí.
-- Nhà có 15 khu "có đèn" thật, hay chỉ tính khu đã mở cửa? Cần xác nhận số đèn thực tế trong game.
+- Các con số chỉnh sau khi chơi thử.
