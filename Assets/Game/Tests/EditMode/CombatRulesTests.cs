@@ -22,14 +22,5 @@ namespace Game.Tests.EditMode
         {
             Assert.That(CombatRules.AreHostile(attacker, target), Is.False);
         }
-
-        [TestCase(1, 1)]
-        [TestCase(5, 1)]
-        [TestCase(6, 2)]
-        [TestCase(8, 2)]
-        public void Strong_attackers_hit_harder(int might, int damage)
-        {
-            Assert.That(CombatRules.PlayerDamage(might), Is.EqualTo(damage));
-        }
     }
 }

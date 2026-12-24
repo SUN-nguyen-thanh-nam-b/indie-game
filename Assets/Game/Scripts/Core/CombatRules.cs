@@ -19,11 +19,7 @@ namespace Game.Core
         public const float PlayerReach = 2f;
         public const float PlayerCooldown = 0.7f;
 
-        const int StrongMight = 6;
-
         public static bool AreHostile(CombatSide attacker, CombatSide target) =>
             (attacker == CombatSide.Hero) != (target == CombatSide.Hero);
-
-        public static int PlayerDamage(int attackerMight) => attackerMight >= StrongMight ? 2 : 1;
     }
 }

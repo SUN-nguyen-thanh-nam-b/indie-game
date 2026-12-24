@@ -88,7 +88,7 @@
   - `PairedDamage.Apply(TraitSheet sheet, AttackKind kind, int damage) -> TraitSheet`
   - `MonsterStats.Dice` (thay cho `Damage`). Constructor đổi thành `(health, dice, speed, reach, cooldown)`.
 
-- [ ] **Bước 1: Viết test hỏng**
+- [x] **Bước 1: Viết test hỏng**
 
 ```csharp
 [TestCase(5, 3, 2)] [TestCase(9, 3, 2)] [TestCase(4, 3, 1)] [TestCase(3, 3, 0)] [TestCase(2, 4, 0)]
@@ -123,7 +123,7 @@ public void At_least_one_die(int level, int dice) => Assert.That(CombatContest.D
 [Test] public void Two_points_split_one_by_one() =>
     Assert.That(PairedDamage.Apply(Sheet(4,4,4,4), AttackKind.Physical, 2), Is.EqualTo(Sheet(3,3,4,4)));
 [Test] public void Psychic_hits_sanity_then_knowledge() =>
-    Assert.That(PairedDamage.Apply(Sheet(4,4,4,5), AttackKind.Psychic, 2), Is.EqualTo(Sheet(4,4,4,3)));
+    Assert.That(PairedDamage.Apply(Sheet(4,4,4,5), AttackKind.Psychic, 2), Is.EqualTo(Sheet(4,4,3,4)));
 [Test] public void Zero_damage_leaves_the_sheet_unchanged() =>
     Assert.That(PairedDamage.Apply(Sheet(4,4,4,4), AttackKind.Physical, 0), Is.EqualTo(Sheet(4,4,4,4)));
 [Test] public void Even_four_four_dies_on_the_fifth_point()
@@ -140,13 +140,18 @@ public void At_least_one_die(int level, int dice) => Assert.That(CombatContest.D
 
 Trong `MonsterKindsTests`: thay các assert `Damage` bằng `shade.Dice == 3` và `boss.Dice == 5`. Trong `CombatRulesTests`: xoá test `PlayerDamage`.
 
-- [ ] **Bước 2:** Chạy `--filter Game.Tests.EditMode.CombatContestTests` và `PairedDamageTests`. Mong đợi: biên dịch lỗi vì thiếu kiểu. Viết stub trả 0 hoặc trả `sheet` cho tới khi biên dịch được, rồi chạy lại. Mong đợi: các assert FAIL.
-- [ ] **Bước 3: Cài đặt.**
+- [x] **Bước 2:** Chạy `--filter Game.Tests.EditMode.CombatContestTests` và `PairedDamageTests`. Mong đợi: biên dịch lỗi vì thiếu kiểu. Viết stub trả 0 hoặc trả `sheet` cho tới khi biên dịch được, rồi chạy lại. Mong đợi: các assert FAIL.
+- [x] **Bước 3: Cài đặt.**
   - `PairedDamage`: lặp `damage` lần. Mỗi lần so `sheet.Get(a).Level` với `sheet.Get(b).Level` (a = Might hoặc Sanity, b = Speed hoặc Knowledge) và trừ 1 vào chỉ số lớn hơn, bằng nhau thì trừ a, bằng `TraitSheet.Apply(trait, -1)`.
   - `MonsterKinds`: Shade dice 3, boss dice 5.
   - Sửa mọi chỗ gọi `PlayerDamage` và `Stats.Damage` để biên dịch được. Tạm thời `PlayerCombat` gây 1 sát thương, `MonsterBrain` gây 1; Task 2 thay hẳn.
-- [ ] **Bước 4:** Chạy toàn bộ EditMode. Mong đợi: tất cả PASS.
-- [ ] **Bước 5:** Commit `feat: dice contest and paired stat damage rules` "Refs #N".
+- [x] **Bước 4:** Chạy toàn bộ EditMode. Mong đợi: tất cả PASS.
+- [x] **Bước 5:** Commit `feat: dice contest and paired stat damage rules` "Refs #N".
+
+**Ghi chú khi làm (Task 1):**
+- Plan ghi sai một giá trị mong đợi: (4,4,4,5) bị tâm linh 2 điểm phải ra (4,4,3,4), không phải (4,4,4,3). Điểm 1 trừ Knowledge (5 > 4), lúc đó hai chỉ số bằng nhau nên điểm 2 trừ Sanity. Đã sửa cả test lẫn plan theo đúng spec.
+- `Resolve_rolls_attacker_then_defender` đã xanh ngay từ lúc còn stub, vì stub luôn trả -1 cho cả hai vế. Test này chỉ có ý nghĩa khi `DamageFor` là hàm thật; các test khác đều đỏ đúng chỗ assert.
+- Trường `traits` trong `PlayerCombat` tạm không dùng tới; Task 2 dùng lại để lấy level người tấn công.
 
 ---
 

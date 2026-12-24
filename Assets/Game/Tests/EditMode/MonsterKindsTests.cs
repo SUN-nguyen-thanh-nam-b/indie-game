@@ -10,7 +10,7 @@ namespace Game.Tests.EditMode
         {
             var shade = MonsterKinds.StatsFor(MonsterKind.Shade, 4);
             Assert.That(shade.Health, Is.EqualTo(3));
-            Assert.That(shade.Damage, Is.EqualTo(1));
+            Assert.That(shade.Dice, Is.EqualTo(3));
             Assert.That(shade.Speed, Is.EqualTo(3.5f));
             Assert.That(shade.Reach, Is.EqualTo(1.8f));
             Assert.That(shade.Cooldown, Is.EqualTo(1.2f));
@@ -21,7 +21,7 @@ namespace Game.Tests.EditMode
         {
             var boss = MonsterKinds.StatsFor(MonsterKind.Boss, 3);
             Assert.That(boss.Health, Is.EqualTo(18));
-            Assert.That(boss.Damage, Is.EqualTo(2));
+            Assert.That(boss.Dice, Is.EqualTo(5));
             Assert.That(boss.Speed, Is.EqualTo(3f));
             Assert.That(boss.Reach, Is.EqualTo(1.8f));
             Assert.That(boss.Cooldown, Is.EqualTo(1.2f));
