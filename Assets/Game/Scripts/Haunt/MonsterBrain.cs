@@ -78,11 +78,7 @@ namespace Game.Haunt
             if (Vector3.Distance(transform.position, target.transform.position) <= monster.Stats.Reach && Time.time >= nextHitAt)
             {
                 nextHitAt = Time.time + monster.Stats.Cooldown;
-                target.TakeHitServer(1);
-                if (target.TryGetComponent<HitFlash>(out var flash))
-                {
-                    flash.FlashServer();
-                }
+                CombatHits.Resolve(target, monster.Stats.Dice, AttackKind.Physical, CombatHits.ServerRandom);
             }
         }
 

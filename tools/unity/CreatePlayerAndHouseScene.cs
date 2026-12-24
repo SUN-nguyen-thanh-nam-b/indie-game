@@ -110,6 +110,7 @@ public static class CreatePlayerAndHouseScene
         var flash = new SerializedObject(root.AddComponent<HitFlash>());
         flash.FindProperty("body").objectReferenceValue = skin;
         flash.ApplyModifiedPropertiesWithoutUndo();
+        root.AddComponent<HitPopup>();
 
         var doors = new SerializedObject(root.AddComponent<PlayerInteractor>());
         doors.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;

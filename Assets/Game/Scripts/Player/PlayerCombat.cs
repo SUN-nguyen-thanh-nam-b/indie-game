@@ -58,11 +58,7 @@ namespace Game.Player
                 return;
             }
 
-            target.TakeHitServer(1);
-            if (target is Component hit && hit.TryGetComponent<HitFlash>(out var flash))
-            {
-                flash.FlashServer();
-            }
+            CombatHits.Resolve(target, traits.Level(Trait.Might), AttackKind.Physical, CombatHits.ServerRandom);
         }
 
         IDamageable FindTargetServer()

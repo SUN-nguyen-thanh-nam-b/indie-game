@@ -179,7 +179,7 @@ Trong `MonsterKindsTests`: thay các assert `Damage` bằng `shade.Dice == 3` v�
   - `CombatHits.ServerRandom` (`System.Random` tĩnh của host).
   - `HitPopup.ShowServer(int damage)`: RPC tới mọi máy; 0 là "Trượt".
 
-- [ ] **Bước 1: Viết test hỏng.** `CombatHitsTests` dùng một fake `IDamageable` (không phải `MonoBehaviour`) để đếm số lần gọi `TakeHitServer` và tổng sát thương.
+- [x] **Bước 1: Viết test hỏng.** `CombatHitsTests` dùng một fake `IDamageable` (không phải `MonoBehaviour`) để đếm số lần gọi `TakeHitServer` và tổng sát thương.
 
 ```csharp
 [Test] public void Hit_applies_damage_once_and_miss_applies_none()
@@ -199,8 +199,8 @@ Trong `MonsterKindsTests`: thay các assert `Damage` bằng `shade.Dice == 3` v�
 }
 ```
 
-- [ ] **Bước 2:** Chạy `CombatHitsTests`. Mong đợi: FAIL (sau khi thêm stub để biên dịch được).
-- [ ] **Bước 3: Cài đặt.**
+- [x] **Bước 2:** Chạy `CombatHitsTests`. Mong đợi: FAIL (sau khi thêm stub để biên dịch được).
+- [x] **Bước 3: Cài đặt.**
   - `CombatHits.Resolve`: target chết thì trả 0.
   - Ngược lại tính `damage = CombatContest.Resolve(attackerLevel, target.DefenceLevel(kind), random)`.
   - `damage > 0` thì `target.TakeHitServer(damage, kind)` và gọi `HitFlash.FlashServer` nếu có.
@@ -210,19 +210,34 @@ Trong `MonsterKindsTests`: thay các assert `Damage` bằng `shade.Dice == 3` v�
   - `PlayerCombat.AttackRpc` gọi `CombatHits.Resolve(target, traits.Level(Trait.Might), AttackKind.Physical, random)`.
   - `MonsterBrain` gọi `CombatHits.Resolve(target, monster.Stats.Dice, AttackKind.Physical, random)`.
   - `random` là một `System.Random` tĩnh của host trong `CombatHits` (`CombatHits.ServerRandom`).
-- [ ] **Bước 4: `HitPopup`.**
+- [x] **Bước 4: `HitPopup`.**
   - NetworkBehaviour, `[Rpc(SendTo.Everyone)] ShowRpc(int damage)`.
   - Hiện một chữ nổi trên đầu khoảng 1 giây: "-1" hoặc "-2", hay chữ của key `combat.miss`. Thêm dòng `combat.miss	Trượt	Miss` vào tsv.
   - Chữ quay về phía camera, mờ dần lên trên, cỡ đọc được trong tầm 8 m.
   - Gắn vào prefab người chơi và cả hai prefab quái trong hai generator, rồi chạy generator: `CreateLocalizationAssets`, `CreatePlayerAndHouseScene`, `CreateMonsterPrefabs`.
-- [ ] **Bước 5: `TraitsHud`.** Nhớ level của lần hiển thị trước. Chỉ số nào giảm thì nhãn của nó nhấp nháy khoảng 0,6 giây (đổi màu qua lại), chỉ trên máy người sở hữu.
-- [ ] **Bước 6:** Chạy toàn bộ EditMode. Mong đợi: PASS.
-- [ ] **Bước 7: Kiểm 2 bản chạy** (build Development mới):
+- [x] **Bước 5: `TraitsHud`.** Nhớ level của lần hiển thị trước. Chỉ số nào giảm thì nhãn của nó nhấp nháy khoảng 0,6 giây (đổi màu qua lại), chỉ trên máy người sở hữu.
+- [x] **Bước 6:** Chạy toàn bộ EditMode. Mong đợi: PASS.
+- [x] **Bước 7: Kiểm 2 bản chạy** (build Development mới):
   - `midnight_rite`: có cả trúng lẫn "Miss" sau khoảng 10 cú vung, và số hoặc chữ hiện trên cả hai máy.
   - Người sống 4/4 không chết sau 3 đòn trúng.
   - Speed bị trừ thì tốc độ chạy đo được (4 + 0,25 × Speed m/s) giảm theo.
   - `walls_hunger` vẫn đi tới kết quả "Heroes win".
-- [ ] **Bước 8:** Commit `feat: hidden dice contest for melee hits with hit and miss popups` "Refs #N".
+- [x] **Bước 8:** Commit `feat: hidden dice contest for melee hits with hit and miss popups` "Refs #N".
+
+**Ghi chú khi làm (Task 2):**
+- `HitPopup` tách làm hai: `HitPopup` (Game.Player) chỉ gửi RPC và phát event `Shown`; `HitPopupHud` (Game.UI, gắn vào Hud) vẽ chữ. Lý do: chữ "Trượt"/"Miss" phải lấy từ bảng Localization, mà Game.Player không tham chiếu Localization.
+- Chữ được chiếu từ vị trí 3D lên màn hình, nên luôn quay về phía người xem. Camera của người chơi ("Eyes") không gắn tag MainCamera, nên `HitPopupHud` lấy camera của người chơi trên máy mình, không dùng `Camera.main`.
+- Người bị đánh không thấy chữ trên đầu chính mình, vì chữ nằm ngoài khung nhìn. Họ nhận tín hiệu qua HUD nhấp nháy.
+- `CombatHits` hiện chữ và chớp sáng trước, rồi mới trừ máu. Lý do: quái chết thì bị despawn ngay trong `TakeHitServer`, RPC gọi sau đó sẽ hỏng.
+- Plan ghi "người 4/4 không chết sau 3 đòn trúng" là sai: mỗi đòn trừ tối đa 2. Spec ghi chịu được 5 **điểm**. Đã kiểm theo spec: host 4/4 bị trừ 2 + 1 + 2 thì chết đúng ở điểm thứ 5.
+- Chạy lại `CreateMenuAndNetworkAssets` và `CreatePlayerAndHouseScene` làm mất sương mù và tầm nhìn camera (`AtmosphereTests` đỏ). Phải chạy thêm `CreateAtmosphere` sau hai generator đó.
+- Kết quả kiểm 2 bản chạy:
+  - `midnight_rite`: có cả trúng lẫn trượt; chữ hiện trên máy người đánh, cả host lẫn client.
+  - Kẻ phản bội 4/4 chết ở điểm thứ 5.
+  - Speed tụt còn 3 thì chạy nhanh đo được 4,73–4,75 m/s (công thức: 4,75).
+  - HUD của người bị trừ nhấp nháy khoảng 0,6 giây.
+  - `walls_hunger` vẫn đi tới "Heroes win".
+- Cân bằng (để bàn sau): boss 5 xúc xắc so với người chơi Might 4 thì 8 cú vung chỉ trúng 2. Đánh boss sẽ lâu hơn trước nhiều.
 
 ---
 

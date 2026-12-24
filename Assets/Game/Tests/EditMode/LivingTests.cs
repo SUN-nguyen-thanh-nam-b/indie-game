@@ -11,7 +11,8 @@ namespace Game.Tests.EditMode
             public bool Alive = true;
             public CombatSide Side => CombatSide.Hero;
             public bool IsAlive => Alive;
-            public void TakeHitServer(int damage) { }
+            public int DefenceLevel(AttackKind kind) => 1;
+            public void TakeHitServer(int damage, AttackKind kind) { }
         }
 
         GameObject actor;

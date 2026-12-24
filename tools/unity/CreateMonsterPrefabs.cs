@@ -82,6 +82,7 @@ public static class CreateMonsterPrefabs
         var flash = new SerializedObject(root.AddComponent<HitFlash>());
         flash.FindProperty("body").objectReferenceValue = renderer;
         flash.ApplyModifiedPropertiesWithoutUndo();
+        root.AddComponent<HitPopup>();
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
         Object.DestroyImmediate(root);

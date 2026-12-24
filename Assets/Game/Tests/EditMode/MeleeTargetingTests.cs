@@ -15,7 +15,8 @@ namespace Game.Tests.EditMode
 
             public CombatSide Side { get; }
             public bool IsAlive { get; }
-            public void TakeHitServer(int damage) { }
+            public int DefenceLevel(AttackKind kind) => 1;
+            public void TakeHitServer(int damage, AttackKind kind) { }
         }
 
         [Test]

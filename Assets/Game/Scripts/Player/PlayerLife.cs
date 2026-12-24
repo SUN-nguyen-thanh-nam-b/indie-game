@@ -81,12 +81,14 @@ namespace Game.Player
             CanFight.Value = value && !IsGhost.Value;
         }
 
-        public void TakeHitServer(int damage)
+        public int DefenceLevel(AttackKind kind) => traits.Level(CombatContest.RollTrait(kind));
+
+        public void TakeHitServer(int damage, AttackKind kind)
         {
             RequireServer();
             if (IsAlive)
             {
-                traits.ApplyServer(Trait.Might, -damage);
+                traits.SetServer(PairedDamage.Apply(traits.Sheet, kind, damage));
             }
         }
 

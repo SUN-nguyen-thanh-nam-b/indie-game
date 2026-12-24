@@ -11,7 +11,8 @@ namespace Game.Core
     {
         CombatSide Side { get; }
         bool IsAlive { get; }
-        void TakeHitServer(int damage);
+        int DefenceLevel(AttackKind kind);
+        void TakeHitServer(int damage, AttackKind kind);
     }
 
     public static class CombatRules

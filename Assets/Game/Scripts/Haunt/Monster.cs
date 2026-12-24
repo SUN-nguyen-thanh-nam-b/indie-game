@@ -41,7 +41,9 @@ namespace Game.Haunt
             Stats = MonsterKinds.StatsFor(kind, heroCount);
         }
 
-        public void TakeHitServer(int damage)
+        public int DefenceLevel(AttackKind kind) => Stats.Dice;
+
+        public void TakeHitServer(int damage, AttackKind kind)
         {
             RequireServer();
             if (!IsAlive)
