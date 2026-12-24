@@ -25,7 +25,7 @@ Kẻ phản bội: **nghe ra kế hoạch qua bộ đàm và chặn nó**; thắ
 
 ## Thiết lập khi Haunt bắt đầu
 - 3 cần gạt đồng **[MỚI]**, đặt ở 3 phòng ngẫu nhiên thuộc 3 khu khác nhau, xa điểm xuất phát (dùng lại cách đặt seal). Không ai biết vị trí trước, phải tìm.
-- Shade: 1 con mỗi người sống phe sống, sinh ở phòng haunt (xa người sống nhất), phe kẻ phản bội.
+- Shade: số người chơi trừ 1, sinh ở phòng haunt (xa người sống nhất), phe kẻ phản bội.
 - Không Boss, không seal. Kẻ phản bội xuất hiện tại chỗ mình đứng.
 
 ## Quái và vật phẩm dùng
@@ -33,7 +33,7 @@ Kẻ phản bội: **nghe ra kế hoạch qua bộ đàm và chặn nó**; thắ
 |---|---|---|
 | Cần gạt đồng | [MỚI] | Vật tương tác: người sống trong 1.5 m bấm tương tác để kéo; xuống 5 giây rồi bật lên |
 | Kẹt cần | [MỚI] | Kẻ phản bội tương tác với cần: cần bị kẹt 15 giây (không kéo được); mỗi cần chỉ bị kẹt một lần mỗi 30 giây |
-| Shade | Có sẵn | Máu 3, sát thương 1, tốc độ 3.5; săn người sống gần nhất |
+| Shade | Có sẵn | 3 xúc xắc, tốc độ 3.5; săn người sống gần nhất |
 | Nghe lén kênh | Có sẵn | Kẻ phản bội nghe kênh bộ đàm sau khi lộ diện |
 | `spare_walkie` | Có sẵn | Thay bộ đàm hỏng; rải trong vài phòng |
 
@@ -79,9 +79,30 @@ Theo canon (xem, nghe người sống ở gần, nói với nhau). Hồn ma th�
 | haunt.false_frequency.win_heroes | Mạng ống tắt hẳn. Tiếng rè dứt, căn nhà im lặng. | The tubes go dead. The static stops and the house is silent. |
 | haunt.false_frequency.win_traitor | Không còn đủ tay để kéo. Kênh vẫn rè, và nó vẫn nghe. | Not enough hands left to pull. The line still hisses, and it still listens. |
 
+## Quyết định đã chốt (2026-12-24)
+Thay cho phần mục tiêu, luật thắng/thua và hồn ma ở trên khi chúng mâu thuẫn.
+
+**Hồn ma giúp người sống** (luật chung mới cho hồn ma, issue riêng, thiết kế sau khi xem xong các kịch bản):
+- Hồn ma nghe cả kênh bộ đàm (chỉ nghe, không nói), ngoài người sống ở gần.
+- Người sống không nghe được hồn ma.
+- Tín hiệu "hiện hình": hồn ma bấm một phím thì chỗ nó đứng loé sương lạnh mờ kèm tiếng rít khẽ trong 2 giây; hồi 8 giây. Mọi người đều thấy, kể cả kẻ phản bội.
+
+**Gọi hồn vào cần gạt** [MỚI]:
+- Người sống đứng ở cần, giữ nút 3 giây để gọi hồn vào cần đó. Từ đó hồn ma cũng gạt được cần này, tới hết trận.
+- Kẻ phản bội vẫn làm kẹt được cần đã gọi hồn.
+- Người sống phải biết hồn ma đợi ở cần nào; họ chỉ nói được, hồn ma chỉ ra tín hiệu được.
+
+**Luật thắng/thua mới:**
+- R tính một lần lúc bắt đầu: min(3, số người sống phe sống lúc đó). Không đổi giữa trận.
+- Người sống thắng khi số cần đang xuống ≥ R. Cần do người sống hay hồn ma gạt đều được tính.
+- Kẻ phản bội thắng khi không còn người sống phe sống nào (chỉ người sống gọi hồn vào cần được).
+- Kẻ phản bội chết: trận chưa kết thúc, Shade vẫn săn, cần không còn bị kẹt nữa.
+
+**Khác:**
+- Shade = số người chơi trừ 1. Kẻ phản bội không được cộng Might.
+- Mốc 5 giây (cần giữ), 15 giây (kẹt), 3 giây (gọi hồn) là số khởi đầu.
+- Shade không tính là người sống.
+- Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
+
 ## Câu hỏi mở
-- Số cần R tụt theo số người sống: có làm kịch bản quá dễ với nhóm ba người (2 cần), hay đã đủ khó vì ngã một người là thua?
-- Mốc 5 giây (cần xuống) và 15 giây (kẹt) là đề xuất chưa thử; cần chơi thử để chỉnh.
-- Hồn ma có thêm việc không? Ví dụ hồn ma nghe được kênh bộ đàm như kẻ phản bội (chỉ nghe, không nói). Đánh dấu [MỚI], chưa đưa vào luật.
-- `hero_goal` dùng {count} = R lúc bắt đầu; có nên đổi chữ khi R giảm giữa trận?
-- Shade có tính vào điều kiện "ít hơn 2 người sống" không? Hiện không: chỉ tính người sống phe sống.
+- Các mốc thời gian chỉnh sau khi chơi thử.
