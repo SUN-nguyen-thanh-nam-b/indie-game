@@ -15,23 +15,29 @@ namespace Game.Player
             }
 
             var damage = CombatContest.Resolve(attackerLevel, target.DefenceLevel(kind), random);
+            Apply(target, damage, kind);
+            return damage;
+        }
+
+        public static void Apply(IDamageable target, int damage, AttackKind kind)
+        {
             var body = target as Component;
             if (body != null && body.TryGetComponent<HitPopup>(out var popup))
             {
                 popup.ShowServer(damage);
             }
 
-            if (damage > 0)
+            if (damage <= 0)
             {
-                if (body != null && body.TryGetComponent<HitFlash>(out var flash))
-                {
-                    flash.FlashServer();
-                }
-
-                target.TakeHitServer(damage, kind);
+                return;
             }
 
-            return damage;
+            if (body != null && body.TryGetComponent<HitFlash>(out var flash))
+            {
+                flash.FlashServer();
+            }
+
+            target.TakeHitServer(damage, kind);
         }
     }
 }

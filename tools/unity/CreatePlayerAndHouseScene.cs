@@ -111,6 +111,11 @@ public static class CreatePlayerAndHouseScene
         flash.FindProperty("body").objectReferenceValue = skin;
         flash.ApplyModifiedPropertiesWithoutUndo();
         root.AddComponent<HitPopup>();
+        PsychicBoltBuilder.AddCaster(root);
+        var psychic = new SerializedObject(root.AddComponent<PlayerPsychic>());
+        psychic.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
+        psychic.FindProperty("eyes").objectReferenceValue = eyes.transform;
+        psychic.ApplyModifiedPropertiesWithoutUndo();
 
         var doors = new SerializedObject(root.AddComponent<PlayerInteractor>());
         doors.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;

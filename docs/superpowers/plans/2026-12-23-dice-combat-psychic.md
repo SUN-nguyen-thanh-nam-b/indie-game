@@ -329,7 +329,7 @@ effect.psychic_attack	Có đòn tâm linh (chuột phải)	Psychic attack (right
   - `enum FlightState { Flying, Arrived, Fizzled }`; `PsychicFlight.Advance(ref Vector3 position, Vector3 target, bool targetAlive, float deltaTime) -> FlightState`.
   - `PsychicCaster.TryCastServer(Vector3 origin, Vector3 aim, int attackerLevel) -> bool`, cùng `NetworkVariable<double> ReadyAt` (giờ máy chủ, ai cũng đọc được).
 
-- [ ] **Bước 1: Viết test hỏng.**
+- [x] **Bước 1: Viết test hỏng.**
 
 ```csharp
 [Test] public void Pick_ignores_allies_ghosts_hidden_far_and_off_aim()
@@ -379,9 +379,9 @@ effect.psychic_attack	Có đòn tâm linh (chuột phải)	Psychic attack (right
 - `Flight_fizzles_when_the_target_is_gone`: `targetAlive = false` thì trả `Fizzled` và không đổi vị trí.
 - `Flight_follows_a_moving_target`: đổi mục tiêu giữa chừng thì hướng bay đổi theo. Đường bay không dính tới va chạm vật lý, tức là xuyên tường.
 
-- [ ] **Bước 2:** Chạy hai lớp test. Mong đợi: FAIL.
-- [ ] **Bước 3:** Cài đặt `PsychicRules` và `PsychicFlight` để test PASS.
-- [ ] **Bước 4: `PsychicCaster` (host).** `TryCastServer`:
+- [x] **Bước 2:** Chạy hai lớp test. Mong đợi: FAIL.
+- [x] **Bước 3:** Cài đặt `PsychicRules` và `PsychicFlight` để test PASS.
+- [x] **Bước 4: `PsychicCaster` (host).** `TryCastServer`:
   1. Kiểm `PsychicRules.CanCast(...)`:
      - `canFight` = `PlayerLife.CanFight` (người chơi) hoặc `true` (boss);
      - `hasItem` = `ItemBonus.HasPsychicAttack(bag.Items)` (người chơi) hoặc `true` (boss).
@@ -397,24 +397,39 @@ effect.psychic_attack	Có đòn tâm linh (chuột phải)	Psychic attack (right
   7. Cả hai trường hợp gửi `[Rpc(SendTo.Everyone)] BoltRpc(NetworkObjectReference target, Vector3 origin, Vector3 direction, bool homing)`. `direction` = `MissDirection` khi trượt.
 
   Sát thương được tính lúc bắn, đúng theo thiết kế: trúng hay trượt quyết định lúc bắn.
-- [ ] **Bước 5: `PsychicBoltView` và `PlayerPsychic`.**
+- [x] **Bước 5: `PsychicBoltView` và `PlayerPsychic`.**
   - `PsychicBoltView` (máy người chơi) vẽ vệt sáng tím mờ:
     - `homing` thì bám theo người kia với `BoltSpeed`, xuyên tường, tắt khi tới nơi;
     - không `homing` thì bay thẳng theo `direction`, tắt khi chạm tường (raycast trên máy người chơi) hoặc khi đã đi 12 m.
   - `PlayerPsychic` (người sở hữu): khi bấm `PsychicAttack` và chuột đang khoá thì gửi `CastRpc()`. Host gọi `caster.TryCastServer(eyes.position, eyes.forward, traits.Level(Trait.Sanity))`.
   - Gắn `PsychicCaster`, `PlayerPsychic` và `PsychicBoltView` vào prefab người chơi.
-- [ ] **Bước 6: `PsychicHud`.** Chỉ hiện khi túi có `planchette`:
+- [x] **Bước 6: `PsychicHud`.** Chỉ hiện khi túi có `planchette`:
   - sẵn sàng: `hud.psychic_ready	Chuột phải: đòn tâm linh	Right mouse: psychic attack`;
   - đang chờ: `hud.psychic_cooldown	Đòn tâm linh: {0} giây	Psychic attack: {0}s`, đọc `ReadyAt` so với `NetworkManager.ServerTime.Time`.
   - Gắn vào HUD trong `CreateMenuAndNetworkAssets`, rồi chạy các generator liên quan.
-- [ ] **Bước 7:** Chạy toàn bộ EditMode. Mong đợi: PASS.
-- [ ] **Bước 8: Kiểm 2 bản chạy** (`midnight_rite`; dùng `script eval` gọi `PlayerBag.TryAddServer("planchette")` cho kẻ phản bội rồi cho người sống):
+- [x] **Bước 7:** Chạy toàn bộ EditMode. Mong đợi: PASS.
+- [x] **Bước 8: Kiểm 2 bản chạy** (`midnight_rite`; dùng `script eval` gọi `PlayerBag.TryAddServer("planchette")` cho kẻ phản bội rồi cho người sống):
   - Không bắn được người đứng sau tường: không có luồng, không mất lượt chờ.
   - Bắn trúng rồi người kia chạy vào sau tường: luồng vẫn bám tới, Sanity hoặc Knowledge bị trừ.
   - Có luồng trượt lệch hướng rồi tan, và chữ "Miss" hiện.
   - Bấm liền tay trong 8 giây: chỉ ra một luồng.
   - Trước Haunt và khi là hồn ma: không bắn được.
-- [ ] **Bước 9:** Commit `feat: psychic homing attack from the planchette` "Refs #N".
+- [x] **Bước 9:** Commit `feat: psychic homing attack from the planchette` "Refs #N".
+
+**Ghi chú khi làm (Task 4):**
+- `CombatHits` tách thêm `Apply(target, damage, kind)`: hiện chữ, chớp sáng, trừ chỉ số. Đòn cận chiến gọi lúc vung; luồng tâm linh gọi lúc tới nơi (trúng) hoặc sau `khoảng cách / 9` giây (trượt).
+- Máy người chơi gửi hướng ngắm (`eyes.forward` của chính họ) trong `CastRpc`; host lấy điểm xuất phát từ `eyes` của mình. Host vẫn kiểm góc ngắm, tầm 12 m và tầm nhìn.
+- Tầm nhìn: `RaycastNonAlloc` từ mắt tới ngực (1,4 m), bỏ qua collider của người bắn và người bị nhắm; mọi collider khác (tường, đồ vật) đều chặn.
+- Material của luồng (`Materials/PsychicBolt.mat`, URP Unlit trong suốt) do `Editor/PsychicBoltBuilder` tạo. `AddCaster` gắn `PsychicBoltView` và `PsychicCaster`; Task 5 dùng lại cho boss.
+- Luồng trượt bỏ qua collider của người bị nhắm, để ở cự ly gần không trông như trúng.
+- `PsychicHud` chỉ hiện khi túi có `planchette` **và** đang được đánh (Haunt, còn sống). Trước Haunt cầm `planchette` cũng không hiện, vì lúc đó chưa bắn được.
+- Kết quả kiểm 2 bản chạy (`midnight_rite`, host là người sống cầm `planchette`):
+  - Trước Haunt: không bắn, `ReadyAt` = 0, HUD ẩn.
+  - Kẻ phản bội đứng sau tường (raycast chạm `WallRight`, `WallLeft`): không có luồng, không mất lượt chờ.
+  - 4 lần bắn, mỗi lần kẻ phản bội chạy ra sau tường ngay sau khi bắn: Sanity 4 → 3 → 2 (K 3) → trượt ("Miss") → chết ở điểm thứ 5. Luồng vẫn bám tới sau tường. Máy client thấy 1 luồng mỗi lần.
+  - HUD: "Chuột phải: đòn tâm linh", rồi "Đòn tâm linh: 6 giây".
+  - Bấm 4 lần liền: `ReadyAt` chỉ tính theo cú đầu.
+  - Hồn ma: không bắn, HUD ẩn.
 
 ---
 

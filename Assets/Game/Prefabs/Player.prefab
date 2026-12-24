@@ -258,6 +258,9 @@ GameObject:
   - component: {fileID: 5990169347916157220}
   - component: {fileID: 8950794258573075463}
   - component: {fileID: 2652057905672221264}
+  - component: {fileID: 6003825324529751128}
+  - component: {fileID: 4342462467241042037}
+  - component: {fileID: 1668738846048124490}
   - component: {fileID: 51502405259418225}
   - component: {fileID: 1545079004126253566}
   - component: {fileID: 7043314586184470222}
@@ -322,7 +325,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1925009875
+  GlobalObjectIdHash: 1265940822
   InScenePlacedSourceGlobalObjectIdHash: 0
   GhostObject: {fileID: 0}
   HasGhost: 0
@@ -527,6 +530,47 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Player::Game.Player.HitPopup
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &6003825324529751128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4089942236388304911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 205f6a52acd1d48719db199959769b5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PsychicBoltView
+  boltMaterial: {fileID: 2100000, guid: e7804c827b01f41fdb3b3b39f503de8a, type: 2}
+--- !u!114 &4342462467241042037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4089942236388304911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3d0eb533134b4194a8c420de6e5e882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PsychicCaster
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &1668738846048124490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4089942236388304911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97b9f8878ac434308bb40e5363e1518f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PlayerPsychic
+  ShowTopMostFoldoutHeaderGroup: 1
+  controls: {fileID: -944628639613478452, guid: 74dc6adfafc3c40339b8201e1c9c18c5, type: 3}
+  eyes: {fileID: 6826316735349803684}
 --- !u!114 &51502405259418225
 MonoBehaviour:
   m_ObjectHideFlags: 0

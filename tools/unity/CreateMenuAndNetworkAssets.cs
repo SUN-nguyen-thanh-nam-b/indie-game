@@ -120,6 +120,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<SwapPanelHud>();
         hud.AddComponent<TraitsHud>();
         hud.AddComponent<HitPopupHud>();
+        hud.AddComponent<PsychicHud>();
         hud.AddComponent<CardPanelHud>();
         hud.AddComponent<HauntHud>();
         hud.AddComponent<HitVignetteHud>();
