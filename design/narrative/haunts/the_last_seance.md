@@ -22,17 +22,17 @@
 
 ## Thiết lập khi Haunt bắt đầu
 - 1 Boss "Vị Khách" ở phòng haunt (xa người sống nhất).
-- Shade: 1 mỗi người sống, xuất hiện rải ở các khu gần phòng haunt.
+- Shade: số người chơi trừ 1 (3 người thì 2 Shade, 5 người thì 4), xuất hiện rải ở các khu gần phòng haunt.
 - 3 seal = 3 ngọn nến nghi lễ, ở phòng ngẫu nhiên xa điểm xuất phát.
 - Không có phản bội; mọi người sống cùng phe.
 
 ## Quái và vật phẩm dùng
 | Thứ | Có sẵn / [MỚI] | Ghi chú |
 |---|---|---|
-| Boss "Vị Khách" | Có sẵn (máu 6 mỗi người, sát thương 2, tốc độ 3) | Không cần giết để thắng |
-| Shade "khách ngồi lại" | Có sẵn (máu 3, sát thương 1, tốc độ 3.5, tầm 1.8 m) | Số = số người sống lúc bắt đầu |
+| Boss "Vị Khách" | Có sẵn (máu 6 mỗi người, 5 xúc xắc, tốc độ 3) | Đánh bằng đòn tâm linh (tuỳ chọn boss tâm linh của Milestone 10). Không cần giết để thắng |
+| Shade "khách ngồi lại" | Có sẵn (3 xúc xắc, tốc độ 3.5, tầm 1.8 m) | Số = số người chơi lúc bắt đầu trừ 1 |
 | 3 seal "nến nghi lễ" | Có sẵn | Chỉ đổi chữ |
-| `black_candle` | Có sẵn (Omen) | Người cầm chỉ được +Knowledge như cũ, không có luật thêm |
+| `black_candle` | Có sẵn (Omen) | Người giữ nó đọc lời tiễn như có thêm +2 Knowledge |
 
 ## Luật thắng/thua
 - Người sống thắng khi: cả 3 seal đã phá (đã đọc lời tiễn).
@@ -74,8 +74,15 @@ Lưu ý: win check hiện chỉ biết Boss của `walls_hunger`. Kịch bản n
 | haunt.the_last_seance.win_heroes | Ngọn nến cuối tắt. Vị khách cúi đầu, rồi không còn ở đó nữa. | The last candle dies. The guest bows, and is gone. |
 | haunt.the_last_seance.lose_heroes | Bàn vẫn còn chỗ trống. Buổi lễ sẽ không bao giờ kết thúc. | The table still has empty seats. The rite will never end. |
 
+## Quyết định đã chốt (2026-12-24)
+- Giữ kịch bản này. Hai điểm làm nó khác `midnight_rite`:
+  - Boss "Vị Khách" đánh bằng đòn tâm linh (trừ Sanity/Knowledge), bật bằng tuỳ chọn boss tâm linh có sẵn từ Milestone 10.
+  - Nến cháy lại: đọc xong ngọn nến đầu tiên thì bắt đầu đếm 90 giây. Hết 90 giây mà chưa đọc xong cả 3 ngọn thì mọi ngọn đã đọc cháy lại, phải đọc từ đầu. Nhóm phải tách ra mỗi người một nến.
+- Shade = số người chơi lúc bắt đầu trừ 1.
+- Đọc nến theo thứ tự bất kỳ.
+- Người giữ `black_candle` đọc như có thêm +2 Knowledge.
+- Chi phí đổi từ "Có sẵn" thành **Thêm nhỏ**: một bộ đếm 90 giây và luật cháy lại, thêm lợi ích của `black_candle`.
+- Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
+
 ## Câu hỏi mở
-- Seal có nên bắt buộc theo thứ tự (nến 1, 2, 3) không? Hiện: bất kỳ thứ tự.
-- Nên để `black_candle` mang lại lợi ích nhỏ nào ở kịch bản này (vd rút ngắn thời gian đọc) hay giữ như cũ cho rẻ?
-- Số Shade "1 mỗi người" có quá nhiều cho nhóm 5 người không? Cần playtest.
-- Có muốn thêm nhịp "nến tắt lại" để nhóm không thể phá lần lượt thong thả không? (Nếu có, thành Thêm nhỏ.)
+- 90 giây là số khởi đầu; chỉnh sau khi chơi thử.
