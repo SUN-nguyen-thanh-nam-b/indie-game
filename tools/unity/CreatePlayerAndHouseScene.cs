@@ -169,6 +169,11 @@ public static class CreatePlayerAndHouseScene
         var cradles = new SerializedObject(house.AddComponent<CradleView>());
         cradles.FindProperty("cradlePrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(CradlePath);
         cradles.ApplyModifiedPropertiesWithoutUndo();
+        var count = house.AddComponent<CountInTheDarkScenario>();
+        var gears = new SerializedObject(house.AddComponent<SealView>());
+        gears.FindProperty("source").objectReferenceValue = count;
+        gears.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SealPath);
+        gears.ApplyModifiedPropertiesWithoutUndo();
         var sight = new SerializedObject(house.AddComponent<TraitorSightView>());
         sight.FindProperty("sightMaterial").objectReferenceValue = TraitorSightBuilder.SightMaterial();
         sight.ApplyModifiedPropertiesWithoutUndo();

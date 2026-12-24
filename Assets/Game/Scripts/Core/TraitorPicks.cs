@@ -1,7 +1,34 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
 namespace Game.Core
 {
     public static class TraitorPicks
     {
         public static ulong Holder(ulong? holder, ulong omenOpener) => holder ?? omenOpener;
+
+        public const float LonelyTie = 0.5f;
+
+        public static ulong Loneliest(IReadOnlyList<(ulong id, Vector3 position, int knowledge)> players, ulong omenOpener, System.Random random)
+        {
+            var gaps = players.Select(player => (player, gap: NearestGap(player, players))).ToList();
+            var widest = gaps.Max(entry => entry.gap);
+            var tied = gaps.Where(entry => entry.gap >= widest - LonelyTie).Select(entry => entry.player).ToList();
+            if (tied.Any(player => player.id == omenOpener))
+            {
+                return omenOpener;
+            }
+
+            var wisest = tied.Max(player => player.knowledge);
+            var best = tied.Where(player => player.knowledge == wisest).ToList();
+            return best[random.Next(best.Count)].id;
+        }
+
+        static float NearestGap((ulong id, Vector3 position, int knowledge) player, IReadOnlyList<(ulong id, Vector3 position, int knowledge)> players)
+        {
+            var others = players.Where(other => other.id != player.id).Select(other => Vector3.Distance(other.position, player.position)).ToList();
+            return others.Count == 0 ? float.MaxValue : others.Min();
+        }
     }
 }
