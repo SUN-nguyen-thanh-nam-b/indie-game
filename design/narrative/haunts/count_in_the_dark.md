@@ -74,8 +74,18 @@ Theo canon: xem, nghe người sống, nói với nhau. Hồn ma thấy được
 | haunt.count_in_the_dark.win_heroes | Đồng hồ ngừng. Căn nhà thả các bạn ra. | The clock stops. The house lets you go. |
 | haunt.count_in_the_dark.win_traitor | Đồng hồ tích tắc cho một căn nhà trống. | The clock ticks on for an empty house. |
 
+## Quyết định đã chốt (2026-12-24)
+- **Buộc người sống di chuyển:**
+  - Mỗi lần chuông điểm, kẻ phản bội thấy mọi người sống xuyên tường trong khoảng 5 giây. Ở yên một chỗ lâu là bị lộ.
+  - Có thêm 3 bánh răng đồng hồ [MỚI], đặt ngẫu nhiên ở các khu.
+    - Phá một cái thì đồng hồ nhảy nhanh thêm một hồi.
+    - Cách phá giống phá dấu niêm: đứng trong vòng 2 m, mất 8 giây trừ 0,5 giây cho mỗi điểm Knowledge, ít nhất 2 giây.
+- **Sức mạnh kẻ phản bội:**
+  - Khi lộ mặt, kẻ phản bội được Might +2.
+  - Kẻ phản bội chết thì không thua ngay. Nó sống lại ở `hall` vào hồi chuông kế tiếp. Người sống thắng bằng đồng hồ, không thắng bằng cách dồn đánh.
+- **Đánh nhau:** theo luật xúc xắc ngầm của Milestone 10, xem `docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`.
+
 ## Câu hỏi mở
 - Đồng hồ 360 giây có hợp ý? Quá ngắn thì người sống ngồi yên là thắng; quá dài thì căng thẳng loãng.
-- Người sống ngồi một chỗ trong tối cả trận có chán không? Có cần buộc phải qua một điểm (ví dụ hết một phút phải có người ở `hall`)?
-- Kẻ phản bội thấy "vệt đèn" hay thấy luôn vị trí người đó? Đề xuất: chỉ thấy vệt.
-- Giết kẻ phản bội là đường thắng thứ hai: kẻ phản bội đơn độc không Shade có quá yếu không?
+- Kẻ phản bội thấy "vệt đèn" hay thấy luôn vị trí người đó (ngoài 5 giây sau mỗi hồi chuông)? Đề xuất: chỉ thấy vệt.
+- Vì kẻ phản bội sống lại, mục "Luật thắng/thua" (b) "kẻ phản bội chết" và luật "Cùng lúc" cần viết lại khi làm kịch bản này.
