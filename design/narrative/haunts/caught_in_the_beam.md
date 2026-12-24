@@ -28,7 +28,7 @@ Không có Boss. Bầy Shade muốn đuổi kịp từng người sống: **hạ
 ## Quái và vật phẩm dùng
 | Thứ | Có sẵn / [MỚI] | Ghi chú (chỉ số, hành vi) |
 |---|---|---|
-| Shade | Có sẵn + hành vi [MỚI] | Máu 3, sát thương 1, tốc độ 3.5, tầm 1.8 m. [MỚI] vô hình với người sống; hiện hình khi nằm trong vệt đèn pin của một người sống đang bật đèn |
+| Shade | Có sẵn + hành vi [MỚI] | Máu 3, 3 xúc xắc, tốc độ 3.5, tầm 1.8 m. [MỚI] vô hình với người sống; hiện hình khi nằm trong vệt đèn pin của một người sống đang bật đèn |
 | Shade trong vệt sáng | [MỚI] | Tốc độ giảm còn một nửa (1.75) khi đang nằm trong vệt sáng của bất kỳ người sống |
 | Cổng đòn đánh | [MỚI] | Host chỉ tính sát thương lên Shade khi nó đang nằm trong vệt sáng của một người sống khác người đánh |
 | Hồn ma thấy Shade | [MỚI] | Hồn ma luôn nhìn thấy Shade, không cần vệt sáng |
@@ -70,12 +70,15 @@ Theo canon (xem, nghe người sống ở gần, nói với nhau trên kênh h�
 | haunt.caught_in_the_beam.boss_goal | Bóng đen đi săn trong chỗ tối. Chúng thắng khi không còn ai đứng. | The shades hunt in the dark. They win when no one is left standing. |
 | haunt.caught_in_the_beam.shades_left | Còn {count} bóng đen. | {count} shades left. |
 | haunt.caught_in_the_beam.shade_lit | Bóng đen hiện hình trong vệt sáng của {player}! | A shade shows itself in {player}'s beam! |
-| haunt.caught_in_the_beam.hit_blocked | Đòn trượt. Nhờ một người khác soi vào nó trước. | Your strike passed through. Ask someone else to light it first. |
 | haunt.caught_in_the_beam.win_heroes | Bóng cuối cùng tan đi. Căn nhà lại im. | The last shade dissolves. The house falls quiet. |
 | haunt.caught_in_the_beam.win_shades | Đèn pin nào cũng đã tắt. Bóng tối thắng. | Every flashlight has gone out. The dark wins. |
 
+## Quyết định đã chốt (2026-12-24)
+- Giữ cả kịch bản này và `portrait_gaze`. Làm `portrait_gaze` trước; phép kiểm "nằm trong vệt đèn" của nó dùng lại ở đây.
+- Khi chỉ còn một người sống, đèn của chính người đó cũng tính, nhưng người đó đổ ít hơn 1 xúc xắc khi đánh. Hồn ma luôn thấy Shade và có thể báo vị trí bằng tín hiệu hiện hình (issue #84).
+- Đánh vào Shade chưa được người khác soi: đòn đi xuyên như đánh vào không khí, không hiện chữ nào, kể cả "Trượt". Bỏ chữ `hit_blocked`.
+- Số Shade cùng lúc = số người chơi lúc bắt đầu. Tổng phải hạ = 2 × số người chơi.
+- Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
+
 ## Câu hỏi mở
-- Luật "phải có người khác soi" có quá khắt khe khi chỉ còn một người sống? Phương án: cho người đó tự soi nhưng sát thương lên Shade giảm một nửa.
-- Số Shade trong kho (2 mỗi người) và độ trễ hồi sinh 10 giây là đề xuất chưa thử; cần chơi thử để chỉnh.
-- Đã xác minh trong code: bật/tắt đèn pin và góc nhìn được đồng bộ qua mạng, host tính được hình nón vệt đèn. Luật vệt sáng làm được.
-- Có cần thông báo `hit_blocked` không? Nó lộ cho người đánh rằng có Shade ở đó dù không thấy.
+- Tổng Shade phải hạ và độ trễ hồi sinh 10 giây chỉnh sau khi chơi thử.
