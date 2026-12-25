@@ -20,7 +20,7 @@
 | [wexley_twins](wexley_twins.md) | Cặp song sinh nhà Wexley | Không | Thêm nhỏ | Làm sau | Đã làm |
 | [the_masters_keeper](the_masters_keeper.md) | Người canh giấc ông chủ | Có | Thêm nhỏ | Làm sau | Đã làm |
 | [last_way_out](last_way_out.md) | Lối ra cuối cùng | Không | Thêm nhỏ | Làm sau | Đã làm |
-| [hush_house](hush_house.md) | Căn nhà nín thở | Không | Thêm nhỏ | Làm sau | |
+| [hush_house](hush_house.md) | Căn nhà nín thở | Không | Thêm nhỏ | Làm sau | Đã làm |
 | [the_unwitting_heir](the_unwitting_heir.md) | Người thừa kế mù tịt | Có | Thêm nhỏ | Làm sau | Đã làm |
 | [the_sleepwalker](the_sleepwalker.md) | Đứa trẻ mộng du | Không | Thêm nhỏ | Làm sau | Đã làm |
 | [servants_ledger](servants_ledger.md) | Sổ của gia nhân | Có | Thêm nhỏ | Bỏ | Đã bỏ |

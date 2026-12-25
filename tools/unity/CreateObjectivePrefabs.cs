@@ -13,6 +13,7 @@ public static class CreateObjectivePrefabs
     const string GreatKeyPath = "Assets/Game/Prefabs/GreatKey.prefab";
     const string FrontDoorPath = "Assets/Game/Prefabs/FrontDoor.prefab";
     const string HouseLampPath = "Assets/Game/Prefabs/HouseLamp.prefab";
+    const string HouseBoltPath = "Assets/Game/Prefabs/HouseBolt.prefab";
     const string KeyModel = "Assets/Game/Art/Models/Pickups/rusted_key.fbx";
     const string DoorModel = "Assets/Game/Art/Models/RoomParts/door.fbx";
     const string DoorFrameModel = "Assets/Game/Art/Models/RoomParts/door_frame.fbx";
@@ -36,13 +37,14 @@ public static class CreateObjectivePrefabs
         BuildLever();
         BuildGreatKey();
         BuildFrontDoor();
+        BuildHouseBolt();
 
         var lamp = new GameObject("HouseLamp");
         AddModel(lamp, LanternModel);
         AddGlow(lamp, new Color(1f, 0.7f, 0.35f), 6f, 1.8f, 0.5f).gameObject.name = "Flame";
         Save(lamp, HouseLampPath);
         AssetDatabase.SaveAssets();
-        return string.Join(" ", SeanceCandlesPath, CradlePath, LeverPath, GreatKeyPath, FrontDoorPath, HouseLampPath);
+        return string.Join(" ", SeanceCandlesPath, CradlePath, LeverPath, GreatKeyPath, FrontDoorPath, HouseLampPath, HouseBoltPath);
     }
 
     static void BuildGreatKey()
@@ -70,6 +72,18 @@ public static class CreateObjectivePrefabs
 
         AddGlow(root, new Color(0.6f, 0.75f, 1f), 4f, 1.2f, 2.4f).transform.localPosition += Vector3.forward * 0.6f;
         Save(root, FrontDoorPath);
+    }
+
+    static void BuildHouseBolt()
+    {
+        var root = new GameObject("HouseBolt");
+        var brass = AssetDatabase.LoadAssetAtPath<Material>(BrassMaterial);
+        var iron = AssetDatabase.LoadAssetAtPath<Material>(IronMaterial);
+        AddBlock(root.transform, PrimitiveType.Cube, iron, new Vector3(0.95f, 1.15f, 0.24f), new Vector3(0.3f, 0.42f, 0.06f));
+        AddBlock(root.transform, PrimitiveType.Cube, brass, new Vector3(0.95f, 1.15f, 0.29f), new Vector3(0.52f, 0.09f, 0.07f));
+        AddBlock(root.transform, PrimitiveType.Cube, iron, new Vector3(-0.95f, 1.15f, 0.26f), new Vector3(0.12f, 0.24f, 0.1f));
+        AddGlow(root, new Color(1f, 0.72f, 0.4f), 3f, 1f, 1.5f).transform.localPosition += Vector3.forward * 0.8f;
+        Save(root, HouseBoltPath);
     }
 
     static void BuildLever()

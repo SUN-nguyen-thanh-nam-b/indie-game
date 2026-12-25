@@ -101,6 +101,17 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Giữ kịch bản, xếp làm sau, vì còn gần `echo_in_the_wire`.
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- Phòng nhốt là khu đã mở xa người sống nhất, không phải sảnh và có ít nhất một cửa đang mở. Then nằm ở cửa phía gần sảnh.
+- Người Nghe bắt đầu ở sảnh; nếu có người đang đứng trong sảnh thì nó bắt đầu ở phòng nhốt.
+- Đứng ngoài cửa trong vòng 2 m là đóng búa hoặc cài then, không cần giữ nút. Nhiều người cùng đứng không làm nhanh hơn.
+- Nhiều tiếng động cùng lúc thì nó đi tới tiếng nghe rõ nhất (bán kính trừ khoảng cách lớn nhất).
+- 40 giây tính từ lần cuối nó nghe thấy gì, không phải từ lần cuối có tiếng động trong nhà. Nếu không, người chơi có thể gây tiếng ở xa mãi mà nó không bao giờ tới.
+- Khi quá im, nó đi tới giữa khu có người gần nhất, và cả nhóm thấy thông báo.
+- "Nó nghe thấy bạn" hiện tối đa 4 giây một lần cho mỗi người.
+- Đánh vào nó hiện chữ "Vô hiệu".
+- Tiếng chết không tính là tiếng động.
+
 ## Câu hỏi mở
 - Tiếng quạt, tiếng gõ phím có bị Vivox nhận nhầm là đang nói không? Chưa thử; kiểm tra khi làm.
 - Các bán kính, 20 giây và 40 giây là số khởi đầu; chỉnh sau khi chơi thử.

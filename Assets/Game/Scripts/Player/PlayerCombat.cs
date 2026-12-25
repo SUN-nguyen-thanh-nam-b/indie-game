@@ -61,7 +61,7 @@ namespace Game.Player
             var ruling = RulingFor(target);
             if (ruling.Blocked)
             {
-                (target as Component)?.GetComponent<HitPopup>().ShowServer(HitPopup.Shielded);
+                (target as Component)?.GetComponent<HitPopup>().ShowServer(ruling.Immune ? HitPopup.NoEffect : HitPopup.Shielded);
                 return;
             }
 

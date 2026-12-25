@@ -8,6 +8,7 @@ namespace Game.Player
     {
         public const float Height = 2.1f;
         public const int Shielded = -1;
+        public const int NoEffect = -2;
 
         public static event Action<Vector3, int> Shown;
 

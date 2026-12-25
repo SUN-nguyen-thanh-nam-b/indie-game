@@ -28,6 +28,7 @@ namespace Game.UI
         LocalizedTextBindings bindings;
         string missText = "Miss";
         string shieldedText = "Shielded";
+        string noEffectText = "No effect";
         Camera eyes;
 
         void OnEnable()
@@ -36,6 +37,7 @@ namespace Game.UI
             bindings = new LocalizedTextBindings();
             bindings.Bind("combat.miss", value => missText = value);
             bindings.Bind("combat.shielded", value => shieldedText = value);
+            bindings.Bind("combat.no_effect", value => noEffectText = value);
             HitPopup.Shown += OnShown;
         }
 
@@ -53,7 +55,7 @@ namespace Game.UI
 
         void OnShown(Vector3 position, int damage)
         {
-            var label = new Label(damage > 0 ? $"-{damage}" : damage == HitPopup.Shielded ? shieldedText : missText) { pickingMode = PickingMode.Ignore };
+            var label = new Label(TextFor(damage)) { pickingMode = PickingMode.Ignore };
             label.style.position = Position.Absolute;
             label.style.fontSize = 30;
             label.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -62,6 +64,14 @@ namespace Game.UI
             root.Add(label);
             popups.Add(new Popup { Label = label, Origin = position });
         }
+
+        string TextFor(int damage) => damage switch
+        {
+            > 0 => $"-{damage}",
+            HitPopup.Shielded => shieldedText,
+            HitPopup.NoEffect => noEffectText,
+            _ => missText,
+        };
 
         void Update()
         {

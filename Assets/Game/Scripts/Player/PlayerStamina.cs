@@ -11,6 +11,7 @@ namespace Game.Player
 
         public float Fraction => state.Fraction;
         public bool Exhausted => state.Exhausted;
+        public bool Sprinting { get; private set; }
 
         void Awake()
         {
@@ -23,14 +24,15 @@ namespace Game.Player
             if (life.IsGhost.Value || life.AwaitingReturn.Value)
             {
                 state = Stamina.Full;
+                Sprinting = false;
             }
         }
 
         public bool TrySprint(bool wantSprint, bool moving)
         {
-            var sprinting = wantSprint && moving && Stamina.CanSprint(state);
+            Sprinting = wantSprint && moving && Stamina.CanSprint(state);
             state = Stamina.Tick(state, wantSprint, moving, traits.Level(Trait.Speed), Time.time, Time.deltaTime);
-            return sprinting;
+            return Sprinting;
         }
     }
 }

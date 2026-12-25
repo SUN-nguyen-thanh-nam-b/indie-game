@@ -70,6 +70,7 @@ namespace Game.Core
             {
                 "take_hand", "goal_at", "touches", "arriving", "you_lead", "led", "ada_at", "ada_frozen", "ada_waits", "ada_arrived", "ada_touched",
             },
+            [HauntScenarios.HushHouse] = new[] { "bolt_at", "mending", "lure", "bolting", "heard", "bolt_ready", "too_quiet" },
             [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
 

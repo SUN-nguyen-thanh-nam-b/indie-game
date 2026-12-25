@@ -86,6 +86,7 @@ public static class CreatePlayerAndHouseScene
         root.AddComponent<PlayerBag>();
         root.AddComponent<PlayerRelocator>();
         root.AddComponent<PlayerStamina>();
+        root.AddComponent<PlayerNoise>();
         root.AddComponent<PlayerTraits>();
         var life = new SerializedObject(root.AddComponent<PlayerLife>());
         life.FindProperty("body").objectReferenceValue = skin;

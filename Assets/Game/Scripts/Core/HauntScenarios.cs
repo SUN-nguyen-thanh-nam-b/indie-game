@@ -39,6 +39,7 @@ namespace Game.Core
         public const string Lamplighter = "the_lamplighter";
         public const string UnwittingHeir = "the_unwitting_heir";
         public const string Sleepwalker = "the_sleepwalker";
+        public const string HushHouse = "hush_house";
 
         public static IReadOnlyList<HauntScenario> All { get; } = new[]
         {
@@ -58,6 +59,7 @@ namespace Game.Core
             new HauntScenario(Lamplighter, hasTraitor: true, hasEndingLines: true),
             new HauntScenario(UnwittingHeir, hasTraitor: true, hasEndingLines: true),
             new HauntScenario(Sleepwalker, hasTraitor: false, hasEndingLines: true),
+            new HauntScenario(HushHouse, hasTraitor: false, hasEndingLines: true),
         };
 
         public static HauntScenario? Find(string id)
