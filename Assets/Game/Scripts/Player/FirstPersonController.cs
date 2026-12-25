@@ -18,6 +18,7 @@ namespace Game.Player
         CharacterController body;
         PlayerTraits traits;
         PlayerLife life;
+        PlayerStamina stamina;
         InputActionMap playerMap;
         InputAction move;
         InputAction look;
@@ -30,6 +31,7 @@ namespace Game.Player
             body = GetComponent<CharacterController>();
             traits = GetComponent<PlayerTraits>();
             life = GetComponent<PlayerLife>();
+            stamina = GetComponent<PlayerStamina>();
             eyes.enabled = IsOwner;
             eyes.GetComponent<AudioListener>().enabled = IsOwner;
             if (!IsOwner)
@@ -97,8 +99,10 @@ namespace Game.Player
 
         void Move(float deltaTime)
         {
-            var speed = PlayerMotion.MoveSpeed(sprint.IsPressed(), traits.Level(Trait.Speed));
-            var velocity = PlayerMotion.PlanarVelocity(move.ReadValue<Vector2>(), speed, transform.eulerAngles.y);
+            var input = move.ReadValue<Vector2>();
+            var sprinting = stamina.TrySprint(sprint.IsPressed(), input.sqrMagnitude > 0.01f);
+            var speed = PlayerMotion.MoveSpeed(sprinting, traits.Level(Trait.Speed));
+            var velocity = PlayerMotion.PlanarVelocity(input, speed, transform.eulerAngles.y);
             verticalSpeed = body.isGrounded && verticalSpeed < 0f ? GroundedPush : verticalSpeed + Gravity * deltaTime;
             velocity.y = verticalSpeed;
             body.Move(velocity * deltaTime);

@@ -24,10 +24,10 @@ public static class CreateMenuAndNetworkAssets
         Directory.CreateDirectory(Path.GetDirectoryName(VoiceSettingsPath));
         AssetDatabase.Refresh();
 
-        var panel = CreatePanelSettings();
+        CreatePanelSettings();
         CreateNetworkRoot();
-        var menu = CreateMenuScene(panel);
-        var game = CreateGreyboxScene(panel);
+        var menu = CreateMenuScene();
+        var game = CreateGreyboxScene();
 
         EditorBuildSettings.scenes = new[]
         {
@@ -38,22 +38,24 @@ public static class CreateMenuAndNetworkAssets
         return $"menu={menu} game={game}";
     }
 
-    static PanelSettings CreatePanelSettings()
+    static string PanelPath => $"{UiDir}/GamePanelSettings.asset";
+
+    static PanelSettings LoadPanel() => AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
+
+    static void CreatePanelSettings()
     {
-        var path = $"{UiDir}/GamePanelSettings.asset";
-        var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
-        if (panel != null)
+        var path = PanelPath;
+        if (LoadPanel() != null)
         {
-            return panel;
+            return;
         }
 
-        panel = ScriptableObject.CreateInstance<PanelSettings>();
+        var panel = ScriptableObject.CreateInstance<PanelSettings>();
         panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>($"{UiDir}/GameTheme.tss");
         panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
         panel.referenceResolution = new Vector2Int(1920, 1080);
         AssetDatabase.CreateAsset(panel, path);
         AssetDatabase.SaveAssets();
-        return AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
     }
 
     static void CreateNetworkRoot()
@@ -62,6 +64,14 @@ public static class CreateMenuAndNetworkAssets
         var go = new GameObject(NetworkRootBootstrap.ResourcePath);
         var manager = go.AddComponent<NetworkManager>();
         var transport = go.AddComponent<UnityTransport>();
+        manager.NetworkConfig ??= new NetworkConfig();
+        var prefabLists = manager.NetworkConfig.Prefabs.NetworkPrefabsLists;
+        var defaultPrefabs = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>("Assets/DefaultNetworkPrefabs.asset");
+        if (defaultPrefabs != null && !prefabLists.Contains(defaultPrefabs))
+        {
+            prefabLists.Add(defaultPrefabs);
+        }
+
         manager.NetworkConfig.NetworkTransport = transport;
         manager.NetworkConfig.EnableSceneManagement = true;
         go.AddComponent<SessionService>();
@@ -86,7 +96,7 @@ public static class CreateMenuAndNetworkAssets
         return AssetDatabase.LoadAssetAtPath<VoiceSettings>(VoiceSettingsPath);
     }
 
-    static string CreateMenuScene(PanelSettings panel)
+    static string CreateMenuScene()
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var camera = new GameObject("Main Camera", typeof(Camera));
@@ -96,19 +106,19 @@ public static class CreateMenuAndNetworkAssets
 
         var ui = new GameObject("MainMenu", typeof(UIDocument));
         var document = ui.GetComponent<UIDocument>();
-        document.panelSettings = panel;
+        document.panelSettings = LoadPanel();
         document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{UiDir}/MainMenu.uxml");
         ui.AddComponent<MainMenuController>();
 
         return Save(scene, SessionService.MenuScene);
     }
 
-    static string CreateGreyboxScene(PanelSettings panel)
+    static string CreateGreyboxScene()
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         var hud = new GameObject("Hud", typeof(UIDocument));
         var document = hud.GetComponent<UIDocument>();
-        document.panelSettings = panel;
+        document.panelSettings = LoadPanel();
         document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>($"{UiDir}/Hud.uxml");
         hud.AddComponent<RoomCodeHud>();
         hud.AddComponent<VoiceStatusHud>();
@@ -130,6 +140,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<ReturnWaitHud>();
         hud.AddComponent<HauntAnnouncementHud>();
         hud.AddComponent<CandleRelightHud>();
+        hud.AddComponent<StaminaHud>();
 
         return Save(scene, SessionService.GameScene);
     }
