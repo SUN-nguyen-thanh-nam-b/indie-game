@@ -64,13 +64,16 @@ namespace Game.Core
             return Enumerable.Range(0, count).Select(i => way.Count > 0 ? way[i % way.Count] : from).ToList();
         }
 
-        public static bool IsNear(GridCell cell, Vector3 position, float radius)
+        public static GridCell Apart(IEnumerable<GridCell> rooms, GridCell from, IReadOnlyList<Vector3> heroPositions)
         {
-            var offset = position - HouseGrid.ToWorld(cell);
-            var sameFloor = Math.Abs(offset.y) < HouseGrid.FloorHeight / 2f;
-            offset.y = 0f;
-            return sameFloor && offset.magnitude <= radius;
+            var center = Center(heroPositions);
+            return rooms.Where(room => !room.Equals(from))
+                .OrderByDescending(room => Math.Min(Steps(room, from), Steps(room, center)))
+                .DefaultIfEmpty(from).First();
         }
+
+        public static bool IsNear(GridCell cell, Vector3 position, float radius) =>
+            Near.Within(HouseGrid.ToWorld(cell), position, radius);
 
         static GridCell Center(IReadOnlyList<Vector3> heroPositions) => heroPositions.Count == 0
             ? new GridCell(0, 0, 0)

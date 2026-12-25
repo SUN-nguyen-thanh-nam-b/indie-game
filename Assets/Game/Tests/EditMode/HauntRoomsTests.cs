@@ -35,6 +35,23 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Apart_room_is_far_from_the_first_and_from_the_heroes()
+        {
+            var first = new GridCell(3, 0, 0);
+            var rooms = new[] { new GridCell(0, 0, 0), first, new GridCell(2, 0, 0), new GridCell(-1, 0, 0), new GridCell(0, 3, 0) };
+
+            Assert.That(HauntRooms.Apart(rooms, first, new[] { Vector3.zero }), Is.EqualTo(new GridCell(0, 3, 0)));
+        }
+
+        [Test]
+        public void Apart_room_falls_back_to_the_only_one()
+        {
+            var only = new GridCell(0, 0, 0);
+
+            Assert.That(HauntRooms.Apart(new[] { only }, only, new[] { Vector3.zero }), Is.EqualTo(only));
+        }
+
+        [Test]
         public void Seals_prefer_rooms_outside_the_start()
         {
             var others = new[] { new GridCell(1, 0, 0), new GridCell(-1, 0, 0), new GridCell(0, -1, 0), new GridCell(1, 1, 1) };

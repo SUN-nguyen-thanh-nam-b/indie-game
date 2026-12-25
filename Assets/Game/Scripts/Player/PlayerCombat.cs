@@ -58,7 +58,14 @@ namespace Game.Player
                 return;
             }
 
-            CombatHits.Resolve(target, traits.Level(Trait.Might) + RulingFor(target).DiceChange, AttackKind.Physical, CombatHits.ServerRandom);
+            var ruling = RulingFor(target);
+            if (ruling.Blocked)
+            {
+                (target as Component)?.GetComponent<HitPopup>().ShowServer(HitPopup.Shielded);
+                return;
+            }
+
+            CombatHits.Resolve(target, traits.Level(Trait.Might) + ruling.DiceChange, AttackKind.Physical, CombatHits.ServerRandom);
         }
 
         HitRuling RulingFor(IDamageable target) => target is IHitRuled ruled ? ruled.RuleHitServer(life) : HitRuling.Normal;

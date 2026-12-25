@@ -33,6 +33,8 @@ namespace Game.Core
         public const string PortraitGaze = "portrait_gaze";
         public const string ShepherdOfShades = "shepherd_of_shades";
         public const string CaughtInTheBeam = "caught_in_the_beam";
+        public const string WexleyTwins = "wexley_twins";
+        public const string MastersKeeper = "the_masters_keeper";
 
         public static IReadOnlyList<HauntScenario> All { get; } = new[]
         {
@@ -46,6 +48,8 @@ namespace Game.Core
             new HauntScenario(PortraitGaze, hasTraitor: false, hasEndingLines: true, bossHealthKey: HauntText.PortraitHealthKey),
             new HauntScenario(ShepherdOfShades, hasTraitor: true, hasEndingLines: true),
             new HauntScenario(CaughtInTheBeam, hasTraitor: false, hasEndingLines: true),
+            new HauntScenario(WexleyTwins, hasTraitor: false, hasEndingLines: true),
+            new HauntScenario(MastersKeeper, hasTraitor: true, hasEndingLines: true, bossHealthKey: HauntText.WexleyHealthKey),
         };
 
         public static HauntScenario? Find(string id)

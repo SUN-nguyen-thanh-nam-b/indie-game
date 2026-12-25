@@ -24,6 +24,7 @@ namespace Game.Haunt
         public bool Frozen { get; private set; }
         public bool Held { get; private set; }
         public PlayerLife Preferred { get; set; }
+        public Vector3? Errand { get; set; }
 
         void Awake()
         {
@@ -80,26 +81,17 @@ namespace Game.Haunt
 
         void Update()
         {
-            if (Frozen || Held || !monster.IsAlive || Time.time < nextThink)
+            if (Frozen || Held || Time.time < nextThink)
             {
                 return;
             }
 
             nextThink = Time.time + ThinkInterval;
-            var target = ChooseTarget();
+            var target = monster.IsAlive ? ChooseTarget() : null;
+            Walk(!monster.IsAlive ? null : Errand ?? (target != null ? target.transform.position : null));
             if (target == null)
             {
-                if (agent.isOnNavMesh)
-                {
-                    agent.ResetPath();
-                }
-
                 return;
-            }
-
-            if (agent.isOnNavMesh)
-            {
-                agent.SetDestination(target.transform.position);
             }
 
             if (monster.Attack == AttackKind.Psychic)
@@ -114,6 +106,23 @@ namespace Game.Haunt
                 nextHitAt = Time.time + monster.Stats.Cooldown;
                 CombatHits.Resolve(target, monster.Stats.Dice, AttackKind.Physical, CombatHits.ServerRandom);
             }
+        }
+
+        void Walk(Vector3? goal)
+        {
+            if (!agent.isOnNavMesh)
+            {
+                return;
+            }
+
+            if (goal is { } point)
+            {
+                agent.SetDestination(point);
+                return;
+            }
+
+            agent.ResetPath();
+            agent.velocity = Vector3.zero;
         }
 
         PlayerLife ChooseTarget()

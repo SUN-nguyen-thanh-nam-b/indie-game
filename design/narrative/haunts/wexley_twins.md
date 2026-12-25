@@ -94,5 +94,12 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Hồn ma dùng tín hiệu hiện hình (issue #84), không thêm chỉ báo khoảng cách.
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- Hai đứa gặp nhau khi cách dưới 6 m, và chỉ tính là đã tách khi cách trên 7 m, để thông báo không nhấp nháy ở mép 6 m. Phải cùng tầng.
+- Đứa đang gục không tính vào luật "đoàn tụ", nhưng đứa kia vẫn đi về phía nó.
+- Dòng máu của đứa đang gục đổi thành "Ada đang gục, còn {0} giây."
+- Ada cao khoảng 68% và Edwin khoảng 76% so với Boss thường. Người chơi đi xuyên được qua đứa đang gục.
+- Bỏ chữ `boss_goal` (không ai chơi phe này).
+
 ## Câu hỏi mở
 - Mốc 6 m, 7 xúc xắc, 20 giây, nửa máu và 10 m là số khởi đầu; chỉnh sau khi chơi thử.

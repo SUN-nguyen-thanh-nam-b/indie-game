@@ -15,6 +15,8 @@ namespace Game.Haunt
 
         readonly NetworkVariable<int> health = new();
         readonly NetworkVariable<int> maxHealth = new(1);
+        readonly NetworkVariable<double> risesAt = new();
+        readonly NetworkVariable<MonsterSkin> skin = new();
 
         public static IReadOnlyList<Monster> Active => Spawned;
 
@@ -24,15 +26,22 @@ namespace Game.Haunt
         public AttackKind Attack { get; private set; } = AttackKind.Physical;
         public CombatSide Side => CombatSide.Monster;
         public bool IsAlive => health.Value > 0;
+        public int MaxHealth => maxHealth.Value;
+        public double RisesAt => risesAt.Value;
+        public MonsterSkin Skin => skin.Value;
+        public double FallSeconds { get; set; }
         public float HealthFraction => Mathf.Clamp01((float)health.Value / Mathf.Max(1, maxHealth.Value));
 
         public event Action<Monster> DiedServer;
+        public event Action<Monster> FellServer;
         public event Action HealthChanged;
 
         public override void OnNetworkSpawn()
         {
             Spawned.Add(this);
             health.OnValueChanged += OnHealthChanged;
+            skin.OnValueChanged += OnSkinChanged;
+            MonsterSkinView.Apply(this, skin.Value);
             if (IsServer)
             {
                 maxHealth.Value = Stats.Health;
@@ -44,11 +53,28 @@ namespace Game.Haunt
         {
             Spawned.Remove(this);
             health.OnValueChanged -= OnHealthChanged;
+            skin.OnValueChanged -= OnSkinChanged;
         }
 
-        public void Prepare(int heroCount)
+        public void Prepare(MonsterStats stats) => Stats = stats;
+
+        public void SetSkinServer(MonsterSkin worn)
         {
-            Stats = MonsterKinds.StatsFor(kind, heroCount);
+            RequireServer();
+            skin.Value = worn;
+        }
+
+        public void SetDiceServer(int dice)
+        {
+            RequireServer();
+            Stats = Stats.WithDice(dice);
+        }
+
+        public void RiseServer(int restored)
+        {
+            RequireServer();
+            risesAt.Value = 0;
+            health.Value = restored;
         }
 
         public void UsePsychicServer()
@@ -75,7 +101,12 @@ namespace Game.Haunt
             }
 
             health.Value = Mathf.Max(0, health.Value - damage);
-            if (!IsAlive)
+            if (!IsAlive && FallSeconds > 0)
+            {
+                risesAt.Value = NetworkManager.ServerTime.Time + FallSeconds;
+                FellServer?.Invoke(this);
+            }
+            else if (!IsAlive)
             {
                 DiedServer?.Invoke(this);
                 NetworkObject.Despawn();
@@ -90,6 +121,12 @@ namespace Game.Haunt
             }
         }
 
-        void OnHealthChanged(int previous, int current) => HealthChanged?.Invoke();
+        void OnSkinChanged(MonsterSkin previous, MonsterSkin current) => MonsterSkinView.Apply(this, current);
+
+        void OnHealthChanged(int previous, int current)
+        {
+            GetComponent<Collider>().enabled = IsAlive;
+            HealthChanged?.Invoke();
+        }
     }
 }

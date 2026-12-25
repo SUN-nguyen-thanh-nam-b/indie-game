@@ -18,6 +18,10 @@ namespace Game.Tests.EditMode
             Assert.That(HauntText.EndingKey("walls_hunger", HauntWinner.Heroes), Is.Null);
 
         [Test]
+        public void Only_the_hall_clock_brings_people_back_on_a_chime() =>
+            Assert.That((HauntText.ReturnKey("count_in_the_dark"), HauntText.ReturnKey("the_masters_keeper")), Is.EqualTo(("hud.return_wait", "hud.return_soon")));
+
+        [Test]
         public void Area_keys_use_the_room_id() => Assert.That(HauntText.AreaKey("nursery"), Is.EqualTo("area.nursery"));
 
         [Test]

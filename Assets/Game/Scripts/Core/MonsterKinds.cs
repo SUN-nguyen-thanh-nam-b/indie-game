@@ -24,6 +24,8 @@ namespace Game.Core
         public float Speed { get; }
         public float Reach { get; }
         public float Cooldown { get; }
+
+        public MonsterStats WithDice(int dice) => new(Health, dice, Speed, Reach, Cooldown);
     }
 
     public static class MonsterKinds

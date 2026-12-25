@@ -86,5 +86,10 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Hồn ma dùng tín hiệu hiện hình (issue #84).
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- `keeper_down` thành "Kẻ canh đã ngã. Đánh ông Wexley trước khi kẻ canh trở lại!", vì game chưa có tên người chơi.
+- Kẻ canh sống lại với chỉ số lúc Haunt bắt đầu, giữ túi đồ và bộ đàm. Màn hình chờ ghi "Bạn sẽ trở lại sau {0} giây".
+- Đánh vào ông khi có vòng canh: đòn vẫn tính thời gian chờ, chữ "Được che" hiện cho mọi người ở gần.
+
 ## Câu hỏi mở
 - Mốc 6 m và 12 giây là số khởi đầu; chỉnh sau khi chơi thử.

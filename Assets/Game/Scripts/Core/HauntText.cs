@@ -14,8 +14,10 @@ namespace Game.Core
         public const string BossHealthKey = "hud.boss_health";
         public const string EchoHealthKey = "hud.echo_health";
         public const string PortraitHealthKey = "hud.portrait_health";
+        public const string WexleyHealthKey = "hud.wexley_health";
         public const string LeaveKey = "result.leave";
         public const string ReturnWaitKey = "hud.return_wait";
+        public const string ReturnSoonKey = "hud.return_soon";
         public const string GhostSignalKey = "hud.ghost_signal";
         public const string GhostSignalWaitKey = "hud.ghost_signal_wait";
         public const string LeversKey = "hud.levers";
@@ -28,7 +30,7 @@ namespace Game.Core
         static readonly string[] HudKeys =
         {
             StartedKey, YouAreTraitorKey, TraitorRevealedKey, RollKey,
-            GhostKey, SealsKey, SealProgressKey, BossHealthKey, EchoHealthKey, PortraitHealthKey, LeaveKey, ReturnWaitKey, GhostSignalKey, GhostSignalWaitKey,
+            GhostKey, SealsKey, SealProgressKey, BossHealthKey, EchoHealthKey, PortraitHealthKey, WexleyHealthKey, LeaveKey, ReturnWaitKey, ReturnSoonKey, GhostSignalKey, GhostSignalWaitKey,
             LeversKey, SummonKey, SummonProgressKey, LeverGhostKey, LeverPromptKey, LeverJamPromptKey,
         };
 
@@ -54,8 +56,13 @@ namespace Game.Core
             [HauntScenarios.PortraitGaze] = new[] { "boss_free" },
             [HauntScenarios.ShepherdOfShades] = new[] { "flock_turns" },
             [HauntScenarios.CaughtInTheBeam] = new[] { "shades_left" },
+            [HauntScenarios.WexleyTwins] = new[] { "health", "down", "twin_reunited", "twin_down_ada", "twin_down_edwin", "twin_up_ada", "twin_up_edwin" },
+            [HauntScenarios.MastersKeeper] = new[] { "keeper_down" },
             [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
+
+        public static string ReturnKey(string scenarioId) =>
+            scenarioId == HauntScenarios.CountInTheDark ? ReturnWaitKey : ReturnSoonKey;
 
         public static string AreaKey(string roomId) => $"area.{roomId}";
 

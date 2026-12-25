@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.Haunt;
 using Game.Player;
 using Unity.Netcode;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace Game.UI
         Label text;
         LocalizedTextBindings bindings;
         LocalizedString waitText;
+        string boundKey;
         int shownSeconds = -1;
 
         void OnEnable()
@@ -21,15 +23,13 @@ namespace Game.UI
             var root = GetComponent<UIDocument>().rootVisualElement;
             overlay = root.Q("return-wait");
             text = root.Q<Label>("return-wait-text");
-            bindings = new LocalizedTextBindings();
-            waitText = bindings.Bind(HauntText.ReturnWaitKey, value => text.text = value);
-            waitText.Arguments = new object[] { 0 };
             overlay.style.display = DisplayStyle.None;
         }
 
         void OnDisable()
         {
             bindings?.Dispose();
+            boundKey = null;
             shownSeconds = -1;
         }
 
@@ -45,6 +45,7 @@ namespace Game.UI
                 return;
             }
 
+            BindTo(HauntText.ReturnKey(HauntNetwork.Instance != null ? HauntNetwork.Instance.ScenarioId : null));
             var seconds = ReturnWait.SecondsLeft(network.ServerTime.Time, life.ReturnAt.Value);
             if (seconds != shownSeconds)
             {
@@ -54,6 +55,21 @@ namespace Game.UI
             }
 
             overlay.style.display = DisplayStyle.Flex;
+        }
+
+        void BindTo(string key)
+        {
+            if (key == boundKey)
+            {
+                return;
+            }
+
+            bindings?.Dispose();
+            bindings = new LocalizedTextBindings();
+            waitText = bindings.Bind(key, value => text.text = value);
+            waitText.Arguments = new object[] { 0 };
+            boundKey = key;
+            shownSeconds = -1;
         }
     }
 }

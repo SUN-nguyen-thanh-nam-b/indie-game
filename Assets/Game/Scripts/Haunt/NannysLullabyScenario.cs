@@ -62,18 +62,7 @@ namespace Game.Haunt
             }
         }
 
-        public ulong PickTraitorServer(HauntStartContext context)
-        {
-            ulong? holder = exploration.TryGetOmenHolder(LullabyRules.DollId, out var id) && context.Players.ContainsKey(id) ? id : null;
-            var picked = TraitorPicks.Holder(holder, context.OmenOpener);
-            if (context.Players.ContainsKey(picked))
-            {
-                return picked;
-            }
-
-            var clients = context.Players.Keys.ToList();
-            return clients[context.Random.Next(clients.Count)];
-        }
+        public ulong PickTraitorServer(HauntStartContext context) => context.OmenHolderOrOpener(exploration, LullabyRules.DollId);
 
         public bool TryHandleDeathServer(PlayerLife life) => false;
 

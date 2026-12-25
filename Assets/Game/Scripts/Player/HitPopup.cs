@@ -7,6 +7,7 @@ namespace Game.Player
     public sealed class HitPopup : NetworkBehaviour
     {
         public const float Height = 2.1f;
+        public const int Shielded = -1;
 
         public static event Action<Vector3, int> Shown;
 

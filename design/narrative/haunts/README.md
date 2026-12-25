@@ -17,8 +17,8 @@
 | [the_lamplighter](the_lamplighter.md) | Người thắp đèn | Có | Thêm nhỏ | Làm sau | |
 | [caught_in_the_beam](caught_in_the_beam.md) | Bắt trong vệt sáng | Không | Thêm nhỏ | Làm sau | Đã làm |
 | [shepherd_of_shades](shepherd_of_shades.md) | Người chăn bóng | Có | Thêm nhỏ | Làm sau | Đã làm |
-| [wexley_twins](wexley_twins.md) | Cặp song sinh nhà Wexley | Không | Thêm nhỏ | Làm sau | |
-| [the_masters_keeper](the_masters_keeper.md) | Người canh giấc ông chủ | Có | Thêm nhỏ | Làm sau | |
+| [wexley_twins](wexley_twins.md) | Cặp song sinh nhà Wexley | Không | Thêm nhỏ | Làm sau | Đã làm |
+| [the_masters_keeper](the_masters_keeper.md) | Người canh giấc ông chủ | Có | Thêm nhỏ | Làm sau | Đã làm |
 | [last_way_out](last_way_out.md) | Lối ra cuối cùng | Không | Thêm nhỏ | Làm sau | |
 | [hush_house](hush_house.md) | Căn nhà nín thở | Không | Thêm nhỏ | Làm sau | |
 | [the_unwitting_heir](the_unwitting_heir.md) | Người thừa kế mù tịt | Có | Thêm nhỏ | Làm sau | |
