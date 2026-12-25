@@ -23,4 +23,4 @@
 | [hush_house](hush_house.md) | Căn nhà nín thở | Không | Thêm nhỏ | Làm sau | |
 | [the_unwitting_heir](the_unwitting_heir.md) | Người thừa kế mù tịt | Có | Thêm nhỏ | Làm sau | |
 | [the_sleepwalker](the_sleepwalker.md) | Đứa trẻ mộng du | Không | Thêm nhỏ | Làm sau | |
-| [servants_ledger](servants_ledger.md) | Sổ của gia nhân | Có | Thêm nhỏ | Cân nhắc bỏ | |
+| [servants_ledger](servants_ledger.md) | Sổ của gia nhân | Có | Thêm nhỏ | Bỏ | Đã bỏ |

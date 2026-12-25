@@ -1,5 +1,10 @@
 # servants_ledger — Sổ của gia nhân / The Servants' Ledger
 
+> **Đã bỏ (2026-12-25).** Không làm kịch bản này; giữ file để tham khảo.
+> - Mọi phần chính đã có ở kịch bản khác: phá 3 seal và kẻ phản bội ngăn phá seal (`midnight_rite`), kẻ phản bội đi cùng Boss (`the_masters_keeper`), ông Crane canh giữ đồ vật (`last_way_out`).
+> - Lý do giữ ban đầu là không tốn công, nhưng thực ra vẫn phải làm thêm luật đi tuần cho Boss.
+> - Ý chưa dùng, có thể lấy cho kịch bản khác: kẻ phản bội thổi còi gọi Boss tới chỗ mình, 30 giây một lần, cả nhà đều nghe.
+
 ## Loại
 - Có kẻ phản bội.
 - Cách chọn: người đang giữ `bone_whistle` khi Haunt bắt đầu (chỉ có một chiếc; Omen không nằm trong ô túi và không đưa/thả được). Nếu chưa ai tìm thấy, chọn người mở Omen làm Haunt nổ ra.
