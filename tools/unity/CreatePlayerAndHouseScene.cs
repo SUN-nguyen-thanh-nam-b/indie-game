@@ -22,6 +22,7 @@ public static class CreatePlayerAndHouseScene
     const string CatalogPath = "Assets/Game/House/RoomCatalog.asset";
     const string ShadePath = "Assets/Game/Prefabs/Shade.prefab";
     const string BossPath = "Assets/Game/Prefabs/Boss.prefab";
+    const string LeverPath = "Assets/Game/Prefabs/Lever.prefab";
     const string SealPath = "Assets/Game/Prefabs/Seal.prefab";
     const string SeanceCandlesPath = "Assets/Game/Prefabs/SeanceCandles.prefab";
     const string CradlePath = "Assets/Game/Prefabs/Cradle.prefab";
@@ -184,6 +185,9 @@ public static class CreatePlayerAndHouseScene
         bells.FindProperty("source").objectReferenceValue = echo;
         bells.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SealPath);
         bells.ApplyModifiedPropertiesWithoutUndo();
+        var frequency = new SerializedObject(house.AddComponent<FalseFrequencyScenario>());
+        frequency.FindProperty("leverPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LeverView>(LeverPath);
+        frequency.ApplyModifiedPropertiesWithoutUndo();
         var sight = new SerializedObject(house.AddComponent<TraitorSightView>());
         sight.FindProperty("sightMaterial").objectReferenceValue = TraitorSightBuilder.SightMaterial();
         sight.ApplyModifiedPropertiesWithoutUndo();

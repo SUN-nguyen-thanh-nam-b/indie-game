@@ -7,6 +7,7 @@ using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -142,6 +143,9 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<CandleRelightHud>();
         hud.AddComponent<StaminaHud>();
         hud.AddComponent<GhostSignalHud>();
+        var summon = new SerializedObject(hud.AddComponent<LeverSummonHud>());
+        summon.FindProperty("controls").objectReferenceValue = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/Game/Input/GameControls.inputactions");
+        summon.ApplyModifiedPropertiesWithoutUndo();
 
         return Save(scene, SessionService.GameScene);
     }

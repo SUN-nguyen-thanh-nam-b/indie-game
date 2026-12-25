@@ -34,7 +34,8 @@ namespace Game.Player
 
         void Update()
         {
-            var target = life.IsAlive ? FindTarget() : null;
+            var canReach = life.IsAlive || (life.IsGhost.Value && !life.AwaitingReturn.Value);
+            var target = canReach ? FindTarget() : null;
             var key = target != null ? target.PromptKey : null;
             if (target != Target || key != TargetPromptKey)
             {
@@ -52,9 +53,10 @@ namespace Game.Player
         Interactable FindTarget()
         {
             var ray = new Ray(eyes.position, eyes.forward);
-            return Physics.Raycast(ray, out var hit, Reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            var found = Physics.Raycast(ray, out var hit, Reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 ? hit.collider.GetComponentInParent<Interactable>()
                 : null;
+            return found != null && (life.IsAlive || found.AllowsGhost) ? found : null;
         }
     }
 }

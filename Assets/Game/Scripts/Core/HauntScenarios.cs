@@ -26,6 +26,7 @@ namespace Game.Core
         public const string NannysLullaby = "nannys_lullaby";
         public const string CountInTheDark = "count_in_the_dark";
         public const string EchoInTheWire = "echo_in_the_wire";
+        public const string FalseFrequency = "false_frequency";
 
         public static IReadOnlyList<HauntScenario> All { get; } = new[]
         {
@@ -35,6 +36,7 @@ namespace Game.Core
             new HauntScenario(NannysLullaby, hasTraitor: true, hasEndingLines: true),
             new HauntScenario(CountInTheDark, hasTraitor: true, hasEndingLines: true),
             new HauntScenario(EchoInTheWire, hasTraitor: false, hasEndingLines: true),
+            new HauntScenario(FalseFrequency, hasTraitor: true, hasEndingLines: true),
         };
 
         public static HauntScenario? Find(string id)

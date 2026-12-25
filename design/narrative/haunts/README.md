@@ -11,9 +11,9 @@
 | [portrait_gaze](portrait_gaze.md) | Ánh nhìn chân dung | Không | Thêm nhỏ | Làm sớm | |
 | [count_in_the_dark](count_in_the_dark.md) | Đếm trong bóng tối | Có | Thêm nhỏ | Làm sớm | Đã làm |
 | [nannys_lullaby](nannys_lullaby.md) | Lời ru của bà vú | Có | Thêm nhỏ | Làm sớm | Đã làm |
-| [echo_in_the_wire](echo_in_the_wire.md) | Tiếng vọng trong bộ đàm | Không | Thêm nhỏ | Làm sớm (chốt luật im lặng trước) | |
+| [echo_in_the_wire](echo_in_the_wire.md) | Tiếng vọng trong bộ đàm | Không | Thêm nhỏ | Làm sớm (chốt luật im lặng trước) | Đã làm |
 | [the_last_seance](the_last_seance.md) | Buổi gọi hồn cuối | Không | Có sẵn | Làm sau | Đã làm |
-| [false_frequency](false_frequency.md) | Tần số giả | Có | Thêm nhỏ | Làm sau | |
+| [false_frequency](false_frequency.md) | Tần số giả | Có | Thêm nhỏ | Làm sau | Đã làm |
 | [the_lamplighter](the_lamplighter.md) | Người thắp đèn | Có | Thêm nhỏ | Làm sau | |
 | [caught_in_the_beam](caught_in_the_beam.md) | Bắt trong vệt sáng | Không | Thêm nhỏ | Làm sau | |
 | [shepherd_of_shades](shepherd_of_shades.md) | Người chăn bóng | Có | Thêm nhỏ | Làm sau | |

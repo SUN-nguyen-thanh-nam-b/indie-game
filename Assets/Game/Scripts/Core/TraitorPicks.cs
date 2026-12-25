@@ -25,6 +25,13 @@ namespace Game.Core
             return best[random.Next(best.Count)].id;
         }
 
+        public static ulong Smartest(IReadOnlyList<(ulong id, int knowledge)> players, ulong omenOpener, System.Random random)
+        {
+            var top = players.Max(player => player.knowledge);
+            var tied = players.Where(player => player.knowledge == top).ToList();
+            return tied.Any(player => player.id == omenOpener) ? omenOpener : tied[random.Next(tied.Count)].id;
+        }
+
         static float NearestGap((ulong id, Vector3 position, int knowledge) player, IReadOnlyList<(ulong id, Vector3 position, int knowledge)> players)
         {
             var others = players.Where(other => other.id != player.id).Select(other => Vector3.Distance(other.position, player.position)).ToList();

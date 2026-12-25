@@ -28,5 +28,17 @@ namespace Game.Tests.EditMode
         [Test]
         public void A_lone_player_is_picked() =>
             Assert.That(TraitorPicks.Loneliest(new[] { (4UL, Vector3.zero, 1) }, 99, new System.Random(1)), Is.EqualTo(4UL));
+
+        [Test]
+        public void Smartest_player_ties_go_to_the_opener() =>
+            Assert.That(TraitorPicks.Smartest(new[] { (1UL, 5), (2UL, 6), (3UL, 6) }, 3, new System.Random(1)), Is.EqualTo(3UL));
+
+        [Test]
+        public void Smartest_player_without_the_opener_in_the_tie_is_one_of_the_tied() =>
+            Assert.That(TraitorPicks.Smartest(new[] { (1UL, 5), (2UL, 6), (3UL, 6) }, 1, new System.Random(1)), Is.EqualTo(2UL).Or.EqualTo(3UL));
+
+        [Test]
+        public void Smartest_player_alone_at_the_top_wins() =>
+            Assert.That(TraitorPicks.Smartest(new[] { (1UL, 7), (2UL, 6), (3UL, 6) }, 3, new System.Random(1)), Is.EqualTo(1UL));
     }
 }

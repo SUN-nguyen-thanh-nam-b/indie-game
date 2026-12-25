@@ -16,11 +16,18 @@ namespace Game.Core
         public const string ReturnWaitKey = "hud.return_wait";
         public const string GhostSignalKey = "hud.ghost_signal";
         public const string GhostSignalWaitKey = "hud.ghost_signal_wait";
+        public const string LeversKey = "hud.levers";
+        public const string SummonKey = "hud.summon";
+        public const string SummonProgressKey = "hud.summon_progress";
+        public const string LeverGhostKey = "hud.lever_ghost";
+        public const string LeverPromptKey = "prompt.lever";
+        public const string LeverJamPromptKey = "prompt.lever_jam";
 
         static readonly string[] HudKeys =
         {
             StartedKey, YouAreTraitorKey, TraitorRevealedKey, RollKey,
             GhostKey, SealsKey, SealProgressKey, BossHealthKey, LeaveKey, ReturnWaitKey, GhostSignalKey, GhostSignalWaitKey,
+            LeversKey, SummonKey, SummonProgressKey, LeverGhostKey, LeverPromptKey, LeverJamPromptKey,
         };
 
         public static string TitleKey(string scenarioId) => $"haunt.{scenarioId}.title";
@@ -42,6 +49,7 @@ namespace Game.Core
             [HauntScenarios.NannysLullaby] = new[] { "cradle_asleep", "cradle_woken", "lullaby_near" },
             [HauntScenarios.CountInTheDark] = new[] { "chime", "last_chime" },
             [HauntScenarios.EchoInTheWire] = new[] { "seal_broken" },
+            [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
 
         public static string AreaKey(string roomId) => $"area.{roomId}";
