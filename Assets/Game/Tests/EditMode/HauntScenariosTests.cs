@@ -10,7 +10,8 @@ namespace Game.Tests.EditMode
         [Test]
         public void Scenarios_and_who_has_a_traitor()
         {
-            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite", "the_last_seance", "nannys_lullaby", "count_in_the_dark", "echo_in_the_wire", "false_frequency" }));
+            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite", "the_last_seance", "nannys_lullaby", "count_in_the_dark", "echo_in_the_wire", "false_frequency", "portrait_gaze" }));
+            Assert.That(HauntScenarios.Find("portrait_gaze")?.HasTraitor, Is.False);
             Assert.That(HauntScenarios.Find("false_frequency")?.HasTraitor, Is.True);
             Assert.That(HauntScenarios.Find("echo_in_the_wire")?.HasTraitor, Is.False);
             Assert.That(HauntScenarios.Find("count_in_the_dark")?.HasTraitor, Is.True);
@@ -38,7 +39,7 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void Boss_health_shows_in_walls_hunger_and_echo_under_their_own_names()
+        public void Boss_health_shows_under_the_name_each_scenario_gives_it()
         {
             var shown = HauntScenarios.All.Where(s => s.BossHealthKey != null).ToDictionary(s => s.Id, s => s.BossHealthKey);
 
@@ -46,6 +47,7 @@ namespace Game.Tests.EditMode
             {
                 ["walls_hunger"] = "hud.boss_health",
                 ["echo_in_the_wire"] = "hud.echo_health",
+                ["portrait_gaze"] = "hud.portrait_health",
             }));
             Assert.That(HauntText.AllKeys(), Is.SupersetOf(shown.Values));
         }

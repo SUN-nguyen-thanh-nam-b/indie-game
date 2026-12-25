@@ -9,14 +9,12 @@ namespace Game.Core
     {
         public static GridCell Farthest(IEnumerable<GridCell> rooms, IReadOnlyList<Vector3> heroPositions)
         {
-            var center = heroPositions.Count == 0
-                ? new GridCell(0, 0, 0)
-                : HouseGrid.ToCell(heroPositions.Aggregate(Vector3.zero, (sum, position) => sum + position) / heroPositions.Count);
+            var center = Center(heroPositions);
             var best = center;
             var bestDistance = -1;
             foreach (var room in rooms)
             {
-                var distance = Math.Abs(room.X - center.X) + Math.Abs(room.Z - center.Z) + Math.Abs(room.Floor - center.Floor);
+                var distance = Steps(room, center);
                 if (distance > bestDistance)
                 {
                     best = room;
@@ -58,6 +56,14 @@ namespace Game.Core
             return free.Count > 0 ? free : all;
         }
 
+        public static IReadOnlyList<GridCell> Between(IEnumerable<GridCell> rooms, GridCell from, IReadOnlyList<Vector3> heroPositions, int count)
+        {
+            var center = Center(heroPositions);
+            var way = rooms.Distinct().Where(room => !room.Equals(from) && !room.Equals(center))
+                .OrderBy(room => Steps(room, from) + Steps(room, center)).Take(count).ToList();
+            return Enumerable.Range(0, count).Select(i => way.Count > 0 ? way[i % way.Count] : from).ToList();
+        }
+
         public static bool IsNear(GridCell cell, Vector3 position, float radius)
         {
             var offset = position - HouseGrid.ToWorld(cell);
@@ -65,6 +71,12 @@ namespace Game.Core
             offset.y = 0f;
             return sameFloor && offset.magnitude <= radius;
         }
+
+        static GridCell Center(IReadOnlyList<Vector3> heroPositions) => heroPositions.Count == 0
+            ? new GridCell(0, 0, 0)
+            : HouseGrid.ToCell(heroPositions.Aggregate(Vector3.zero, (sum, position) => sum + position) / heroPositions.Count);
+
+        static int Steps(GridCell a, GridCell b) => Math.Abs(a.X - b.X) + Math.Abs(a.Z - b.Z) + Math.Abs(a.Floor - b.Floor);
 
         static List<GridCell> Shuffled(IEnumerable<GridCell> cells, System.Random random)
         {

@@ -13,6 +13,7 @@ namespace Game.Core
         public const string SealProgressKey = "hud.seal_progress";
         public const string BossHealthKey = "hud.boss_health";
         public const string EchoHealthKey = "hud.echo_health";
+        public const string PortraitHealthKey = "hud.portrait_health";
         public const string LeaveKey = "result.leave";
         public const string ReturnWaitKey = "hud.return_wait";
         public const string GhostSignalKey = "hud.ghost_signal";
@@ -27,7 +28,7 @@ namespace Game.Core
         static readonly string[] HudKeys =
         {
             StartedKey, YouAreTraitorKey, TraitorRevealedKey, RollKey,
-            GhostKey, SealsKey, SealProgressKey, BossHealthKey, EchoHealthKey, LeaveKey, ReturnWaitKey, GhostSignalKey, GhostSignalWaitKey,
+            GhostKey, SealsKey, SealProgressKey, BossHealthKey, EchoHealthKey, PortraitHealthKey, LeaveKey, ReturnWaitKey, GhostSignalKey, GhostSignalWaitKey,
             LeversKey, SummonKey, SummonProgressKey, LeverGhostKey, LeverPromptKey, LeverJamPromptKey,
         };
 
@@ -50,6 +51,7 @@ namespace Game.Core
             [HauntScenarios.NannysLullaby] = new[] { "cradle_asleep", "cradle_woken", "lullaby_near" },
             [HauntScenarios.CountInTheDark] = new[] { "chime", "last_chime" },
             [HauntScenarios.EchoInTheWire] = new[] { "seal_broken" },
+            [HauntScenarios.PortraitGaze] = new[] { "boss_free" },
             [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
 

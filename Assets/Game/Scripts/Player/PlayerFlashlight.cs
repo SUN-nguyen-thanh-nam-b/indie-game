@@ -42,6 +42,14 @@ namespace Game.Player
             }
         }
 
+        public bool Lights(Vector3 point, Transform target)
+        {
+            var lamp = beam.transform;
+            return FlashlightRules.CanShine(IsOn.Value, life.IsGhost.Value)
+                && LightBeam.Contains(lamp.position, lamp.forward, point, FlashlightRules.Range, FlashlightRules.OuterAngle)
+                && SightLine.Clear(lamp.position, point, transform, target);
+        }
+
         void OnToggle(InputAction.CallbackContext context)
         {
             if (life.IsGhost.Value)

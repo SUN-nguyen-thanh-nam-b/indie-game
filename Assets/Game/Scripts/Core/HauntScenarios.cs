@@ -30,6 +30,7 @@ namespace Game.Core
         public const string CountInTheDark = "count_in_the_dark";
         public const string EchoInTheWire = "echo_in_the_wire";
         public const string FalseFrequency = "false_frequency";
+        public const string PortraitGaze = "portrait_gaze";
 
         public static IReadOnlyList<HauntScenario> All { get; } = new[]
         {
@@ -40,6 +41,7 @@ namespace Game.Core
             new HauntScenario(CountInTheDark, hasTraitor: true, hasEndingLines: true),
             new HauntScenario(EchoInTheWire, hasTraitor: false, hasEndingLines: true, bossHealthKey: HauntText.EchoHealthKey),
             new HauntScenario(FalseFrequency, hasTraitor: true, hasEndingLines: true),
+            new HauntScenario(PortraitGaze, hasTraitor: false, hasEndingLines: true, bossHealthKey: HauntText.PortraitHealthKey),
         };
 
         public static HauntScenario? Find(string id)

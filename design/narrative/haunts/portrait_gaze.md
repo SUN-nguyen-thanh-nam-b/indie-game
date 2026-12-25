@@ -36,7 +36,7 @@ Boss (cái bóng của Augustin) muốn thoát khỏi mọi vệt sáng và đu�
 | Shade | Có sẵn + luật chọn mục tiêu [MỚI] | Máu 3, 3 xúc xắc, tốc độ 3,5; đèn không làm nó chậm hay đứng im, nhưng nó ưu tiên đuổi người đang soi trúng Boss |
 | Đèn pin | Có sẵn | Là "vũ khí" chính: vệt đèn đóng băng Boss |
 
-"Bị soi" = tâm của Boss nằm trong hình nón vệt đèn pin đang bật của một người **còn sống**, có tầm nhìn thẳng (không qua tường). Ánh đèn dầu/nến của khu không tính.
+"Bị soi" = ngực Boss (cao 1,4 m) nằm trong hình nón vệt đèn pin đang bật của một người **còn sống**, có tầm nhìn thẳng (không qua tường). Ánh đèn dầu/nến của khu không tính.
 
 ## Luật thắng/thua
 - Người sống thắng khi: Boss về máu 0.
@@ -97,6 +97,8 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Hiện máu Boss "Augustin: x%", dùng `BossHealthKey` trong `HauntScenarios` như `echo_in_the_wire`.
 - Bỏ chữ `boss_frozen`. `boss_free` chỉ hiện khi Boss tự vùng ra.
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
+- Thời gian đã dồn giảm 0,5 giây cho mỗi giây không bị soi (chốt khi làm).
+- Người hoặc Shade đứng giữa đèn và Boss cũng che vệt đèn; hồn ma thì không (chốt khi làm).
 - Làm trước `shepherd_of_shades` và `caught_in_the_beam`: hai kịch bản đó dùng lại phép kiểm "nằm trong vệt đèn".
 
 ## Câu hỏi mở

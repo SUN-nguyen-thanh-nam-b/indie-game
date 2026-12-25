@@ -21,6 +21,10 @@ namespace Game.Tests.EditMode
         public void Area_keys_use_the_room_id() => Assert.That(HauntText.AreaKey("nursery"), Is.EqualTo("area.nursery"));
 
         [Test]
+        public void Portrait_gaze_says_when_the_boss_breaks_free() =>
+            Assert.That(HauntText.AllKeys(), Is.SupersetOf(new[] { "haunt.portrait_gaze.boss_free", "haunt.portrait_gaze.win_heroes", "haunt.portrait_gaze.lose_heroes" }));
+
+        [Test]
         public void Scenario_keys_include_endings_and_are_listed_in_all_keys()
         {
             var keys = HauntText.ScenarioKeys("the_last_seance").ToList();

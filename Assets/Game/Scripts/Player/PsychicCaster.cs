@@ -11,8 +11,6 @@ namespace Game.Player
     {
         public const float ChestHeight = 1.4f;
 
-        static readonly RaycastHit[] Hits = new RaycastHit[16];
-
         public readonly NetworkVariable<double> ReadyAt = new();
         public readonly NetworkVariable<bool> Granted = new();
 
@@ -101,24 +99,8 @@ namespace Game.Player
 
                 var chest = Chest(other);
                 lives.Add(other);
-                candidates.Add(new PsychicCandidate(chest, CombatRules.AreHostile(self.Side, other.Side), other.IsAlive, Clear(origin, chest, other.transform)));
+                candidates.Add(new PsychicCandidate(chest, CombatRules.AreHostile(self.Side, other.Side), other.IsAlive, SightLine.Clear(origin, chest, transform, other.transform)));
             }
-        }
-
-        bool Clear(Vector3 from, Vector3 to, Transform target)
-        {
-            var offset = to - from;
-            var count = Physics.RaycastNonAlloc(from, offset.normalized, Hits, offset.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            for (var i = 0; i < count; i++)
-            {
-                var hit = Hits[i].transform;
-                if (!hit.IsChildOf(transform) && !hit.IsChildOf(target))
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
 
         void Update()

@@ -4,11 +4,11 @@
 
 - Định hướng chung (giọng điệu, nền truyện nhà Wexley, mẫu tài liệu, luật cho người viết): [../haunts-brief.md](../haunts-brief.md)
 - Báo cáo duyệt nhất quán, gồm đề xuất làm trước và 10 điểm cần quyết: [../../../production/narrative/haunts/review.md](../../../production/narrative/haunts/review.md)
-- Năm kịch bản đã có trong game: `walls_hunger`, `midnight_rite` và 3 kịch bản đợt 1 có cột "Đã làm" bên dưới (`Assets/Game/Scripts/Core/HauntScenarios.cs`).
+- Kịch bản đã có trong game: `walls_hunger`, `midnight_rite` và các kịch bản ghi "Đã làm" bên dưới (`Assets/Game/Scripts/Core/HauntScenarios.cs`).
 
 | id | Tên | Phản bội | Chi phí | Đề xuất | Trạng thái |
 |---|---|---|---|---|---|
-| [portrait_gaze](portrait_gaze.md) | Ánh nhìn chân dung | Không | Thêm nhỏ | Làm sớm | |
+| [portrait_gaze](portrait_gaze.md) | Ánh nhìn chân dung | Không | Thêm nhỏ | Làm sớm | Đã làm |
 | [count_in_the_dark](count_in_the_dark.md) | Đếm trong bóng tối | Có | Thêm nhỏ | Làm sớm | Đã làm |
 | [nannys_lullaby](nannys_lullaby.md) | Lời ru của bà vú | Có | Thêm nhỏ | Làm sớm | Đã làm |
 | [echo_in_the_wire](echo_in_the_wire.md) | Tiếng vọng trong bộ đàm | Không | Thêm nhỏ | Làm sớm (chốt luật im lặng trước) | Đã làm |

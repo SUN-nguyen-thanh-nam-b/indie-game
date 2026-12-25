@@ -111,5 +111,25 @@ namespace Game.Tests.EditMode
             Assert.That(HauntRooms.Free(new[] { a, b }, new[] { b }), Is.EqualTo(new[] { a }));
             Assert.That(HauntRooms.Free(new[] { b }, new[] { b }), Is.EqualTo(new[] { b }));
         }
+
+        [Test]
+        public void Between_prefers_rooms_on_the_way_from_the_boss_to_the_heroes()
+        {
+            var rooms = new[] { new GridCell(-3, 0, 0), new GridCell(0, 0, 0), new GridCell(1, 0, 0), new GridCell(2, 0, 0), new GridCell(3, 0, 0) };
+
+            Assert.That(HauntRooms.Between(rooms, new GridCell(3, 0, 0), new[] { Vector3.zero }, 2), Is.EquivalentTo(new[] { new GridCell(1, 0, 0), new GridCell(2, 0, 0) }));
+        }
+
+        [Test]
+        public void Between_leaves_out_the_boss_room_and_the_heroes_room()
+        {
+            var rooms = new[] { new GridCell(0, 0, 0), new GridCell(1, 0, 0), new GridCell(2, 0, 0) };
+
+            Assert.That(HauntRooms.Between(rooms, new GridCell(2, 0, 0), new[] { Vector3.zero }, 3), Is.EqualTo(new[] { new GridCell(1, 0, 0), new GridCell(1, 0, 0), new GridCell(1, 0, 0) }));
+        }
+
+        [Test]
+        public void Between_falls_back_to_the_boss_room_when_nothing_else_is_open() =>
+            Assert.That(HauntRooms.Between(new[] { new GridCell(0, 0, 0), new GridCell(0, 1, 0) }, new GridCell(0, 1, 0), new[] { Vector3.zero }, 1), Is.EqualTo(new[] { new GridCell(0, 1, 0) }));
     }
 }

@@ -22,6 +22,8 @@ namespace Game.Haunt
         float nextHitAt;
 
         public bool Frozen { get; private set; }
+        public bool Held { get; private set; }
+        public PlayerLife Preferred { get; set; }
 
         void Awake()
         {
@@ -54,9 +56,31 @@ namespace Game.Haunt
             }
         }
 
+        public void HoldServer(bool held)
+        {
+            if (Frozen || Held == held)
+            {
+                return;
+            }
+
+            Held = held;
+            if (!agent.isOnNavMesh)
+            {
+                return;
+            }
+
+            agent.isStopped = held;
+            if (held)
+            {
+                agent.velocity = Vector3.zero;
+            }
+        }
+
+        public void SetSpeedServer(float speed) => agent.speed = speed;
+
         void Update()
         {
-            if (Frozen || !monster.IsAlive || Time.time < nextThink)
+            if (Frozen || Held || !monster.IsAlive || Time.time < nextThink)
             {
                 return;
             }
@@ -94,6 +118,11 @@ namespace Game.Haunt
 
         PlayerLife ChooseTarget()
         {
+            if (Preferred != null && Preferred.IsAlive && CombatRules.AreHostile(CombatSide.Monster, Preferred.Side))
+            {
+                return Preferred;
+            }
+
             players.Clear();
             candidates.Clear();
             foreach (var clientId in NetworkManager.ConnectedClientsIds)
