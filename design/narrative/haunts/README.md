@@ -15,8 +15,8 @@
 | [the_last_seance](the_last_seance.md) | Buổi gọi hồn cuối | Không | Có sẵn | Làm sau | Đã làm |
 | [false_frequency](false_frequency.md) | Tần số giả | Có | Thêm nhỏ | Làm sau | Đã làm |
 | [the_lamplighter](the_lamplighter.md) | Người thắp đèn | Có | Thêm nhỏ | Làm sau | |
-| [caught_in_the_beam](caught_in_the_beam.md) | Bắt trong vệt sáng | Không | Thêm nhỏ | Làm sau | |
-| [shepherd_of_shades](shepherd_of_shades.md) | Người chăn bóng | Có | Thêm nhỏ | Làm sau | |
+| [caught_in_the_beam](caught_in_the_beam.md) | Bắt trong vệt sáng | Không | Thêm nhỏ | Làm sau | Đã làm |
+| [shepherd_of_shades](shepherd_of_shades.md) | Người chăn bóng | Có | Thêm nhỏ | Làm sau | Đã làm |
 | [wexley_twins](wexley_twins.md) | Cặp song sinh nhà Wexley | Không | Thêm nhỏ | Làm sau | |
 | [the_masters_keeper](the_masters_keeper.md) | Người canh giấc ông chủ | Có | Thêm nhỏ | Làm sau | |
 | [last_way_out](last_way_out.md) | Lối ra cuối cùng | Không | Thêm nhỏ | Làm sau | |

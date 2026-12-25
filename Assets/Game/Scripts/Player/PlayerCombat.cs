@@ -58,8 +58,10 @@ namespace Game.Player
                 return;
             }
 
-            CombatHits.Resolve(target, traits.Level(Trait.Might), AttackKind.Physical, CombatHits.ServerRandom);
+            CombatHits.Resolve(target, traits.Level(Trait.Might) + RulingFor(target).DiceChange, AttackKind.Physical, CombatHits.ServerRandom);
         }
+
+        HitRuling RulingFor(IDamageable target) => target is IHitRuled ruled ? ruled.RuleHitServer(life) : HitRuling.Normal;
 
         IDamageable FindTargetServer()
         {
@@ -69,7 +71,7 @@ namespace Game.Player
             for (var i = 0; i < count; i++)
             {
                 var damageable = Hits[i].GetComponentInParent<IDamageable>();
-                if (damageable != null)
+                if (damageable != null && !RulingFor(damageable).Ignored)
                 {
                     candidates.Add((damageable, Vector3.Distance(transform.position, Hits[i].transform.position)));
                 }

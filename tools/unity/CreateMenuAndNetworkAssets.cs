@@ -136,6 +136,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<HauntHud>();
         hud.AddComponent<HitVignetteHud>();
         hud.AddComponent<BossHealthHud>();
+        hud.AddComponent<HauntStatusHud>();
         hud.AddComponent<HauntResultHud>();
         hud.AddComponent<SealHud>();
         hud.AddComponent<ReturnWaitHud>();

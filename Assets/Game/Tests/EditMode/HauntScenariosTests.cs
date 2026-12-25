@@ -10,7 +10,9 @@ namespace Game.Tests.EditMode
         [Test]
         public void Scenarios_and_who_has_a_traitor()
         {
-            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite", "the_last_seance", "nannys_lullaby", "count_in_the_dark", "echo_in_the_wire", "false_frequency", "portrait_gaze" }));
+            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite", "the_last_seance", "nannys_lullaby", "count_in_the_dark", "echo_in_the_wire", "false_frequency", "portrait_gaze", "shepherd_of_shades", "caught_in_the_beam" }));
+            Assert.That(HauntScenarios.Find("shepherd_of_shades")?.HasTraitor, Is.True);
+            Assert.That(HauntScenarios.Find("caught_in_the_beam")?.HasTraitor, Is.False);
             Assert.That(HauntScenarios.Find("portrait_gaze")?.HasTraitor, Is.False);
             Assert.That(HauntScenarios.Find("false_frequency")?.HasTraitor, Is.True);
             Assert.That(HauntScenarios.Find("echo_in_the_wire")?.HasTraitor, Is.False);

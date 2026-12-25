@@ -52,6 +52,8 @@ namespace Game.Core
             [HauntScenarios.CountInTheDark] = new[] { "chime", "last_chime" },
             [HauntScenarios.EchoInTheWire] = new[] { "seal_broken" },
             [HauntScenarios.PortraitGaze] = new[] { "boss_free" },
+            [HauntScenarios.ShepherdOfShades] = new[] { "flock_turns" },
+            [HauntScenarios.CaughtInTheBeam] = new[] { "shades_left" },
             [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
 

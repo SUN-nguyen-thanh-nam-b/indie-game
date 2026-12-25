@@ -189,6 +189,8 @@ public static class CreatePlayerAndHouseScene
         frequency.FindProperty("leverPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<LeverView>(LeverPath);
         frequency.ApplyModifiedPropertiesWithoutUndo();
         house.AddComponent<PortraitGazeScenario>();
+        house.AddComponent<ShepherdOfShadesScenario>();
+        house.AddComponent<CaughtInTheBeamScenario>();
         var sight = new SerializedObject(house.AddComponent<TraitorSightView>());
         sight.FindProperty("sightMaterial").objectReferenceValue = TraitorSightBuilder.SightMaterial();
         sight.ApplyModifiedPropertiesWithoutUndo();

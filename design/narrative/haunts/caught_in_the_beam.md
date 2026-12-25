@@ -80,5 +80,11 @@ Theo canon (xem, nghe người sống ở gần, nói với nhau trên kênh h�
 - Số Shade cùng lúc = số người chơi lúc bắt đầu. Tổng phải hạ = 2 × số người chơi.
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- `hero_goal` bỏ số đếm; số bóng còn lại hiện thành dòng riêng "Còn {0} bóng đen." cho mọi người.
+- Bỏ chữ `shade_lit` (sẽ hiện liên tục) và `boss_goal` (không ai chơi phe này).
+- Bóng rời vệt sáng thì còn hiện hình, còn chậm và còn nhận đòn thêm 0,25 giây, để đèn rung nhẹ không làm bóng chớp tắt.
+- Người đứng chắn giữa đèn và bóng thì che mất ánh sáng, như ở `portrait_gaze`.
+
 ## Câu hỏi mở
 - Tổng Shade phải hạ và độ trễ hồi sinh 10 giây chỉnh sau khi chơi thử.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Core;
 using Game.Player;
 using Unity.Netcode;
@@ -6,13 +7,18 @@ using UnityEngine;
 
 namespace Game.Haunt
 {
-    public sealed class Monster : NetworkBehaviour, IDamageable
+    public sealed class Monster : NetworkBehaviour, IDamageable, IHitRuled
     {
         [SerializeField] MonsterKind kind;
+
+        static readonly List<Monster> Spawned = new();
 
         readonly NetworkVariable<int> health = new();
         readonly NetworkVariable<int> maxHealth = new(1);
 
+        public static IReadOnlyList<Monster> Active => Spawned;
+
+        public Func<PlayerLife, HitRuling> HitRule { get; set; }
         public MonsterKind Kind => kind;
         public MonsterStats Stats { get; private set; }
         public AttackKind Attack { get; private set; } = AttackKind.Physical;
@@ -25,6 +31,7 @@ namespace Game.Haunt
 
         public override void OnNetworkSpawn()
         {
+            Spawned.Add(this);
             health.OnValueChanged += OnHealthChanged;
             if (IsServer)
             {
@@ -35,6 +42,7 @@ namespace Game.Haunt
 
         public override void OnNetworkDespawn()
         {
+            Spawned.Remove(this);
             health.OnValueChanged -= OnHealthChanged;
         }
 
@@ -55,6 +63,8 @@ namespace Game.Haunt
         }
 
         public int DefenceLevel(AttackKind kind) => Stats.Dice;
+
+        public HitRuling RuleHitServer(PlayerLife attacker) => HitRule?.Invoke(attacker) ?? HitRuling.Normal;
 
         public void TakeHitServer(int damage, AttackKind kind)
         {

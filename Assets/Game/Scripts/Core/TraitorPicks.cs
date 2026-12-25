@@ -25,10 +25,16 @@ namespace Game.Core
             return best[random.Next(best.Count)].id;
         }
 
-        public static ulong Smartest(IReadOnlyList<(ulong id, int knowledge)> players, ulong omenOpener, System.Random random)
+        public static ulong Smartest(IReadOnlyList<(ulong id, int knowledge)> players, ulong omenOpener, System.Random random) =>
+            Highest(players, omenOpener, random);
+
+        public static ulong Shakiest(IReadOnlyList<(ulong id, int sanity)> players, ulong omenOpener, System.Random random) =>
+            Highest(players.Select(player => (player.id, -player.sanity)).ToList(), omenOpener, random);
+
+        static ulong Highest(IReadOnlyList<(ulong id, int score)> players, ulong omenOpener, System.Random random)
         {
-            var top = players.Max(player => player.knowledge);
-            var tied = players.Where(player => player.knowledge == top).ToList();
+            var top = players.Max(player => player.score);
+            var tied = players.Where(player => player.score == top).ToList();
             return tied.Any(player => player.id == omenOpener) ? omenOpener : tied[random.Next(tied.Count)].id;
         }
 

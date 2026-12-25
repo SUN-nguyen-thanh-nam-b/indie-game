@@ -89,5 +89,10 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 - Phép kiểm "nằm trong vệt đèn" dùng chung với `portrait_gaze` và `caught_in_the_beam`.
 
+## Chọn khi làm (2026-12-25)
+- Bỏ chữ `shepherd_named` (thông báo mở màn đã nói ai là kẻ phản bội). `flock_turns` thành "Cả bầy quay về phía bạn." và chỉ gửi cho người đang bị bầy nhắm tới, vì game chưa có tên người chơi.
+- Shade ở ngoài 12 m không nghe lệnh. Con nào đã nghe rồi thì đuổi tiếp dù ra khỏi 12 m, tới khi hết 3 giây.
+- Người chăn mất kết nối thì tính như đã gục: người sống thắng.
+
 ## Câu hỏi mở
 - Nhịp 20 giây, 3 giây, bán kính 15 m và 12 m là số khởi đầu; chỉnh sau khi chơi thử.
