@@ -78,7 +78,9 @@ Bốn chỉ số, mỗi chỉ số đồng thời quyết định sức mạnh k
 - đi lại tự do và quan sát được;
 - nghe được người sống (theo cùng quy tắc khoảng cách **[đề xuất]**);
 - người sống không nghe được hồn ma;
-- các hồn ma nói chuyện với nhau qua một kênh chung, không phụ thuộc khoảng cách hay bộ đàm.
+- các hồn ma nói chuyện với nhau qua một kênh chung, không phụ thuộc khoảng cách hay bộ đàm;
+- hồn ma nghe cả kênh bộ đàm (chỉ nghe, không nói), không cần cầm bộ đàm **[đã chốt 2026-12-24, #84]**;
+- hồn ma bấm F để "hiện hình": chỗ hồn ma đứng loé sương lạnh mờ trong 2 giây, hồi 8 giây; mọi người đều thấy, kể cả kẻ phản bội **[đã chốt 2026-12-24, #84]**.
 
 Khoảng giá trị và chỉ số khởi đầu của từng nhân vật **[để người làm]**.
 

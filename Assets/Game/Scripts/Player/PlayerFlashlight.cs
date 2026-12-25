@@ -44,6 +44,11 @@ namespace Game.Player
 
         void OnToggle(InputAction.CallbackContext context)
         {
+            if (life.IsGhost.Value)
+            {
+                return;
+            }
+
             IsOn.Value = !IsOn.Value;
         }
 

@@ -55,7 +55,7 @@ namespace Game.Core
 
             if (isGhost)
             {
-                return new VoiceRoute(false, true, VoiceTarget.Ghost);
+                return new VoiceRoute(true, true, VoiceTarget.Ghost);
             }
 
             var talking = hasWalkie && pushToTalkHeld;

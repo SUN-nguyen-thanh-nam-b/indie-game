@@ -128,6 +128,10 @@ public static class CreatePlayerAndHouseScene
         doors.ApplyModifiedPropertiesWithoutUndo();
 
         PlayerFlashlightBuilder.Build(root, eyes.transform, serialized.FindProperty("controls").objectReferenceValue);
+        var signal = new SerializedObject(root.AddComponent<GhostSignal>());
+        signal.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
+        signal.FindProperty("mistPrefab").objectReferenceValue = GhostMistBuilder.Build();
+        signal.ApplyModifiedPropertiesWithoutUndo();
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);

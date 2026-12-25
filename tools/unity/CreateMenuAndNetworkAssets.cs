@@ -141,6 +141,7 @@ public static class CreateMenuAndNetworkAssets
         hud.AddComponent<HauntAnnouncementHud>();
         hud.AddComponent<CandleRelightHud>();
         hud.AddComponent<StaminaHud>();
+        hud.AddComponent<GhostSignalHud>();
 
         return Save(scene, SessionService.GameScene);
     }

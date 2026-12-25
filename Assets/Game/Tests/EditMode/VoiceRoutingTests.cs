@@ -58,7 +58,7 @@ namespace Game.Tests.EditMode
         public void Ghost_talks_only_to_ghosts()
         {
             var route = VoiceRouting.Resolve(true, true, isGhost: true);
-            Assert.That(route.InRadio, Is.False);
+            Assert.That(route.InRadio, Is.True);
             Assert.That(route.InGhost, Is.True);
             Assert.That(route.Transmit, Is.EqualTo(VoiceTarget.Ghost));
         }
@@ -66,9 +66,17 @@ namespace Game.Tests.EditMode
         [Test]
         public void Ghost_ignores_walkie_button()
         {
-            Assert.That(VoiceRouting.Resolve(false, false, isGhost: true), Is.EqualTo(new VoiceRoute(false, true, VoiceTarget.Ghost)));
-            Assert.That(VoiceRouting.Resolve(true, false, isGhost: true), Is.EqualTo(new VoiceRoute(false, true, VoiceTarget.Ghost)));
+            Assert.That(VoiceRouting.Resolve(false, false, isGhost: true), Is.EqualTo(new VoiceRoute(true, true, VoiceTarget.Ghost)));
+            Assert.That(VoiceRouting.Resolve(true, false, isGhost: true), Is.EqualTo(new VoiceRoute(true, true, VoiceTarget.Ghost)));
         }
+
+        [Test]
+        public void Ghost_hears_the_radio_but_talks_only_to_ghosts() =>
+            Assert.That(VoiceRouting.Resolve(false, true, isGhost: true), Is.EqualTo(new VoiceRoute(true, true, VoiceTarget.Ghost)));
+
+        [Test]
+        public void Waiting_player_stays_silent_even_as_a_ghost() =>
+            Assert.That(VoiceRouting.Resolve(false, false, isGhost: true, isSilenced: true), Is.EqualTo(new VoiceRoute(false, false, VoiceTarget.Silent)));
 
         [Test]
         public void Living_never_join_the_ghost_channel()

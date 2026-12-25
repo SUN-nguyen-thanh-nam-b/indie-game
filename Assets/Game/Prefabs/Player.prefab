@@ -266,6 +266,7 @@ GameObject:
   - component: {fileID: 51502405259418225}
   - component: {fileID: 1545079004126253566}
   - component: {fileID: 7043314586184470222}
+  - component: {fileID: 8052717014319077332}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -327,7 +328,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3013864703
+  GlobalObjectIdHash: 661682106
   InScenePlacedSourceGlobalObjectIdHash: 0
   GhostObject: {fileID: 0}
   HasGhost: 0
@@ -643,6 +644,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Player::Game.Player.PlayerLookSync
   ShowTopMostFoldoutHeaderGroup: 1
   eyes: {fileID: 6826316735349803684}
+--- !u!114 &8052717014319077332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4089942236388304911}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d13e3aeefc1bf4a1a963ead3817bd478, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.GhostSignal
+  ShowTopMostFoldoutHeaderGroup: 1
+  controls: {fileID: -944628639613478452, guid: 74dc6adfafc3c40339b8201e1c9c18c5, type: 3}
+  mistPrefab: {fileID: 7962244576709692700, guid: 3961df1e5ad954489899ccce74f3219b, type: 3}
 --- !u!1 &6902980709308722893
 GameObject:
   m_ObjectHideFlags: 0

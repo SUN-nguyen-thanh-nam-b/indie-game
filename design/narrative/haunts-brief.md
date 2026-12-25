@@ -186,7 +186,7 @@ Viết tắt: PB = có kẻ phản bội. "Người mở Omen" = người mở O
 - Kẻ phản bội lộ diện ngay với mọi người khi Haunt bắt đầu. Không có kẻ phản bội ẩn, không có kẻ phản bội vô hình.
 - Quái luôn theo phe kẻ phản bội. Kẻ phản bội vẫn là người chơi góc nhìn thứ nhất bình thường.
 - Không đổ xúc xắc trong lúc đánh. Xúc xắc chỉ dùng cho Event khám phá.
-- Chết khi một chỉ số về mức thấp nhất, chỉ sau khi Haunt bắt đầu. Hồn ma không dùng đèn pin. Người sống không nghe được hồn ma.
+- Chết khi một chỉ số về mức thấp nhất, chỉ sau khi Haunt bắt đầu. Hồn ma không dùng đèn pin. Người sống không nghe được hồn ma. Hồn ma nghe cả kênh bộ đàm (chỉ nghe) và bấm F để "hiện hình" (sương lạnh 2 giây, hồi 8 giây, mọi người đều thấy, kể cả kẻ phản bội).
 - Đèn pin pin vô hạn, bật tắt bằng F, người khác thấy vệt sáng. Không thêm luật hết pin.
 - Túi 3 ô, vật chỉ có tác dụng khi nằm trong túi; bộ đàm có ô riêng. Kẻ phản bội giữ bộ đàm và nghe lén được kênh.
 - Host quyết định mọi thứ (xúc xắc, trúng đòn, chọn). Mạng chỉ gửi id, không gửi chữ đã dịch.
