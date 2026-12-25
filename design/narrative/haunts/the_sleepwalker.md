@@ -90,5 +90,14 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Hồn ma dùng tín hiệu hiện hình (issue #84).
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- Khu xuất phát là nơi Ada đứng, khu đích ghi trên màn hình. Khi phải lấy hai khu xa nhau nhất, khu mở trước là khu xuất phát.
+- Người chơi đi xuyên được qua Ada, để cô bé không chặn cửa.
+- Ada dừng khi người dẫn cách quá 12 m, và tự đi tiếp khi người đó quay lại gần.
+- "Tới nơi" nghĩa là Ada ở trong khu đích và người dẫn cách cô bé không quá 4 m, đủ 5 giây liền.
+- Bóng xuất hiện ở khu đã mở xa Ada nhất, kể cả đợt đầu.
+- Chữ không nêu tên người dẫn. Màn hình luôn hiện khu đích, số lần chạm và Ada đang ở đâu.
+- Ada dùng chung hình với Ada trong `wexley_twins` như đã chốt, nên nhìn vẫn giống quái.
+
 ## Câu hỏi mở
 - Tốc độ 1,5 m/s, 3 lần chạm, 30 giây và 3 khu là số khởi đầu; chỉnh sau khi chơi thử.

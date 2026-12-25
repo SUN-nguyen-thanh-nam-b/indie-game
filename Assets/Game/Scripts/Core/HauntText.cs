@@ -66,6 +66,10 @@ namespace Game.Core
             },
             [HauntScenarios.Lamplighter] = new[] { "lamp_out", "lamp_lit", "bell_warning", "dark_count", "bell_in", "dousing", "relighting" },
             [HauntScenarios.UnwittingHeir] = new[] { "order_1", "order_2", "order_3", "rite", "step_done", "heir_down", "tally", "area_open", "area_done" },
+            [HauntScenarios.Sleepwalker] = new[]
+            {
+                "take_hand", "goal_at", "touches", "arriving", "you_lead", "led", "ada_at", "ada_frozen", "ada_waits", "ada_arrived", "ada_touched",
+            },
             [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
 

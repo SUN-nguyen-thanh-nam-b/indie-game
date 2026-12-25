@@ -36,6 +36,7 @@ namespace Game.Editor
             Set(wayOut, "doorPrefab", Prefab("FrontDoor"));
             Set(house.AddComponent<LamplighterScenario>(), "lampPrefab", Prefab("HouseLamp"));
             Set(house.AddComponent<UnwittingHeirScenario>(), "markPrefab", Prefab("Seal"));
+            Set(house.AddComponent<SleepwalkerScenario>(), "adaPrefab", Prefab("Ada").GetComponent<AdaNpc>());
         }
 
         static void AddSeals(GameObject house, Component source, string prefab)
