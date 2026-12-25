@@ -79,7 +79,7 @@ namespace Game.Core
             ? new GridCell(0, 0, 0)
             : HouseGrid.ToCell(heroPositions.Aggregate(Vector3.zero, (sum, position) => sum + position) / heroPositions.Count);
 
-        static int Steps(GridCell a, GridCell b) => Math.Abs(a.X - b.X) + Math.Abs(a.Z - b.Z) + Math.Abs(a.Floor - b.Floor);
+        public static int Steps(GridCell a, GridCell b) => Math.Abs(a.X - b.X) + Math.Abs(a.Z - b.Z) + Math.Abs(a.Floor - b.Floor);
 
         static List<GridCell> Shuffled(IEnumerable<GridCell> cells, System.Random random)
         {

@@ -31,6 +31,11 @@ namespace Game.Core
         public static ulong Shakiest(IReadOnlyList<(ulong id, int sanity)> players, ulong omenOpener, System.Random random) =>
             Highest(players.Select(player => (player.id, -player.sanity)).ToList(), omenOpener, random);
 
+        public static ulong Opener(IReadOnlyList<(ulong id, int knowledge)> players, ulong omenOpener, System.Random random) =>
+            players.Any(player => player.id == omenOpener)
+                ? omenOpener
+                : Highest(players.Select(player => (player.id, -player.knowledge)).ToList(), omenOpener, random);
+
         static ulong Highest(IReadOnlyList<(ulong id, int score)> players, ulong omenOpener, System.Random random)
         {
             var top = players.Max(player => player.score);

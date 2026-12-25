@@ -40,5 +40,13 @@ namespace Game.Tests.EditMode
         [Test]
         public void Smartest_player_alone_at_the_top_wins() =>
             Assert.That(TraitorPicks.Smartest(new[] { (1UL, 7), (2UL, 6), (3UL, 6) }, 3, new System.Random(1)), Is.EqualTo(1UL));
+
+        [Test]
+        public void Omen_opener_is_the_heir_and_the_least_wise_stands_in()
+        {
+            var players = new (ulong, int)[] { (1, 5), (2, 3), (3, 6) };
+            Assert.That(TraitorPicks.Opener(players, 3, new System.Random(1)), Is.EqualTo(3));
+            Assert.That(TraitorPicks.Opener(players, 9, new System.Random(1)), Is.EqualTo(2));
+        }
     }
 }

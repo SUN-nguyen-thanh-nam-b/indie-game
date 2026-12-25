@@ -65,6 +65,7 @@ namespace Game.Core
                 "key_taken", "key_dropped", "key_at", "key_yours", "key_held", "door_opening", "door_waiting", "crane_down", "crane_up", "crane_rises",
             },
             [HauntScenarios.Lamplighter] = new[] { "lamp_out", "lamp_lit", "bell_warning", "dark_count", "bell_in", "dousing", "relighting" },
+            [HauntScenarios.UnwittingHeir] = new[] { "order_1", "order_2", "order_3", "rite", "step_done", "heir_down", "tally", "area_open", "area_done" },
             [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
 

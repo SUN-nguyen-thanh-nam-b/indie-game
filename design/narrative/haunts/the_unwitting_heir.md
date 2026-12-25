@@ -91,5 +91,13 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Hồn ma dùng tín hiệu hiện hình (issue #84).
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- Kẻ phản bội là người mở Omen. Nếu người đó không còn trong trận thì lấy người có Knowledge thấp nhất.
+- Lễ tính lại từ đầu khi bị đánh trúng, bước ra xa quá 2 m hoặc bị hạ.
+- Người sống thấy 4 khu và dấu trên sàn ở từng khu; khu đã xong bị gạch và mất dấu. Người thừa kế chỉ thấy lệnh và dấu của khu đang làm.
+- Thứ tự lệnh chỉ gửi cho máy của người thừa kế, và danh sách 4 khu được xáo riêng nên không lộ thứ tự.
+- Người thừa kế thoát trận thì người sống thắng.
+- Dòng trạng thái và dòng thông báo giờ xếp trong cùng một cột, vì danh sách 4 khu dài làm chúng đè lên nhau.
+
 ## Câu hỏi mở
 - Mốc 3 lần hạ, 15 giây, 10 giây và 4 khu là số khởi đầu; chỉnh sau khi chơi thử.
