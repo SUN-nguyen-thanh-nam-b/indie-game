@@ -10,7 +10,9 @@ namespace Game.Tests.EditMode
         [Test]
         public void Scenarios_and_who_has_a_traitor()
         {
-            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite", "the_last_seance", "nannys_lullaby", "count_in_the_dark", "echo_in_the_wire", "false_frequency", "portrait_gaze", "shepherd_of_shades", "caught_in_the_beam", "wexley_twins", "the_masters_keeper" }));
+            Assert.That(HauntScenarios.All.Select(s => s.Id), Is.EquivalentTo(new[] { "walls_hunger", "midnight_rite", "the_last_seance", "nannys_lullaby", "count_in_the_dark", "echo_in_the_wire", "false_frequency", "portrait_gaze", "shepherd_of_shades", "caught_in_the_beam", "wexley_twins", "the_masters_keeper", "last_way_out", "the_lamplighter" }));
+            Assert.That(HauntScenarios.Find("last_way_out")?.HasTraitor, Is.False);
+            Assert.That(HauntScenarios.Find("the_lamplighter")?.HasTraitor, Is.True);
             Assert.That(HauntScenarios.Find("wexley_twins")?.HasTraitor, Is.False);
             Assert.That(HauntScenarios.Find("the_masters_keeper")?.HasTraitor, Is.True);
             Assert.That(HauntScenarios.Find("shepherd_of_shades")?.HasTraitor, Is.True);
@@ -53,6 +55,7 @@ namespace Game.Tests.EditMode
                 ["echo_in_the_wire"] = "hud.echo_health",
                 ["portrait_gaze"] = "hud.portrait_health",
                 ["the_masters_keeper"] = "hud.wexley_health",
+                ["last_way_out"] = "hud.crane_health",
             }));
             Assert.That(HauntText.AllKeys(), Is.SupersetOf(shown.Values));
         }

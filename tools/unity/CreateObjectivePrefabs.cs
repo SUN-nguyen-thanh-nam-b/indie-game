@@ -1,3 +1,4 @@
+using Game.Editor;
 using Game.Haunt;
 using UnityEditor;
 using UnityEngine;
@@ -9,6 +10,13 @@ public static class CreateObjectivePrefabs
     const string CribModel = "Assets/Game/Art/Models/Props/crib.fbx";
     const string CradlePath = "Assets/Game/Prefabs/Cradle.prefab";
     const string LeverPath = "Assets/Game/Prefabs/Lever.prefab";
+    const string GreatKeyPath = "Assets/Game/Prefabs/GreatKey.prefab";
+    const string FrontDoorPath = "Assets/Game/Prefabs/FrontDoor.prefab";
+    const string HouseLampPath = "Assets/Game/Prefabs/HouseLamp.prefab";
+    const string KeyModel = "Assets/Game/Art/Models/Pickups/rusted_key.fbx";
+    const string DoorModel = "Assets/Game/Art/Models/RoomParts/door.fbx";
+    const string DoorFrameModel = "Assets/Game/Art/Models/RoomParts/door_frame.fbx";
+    const string LanternModel = "Assets/Game/Art/Models/Props/wooden_lantern_01.fbx";
     const string BrassMaterial = "Assets/Game/Art/Materials/brass.mat";
     const string IronMaterial = "Assets/Game/Art/Materials/metal_old.mat";
 
@@ -26,8 +34,42 @@ public static class CreateObjectivePrefabs
         glow.gameObject.SetActive(false);
         Save(cradle, CradlePath);
         BuildLever();
+        BuildGreatKey();
+        BuildFrontDoor();
+
+        var lamp = new GameObject("HouseLamp");
+        AddModel(lamp, LanternModel);
+        AddGlow(lamp, new Color(1f, 0.7f, 0.35f), 6f, 1.8f, 0.5f).gameObject.name = "Flame";
+        Save(lamp, HouseLampPath);
         AssetDatabase.SaveAssets();
-        return SeanceCandlesPath + " " + CradlePath + " " + LeverPath;
+        return string.Join(" ", SeanceCandlesPath, CradlePath, LeverPath, GreatKeyPath, FrontDoorPath, HouseLampPath);
+    }
+
+    static void BuildGreatKey()
+    {
+        var root = new GameObject("GreatKey");
+        AddModel(root, KeyModel);
+        root.transform.GetChild(0).localScale *= 2.5f;
+        AddGlow(root, new Color(1f, 0.8f, 0.45f), 3f, 1.2f, 0.5f);
+        var box = root.AddComponent<BoxCollider>();
+        box.center = new Vector3(0f, 0.15f, 0f);
+        box.size = new Vector3(0.7f, 0.3f, 0.7f);
+        root.AddComponent<GreatKeyView>();
+        Save(root, GreatKeyPath);
+    }
+
+    static void BuildFrontDoor()
+    {
+        var root = new GameObject("FrontDoor");
+        AddModel(root, DoorModel);
+        AddModel(root, DoorFrameModel);
+        foreach (Transform part in root.transform)
+        {
+            part.localScale *= 1.2f;
+        }
+
+        AddGlow(root, new Color(0.6f, 0.75f, 1f), 4f, 1.2f, 2.4f).transform.localPosition += Vector3.forward * 0.6f;
+        Save(root, FrontDoorPath);
     }
 
     static void BuildLever()
@@ -75,6 +117,7 @@ public static class CreateObjectivePrefabs
     {
         var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
         model.transform.SetParent(root.transform, false);
+        ArtMaterials.Remap(model);
         foreach (var collider in model.GetComponentsInChildren<Collider>())
         {
             Object.DestroyImmediate(collider);

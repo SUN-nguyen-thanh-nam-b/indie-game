@@ -1,12 +1,14 @@
 using Game.Haunt;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Game.Editor
 {
     public static class HauntSceneBuilder
     {
         const string PrefabDir = "Assets/Game/Prefabs";
+        const string ControlsPath = "Assets/Game/Input/GameControls.inputactions";
         const string StrandPath = "Assets/Game/Materials/KeeperStrand.mat";
 
         static readonly Color Strand = new(1f, 0.72f, 0.3f);
@@ -28,6 +30,11 @@ namespace Game.Editor
             house.AddComponent<WexleyTwinsScenario>();
             house.AddComponent<MastersKeeperScenario>();
             Set(house.AddComponent<KeeperStrandView>(), "material", StrandMaterial());
+            var wayOut = house.AddComponent<LastWayOutScenario>();
+            Set(wayOut, "controls", AssetDatabase.LoadAssetAtPath<InputActionAsset>(ControlsPath));
+            Set(wayOut, "keyPrefab", Prefab("GreatKey").GetComponent<GreatKeyView>());
+            Set(wayOut, "doorPrefab", Prefab("FrontDoor"));
+            Set(house.AddComponent<LamplighterScenario>(), "lampPrefab", Prefab("HouseLamp"));
         }
 
         static void AddSeals(GameObject house, Component source, string prefab)

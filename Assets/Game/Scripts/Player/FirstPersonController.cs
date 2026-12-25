@@ -101,7 +101,7 @@ namespace Game.Player
         {
             var input = move.ReadValue<Vector2>();
             var sprinting = stamina.TrySprint(sprint.IsPressed(), input.sqrMagnitude > 0.01f);
-            var speed = PlayerMotion.MoveSpeed(sprinting, traits.Level(Trait.Speed));
+            var speed = PlayerMotion.MoveSpeed(sprinting, traits.Level(Trait.Speed)) * life.Pace.Value;
             var velocity = PlayerMotion.PlanarVelocity(input, speed, transform.eulerAngles.y);
             verticalSpeed = body.isGrounded && verticalSpeed < 0f ? GroundedPush : verticalSpeed + Gravity * deltaTime;
             velocity.y = verticalSpeed;

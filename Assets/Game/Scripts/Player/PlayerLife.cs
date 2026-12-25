@@ -16,6 +16,7 @@ namespace Game.Player
         public readonly NetworkVariable<CombatSide> SideVar = new(CombatSide.Hero);
         public readonly NetworkVariable<bool> IsGhost = new();
         public readonly NetworkVariable<bool> CanFight = new();
+        public readonly NetworkVariable<float> Pace = new(1f);
 
         static event Action LocalGhostChanged;
 

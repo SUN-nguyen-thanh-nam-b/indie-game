@@ -15,6 +15,8 @@ namespace Game.Core
         public const string EchoHealthKey = "hud.echo_health";
         public const string PortraitHealthKey = "hud.portrait_health";
         public const string WexleyHealthKey = "hud.wexley_health";
+        public const string CraneHealthKey = "hud.crane_health";
+        public const string GreatKeyPromptKey = "prompt.great_key";
         public const string LeaveKey = "result.leave";
         public const string ReturnWaitKey = "hud.return_wait";
         public const string ReturnSoonKey = "hud.return_soon";
@@ -30,7 +32,7 @@ namespace Game.Core
         static readonly string[] HudKeys =
         {
             StartedKey, YouAreTraitorKey, TraitorRevealedKey, RollKey,
-            GhostKey, SealsKey, SealProgressKey, BossHealthKey, EchoHealthKey, PortraitHealthKey, WexleyHealthKey, LeaveKey, ReturnWaitKey, ReturnSoonKey, GhostSignalKey, GhostSignalWaitKey,
+            GhostKey, SealsKey, SealProgressKey, BossHealthKey, EchoHealthKey, PortraitHealthKey, WexleyHealthKey, CraneHealthKey, GreatKeyPromptKey, LeaveKey, ReturnWaitKey, ReturnSoonKey, GhostSignalKey, GhostSignalWaitKey,
             LeversKey, SummonKey, SummonProgressKey, LeverGhostKey, LeverPromptKey, LeverJamPromptKey,
         };
 
@@ -58,6 +60,11 @@ namespace Game.Core
             [HauntScenarios.CaughtInTheBeam] = new[] { "shades_left" },
             [HauntScenarios.WexleyTwins] = new[] { "health", "down", "twin_reunited", "twin_down_ada", "twin_down_edwin", "twin_up_ada", "twin_up_edwin" },
             [HauntScenarios.MastersKeeper] = new[] { "keeper_down" },
+            [HauntScenarios.LastWayOut] = new[]
+            {
+                "key_taken", "key_dropped", "key_at", "key_yours", "key_held", "door_opening", "door_waiting", "crane_down", "crane_up", "crane_rises",
+            },
+            [HauntScenarios.Lamplighter] = new[] { "lamp_out", "lamp_lit", "bell_warning", "dark_count", "bell_in", "dousing", "relighting" },
             [HauntScenarios.FalseFrequency] = new[] { "lever_down", "lever_up", "lever_jammed" },
         };
 

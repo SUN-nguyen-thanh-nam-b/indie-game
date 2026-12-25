@@ -91,5 +91,12 @@ Không có Boss nên không đụng giới hạn "một Boss". Thắng "giết k
 - Không thêm luật đèn sáng làm Shade chậm.
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- Mỗi khu đã mở lúc Haunt bắt đầu có một đèn. Khu mở sau đó không có đèn.
+- Mốc thắng thua tính theo số đèn: chuông ngân mà không quá nửa số đèn tắt thì người sống thắng; tắt tới 80% (làm tròn lên) thì thua ngay. Với 15 đèn là 7 và 12.
+- Đứng cạnh đèn là tắt (3 giây) hoặc thắp (4 giây), không cần giữ nút. Bước ra xa thì tính lại từ đầu; bị đánh trúng thì không.
+- Không tự phát thêm `black_candle`.
+- Thông báo thắp đèn chỉ nêu khu, không nêu tên người thắp.
+
 ## Câu hỏi mở
 - Các con số chỉnh sau khi chơi thử.

@@ -94,5 +94,14 @@ Thay cho các mục ở trên khi chúng mâu thuẫn.
 - Hiện dòng máu "Ông Crane: x%". Hồn ma dùng tín hiệu hiện hình (issue #84).
 - Đánh nhau theo luật xúc xắc ngầm của Milestone 10 (`docs/superpowers/specs/2026-12-23-combat-stat-damage-design.md`).
 
+## Chọn khi làm (2026-12-25)
+- Cửa chính nằm ở tường nam của phòng để giày, trong khu sảnh. Lời mục tiêu nói rõ chỗ này.
+- Chìa không bao giờ xuất hiện ở sảnh.
+- Người cầm chìa đứng cách cửa dưới 2 m là cửa mở dần, không cần giữ nút. Bước ra xa hoặc bị đánh trúng thì tính lại từ đầu. Mở đủ rồi thì cửa giữ nguyên, trừ khi người cầm chìa chết.
+- Chìa rơi dưới đất thì Crane đuổi người sống gần nhất.
+- Phím G để đặt chìa xuống.
+- Chữ không nêu tên người cầm, vì game chưa có tên người chơi.
+- Màn hình luôn hiện chìa đang ở đâu, cửa mở bao nhiêu phần trăm, còn thiếu mấy người và bao lâu nữa Crane đứng dậy.
+
 ## Câu hỏi mở
 - Mốc 0,75, 20 giây, 30 giây và 5 giây là số khởi đầu; chỉnh sau khi chơi thử.
