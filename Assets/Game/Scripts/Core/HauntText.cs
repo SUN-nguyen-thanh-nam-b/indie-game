@@ -12,6 +12,7 @@ namespace Game.Core
         public const string SealsKey = "hud.seals";
         public const string SealProgressKey = "hud.seal_progress";
         public const string BossHealthKey = "hud.boss_health";
+        public const string EchoHealthKey = "hud.echo_health";
         public const string LeaveKey = "result.leave";
         public const string ReturnWaitKey = "hud.return_wait";
         public const string GhostSignalKey = "hud.ghost_signal";
@@ -26,7 +27,7 @@ namespace Game.Core
         static readonly string[] HudKeys =
         {
             StartedKey, YouAreTraitorKey, TraitorRevealedKey, RollKey,
-            GhostKey, SealsKey, SealProgressKey, BossHealthKey, LeaveKey, ReturnWaitKey, GhostSignalKey, GhostSignalWaitKey,
+            GhostKey, SealsKey, SealProgressKey, BossHealthKey, EchoHealthKey, LeaveKey, ReturnWaitKey, GhostSignalKey, GhostSignalWaitKey,
             LeversKey, SummonKey, SummonProgressKey, LeverGhostKey, LeverPromptKey, LeverJamPromptKey,
         };
 

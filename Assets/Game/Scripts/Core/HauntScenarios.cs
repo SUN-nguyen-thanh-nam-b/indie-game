@@ -4,9 +4,11 @@ namespace Game.Core
 {
     public readonly struct HauntScenario
     {
-        public HauntScenario(string id, bool hasTraitor, AttackKind bossAttack = AttackKind.Physical, bool hasEndingLines = false)
+        public HauntScenario(string id, bool hasTraitor, AttackKind bossAttack = AttackKind.Physical, bool hasEndingLines = false,
+            string bossHealthKey = null)
         {
             HasEndingLines = hasEndingLines;
+            BossHealthKey = bossHealthKey;
             Id = id;
             HasTraitor = hasTraitor;
             BossAttack = bossAttack;
@@ -16,6 +18,7 @@ namespace Game.Core
         public bool HasTraitor { get; }
         public AttackKind BossAttack { get; }
         public bool HasEndingLines { get; }
+        public string BossHealthKey { get; }
     }
 
     public static class HauntScenarios
@@ -30,12 +33,12 @@ namespace Game.Core
 
         public static IReadOnlyList<HauntScenario> All { get; } = new[]
         {
-            new HauntScenario(WallsHunger, hasTraitor: false),
+            new HauntScenario(WallsHunger, hasTraitor: false, bossHealthKey: HauntText.BossHealthKey),
             new HauntScenario(MidnightRite, hasTraitor: true),
             new HauntScenario(LastSeance, hasTraitor: false, AttackKind.Psychic, hasEndingLines: true),
             new HauntScenario(NannysLullaby, hasTraitor: true, hasEndingLines: true),
             new HauntScenario(CountInTheDark, hasTraitor: true, hasEndingLines: true),
-            new HauntScenario(EchoInTheWire, hasTraitor: false, hasEndingLines: true),
+            new HauntScenario(EchoInTheWire, hasTraitor: false, hasEndingLines: true, bossHealthKey: HauntText.EchoHealthKey),
             new HauntScenario(FalseFrequency, hasTraitor: true, hasEndingLines: true),
         };
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Game.Core;
 using NUnit.Framework;
@@ -34,6 +35,19 @@ namespace Game.Tests.EditMode
             Assert.That(HauntScenarios.Find("the_last_seance")?.BossAttack, Is.EqualTo(AttackKind.Psychic));
             Assert.That(HauntScenarios.Find("the_last_seance")?.HasEndingLines, Is.True);
             Assert.That(HauntScenarios.Find("walls_hunger")?.HasEndingLines, Is.False);
+        }
+
+        [Test]
+        public void Boss_health_shows_in_walls_hunger_and_echo_under_their_own_names()
+        {
+            var shown = HauntScenarios.All.Where(s => s.BossHealthKey != null).ToDictionary(s => s.Id, s => s.BossHealthKey);
+
+            Assert.That(shown, Is.EquivalentTo(new Dictionary<string, string>
+            {
+                ["walls_hunger"] = "hud.boss_health",
+                ["echo_in_the_wire"] = "hud.echo_health",
+            }));
+            Assert.That(HauntText.AllKeys(), Is.SupersetOf(shown.Values));
         }
 
         [Test]

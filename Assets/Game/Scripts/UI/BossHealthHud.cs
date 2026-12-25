@@ -14,6 +14,7 @@ namespace Game.UI
         Label label;
         LocalizedTextBindings bindings;
         LocalizedString text;
+        string boundKey;
         Monster boss;
         int shownPercent = -1;
         float nextSearch;
@@ -22,24 +23,27 @@ namespace Game.UI
         {
             label = GetComponent<UIDocument>().rootVisualElement.Q<Label>("boss-health");
             label.style.display = DisplayStyle.None;
-            bindings = new LocalizedTextBindings();
-            text = bindings.Bind(HauntText.BossHealthKey, value => label.text = value);
-            text.Arguments = new object[] { 100 };
         }
 
         void OnDisable()
         {
-            bindings?.Dispose();
+            Unbind();
             boss = null;
         }
 
         void Update()
         {
             var haunt = HauntNetwork.Instance;
-            if (haunt == null || haunt.Phase != HauntPhase.Haunt || haunt.ScenarioId != HauntScenarios.WallsHunger)
+            var key = haunt != null && haunt.Phase == HauntPhase.Haunt ? HauntScenarios.Find(haunt.ScenarioId)?.BossHealthKey : null;
+            if (key == null)
             {
                 Hide();
                 return;
+            }
+
+            if (key != boundKey)
+            {
+                BindTo(key);
             }
 
             if (boss == null && Time.time >= nextSearch)
@@ -63,6 +67,23 @@ namespace Game.UI
             }
 
             label.style.display = DisplayStyle.Flex;
+        }
+
+        void BindTo(string key)
+        {
+            Unbind();
+            boundKey = key;
+            bindings = new LocalizedTextBindings();
+            text = bindings.Bind(key, value => label.text = value);
+            text.Arguments = new object[] { 100 };
+        }
+
+        void Unbind()
+        {
+            bindings?.Dispose();
+            bindings = null;
+            boundKey = null;
+            shownPercent = -1;
         }
 
         void Hide()
