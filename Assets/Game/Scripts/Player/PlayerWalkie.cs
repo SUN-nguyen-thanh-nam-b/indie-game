@@ -12,6 +12,7 @@ namespace Game.Player
         [SerializeField] InputActionAsset controls;
 
         public readonly NetworkVariable<bool> HasWalkie = new(true);
+        public readonly NetworkVariable<bool> IsTransmitting = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         public event Action StatusChanged;
 
@@ -110,7 +111,13 @@ namespace Game.Player
         async void Refresh()
         {
             StatusChanged?.Invoke();
-            if (!IsOwner || applying)
+            if (!IsOwner)
+            {
+                return;
+            }
+
+            IsTransmitting.Value = CurrentRoute.Transmit == VoiceTarget.ProximityAndRadio;
+            if (applying)
             {
                 return;
             }

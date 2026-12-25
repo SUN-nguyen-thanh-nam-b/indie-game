@@ -179,6 +179,11 @@ public static class CreatePlayerAndHouseScene
         gears.FindProperty("source").objectReferenceValue = count;
         gears.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SealPath);
         gears.ApplyModifiedPropertiesWithoutUndo();
+        var echo = house.AddComponent<EchoInTheWireScenario>();
+        var bells = new SerializedObject(house.AddComponent<SealView>());
+        bells.FindProperty("source").objectReferenceValue = echo;
+        bells.FindProperty("sealPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(SealPath);
+        bells.ApplyModifiedPropertiesWithoutUndo();
         var sight = new SerializedObject(house.AddComponent<TraitorSightView>());
         sight.FindProperty("sightMaterial").objectReferenceValue = TraitorSightBuilder.SightMaterial();
         sight.ApplyModifiedPropertiesWithoutUndo();

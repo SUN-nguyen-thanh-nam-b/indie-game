@@ -41,6 +41,7 @@ namespace Game.Core
             [HauntScenarios.LastSeance] = new[] { "relit", "seal_broken" },
             [HauntScenarios.NannysLullaby] = new[] { "cradle_asleep", "cradle_woken", "lullaby_near" },
             [HauntScenarios.CountInTheDark] = new[] { "chime", "last_chime" },
+            [HauntScenarios.EchoInTheWire] = new[] { "seal_broken" },
         };
 
         public static string AreaKey(string roomId) => $"area.{roomId}";
