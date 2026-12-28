@@ -1,4 +1,5 @@
 using System.Linq;
+using Game.Core;
 using Game.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -43,7 +44,7 @@ namespace Game.Tests.EditMode
         [TestCase("WalkForward")]
         public void Clip_loops_and_moves_the_body_bones(string name)
         {
-            var clip = CharacterModels.Clip(BodyFolder.Female, name);
+            var clip = CharacterModels.Clip(BodyBuild.Female, name);
             Assert.That(clip, Is.Not.Null, name);
             Assert.That(clip.isLooping, Is.True);
 
@@ -59,7 +60,7 @@ namespace Game.Tests.EditMode
             var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Linh));
             try
             {
-                var clip = CharacterModels.Clip(BodyFolder.Female, "WalkForward");
+                var clip = CharacterModels.Clip(BodyBuild.Female, "WalkForward");
                 Assert.That(clip, Is.Not.Null);
                 var foot = model.GetComponentsInChildren<Transform>().First(b => b.name == "foot_l");
                 var hips = model.GetComponentsInChildren<Transform>().First(b => b.name == "pelvis");

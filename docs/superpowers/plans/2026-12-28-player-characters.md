@@ -150,7 +150,7 @@ public static class CharacterChoice { public const string PlayerPrefsKey = "char
 public static class StepDirection { public static Vector2 Local(Vector3 from, Vector3 to, float yawDegrees, float seconds); } // m/s; x right, y forward; zero on a teleport
 ```
 
-- [ ] **Bước 1:** Viết test thất bại. Các khẳng định chính:
+- [x] **Bước 1:** Viết test thất bại. Các khẳng định chính:
 
 ```csharp
 Assert.That(() => new Outfit(new Dictionary<OutfitSlot, string> { [OutfitSlot.Top] = "top_a", [OutfitSlot.Bottom] = "bottom_a" }), Throws.ArgumentException);
@@ -177,10 +177,14 @@ Assert.That(StepDirection.Local(Vector3.zero, Vector3.one, 0f, 0f), Is.EqualTo(V
 ```
 
   Mọi cặp màu chủ đạo trong `CharacterRoster` cách nhau ít nhất 0,25 theo khoảng cách RGB.
-- [ ] **Bước 2:** Thêm khai báo rỗng cho đủ biên dịch, chạy 4 lớp test. Mong đợi: FAIL ở khẳng định.
-- [ ] **Bước 3:** Cài đặt. Dời chỗ tức thì là nhanh hơn 12 m/s. Bốt cao nhận theo tiền tố `shoes_high_`; váy (`bottom_skirt_`) không có biến thể `tucked`. Dữ liệu 6 người theo bảng 4.1 của thiết kế.
-- [ ] **Bước 4:** Chạy lại, rồi cả bộ EditMode. Mong đợi: PASS.
-- [ ] **Bước 5:** Commit `feat: character roster and outfit rules`.
+- [x] **Bước 2:** Thêm khai báo rỗng cho đủ biên dịch, chạy 4 lớp test. Mong đợi: FAIL ở khẳng định.
+- [x] **Bước 3:** Cài đặt. Dời chỗ tức thì là nhanh hơn 12 m/s. Bốt cao nhận theo tiền tố `shoes_high_`; váy (`bottom_skirt_`) không có biến thể `tucked`. Dữ liệu 6 người theo bảng 4.1 của thiết kế.
+- [x] **Bước 4:** Chạy lại, rồi cả bộ EditMode. Mong đợi: PASS.
+- [x] **Bước 5:** Commit `feat: character roster and outfit rules`.
+
+**Ghi chú khi làm (2026-12-28)**
+- 30 test mới, đỏ trước rồi xanh. `CharacterProfile` là class thường thay vì `record`, vì Unity chưa hỗ trợ sẵn cú pháp đó.
+- Lưu hỏng (id lạ) thì về Linh; **chưa từng lưu** thì chọn ngẫu nhiên.
 
 ### Task 4: Mặc đồ trong game
 

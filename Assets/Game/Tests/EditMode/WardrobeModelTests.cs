@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Game.Core;
 using Game.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -30,7 +31,7 @@ namespace Game.Tests.EditMode
         static string PathOf(string item)
         {
             var parts = item.Split(':');
-            return CharacterModels.ItemPath(parts[0], BodyFolder.Female, parts.Length > 1 ? parts[1] : null);
+            return CharacterModels.ItemPath(parts[0], BodyBuild.Female, parts.Length > 1 ? parts[1] : null);
         }
 
         static SkinnedMeshRenderer Mesh(string item, string name)
