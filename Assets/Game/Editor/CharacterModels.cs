@@ -14,11 +14,16 @@ namespace Game.Editor
     {
         const string Root = "Assets/Game/Art/Models/Characters";
 
+        public const string MaterialFolder = "Assets/Game/Art/Materials/characters/";
+
         static readonly string[] Loop = { "Idle", "WalkForward" };
 
         public static string BodyPath(string character) => $"{Root}/Bodies/{character}.fbx";
 
-        public static string ClipsPath(BodyFolder build) => $"Assets/Game/Art/Animation/clips_{(build == BodyFolder.Female ? "f" : "m")}.fbx";
+        public static string ItemPath(string item, BodyFolder build, string variant = null) =>
+            $"{Root}/Items/{item}_{Suffix(build)}{(variant == null ? "" : "_" + variant)}.fbx";
+
+        public static string ClipsPath(BodyFolder build) => $"Assets/Game/Art/Animation/clips_{Suffix(build)}.fbx";
 
         public static bool IsCharacterModel(string path) => path.StartsWith(Root + "/") && !path.StartsWith(Root + "/survivor");
 
@@ -28,5 +33,7 @@ namespace Game.Editor
 
         public static AnimationClip Clip(BodyFolder build, string name) =>
             AssetDatabase.LoadAllAssetsAtPath(ClipsPath(build)).OfType<AnimationClip>().FirstOrDefault(clip => clip.name == name);
+
+        static string Suffix(BodyFolder build) => build == BodyFolder.Female ? "f" : "m";
     }
 }

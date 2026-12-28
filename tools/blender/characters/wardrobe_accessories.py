@@ -1,0 +1,189 @@
+"""Scarves, hats, gloves and hair."""
+import math
+
+import bmesh
+from mathutils import Matrix, Vector, noise
+
+import garment_mesh as gm
+import hair_styles
+from limb_frames import LimbFrames, lay_box
+from outfit_materials import tile
+
+UP = Vector((0, 0, 1))
+HAND = ("hand", "thumb", "index", "middle", "ring", "pinky", "lowerarm")
+
+
+def new_edit(person):
+    """An empty mesh whose weights line up with the person's vertex groups."""
+    edit = bmesh.new()
+    edit.verts.layers.deform.verify()
+    return edit, {g.name: g.index for g in person.basemesh.vertex_groups}
+
+
+def sweep(edit, path, sides, tile_size, weigh, around=8):
+    """A closed strap: path of (centre, out, half width, half thickness); sides are the unit width directions."""
+    deform, layer = edit.verts.layers.deform.verify(), edit.loops.layers.uv.active or edit.loops.layers.uv.new("UVMap")
+    rows, run = [], 0.0
+    for i, ((centre, out, half, thick), side) in enumerate(zip(path, sides)):
+        run += (centre - path[i - 1][0]).length if i else 0
+        row = []
+        for j in range(around):
+            a = 2 * math.pi * j / around
+            vertex = edit.verts.new(centre + side * half * math.cos(a) + out * thick * math.sin(a))
+            for group, weight in weigh(vertex.co).items():
+                vertex[deform][group] = weight
+            row.append(vertex)
+        rows.append((row, run, half))
+    faces = []
+    for (upper, high, half), (lower, low, _) in zip(rows, rows[1:]):
+        girth = max(1, round(4 * half / tile_size * 2) / 2)
+        for j in range(around):
+            face = edit.faces.new((upper[j], upper[(j + 1) % around], lower[(j + 1) % around], lower[j]))
+            for loop, (u, v) in zip(face.loops, ((j, high), (j + 1, high), (j + 1, low), (j, low))):
+                loop[layer].uv = (u / around * girth, -v / tile_size)
+            faces.append(face)
+    faces += [edit.faces.new(rows[0][0][::-1]), edit.faces.new(rows[-1][0])]
+    bmesh.ops.recalc_face_normals(edit, faces=faces)
+    return faces
+
+
+def scarf(person, wool):
+    """Two turns round the neck and one hanging end that clears the thickest top."""
+    edit, groups = new_edit(person)
+    size = tile(wool)
+    neck = person.joint("neck_01")
+    middle = Vector((0, neck.y - 0.010, neck.z + 0.022))
+    chest = {groups["spine_03"]: 1.0}
+    path, sides = [], []
+    for i in range(49):
+        k = i / 48
+        a = math.pi + k * 4 * math.pi
+        reach = 0.094 + 0.010 * math.sin(a * 0.5 + 0.6)
+        out = Vector((math.sin(a), -math.cos(a), 0))
+        centre = middle + Vector((out.x * reach, out.y * reach * 1.04, (k - 0.5) * 0.05 + 0.008 * math.sin(a + 1) + 0.012 * out.y))
+        lean = (out * 0.35 + UP).normalized()
+        path.append((centre, lean.cross(out.cross(UP)).normalized(), 0.033 + 0.004 * math.sin(3 * a), 0.017))
+        sides.append(lean)
+    sweep(edit, path, sides, size, lambda co: chest)
+
+    padded = gm.cut(person, "helper-tights", ("spine", "clavicle", "pelvis", "neck"), [], lambda co: 0.050, smooth=6)
+    tree, padded_deform = gm.surface(padded), padded.verts.layers.deform.active
+    def weigh(co):
+        _, _, face, _ = tree.find_nearest(co)
+        return dict(min(padded.faces[face].verts, key=lambda v: (v.co - co).length)[padded_deform].items())
+    path, sides = [], []
+    for i in range(17):
+        z = middle.z - 0.015 - i * 0.021
+        x = 0.040 + 0.006 * math.sin(i * 0.6)
+        hit = tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]
+        front = min(hit.y if hit else 0, middle.y - 0.085)
+        path.append((Vector((x, front - 0.010, z)), Vector((0, -1, 0)), 0.044, 0.009))
+        sides.append(Vector((1, 0.05 * math.sin(i * 0.5), 0)).normalized())
+    sweep(edit, path, sides, size, weigh)
+    end = path[-1][0]
+    for j in range(9):
+        x = -0.038 + j * 0.0095
+        strand = [(end + Vector((x + 0.002 * math.sin(j * 2 + k), 0, -0.018 * k)), Vector((0, -1, 0)), 0.0032, 0.0032) for k in range(4)]
+        sweep(edit, strand, [Vector((1, 0, 0))] * 4, size, weigh, around=4)
+    padded.free()
+    return edit, [wool]
+
+
+class Skull:
+    """The build's head as an ellipsoid; hats and the hair under them share it."""
+
+    def __init__(self, person):
+        head = person.joint("head").z
+        body = person.basemesh.vertex_groups["body"].index
+        points = [v.co for v in person.basemesh.data.vertices if v.co.z > head + 0.075 and any(g.group == body for g in v.groups)]
+        self.top = max(p.z for p in points)
+        self.back, self.front = max(p.y for p in points), min(p.y for p in points)
+        self.y = (self.back + self.front) / 2
+        self.half_width = max(abs(p.x) for p in points)
+        self.half_depth = (self.back - self.front) / 2
+        self.brow = self.top - 0.072
+
+    def cap(self, angle, k, grow):
+        """k 0 at the brow line, 1 at the crown. The rim dips towards the nape."""
+        rise = k * math.pi / 2
+        shrink = math.cos(rise) ** 0.6 if k < 1 else 0
+        dip = 0.050 * (1 - math.cos(angle)) / 2 * (1 - k)
+        return Vector((
+            (self.half_width + grow) * shrink * math.sin(angle),
+            self.y + 0.012 * k - (self.half_depth + grow) * shrink * math.cos(angle),
+            self.brow - dip + (self.top + grow + 0.012 - self.brow) * math.sin(rise)))
+
+
+    def at(self, angle, height, grow):
+        """A point over the skin at this height above (or below) the brow line."""
+        if height <= 0:
+            return self.cap(angle, 0, grow) + UP * (height + 0.050 * (1 - math.cos(angle)) / 2)
+        return self.cap(angle, math.asin(min(1.0, height / (self.top - self.brow))) * 2 / math.pi, grow)
+
+
+def beanie(person, wool, pom=None, around=36):
+    edit, groups = new_edit(person)
+    deform, layer = edit.verts.layers.deform.verify(), edit.loops.layers.uv.new("UVMap")
+    skull, size = Skull(person), tile(wool)
+    band = [(0.10, 0.004), (0.0, 0.007), (0.0, 0.016), (0.14, 0.019), (0.38, 0.018), (0.45, 0.013), (0.42, 0.008)]
+    crown = [(0.45 + 0.55 * i / 8, 0.009 + 0.007 * math.sin(math.pi * i / 8)) for i in range(1, 9)]
+    turns = round(2 * math.pi * skull.half_width / size)
+    rows, run = [], 0.0
+    for index, (k, grow) in enumerate(band + crown):
+        points = [skull.cap(2 * math.pi * j / around, k, grow) for j in range(around)]
+        run += (points[0] - rows[-1][0][0].co).length if rows else 0
+        rows.append(([edit.verts.new(p) for p in points], run))
+    for (upper, high), (lower, low) in zip(rows, rows[1:]):
+        for j in range(around):
+            face = edit.faces.new((upper[j], upper[(j + 1) % around], lower[(j + 1) % around], lower[j]))
+            for loop, (u, v) in zip(face.loops, ((j, high), (j + 1, high), (j + 1, low), (j, low))):
+                loop[layer].uv = (u / around * turns, v / size)
+    bmesh.ops.remove_doubles(edit, verts=rows[-1][0], dist=0.001)
+    materials = [wool]
+    if pom:
+        materials.append(pom)
+        centre = skull.cap(0, 1, 0.013) + UP * 0.024
+        ball = bmesh.ops.create_icosphere(edit, subdivisions=3, radius=0.031, matrix=Matrix.Translation(centre))["verts"]
+        for vertex in ball:
+            vertex.co += (vertex.co - centre).normalized() * 0.006 * noise.noise(vertex.co * 130)
+        faces = list({f for v in ball for f in v.link_faces})
+        for face in faces:
+            face.material_index = 1
+        lay_box(edit, faces, lambda index: tile(pom))
+    bmesh.ops.recalc_face_normals(edit, faces=edit.faces[:])
+    for vertex in edit.verts:
+        vertex[deform][groups["head"]] = 1.0
+    return edit, materials
+
+
+def gloves(person, wool, rib):
+    planes = []
+    for side in "lr":
+        hand, elbow = person.joint(f"hand_{side}"), person.joint(f"lowerarm_{side}")
+        planes.append((hand + (elbow - hand).normalized() * 0.045, (hand - elbow).normalized()))
+    edit = gm.cut(person, "body", HAND, [], lambda co: 0.0035, smooth=1)
+    deform = edit.verts.layers.deform.active
+    for (point, outward), sign in zip(planes, (1, -1)):
+        drop = [v for v in edit.verts if v.co.x * sign > 0 and (v.co - point).dot(outward) < 0]
+        bmesh.ops.delete(edit, geom=drop, context="VERTS")
+    edit = gm.lighten(edit, 2400)
+    deform = edit.verts.layers.deform.active
+    wrists = {sign: person.joint(f"hand_{side}") for side, sign in (("l", 1), ("r", -1))}
+    for face in edit.faces:
+        centre = face.calc_center_median()
+        sign = 1 if centre.x > 0 else -1
+        side = "l" if sign > 0 else "r"
+        outward = (wrists[sign] - person.joint(f"lowerarm_{side}")).normalized()
+        face.material_index = 1 if (centre - wrists[sign]).dot(outward) < 0.018 else 0
+    materials = [wool, rib]
+    lay_box(edit, edit.faces[:], lambda index: tile(materials[index]))
+    return edit, materials
+
+
+ACCESSORIES = {
+    "scarf_red": lambda p: scarf(p, "chr_chunky_red"),
+    "hat_pom_beanie": lambda p: beanie(p, "chr_chunky_cream", "chr_fleece_cream"),
+    "gloves_wool": lambda p: gloves(p, "chr_knit_grey", "chr_rib_charcoal"),
+    "hair_ponytail": lambda p: hair_styles.hair(p, "ponytail01", "chr_hair_ponytail_black", Skull(p)),
+    "hair_ponytail:underhat": lambda p: hair_styles.hair(p, "ponytail01", "chr_hair_ponytail_black", Skull(p), hat=True),
+}

@@ -11,37 +11,51 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import character_export as ce  # noqa: E402
+import garment_mesh as gm  # noqa: E402
 import mpfb_api  # noqa: E402
 from character_builds import FACES  # noqa: E402
+from face_textures import move_uv  # noqa: E402
+from outfit_materials import material  # noqa: E402
 
 SKIN_BONES = ("head", "neck", "hand", "thumb", "index", "middle", "ring", "pinky")
+HEAD_TRIANGLES, HAND_TRIANGLES, FAR = 4600, 1500, 0.3
 
 
 def visible_skin(person):
-    """The basemesh without helpers and without any skin that clothes cover."""
+    """(head, hands) as edits: the basemesh without helpers, hidden skin, mouth and sockets, on our own skin layout."""
     mesh = person.basemesh
     owners = person.owners(mesh)
     body = mesh.vertex_groups["body"].index
     neck = person.joint("neck_01").z
-    keep = set()
-    for vertex, owner in zip(mesh.data.vertices, owners):
-        if all(g.group != body for g in vertex.groups):
+    head, hands = bmesh.new(), bmesh.new()
+    for edit in (head, hands):
+        edit.from_mesh(mesh.data)
+        drop = []
+        for vertex, source, owner in zip(edit.verts, mesh.data.vertices, owners):
+            skin = any(g.group == body for g in source.groups)
+            name = owner or "head"
+            if edit is hands:
+                shows = name.startswith(SKIN_BONES[2:])
+            else:
+                shows = name == "head" or (source.co.z > neck - 0.01 and abs(source.co.x) < 0.075)
+            if not (skin and shows):
+                drop.append(vertex)
+        bmesh.ops.delete(edit, geom=drop, context="VERTS")
+        repaint(edit)
+    return gm.lighten(head, HEAD_TRIANGLES), gm.lighten(hands, HAND_TRIANGLES)
+
+
+def repaint(edit):
+    layer = edit.loops.layers.uv.active
+    drop = []
+    for face in edit.faces:
+        middle = sum((loop[layer].uv for loop in face.loops), face.loops[0][layer].uv * 0) / len(face.loops)
+        if move_uv(*middle) is None:
+            drop.append(face)
             continue
-        shows = owner is None or owner.startswith(SKIN_BONES)
-        if shows and not (owner or "").startswith("neck"):
-            keep.add(vertex.index)
-        elif vertex.co.z > neck - 0.01 and abs(vertex.co.x) < 0.075:
-            keep.add(vertex.index)
-    for modifier in list(mesh.modifiers):
-        if modifier.type != "ARMATURE":
-            mesh.modifiers.remove(modifier)
-    edit = bmesh.new()
-    edit.from_mesh(mesh.data)
-    bmesh.ops.delete(edit, geom=[v for v in edit.verts if v.index not in keep], context="VERTS")
-    edit.to_mesh(mesh.data)
-    edit.free()
-    mesh.name = mesh.data.name = "Skin"
-    return mesh
+        for loop in face.loops:
+            loop[layer].uv = move_uv(*loop[layer].uv) or move_uv(*middle)
+    bmesh.ops.delete(edit, geom=drop, context="FACES")
 
 
 def tidy(mesh, bones):
@@ -53,19 +67,51 @@ def tidy(mesh, bones):
         polygon.use_smooth = True
 
 
+def as_object(person, name, edit, materials, groups=None):
+    """A skinned mesh on the person's rig. groups: the vertex groups the edit's weights refer to."""
+    mesh = bpy.data.meshes.new(name)
+    edit.normal_update()
+    edit.to_mesh(mesh)
+    edit.free()
+    made = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(made)
+    for group in groups or person.basemesh.vertex_groups:
+        made.vertex_groups.new(name=group.name)
+    for entry in materials:
+        mesh.materials.append(material(entry))
+    if len(materials) == 1:
+        for polygon in mesh.polygons:
+            polygon.material_index = 0
+    tidy(made, person.bones)
+    made.parent = person.rig
+    made.modifiers.new("Armature", "ARMATURE").object = person.rig
+    return made
+
+
+def dressed_body(person, character):
+    """What shows of a dressed character, in near and far versions."""
+    face, skin = FACES[character], ["chr_skin_" + character]
+    meshes = []
+    for name, edit in zip(("Skin", "Hands"), visible_skin(person)):
+        triangles = sum(len(f.verts) - 2 for f in edit.faces)
+        meshes.append(as_object(person, name + "Far", gm.lighten(edit.copy(), int(triangles * FAR)), skin))
+        meshes.append(as_object(person, name, edit, skin))
+    looks = {"Eyes": "chr_eye_" + face["eyes"], "Eyebrows": face["brow_material"], "Eyelashes": "chr_lash_black"}
+    for kind, extra in person.extras.items():
+        edit = bmesh.new()
+        edit.from_mesh(extra.data)
+        meshes.append(as_object(person, kind, edit, [looks[kind]], extra.vertex_groups))
+    return meshes
+
+
 if __name__ == "__main__":
     character, out = sys.argv[sys.argv.index("--") + 1:]
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()
     mpfb_api.enable()
     person = mpfb_api.Person(FACES[character]["build"], character)
-    meshes = [visible_skin(person)]
-    for kind, extra in person.extras.items():
-        extra.name = extra.data.name = kind
-        meshes.append(extra)
-    for mesh in meshes:
-        tidy(mesh, person.bones)
-    print("HEIGHT", round(max(v.co.z for v in meshes[0].data.vertices), 3), "TRIS", {m.name: sum(len(p.vertices) - 2 for p in m.data.polygons) for m in meshes})
+    meshes = dressed_body(person, character)
+    print("BODY", character, {m.name: sum(len(p.vertices) - 2 for p in m.data.polygons) for m in meshes})
     ce.keep_only([person.rig, *meshes])
     ce.face_unity(person.rig, meshes)
     ce.export(os.path.abspath(out))

@@ -109,14 +109,23 @@ public void Clip_exists_and_loops(string name)
 - Biến thể: `hair_*` có `underhat`; `bottom_*` dạng quần có `tucked` (ống trong bốt cao).
 - `build_wardrobe.py -- --build f|m --items all|<id,…>`; `render_combos.py -- --build f|m <thư mục ảnh>`.
 
-- [ ] **Bước 1:** Viết test thất bại trên từng FBX trong `Items/`: tên xương là tập con của thân cùng dáng; có vật liệu, UV; tổng tam giác bộ mặc định của Linh cùng thân ≤ 25.000; món áo phủ xuống dưới cạp quần ít nhất 3 cm; có LOD xa cho áo, quần, tóc.
-- [ ] **Bước 2:** Chạy test. Mong đợi: FAIL vì chưa có món nào.
-- [ ] **Bước 3:** Dựng bộ mặc định của Linh (dáng f): áo khoác hai màu vàng nghệ và xanh đen có khoá kéo, túi, đường may; khăn đỏ; mũ len có quả bông; jean; bốt nâu thấp; tóc đuôi ngựa kèm `underhat`.
-- [ ] **Bước 4:** Dựng bộ thứ hai để thử đổi đồ: áo len, váy kèm tất, bốt cao, găng tay.
-- [ ] **Bước 5:** Vẽ texture 1K từ vải CC0 (vân len, nhung kẻ, jean, vải khoác) gồm màu, normal, độ nhám. Đường phân màu đi theo đường cắt, không răng cưa.
-- [ ] **Bước 6:** Chạy test. Mong đợi: PASS.
-- [ ] **Bước 7:** `render_combos.py` chụp mọi cặp áo × dưới, dưới × giày, mũ × tóc ở tư thế đứng, bước dài, giơ tay. Xem từng ảnh, sửa tới khi không lún, không hở.
-- [ ] **Bước 8:** Ghi nguồn. Commit `feat: wardrobe pipeline and linh's outfits`.
+- [x] **Bước 1:** Viết test thất bại trên từng FBX trong `Items/`: tên xương là tập con của thân cùng dáng; có vật liệu, UV; tổng tam giác bộ mặc định của Linh cùng thân ≤ 25.000; món áo phủ xuống dưới cạp quần ít nhất 3 cm; có LOD xa cho áo, quần, tóc.
+- [x] **Bước 2:** Chạy test. Mong đợi: FAIL vì chưa có món nào.
+- [x] **Bước 3:** Dựng bộ mặc định của Linh (dáng f): áo khoác hai màu vàng nghệ và xanh đen có khoá kéo, túi, đường may; khăn đỏ; mũ len có quả bông; jean; bốt nâu thấp; tóc đuôi ngựa kèm `underhat`.
+- [x] **Bước 4:** Dựng bộ thứ hai để thử đổi đồ: áo len, váy kèm tất, bốt cao, găng tay.
+- [x] **Bước 5:** Vẽ texture 1K từ vải CC0 (vân len, nhung kẻ, jean, vải khoác) gồm màu, normal, độ nhám. Đường phân màu đi theo đường cắt, không răng cưa.
+- [x] **Bước 6:** Chạy test. Mong đợi: PASS.
+- [x] **Bước 7:** `render_combos.py` chụp mọi cặp áo × dưới, dưới × giày, mũ × tóc ở tư thế đứng, bước dài, giơ tay. Xem từng ảnh, sửa tới khi không lún, không hở.
+- [x] **Bước 8:** Ghi nguồn. Commit `feat: wardrobe pipeline and linh's outfits`.
+
+**Ghi chú khi làm (2026-12-28)**
+- Linh mặc đủ đồ: 24.8 nghìn tam giác, dưới mức 25.000. Toàn bộ EditMode 1461 test xanh.
+- Vải dùng ảnh **xám lặp lại được, nhuộm màu bằng vật liệu**. Muốn thêm màu áo mới chỉ cần thêm một dòng trong `outfit_palette.json`, không cần ảnh mới. Unity và Blender đọc chung file này.
+- Hai file ngoài plan: `face_textures.py` (da, mắt, tóc) và `tools/unity/CreateCharacterMaterials.cs` (tạo vật liệu, gắn vào model). Chạy lại file sau mỗi khi xuất model mới.
+- Bàn tay là mảnh riêng (`Hands`) để găng tay thay được. Mỗi món có lưới `near`; áo, quần, tóc có thêm `far` cho khoảng cách xa.
+- Ảnh da gốc là ảnh toàn thân nên không đưa vào repo; chỉ cắt phần mặt, gáy, bàn tay.
+- Đầu phóng to 7% cho cân với áo khoác dày. Tóc đuôi ngựa thêm mái và lọn bên tai vì mẫu gốc để lộ trán quá cao.
+- Đã xem đủ 28 ảnh tổ hợp áo × dưới, dưới × giày, mũ × tóc ở ba tư thế.
 
 ### Task 3: Luật nhân vật và trang phục (Core)
 

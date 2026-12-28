@@ -1,7 +1,7 @@
 """Download the CC0 Poly Haven assets listed in tools/art/polyhaven_assets.json and update their credits.
 
 Textures go to Assets/Game/Art/Textures/<role>/; models (glTF) go to the untracked .cache/polyhaven/<id>/ for
-tools/blender/import_polyhaven.py to convert.
+tools/blender/import_polyhaven.py to convert; cloths go there too, for tools/blender/characters/outfit_textures.py.
 Usage: python3 tools/art/fetch_polyhaven.py [model ids]
 """
 import json
@@ -36,7 +36,7 @@ def check_license():
 
 def fetch_texture(entry):
     files = json.loads(fetch(FILES_API.format(id=entry["id"])))
-    target = TEXTURES / entry["role"]
+    target = CACHE / entry["id"] if entry["kind"] == "cloth" else TEXTURES / entry["role"]
     target.mkdir(parents=True, exist_ok=True)
     for key, suffix in MAPS.items():
         url = files[key][entry["res"]]["jpg"]["url"]
@@ -77,7 +77,7 @@ def main():
     check_license()
     entries = json.loads(MANIFEST.read_text(encoding="utf-8"))
     for entry in entries:
-        if entry["kind"] == "texture":
+        if entry["kind"] in ("texture", "cloth"):
             fetch_texture(entry)
         elif not wanted or entry["id"] in wanted:
             fetch_model(entry)

@@ -12,6 +12,7 @@ import bpy
 from character_builds import BUILDS, FACES, NEUTRAL_RACE
 
 RIG = "game_engine"
+HEAD_SIZE = 1.07
 
 
 def enable():
@@ -41,9 +42,25 @@ def _mesh(build, race, age, targets):
     mesh = human.create_human(macro_detail_dict=macro)
     root = service("locationservice", "LocationService").get_mpfb_data("targets")
     for name, weight in targets:
-        target.load_target(mesh, os.path.join(root, name + ".target.gz"), weight=weight)
+        for side in ("l-", "r-") if "*" in name else ("",):
+            target.load_target(mesh, os.path.join(root, name.replace("*", side) + ".target.gz"), weight=weight)
     target.bake_targets(mesh)
+    _enlarge_head(mesh)
     return mesh
+
+
+def _enlarge_head(mesh):
+    """Padded winter clothes make a true-to-life head look small."""
+    group = mesh.vertex_groups["joint-neck"].index
+    joint = [v.co for v in mesh.data.vertices if any(g.group == group for g in v.groups)]
+    neck = sum(joint, joint[0] * 0) / len(joint)
+    top = mesh.vertex_groups["joint-head"].index
+    joint = [v.co for v in mesh.data.vertices if any(g.group == top for g in v.groups)]
+    skull = sum(joint, joint[0] * 0) / len(joint)
+    for vertex in mesh.data.vertices:
+        if vertex.co.z > neck.z and abs(vertex.co.x) < 0.2:
+            t = min(1.0, (vertex.co.z - neck.z) / (skull.z - neck.z))
+            vertex.co = skull + (vertex.co - skull) * (1 + (HEAD_SIZE - 1) * t)
 
 
 class Person:
