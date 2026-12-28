@@ -11,9 +11,14 @@ namespace Game.Editor
 
         public const string BodyFolder = Root + "/Bodies";
         public const string ItemFolder = Root + "/Items";
+        public const string HeldFolder = Root + "/Held";
         public const string MaterialFolder = "Assets/Game/Art/Materials/characters/";
 
-        static readonly string[] Loop = { "Idle", "WalkForward" };
+        static readonly string[] Loop =
+        {
+            "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "WalkBackLeft", "WalkBackRight", "Run",
+            "TorchUp", "TorchLevel", "TorchDown", "Radio",
+        };
 
         public static string BodyPath(string character) => $"{BodyFolder}/{character}.fbx";
 
@@ -27,6 +32,9 @@ namespace Game.Editor
         public static bool IsClipFile(string path) => path == ClipsPath(BodyBuild.Female) || path == ClipsPath(BodyBuild.Male);
 
         public static bool Loops(string clip) => Loop.Contains(clip);
+
+        /// <summary>Added on top of what the body does, as the difference from where the clip ends.</summary>
+        public static bool AddsUp(string clip) => clip == "Hit";
 
         public static AnimationClip Clip(BodyBuild build, string name) =>
             AssetDatabase.LoadAllAssetsAtPath(ClipsPath(build)).OfType<AnimationClip>().FirstOrDefault(clip => clip.name == name);

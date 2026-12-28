@@ -69,6 +69,11 @@ namespace Game.Player
             }
 
             ReadyAt.Value = now + PsychicRules.Cooldown;
+            if (TryGetComponent(out PlayerGestures gestures))
+            {
+                gestures.PlayServer(Gesture.Cast);
+            }
+
             var target = lives[index];
             var toTarget = Chest(target) - origin;
             var damage = CombatContest.Resolve(attackerLevel, target.DefenceLevel(AttackKind.Psychic), CombatHits.ServerRandom);

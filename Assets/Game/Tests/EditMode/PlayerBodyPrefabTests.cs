@@ -1,9 +1,7 @@
-using System.Linq;
 using Game.Editor;
 using Game.Player;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Game.Tests.EditMode
@@ -27,14 +25,18 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void Controller_of_the_catalog_has_what_the_animation_drives()
+        public void Player_has_something_to_hold()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<CharacterCatalog>(CharacterAssets.CatalogPath);
-            var controller = catalog.Controller(Game.Core.BodyBuild.Female) as AnimatorController;
+            var held = Player.GetComponent<HeldItems>();
 
-            Assert.That(controller, Is.Not.Null);
-            Assert.That(controller.parameters.Select(p => p.name), Is.SupersetOf(new[] { "Speed", "WalkRate" }));
-            Assert.That(controller.layers[0].stateMachine.states.Select(s => s.state.motion), Is.All.Not.Null);
+            Assert.That(Reference(held, "body"), Is.EqualTo(Player.GetComponentInChildren<CharacterBody>()));
+            foreach (var item in new[] { "flashlight", "walkie" })
+            {
+                var renderer = Reference(held, item) as Renderer;
+                Assert.That(renderer, Is.Not.Null, item);
+                Assert.That(renderer.sharedMaterials, Is.Not.Empty.And.None.Null, item);
+                Assert.That(renderer.GetComponentsInChildren<Collider>(), Is.Empty, item);
+            }
         }
     }
 }

@@ -5,7 +5,7 @@ namespace Game.Editor
 {
     public sealed class CharacterModelImporter : AssetPostprocessor
     {
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessModel()
         {
@@ -39,6 +39,8 @@ namespace Game.Editor
             {
                 clip.name = clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1);
                 clip.loopTime = CharacterModels.Loops(clip.name);
+                clip.hasAdditiveReferencePose = CharacterModels.AddsUp(clip.name);
+                clip.additiveReferencePoseFrame = clip.lastFrame;
                 return clip;
             }).ToArray();
         }

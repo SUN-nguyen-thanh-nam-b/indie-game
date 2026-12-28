@@ -260,14 +260,22 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - Tham số Animator: `MoveX`, `MoveY` (m/s), `StepRate`, `TorchUp`, `LookPitch`, `RadioUp`, trigger `Swing`, `Cast`, `Reach`, `Hit`.
 - Clip: `Idle`, `WalkForward`, `WalkBack`, `WalkLeft`, `WalkRight`, `Run`, `Fall`, `Hit`, `Swing`, `Cast`, `Reach`, `TorchUp`, `TorchLevel`, `TorchDown`, `Radio`.
 
-- [ ] **Bước 1:** Viết test thất bại: đủ 15 clip; 6 clip di chuyển lặp, còn lại không lặp trừ tư thế giữ; controller có đủ tham số; lớp tay trái chỉ tác động tay trái, lớp tay phải chỉ tác động nửa trên bên phải; `TorchUp(true, true)` sai; `RadioUp(false, true, false)` sai.
-- [ ] **Bước 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Bước 3:** Làm clip: chuyển từ Quaternius, thiếu thì đặt khung hình trong Blender. Blend tree 2D theo `MoveX`, `MoveY` với mốc 3 m/s cho đi và 5 m/s cho chạy; `StepRate` = tốc độ thật / mốc.
-- [ ] **Bước 4:** `PlayerGestures`: `Swing` phát sau khi `AttackRpc` qua kiểm tra hồi chiêu, kể cả đánh hụt; `Cast` phát cùng `BoltRpc`; `Reach` phát từ `PlayerInteractor` khi bấm E hợp lệ; `Hit` theo `HitFlash.Flashed`.
-- [ ] **Bước 5:** Model đèn pin ở tay trái, bộ đàm ở hông phải và lên tay phải khi nói. Không có bộ đàm thì ẩn. `beam` giữ nguyên vị trí.
-- [ ] **Bước 6:** Test trượt chân: ở 3 m/s và 5 m/s, bàn chân trụ trôi không quá 5 cm mỗi bước, đo bằng cách lấy mẫu clip trong EditMode.
-- [ ] **Bước 7:** Cả bộ EditMode xanh. Hai máy: xem từng động tác ở bảng 4.4 (trừ ngã) từ máy kia, và lúc bị dời chỗ không giật sang chạy.
-- [ ] **Bước 8:** Commit `feat: character animations and held items`.
+- [x] **Bước 1:** Viết test thất bại: đủ 15 clip; 6 clip di chuyển lặp, còn lại không lặp trừ tư thế giữ; controller có đủ tham số; lớp tay trái chỉ tác động tay trái, lớp tay phải chỉ tác động nửa trên bên phải; `TorchUp(true, true)` sai; `RadioUp(false, true, false)` sai.
+- [x] **Bước 2:** Chạy. Mong đợi: FAIL.
+- [x] **Bước 3:** Làm clip: chuyển từ Quaternius, thiếu thì đặt khung hình trong Blender. Blend tree 2D theo `MoveX`, `MoveY` với mốc 3 m/s cho đi và 5 m/s cho chạy; `StepRate` = tốc độ thật / mốc.
+- [x] **Bước 4:** `PlayerGestures`: `Swing` phát sau khi `AttackRpc` qua kiểm tra hồi chiêu, kể cả đánh hụt; `Cast` phát cùng `BoltRpc`; `Reach` phát từ `PlayerInteractor` khi bấm E hợp lệ; `Hit` theo `HitFlash.Flashed`.
+- [x] **Bước 5:** Model đèn pin ở tay trái, bộ đàm ở hông phải và lên tay phải khi nói. Không có bộ đàm thì ẩn. `beam` giữ nguyên vị trí.
+- [x] **Bước 6:** Test trượt chân: ở 3 m/s và 5 m/s, bàn chân trụ trôi không quá 5 cm mỗi bước, đo bằng cách lấy mẫu clip trong EditMode.
+- [x] **Bước 7:** Cả bộ EditMode xanh. Hai máy: xem từng động tác ở bảng 4.4 (trừ ngã) từ máy kia, và lúc bị dời chỗ không giật sang chạy.
+- [x] **Bước 8:** Commit `feat: character animations and held items`.
+
+**Ghi chú khi làm:**
+- Clip làm bằng `motion.py`, `gait.py`, `arm_poses.py`, `clip_table.py`: trộn đi và chạy của Quaternius, ghim bàn chân trụ xuống sàn, đổi hướng cho đi ngang và đi lùi. Có thêm hai clip `WalkBackLeft`, `WalkBackRight` nên tổng cộng là 17.
+- `StepRate` chỉ lớn hơn 1 khi nhanh hơn clip nhanh nhất (5 m/s về phía trước, 3 m/s các hướng khác). Dưới mức đó blend tree đã tự rút ngắn bước chân.
+- Đo trong EditMode: chân trụ trôi dưới 5 cm ở cả năm hướng.
+- Bộ đàm dùng lại hình của món `spare_walkie`; đèn pin dựng mới.
+- `PlayerRelocator` chuyển sang `NetworkTransform.Teleport`. Trước đó máy khác thấy người bị dời chỗ trượt qua tường và giật vài bước chạy (tới 4 m/s); giờ là 0.
+- Hai máy: soi đèn (ngang, ngẩng, cúi, tắt), nói bộ đàm, mất bộ đàm, đánh hụt, tung đòn tâm linh, bấm E, trúng đòn, đi bốn hướng và chạy đều thấy đúng từ máy kia.
 
 ### Task 6: Ngã xuống, và duyệt Linh
 

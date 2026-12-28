@@ -1,0 +1,81 @@
+using System.Linq;
+using Game.Core;
+using Game.Editor;
+using Game.Player;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Tests.EditMode
+{
+    public sealed class HeldItemsTests
+    {
+        static readonly CharacterProfile Linh = CharacterRoster.For("linh");
+
+        GameObject player;
+        CharacterBody body;
+        HeldItems held;
+
+        [SetUp]
+        public void SetUp()
+        {
+            player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab"));
+            body = player.GetComponentInChildren<CharacterBody>();
+            held = player.GetComponent<HeldItems>();
+            Assert.That(held, Is.Not.Null, "the player prefab holds nothing");
+            body.Dress(Linh, Linh.Outfit);
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(player);
+
+        Renderer Item(string name) => body.Parts.FirstOrDefault(part => part.name == name && part.gameObject.activeInHierarchy);
+
+        static bool HangsOn(Renderer item, string bone) => item.GetComponentsInParent<Transform>().Any(parent => parent.name == bone);
+
+        [Test]
+        public void Torch_is_in_the_left_hand_and_points_out_of_the_thumb_side()
+        {
+            held.Carry(true, false, false);
+
+            var torch = Item("Flashlight");
+            Assert.That(torch, Is.Not.Null);
+            Assert.That(HangsOn(torch, "hand_l"), Is.True);
+            var bones = body.GetComponentsInChildren<Transform>().ToLookup(bone => bone.name);
+            var thumbSide = bones["index_01_l"].First().position - bones["pinky_01_l"].First().position;
+            Assert.That(Vector3.Angle(torch.transform.forward, thumbSide), Is.LessThan(20f));
+            Assert.That(Vector3.Distance(torch.transform.position, bones["middle_01_l"].First().position), Is.LessThan(0.08f));
+        }
+
+        [Test]
+        public void Walkie_hangs_at_the_right_hip_and_goes_to_the_right_hand_to_talk()
+        {
+            held.Carry(true, true, false);
+            Assert.That(HangsOn(Item("Walkie"), "pelvis"), Is.True);
+            Assert.That(HangsOn(Item("Walkie"), "hand_r"), Is.False);
+            Assert.That(body.transform.InverseTransformPoint(Item("Walkie").transform.position).x, Is.GreaterThan(0.1f));
+
+            held.Carry(true, true, true);
+            Assert.That(HangsOn(Item("Walkie"), "hand_r"), Is.True);
+        }
+
+        [Test]
+        public void Nothing_is_carried_without_a_walkie_or_as_a_ghost()
+        {
+            held.Carry(true, false, false);
+            Assert.That(Item("Walkie"), Is.Null);
+
+            held.Carry(false, false, false);
+            Assert.That(Item("Flashlight"), Is.Null);
+        }
+
+        [Test]
+        public void Held_things_share_the_look_of_the_body()
+        {
+            held.Carry(true, true, false);
+            body.Show(BodyMode.ShadowsOnly, BodyLook.Normal);
+
+            Assert.That(Item("Flashlight").shadowCastingMode, Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly));
+        }
+    }
+}

@@ -64,9 +64,16 @@ namespace Game.Player
             Dressed?.Invoke();
         }
 
+        public Transform Bone(string name) => bones[name];
+
+        /// <summary>Gives something that hangs on a bone the look of the body; twice is as good as once.</summary>
         public void AddHeld(Renderer part)
         {
-            held.Add(new BodyPart(part));
+            if (held.All(known => known.Renderer != part))
+            {
+                held.Add(new BodyPart(part));
+            }
+
             Refresh();
         }
 

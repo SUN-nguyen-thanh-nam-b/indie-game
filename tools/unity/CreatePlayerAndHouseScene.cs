@@ -76,6 +76,7 @@ public static class CreatePlayerAndHouseScene
         root.AddComponent<PlayerTraits>();
         Refer(root.AddComponent<PlayerLife>(), "body", figure);
         Refer(root.AddComponent<PlayerAnimation>(), "body", figure);
+        HeldItemBuilder.Build(root, figure);
         var controller = root.AddComponent<FirstPersonController>();
         var serialized = new SerializedObject(controller);
         serialized.FindProperty("controls").objectReferenceValue =

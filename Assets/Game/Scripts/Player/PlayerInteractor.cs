@@ -6,9 +6,10 @@ using UnityEngine.InputSystem;
 
 namespace Game.Player
 {
+    [RequireComponent(typeof(PlayerGestures))]
     public sealed class PlayerInteractor : NetworkBehaviour
     {
-        const float Reach = 2.5f;
+        const float ReachDistance = 2.5f;
 
         [SerializeField] InputActionAsset controls;
         [SerializeField] Transform eyes;
@@ -46,6 +47,11 @@ namespace Game.Player
 
             if (interact.WasPressedThisFrame() && target != null && key != null)
             {
+                if (life.IsAlive)
+                {
+                    GetComponent<PlayerGestures>().PlayOwner(Gesture.Reach);
+                }
+
                 target.Interact();
             }
         }
@@ -53,7 +59,7 @@ namespace Game.Player
         Interactable FindTarget()
         {
             var ray = new Ray(eyes.position, eyes.forward);
-            var found = Physics.Raycast(ray, out var hit, Reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            var found = Physics.Raycast(ray, out var hit, ReachDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 ? hit.collider.GetComponentInParent<Interactable>()
                 : null;
             return found != null && (life.IsAlive || found.AllowsGhost) ? found : null;

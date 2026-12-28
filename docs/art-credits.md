@@ -136,6 +136,8 @@ Texture nhân vật ở `Textures/characters/`:
 
 Quần áo, giày, mũ, khăn, găng: tự dựng bằng `tools/blender/characters/build_wardrobe.py`, cắt từ lưới phụ của MPFB (CC0). Tóc: mẫu CC0 của MakeHuman system assets, thêm mái tự dựng.
 
+Đồ cầm tay (`tools/blender/characters/build_held_items.py`, tự dựng, không dùng nguồn ngoài): `flashlight`, `walkie` (cùng hình với món `spare_walkie`).
+
 ## Model
 
 Mọi model tự dựng bằng script Blender trong `tools/blender/`.

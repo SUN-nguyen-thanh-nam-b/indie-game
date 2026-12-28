@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace Game.Player
 {
-    [RequireComponent(typeof(PlayerLife))]
+    [RequireComponent(typeof(PlayerLife), typeof(PlayerGestures))]
     public sealed class PlayerCombat : NetworkBehaviour
     {
         const float SwingHeight = 1.6f;
@@ -52,6 +52,7 @@ namespace Game.Player
             }
 
             nextAttackAt = Time.time + CombatRules.PlayerCooldown;
+            GetComponent<PlayerGestures>().PlayServer(Gesture.Swing);
             var target = FindTargetServer();
             if (target == null)
             {
