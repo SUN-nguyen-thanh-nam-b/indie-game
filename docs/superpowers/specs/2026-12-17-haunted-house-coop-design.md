@@ -46,7 +46,7 @@ Lý do: chủ dự án thích cách board game dùng xúc xắc khi khám phá v
 
 ## 4. Vòng chơi
 
-1. **Phòng chờ** — host tạo phòng, bạn bè vào bằng mã, mỗi người chọn một nhân vật.
+1. **Phòng chờ** — host tạo phòng, bạn bè vào bằng mã, mỗi người chọn một nhân vật ở màn hình chính trước khi vào, được trùng nhau **[đã chốt 2026-12-28]**. Xem [thiết kế nhân vật](2026-12-28-player-characters-design.md).
 2. **Khám phá** — góc nhìn thứ nhất, đi lại tự do. Mở một cánh cửa chưa có gì phía sau thì một phòng ngẫu nhiên được đặt vào. Phòng có thể có Event, Item hoặc Omen; Item và Omen nằm trong ngăn kéo, tủ, rương của phòng (xem `2026-12-21-containers-inventory-design.md`).
 3. **Sự kiện** — một số sự kiện yêu cầu tung xúc xắc theo chỉ số; chỉ người gặp sự kiện tung, những người khác vẫn chơi tiếp.
 4. **Kích hoạt Haunt** — mỗi khi có người mở chỗ chứa có Omen, game tung haunt roll; nhóm càng giữ nhiều Omen thì Haunt càng dễ bắt đầu **[đề xuất]**. Công thức cụ thể **[để người làm]**, chỉnh qua chơi thử.

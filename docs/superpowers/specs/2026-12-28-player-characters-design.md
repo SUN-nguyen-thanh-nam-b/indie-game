@@ -60,8 +60,8 @@ Bản thiết kế chính ghi chọn ở "phòng chờ", nhưng game **chưa có
 
 | Cách | Được / mất |
 |---|---|
-| **A. Bảng chọn hiện khi vừa vào nhà** | **[Claude đề xuất, cần bạn xác nhận]** Thấy ngay ai đã chọn gì nên không trùng. Không phải làm màn hình phòng chờ. |
-| B. Chọn ở màn hình chính trước khi vào phòng | Dễ làm nhất, nhưng không biết người khác chọn gì; trùng thì host phải đổi hộ. |
+| A. Bảng chọn hiện khi vừa vào nhà | Thấy ngay ai đã chọn gì nên không trùng, nhưng phải thêm luật giành chỗ và khoá chọn. |
+| **B. Chọn ở màn hình chính trước khi vào phòng** | **Được chọn [đã chốt].** Dễ làm nhất. Không biết người khác chọn gì, nên **cho phép trùng nhau**. |
 | C. Làm phòng chờ riêng | Đúng bản thiết kế chính nhất, nhưng là một phần việc lớn riêng: màn hình mới, nút sẵn sàng, luồng bắt đầu ván. |
 
 ## 4. Thiết kế
@@ -78,7 +78,7 @@ Mỗi người một **màu chủ đạo** ở món đồ lớn nhất, đủ kh
 | **Kofi** | Nam, 28, người Ghana, tóc cắt sát | Trắng kem | Áo khoác kem, khăn xanh đen, găng tay, quần xám |
 | **Henrik** | Nam, 58, người Na Uy, tóc bạc | Xanh rêu | Áo len dệt thừng, mũ len trơn, quần nhung kẻ, bốt đen |
 
-- Tên chỉ hiện ở bảng chọn. Các câu thông báo trong trận vẫn không gọi tên người chơi như hiện nay.
+- Tên chỉ hiện ở màn hình chính. Các câu thông báo trong trận vẫn không gọi tên người chơi như hiện nay.
 - Kiểu tóc lấy theo mẫu CC0 có sẵn; mẫu nào xấu thì người làm được đổi kiểu khác, miễn 6 người dễ phân biệt và không rơi vào danh sách cấm ở mục 2.
 
 ### 4.2 Ô trang phục
@@ -135,15 +135,13 @@ Hai lớp: **cả người** (di chuyển) và **nửa trên** (tay), để vừ
 - **Động tác chỉ là hình ảnh.** Không đổi thời gian hồi chiêu, tầm đánh, tốc độ hay luật nào.
 - Việc phải thêm: hiện lệnh đánh và lệnh bấm E (chỗ chứa, cửa, cần gạt) chỉ gửi tới host, nên cần báo cho mọi máy biết ai vừa làm gì.
 
-### 4.5 Chọn nhân vật (theo cách A ở 3.3)
-- Vừa vào nhà, host gán ngay một nhân vật còn trống, để không ai thiếu hình.
-- Bảng chọn tự mở với 6 ô: ảnh chân dung, tên, màu chủ đạo. Người khác đã chọn thì ô mờ đi, cập nhật tức thì.
-- Bấm một ô còn trống để đổi. Host quyết định, ai bấm trước được trước.
-- Đóng bảng để chơi. Bấm **C** để mở lại.
-- **Khoá chọn** khi ván mở khu đầu tiên. Người vào sau lúc đó được gán nhân vật còn trống và không đổi được.
-- Người vào sau khi đã khoá thì bảng không tự mở.
-- Người thoát thì nhân vật của họ trống lại.
-- Bảng mở thì chuột hiện ra và nhân vật đứng yên, giống bảng tráo đồ hiện có.
+### 4.5 Chọn nhân vật (theo cách B ở 3.3)
+- Màn hình chính có một hàng chọn: ảnh chân dung, tên, và hai nút trái / phải để đổi qua lại 6 người. Đi hết thì vòng lại từ đầu.
+- **Trùng nhau thoải mái [đã chốt].** Host không phân xử gì.
+- Lựa chọn lưu trên máy, lần sau mở game vẫn giữ. Lần đầu chưa chọn thì lấy ngẫu nhiên một người rồi lưu lại, để cả nhóm mới chơi không giống hệt nhau.
+- Vào trận là khoá. Muốn đổi thì ra màn hình chính rồi vào lại.
+- Người vào sau và người chơi lại đều dùng nhân vật đã lưu.
+- Id lạ (bản game khác, dữ liệu lưu hỏng) thì dùng nhân vật đầu tiên.
 - Mọi chữ đi qua bảng Localization "UI", có tiếng Việt và tiếng Anh. Tên nhân vật giữ nguyên ở cả hai.
 
 ### 4.6 Va chạm và tầm nhìn
@@ -161,18 +159,18 @@ Không đổi: khối va chạm cao 1,8 m, bán kính 0,35 m, mắt ở 1,6 m ch
 1. **Thử rủi ro:** một người từ MPFB vào Unity, đi bằng động tác của Quaternius, đổi một món đồ lúc đang chạy. Model không vào được Unity hoặc không đổi được đồ thì dừng lại bàn. Chỉ hỏng phần động tác thì không dừng: chuyển sang tự làm động tác trong Blender.
 2. **Nhân vật mẫu: Linh.** Hoàn chỉnh trong game: đủ 7 ô, đủ động tác, đèn pin và bộ đàm, kẻ phản bội, hồn ma, ngã. Thêm một bộ đồ thứ hai có găng tay, váy và bốt cao để chứng minh đổi đồ. Đo FPS với 5 bản của Linh. **Dừng để bạn duyệt ảnh và video.**
 3. **Năm người còn lại** và kho đồ mặc định của họ. Bạn duyệt ảnh cả nhóm.
-4. **Bảng chọn nhân vật.**
+4. **Chọn nhân vật ở màn hình chính.**
 5. **Kiểm tổng:** cả bộ test, build, 2 bản chơi, FPS, cập nhật tài liệu.
 
 ## 7. Kiểm tra
 - **Test tự động:**
   - mọi món có đủ 2 cỡ, đúng tên xương, trong ngân sách tam giác;
-  - mọi nhân vật có đủ ô bắt buộc, màu và bộ đồ không trùng nhau;
+  - mọi nhân vật có đủ ô bắt buộc; màu chủ đạo và bộ đồ mặc định của 6 người khác nhau;
   - thân không chứa phần bị quần áo che;
-  - luật gán, đổi, khoá, trả lại nhân vật, kể cả hai người bấm cùng lúc;
+  - đổi qua lại 6 người, lưu và đọc lại lựa chọn, id lạ;
   - chọn động tác theo hướng và tốc độ.
 - **Ảnh tổ hợp:** chụp mọi cặp áo × quần, quần × giày, mũ × tóc cho cả 2 dáng, để tìm chỗ lún hoặc hở.
-- **Hai máy:** mỗi động tác ở mục 4.4 thấy đúng trên máy kia; kẻ phản bội, hồn ma, hồi sinh, bóng của mình; chọn nhân vật và vào giữa ván.
+- **Hai máy:** mỗi động tác ở mục 4.4 thấy đúng trên máy kia; kẻ phản bội, hồn ma, hồi sinh, bóng của mình; hai máy chọn khác nhau, chọn trùng nhau, và một người vào giữa ván.
 
 ## 8. Rủi ro
 | Rủi ro | Cách xử lý |
@@ -188,4 +186,4 @@ Không đổi: khối va chạm cao 1,8 m, bán kính 0,35 m, mắt ở 1,6 m ch
 - Dùng Humanoid của Unity hay chuyển động tác sẵn trong Blender.
 - Cách nối xương, gộp mảnh, tổ chức dữ liệu danh mục.
 - Thời gian chuyển động tác và các con số nhỏ của từng động tác.
-- Bố cục và ảnh chân dung của bảng chọn, theo phong cách HUD hiện có.
+- Bố cục hàng chọn và cách tạo ảnh chân dung, theo phong cách màn hình chính hiện có.
