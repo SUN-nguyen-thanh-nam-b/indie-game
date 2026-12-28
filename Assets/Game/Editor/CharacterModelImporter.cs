@@ -1,0 +1,46 @@
+using System.Linq;
+using UnityEditor;
+
+namespace Game.Editor
+{
+    public sealed class CharacterModelImporter : AssetPostprocessor
+    {
+        public override uint GetVersion() => 2;
+
+        void OnPreprocessModel()
+        {
+            var clips = CharacterModels.IsClipFile(assetPath);
+            if (!clips && !CharacterModels.IsCharacterModel(assetPath))
+            {
+                return;
+            }
+
+            var importer = (ModelImporter)assetImporter;
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            importer.bakeAxisConversion = true;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importBlendShapes = false;
+            importer.preserveHierarchy = true;
+            importer.importAnimation = clips;
+        }
+
+        void OnPreprocessAnimation()
+        {
+            if (!CharacterModels.IsClipFile(assetPath))
+            {
+                return;
+            }
+
+            var importer = (ModelImporter)assetImporter;
+            importer.clipAnimations = importer.defaultClipAnimations.Select(clip =>
+            {
+                clip.name = clip.takeName.Substring(clip.takeName.LastIndexOf('|') + 1);
+                clip.loopTime = CharacterModels.Loops(clip.name);
+                return clip;
+            }).ToArray();
+        }
+    }
+}

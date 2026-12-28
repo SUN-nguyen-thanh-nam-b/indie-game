@@ -64,8 +64,8 @@
 - `mpfb_api.py`: `create_person(build, macro, skin, targets) -> Person` với `Person.rig`, `Person.basemesh`.
 - Tên xương theo rig `game_engine` của MPFB (53 xương: `pelvis`, `spine_01`, `hand_l`…). Mọi FBX sau này dùng đúng tên này.
 
-- [ ] **Bước 1:** Lấy hai thư viện Quaternius bản miễn phí từ itch.io. Script không tải được thì nhờ người dùng tải hộ. Ghi danh sách clip thật vào "Ghi chú khi làm" và đánh dấu clip nào phủ được bảng ở mục 4.4 của thiết kế.
-- [ ] **Bước 2:** Viết test thất bại:
+- [x] **Bước 1:** Lấy hai thư viện Quaternius bản miễn phí từ itch.io. Script không tải được thì nhờ người dùng tải hộ. Ghi danh sách clip thật vào "Ghi chú khi làm" và đánh dấu clip nào phủ được bảng ở mục 4.4 của thiết kế.
+- [x] **Bước 2:** Viết test thất bại:
 
 ```csharp
 [Test]
@@ -81,12 +81,21 @@ public void Female_body_uses_the_shared_skeleton()
 public void Clip_exists_and_loops(string name)
 ```
 
-- [ ] **Bước 3:** Chạy `--filter Game.Tests.EditMode.CharacterModelTests`. Mong đợi: FAIL vì chưa có model.
-- [ ] **Bước 4:** `build_body.py` xuất `body_f.fbx`: chỉ đầu, cổ, bàn tay, kèm toàn bộ xương. `convert_clips.py` đưa `Idle` và `WalkForward` sang bộ xương này, tại chỗ (không root motion).
-- [ ] **Bước 5:** Chạy lại test. Mong đợi: PASS.
-- [ ] **Bước 6:** Trong một scene tạm, cho thân cùng một món đồ nháp đi 10 giây, đổi món lúc đang đi. Chụp 3 góc.
-- [ ] **Cửa quyết định:** thân hoặc đổi đồ không chạy được trong Unity thì **dừng, báo người dùng**. Chỉ động tác hỏng thì ghi lại và Task 5 tự làm động tác trong Blender.
-- [ ] **Bước 7:** Xoá scene tạm. Commit `feat: character body and clip pipeline`.
+- [x] **Bước 3:** Chạy `--filter Game.Tests.EditMode.CharacterModelTests`. Mong đợi: FAIL vì chưa có model.
+- [x] **Bước 4:** `build_body.py` xuất `body_f.fbx`: chỉ đầu, cổ, bàn tay, kèm toàn bộ xương. `convert_clips.py` đưa `Idle` và `WalkForward` sang bộ xương này, tại chỗ (không root motion).
+- [x] **Bước 5:** Chạy lại test. Mong đợi: PASS.
+- [x] **Bước 6:** Trong một scene tạm, cho thân cùng một món đồ nháp đi 10 giây, đổi món lúc đang đi. Chụp 3 góc.
+- [x] **Cửa quyết định:** thân hoặc đổi đồ không chạy được trong Unity thì **dừng, báo người dùng**. Chỉ động tác hỏng thì ghi lại và Task 5 tự làm động tác trong Blender.
+- [x] **Bước 7:** Xoá scene tạm. Commit `feat: character body and clip pipeline`.
+
+**Ghi chú khi làm (2026-12-28)**
+- **Qua cửa quyết định:** trong Unity, Linh mặc đồ nháp đi bộ bình thường; đổi áo khoác sang áo len giữa chừng không mất xương nào (`missingBones=0`). Đồ nháp đã xoá.
+- **Tên file đổi so với plan:** mỗi nhân vật một file thân `Models/Characters/Bodies/<id>.fbx`; động tác có hai file `Animation/clips_f.fbx`, `clips_m.fbx`, chuyển sẵn cho từng dáng. Hai dáng dùng chung tên xương nhưng dài ngắn khác nhau.
+- **Dùng rig Generic, không dùng Humanoid**, vì tên xương hai bên đã trùng nhau.
+- Một dáng (nữ/nam) cố định từ cổ trở xuống, chỉ khuôn mặt khác nhau. Nhờ vậy món đồ nào của dáng đó cũng vừa mọi người.
+- **Động tác có sẵn trong bản miễn phí:** đứng thở, đi tới, chạy, ngã (`Death01`), trúng đòn (`Hit_Chest`), vung tay (`Punch_Cross`, `Melee_Hook`), tung đòn (`Spell_Simple_Shoot`), thao tác (`Interact`, `PickUp_Table`), soi đèn (`Idle_Torch_Loop`), bộ đàm (`Idle_TalkingPhone_Loop`). **Thiếu:** đi lùi và đi ngang trái/phải, Task 5 tự làm.
+- `Idle_Loop` đứng dang tay hơi rộng, Task 5 khép lại hoặc chọn clip khác.
+- Da của Linh đang 14.956 tam giác, quá nhiều so với mức 25.000 cho cả người. Task 2 giảm.
 
 ### Task 2: Kho đồ và Linh trong Blender
 
