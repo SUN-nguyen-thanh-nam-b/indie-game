@@ -286,13 +286,25 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 
 **Interface tạo ra:** `PlayerLife.BecomeGhostServer(bool showFall = true)`; `FallRules.Alpha(float age)`: 1 tới 1,0 s, giảm đều về 0 ở 2,0 s.
 
-- [ ] **Bước 1:** Test thất bại: `Alpha(0.9f) == 1`, `Alpha(1.5f) == 0.5` (±0,01), `Alpha(2f) == 0`, `Alpha(5f) == 0`.
-- [ ] **Bước 2:** Chạy, thấy FAIL. Cài đặt: host báo mọi máy; mỗi máy tạo một bản sao thân tại chỗ (không va chạm, không đồng bộ), diễn `Fall`, tan thành sương rồi tự xoá. Máy của người chết không tạo. `GhostLateJoinersServer` gọi với `showFall: false`.
-- [ ] **Bước 3:** Hai máy: chết thường, chết khi là kẻ phản bội, chết rồi hồi sinh trong lúc bản sao còn đó, vào giữa Haunt (không có cảnh ngã).
-- [ ] **Bước 4:** Đổi bộ thứ hai cho Linh lúc đang chơi bằng eval. Mọi động tác vẫn đúng.
-- [ ] **Bước 5:** Đo FPS với 5 Linh ở khu nặng nhất và khi không có người. Dưới mức thì giảm lưới, hạ texture, rồi mới gộp mảnh. Ghi số đo.
-- [ ] **Bước 6:** Commit `feat: fallen players dissolve into mist`.
+- [x] **Bước 1:** Test thất bại: `Alpha(0.9f) == 1`, `Alpha(1.5f) == 0.5` (±0,01), `Alpha(2f) == 0`, `Alpha(5f) == 0`.
+- [x] **Bước 2:** Chạy, thấy FAIL. Cài đặt: host báo mọi máy; mỗi máy tạo một bản sao thân tại chỗ (không va chạm, không đồng bộ), diễn `Fall`, tan thành sương rồi tự xoá. Máy của người chết không tạo. `GhostLateJoinersServer` gọi với `showFall: false`.
+- [x] **Bước 3:** Hai máy: chết thường, chết khi là kẻ phản bội, chết rồi hồi sinh trong lúc bản sao còn đó, vào giữa Haunt (không có cảnh ngã).
+- [x] **Bước 4:** Đổi bộ thứ hai cho Linh lúc đang chơi bằng eval. Mọi động tác vẫn đúng.
+- [x] **Bước 5:** Đo FPS với 5 Linh ở khu nặng nhất và khi không có người. Dưới mức thì giảm lưới, hạ texture, rồi mới gộp mảnh. Ghi số đo.
+- [x] **Bước 6:** Commit `feat: fallen players dissolve into mist`.
 - [ ] **Bước 7: DỪNG.** Gửi người dùng ảnh trong game (dưới đèn pin, cận mặt, hai bộ đồ, kẻ phản bội, hồn ma), đoạn quay các động tác và số FPS. Chờ duyệt.
+
+**Ghi chú khi làm:**
+- Bản sao thân là prefab `FallenBody`. Nó tan bằng shader riêng `Game/Melting` (hạt mịn dần biến mất, viền lạnh) kèm làn sương `GhostMist` có sẵn, vì vật liệu quần áo không trong suốt được.
+- Người đã là hồn ma thì gọi lại không ngã thêm lần nữa.
+- Hai máy: chết thường, chết khi là kẻ phản bội (ngã với thân đen), host chết nhìn từ client, hồi sinh khi bản sao còn đó, và `showFall: false` đều đúng. Máy của người chết không có bản sao. Phần vào giữa Haunt chỉ thử bằng cách gọi `BecomeGhostServer(false)`, chưa thử với người vào muộn thật.
+- Bộ đồ thứ hai (áo len, váy, bốt cao, găng) đổi lúc đang chơi: đứng, đánh, với tay, trúng đòn, nói bộ đàm, kẻ phản bội và hồn ma đều đúng.
+- FPS (bản build Development tự làm host, 1920×1080, Apple M4, không khoá FPS, 5 Linh đủ đồ có đèn pin, trung bình 10 s mỗi hướng nhìn):
+
+| Khu | Không có người | 5 Linh |
+|---|---|---|
+| hall | 261–287 | 228–248 |
+| stairs_lower | 228–256 | 204–231 |
 
 ### Task 7: Năm người còn lại
 

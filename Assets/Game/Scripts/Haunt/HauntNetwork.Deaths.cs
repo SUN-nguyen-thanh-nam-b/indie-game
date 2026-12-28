@@ -64,7 +64,7 @@ namespace Game.Haunt
             {
                 if (!startedWith.Contains(clientId) && life.IsAlive)
                 {
-                    life.BecomeGhostServer();
+                    life.BecomeGhostServer(showFall: false);
                 }
             }
         }

@@ -64,9 +64,15 @@ namespace Game.Player
             SideVar.Value = side;
         }
 
-        public void BecomeGhostServer()
+        /// <param name="showFall">False for those who were never here alive.</param>
+        public void BecomeGhostServer(bool showFall = true)
         {
             RequireServer();
+            if (showFall && IsAlive)
+            {
+                FallRpc();
+            }
+
             IsGhost.Value = true;
             CanFight.Value = false;
             GetComponent<PlayerWalkie>().SetHasWalkieServer(false);

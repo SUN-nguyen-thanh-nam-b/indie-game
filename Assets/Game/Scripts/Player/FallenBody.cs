@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using System.Linq;
+using Game.Core;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Game.Player
+{
+    /// <summary>A picture of someone who just died: falls, melts into cold mist and is gone. Nobody can touch it.</summary>
+    public sealed class FallenBody : MonoBehaviour
+    {
+        const float MistHeight = 0.5f;
+
+        static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
+        static readonly int Left = Shader.PropertyToID("_Left");
+
+        [SerializeField] Material melting;
+        [SerializeField] GameObject mist;
+
+        readonly Dictionary<Material, Material> melted = new();
+        float age;
+
+        /// <summary>Takes over the pose and the looks the body has right now.</summary>
+        public void Take(CharacterBody body)
+        {
+            var from = body.transform;
+            transform.SetPositionAndRotation(from.position, from.rotation);
+            var copy = Instantiate(body.gameObject, from.position, from.rotation, transform);
+            Remove(copy.GetComponent<CharacterBody>());
+            var animator = copy.GetComponent<Animator>();
+            animator.enabled = true;
+            animator.Play("Fall", 0, 0f);
+        }
+
+        public void Melt(float seconds)
+        {
+            var left = FallRules.Alpha(seconds);
+            if (left >= 1f)
+            {
+                return;
+            }
+
+            if (left <= 0f)
+            {
+                Remove(gameObject);
+                return;
+            }
+
+            if (melted.Count == 0)
+            {
+                StartMelting();
+            }
+
+            foreach (var material in melted.Values)
+            {
+                material.SetFloat(Left, left);
+            }
+        }
+
+        void Update()
+        {
+            age += Time.deltaTime;
+            Melt(age);
+        }
+
+        void OnDestroy()
+        {
+            foreach (var material in melted.Values)
+            {
+                Destroy(material);
+            }
+        }
+
+        void StartMelting()
+        {
+            var parts = GetComponentsInChildren<Renderer>();
+            foreach (var part in parts)
+            {
+                part.shadowCastingMode = ShadowCastingMode.Off;
+                part.sharedMaterials = part.sharedMaterials.Select(Melted).ToArray();
+            }
+
+            var chest = GetComponentsInChildren<Transform>().First(bone => bone.name == "spine_02").position;
+            Instantiate(mist, chest + Vector3.up * MistHeight, Quaternion.identity);
+        }
+
+        Material Melted(Material own)
+        {
+            if (!melted.TryGetValue(own, out var copy))
+            {
+                copy = new Material(melting);
+                copy.SetTexture(BaseMap, own.GetTexture(BaseMap));
+                copy.SetTextureScale(BaseMap, own.GetTextureScale(BaseMap));
+                copy.SetColor(BaseColor, own.GetColor(BaseColor));
+                copy.SetFloat(Cutoff, own.IsKeywordEnabled("_ALPHATEST_ON") ? own.GetFloat(Cutoff) : 0f);
+                melted[own] = copy;
+            }
+
+            return copy;
+        }
+
+        static void Remove(Object thing)
+        {
+            if (Application.isPlaying)
+            {
+                Destroy(thing);
+            }
+            else
+            {
+                DestroyImmediate(thing);
+            }
+        }
+    }
+}

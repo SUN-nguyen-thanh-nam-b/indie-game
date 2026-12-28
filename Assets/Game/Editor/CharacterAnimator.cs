@@ -21,6 +21,7 @@ namespace Game.Editor
         const float GestureIn = 0.06f;
         const float JoltIn = 0.03f;
         const float LookRange = 40f;
+        const float FallSpeed = 1.4f;
 
         static readonly string[] Gestures = { "Swing", "Cast", "Reach" };
 
@@ -112,10 +113,14 @@ namespace Game.Editor
             steps.AddChild(Clip("WalkBackLeft"), new Vector2(-slant, -slant));
             steps.AddChild(Clip("WalkBackRight"), new Vector2(slant, -slant));
 
-            var state = Layer(controller, "Steps", null).AddState("Steps");
+            var body = Layer(controller, "Steps", null);
+            var state = body.AddState("Steps");
             state.motion = steps;
             state.speedParameterActive = true;
             state.speedParameter = "StepRate";
+            var fall = body.AddState("Fall");
+            fall.motion = Clip("Fall");
+            fall.speed = FallSpeed;
         }
 
         static void LeftArm(AnimatorStateMachine arm, AnimatorController controller)

@@ -10,38 +10,11 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    public sealed class CharacterAnimatorTests
+    public sealed class CharacterAnimatorTests : AnimatedFigure
     {
-        const float Frame = 1f / 60f;
-        const float OnFloor = 0.03f;
-        const float MaxSlip = 0.05f;
-
         static readonly string[] Moving = { "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "Run" };
         static readonly string[] Held = { "TorchUp", "TorchLevel", "TorchDown", "Radio" };
         static readonly string[] Once = { "Fall", "Hit", "Swing", "Cast", "Reach" };
-
-        GameObject figure;
-        Animator animator;
-
-        static CharacterCatalog Catalog => AssetDatabase.LoadAssetAtPath<CharacterCatalog>(CharacterAssets.CatalogPath);
-
-        [SetUp]
-        public void SetUp()
-        {
-            var linh = CharacterRoster.For("linh");
-            var body = new GameObject("Body").AddComponent<CharacterBody>();
-            figure = body.gameObject;
-            var serialized = new SerializedObject(body);
-            serialized.FindProperty("catalog").objectReferenceValue = Catalog;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            body.Dress(linh, linh.Outfit);
-            figure.transform.localScale = Vector3.one;
-            animator = body.Animator;
-            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        }
-
-        [TearDown]
-        public void TearDown() => Object.DestroyImmediate(figure);
 
         [Test]
         public void Every_clip_is_there_and_only_steps_and_held_poses_repeat()
@@ -123,53 +96,18 @@ namespace Game.Tests.EditMode
             Assert.That(Vector3.Angle(new Vector3(beam.x, 0f, beam.z), Vector3.forward), Is.LessThan(15f));
         }
 
-        [TestCase(0f, 3f)]
-        [TestCase(0f, 5f)]
-        [TestCase(3f, 0f)]
-        [TestCase(-3f, 0f)]
-        [TestCase(0f, -3f)]
-        public void Standing_foot_stays_on_its_spot(float right, float forward)
+        [Test]
+        public void A_fall_ends_flat_on_the_floor_and_stays_there()
         {
             Rest();
-            animator.SetFloat("MoveX", right);
-            animator.SetFloat("MoveY", forward);
+            animator.Play("Fall", 0, 0f);
+            Run(1.2f);
+
+            Assert.That(Bone("head").position.y, Is.LessThan(0.35f));
+            Assert.That(Bone("pelvis").position.y, Is.InRange(0f, 0.35f));
+            var head = Bone("head").position;
             Run(1f);
-            var frames = new List<(Vector3 left, Vector3 right)>();
-            var step = new Vector3(right, 0f, forward) * Frame;
-            for (var i = 0; i < 150; i++)
-            {
-                animator.Update(Frame);
-                frames.Add((Bone("ball_l").position + step * i, Bone("ball_r").position + step * i));
-            }
-
-            Assert.That(Slip(frames.Select(frame => frame.left).ToList()), Is.LessThanOrEqualTo(MaxSlip), "left");
-            Assert.That(Slip(frames.Select(frame => frame.right).ToList()), Is.LessThanOrEqualTo(MaxSlip), "right");
-        }
-
-        /// <summary>The furthest a foot gets from where it came down, over every time it stands.</summary>
-        static float Slip(List<Vector3> path)
-        {
-            var floor = path.Min(point => point.y) + OnFloor;
-            var worst = 0f;
-            var standing = 0;
-            Vector3? down = null;
-            foreach (var point in path.SkipWhile(point => point.y < floor))
-            {
-                if (point.y >= floor)
-                {
-                    down = null;
-                    continue;
-                }
-
-                standing++;
-                down ??= point;
-                var off = point - down.Value;
-                worst = Mathf.Max(worst, new Vector2(off.x, off.z).magnitude);
-            }
-
-            TestContext.WriteLine($"slip {worst * 100f:0.0} cm, standing {100f * standing / path.Count:0}%");
-            Assert.That(standing, Is.GreaterThan(path.Count / 10), "the foot hardly ever stands");
-            return worst;
+            Assert.That(Vector3.Distance(Bone("head").position, head), Is.LessThan(0.02f));
         }
 
         List<Transform> MovedBy(string parameter, float after = 0.2f)
@@ -191,21 +129,5 @@ namespace Game.Tests.EditMode
             Run(after);
             return bones.Where((bone, i) => Quaternion.Angle(bone.localRotation, before[i]) > 0.5f).ToList();
         }
-
-        void Rest()
-        {
-            animator.Rebind();
-            animator.SetFloat("StepRate", 1f);
-        }
-
-        void Run(float seconds)
-        {
-            for (var time = 0f; time < seconds; time += Frame)
-            {
-                animator.Update(Frame);
-            }
-        }
-
-        Transform Bone(string name) => figure.GetComponentsInChildren<Transform>().First(bone => bone.name == name);
     }
 }

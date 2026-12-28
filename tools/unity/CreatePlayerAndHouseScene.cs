@@ -74,7 +74,9 @@ public static class CreatePlayerAndHouseScene
         root.AddComponent<PlayerStamina>();
         root.AddComponent<PlayerNoise>();
         root.AddComponent<PlayerTraits>();
-        Refer(root.AddComponent<PlayerLife>(), "body", figure);
+        var life = root.AddComponent<PlayerLife>();
+        Refer(life, "body", figure);
+        Refer(life, "fallen", FallenBodyBuilder.Build());
         Refer(root.AddComponent<PlayerAnimation>(), "body", figure);
         HeldItemBuilder.Build(root, figure);
         var controller = root.AddComponent<FirstPersonController>();

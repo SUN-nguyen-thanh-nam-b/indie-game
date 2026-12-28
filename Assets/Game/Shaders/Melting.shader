@@ -1,0 +1,78 @@
+// A body that comes apart into mist: solid where it is left, with a cold rim along the holes. Drawn with the
+// transparent things because it has no depth pre-pass; it writes depth itself.
+Shader "Game/Melting"
+{
+    Properties
+    {
+        [MainColor] _BaseColor("Color", Color) = (1, 1, 1, 1)
+        [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
+        _Cutoff("Cutoff", Float) = 0
+        _Left("Share left", Range(0, 1)) = 1
+        _RimColor("Rim", Color) = (0.34, 0.42, 0.5, 1)
+        [HideInInspector] _SpecColor("Specular", Color) = (0, 0, 0, 0)
+        [HideInInspector] _EmissionColor("Emission", Color) = (0, 0, 0, 0)
+        [HideInInspector] _Blend("Blend", Float) = 0
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
+
+        Pass
+        {
+            Name "MeltingLit"
+            Tags { "LightMode" = "UniversalForward" }
+            ZWrite On
+            ZTest LEqual
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex LitPassVertexSimple
+            #pragma fragment Frag
+            #define _SURFACE_TYPE_TRANSPARENT 1
+            #define _TRANSPARENT_RECEIVE_FOG 1
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #define BUMP_SCALE_NOT_SUPPORTED 1
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitForwardPass.hlsl"
+
+            half _Left;
+            half4 _RimColor;
+
+            float Hash(float3 p)
+            {
+                p = frac(p * 0.3183099 + 0.1);
+                p *= 17.0;
+                return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+            }
+
+            float Noise(float3 at)
+            {
+                float3 cell = floor(at), f = frac(at);
+                f = f * f * (3.0 - 2.0 * f);
+                float4 low = float4(Hash(cell), Hash(cell + float3(1, 0, 0)), Hash(cell + float3(0, 1, 0)), Hash(cell + float3(1, 1, 0)));
+                float4 high = float4(Hash(cell + float3(0, 0, 1)), Hash(cell + float3(1, 0, 1)), Hash(cell + float3(0, 1, 1)), Hash(cell + float3(1, 1, 1)));
+                float4 z = lerp(low, high, f.z);
+                float2 y = lerp(z.xy, z.zw, f.y);
+                return lerp(y.x, y.y, f.x);
+            }
+
+            void Frag(Varyings input, out half4 color : SV_Target0)
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
+                float wisps = 0.3 * Noise(input.positionWS * 9.0) + 0.7 * Noise(input.positionWS * 110.0);
+                float solid = _Left - saturate((wisps - 0.15) / 0.7);
+                clip(solid);
+                LitPassFragmentSimple(input, color);
+                half rim = 1.0 - smoothstep(0.0, 0.3, solid);
+                color = half4(lerp(color.rgb, _RimColor.rgb, rim * 0.7), 1.0);
+            }
+            ENDHLSL
+        }
+    }
+}
