@@ -6,7 +6,8 @@ from mathutils import Vector
 
 WALK, RUN = 3.0, 5.0
 WALK_IS_JOG, RUN_IS_JOG = 0.5, 1.0
-STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.115, 0.05, 9
+STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.095, 0.025, 8
+HIPS_BELOW_REST = 0.012
 
 
 def steps(pack, speed, jog, degrees=0, backwards=False):
@@ -24,11 +25,14 @@ def standing(pack):
     source = pack("Idle_Loop")
     skeleton = source.skeleton
 
+    middle = sum((f.hips for f in source.frames), Vector()) / len(source.frames)
+
     def change(frame):
-        frame.hips.z += 0.012
+        frame.hips = (frame.hips - middle) * 0.5 - UP * HIPS_BELOW_REST
         for side, out in (("l", -1), ("r", 1)):
             ankle = Vector((out * STANCE_WIDTH, STANCE_DEPTH * -out, skeleton.head["foot_l"].z))
-            frame.reach(skeleton, f"thigh_{side}", f"calf_{side}", f"foot_{side}", ankle)
+            knee = frame.joints(skeleton)[f"thigh_{side}"] + Vector((out * 0.08, 1, -0.4))
+            frame.reach(skeleton, f"thigh_{side}", f"calf_{side}", f"foot_{side}", ankle, knee)
             for bone in ("foot", "ball"):
                 frame.turns[f"{bone}_{side}"] = turn(UP, -out * TOES_OUT)
             shoulder = frame.joints(skeleton)[f"upperarm_{side}"]
