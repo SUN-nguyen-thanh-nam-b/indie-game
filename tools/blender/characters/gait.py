@@ -5,7 +5,7 @@ from motion import FORWARD, UP, Motion, turn
 
 ON_FLOOR = 0.06
 QUICKER = 0.78
-HIP_YAW, FOOT_YAW = 55, 65
+HIP_YAW, FOOT_YAW = 32, 45
 
 
 def heading(motion, degrees):
