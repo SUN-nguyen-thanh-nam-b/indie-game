@@ -297,7 +297,7 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 **Ghi chú khi làm:**
 - Bản sao thân là prefab `FallenBody`. Nó tan bằng shader riêng `Game/Melting` (hạt mịn dần biến mất, viền lạnh) kèm làn sương `GhostMist` có sẵn, vì vật liệu quần áo không trong suốt được.
 - Người đã là hồn ma thì gọi lại không ngã thêm lần nữa.
-- Hai máy: chết thường, chết khi là kẻ phản bội (ngã với thân đen), host chết nhìn từ client, hồi sinh khi bản sao còn đó, và `showFall: false` đều đúng. Máy của người chết không có bản sao. Phần vào giữa Haunt chỉ thử bằng cách gọi `BecomeGhostServer(false)`, chưa thử với người vào muộn thật.
+- Hai máy: chết thường, chết khi là kẻ phản bội (ngã với thân đen), host chết nhìn từ client, hồi sinh khi bản sao còn đó, và `showFall: false` đều đúng. Máy của người chết không có bản sao. Trong một ván Haunt thật (`walls_hunger`): người bị Boss giết có cảnh ngã, người vào muộn thành hồn ma mà không có cảnh ngã.
 - Bộ đồ thứ hai (áo len, váy, bốt cao, găng) đổi lúc đang chơi: đứng, đánh, với tay, trúng đòn, nói bộ đàm, kẻ phản bội và hồn ma đều đúng.
 - FPS (bản build Development tự làm host, 1920×1080, Apple M4, không khoá FPS, 5 Linh đủ đồ có đèn pin, trung bình 10 s mỗi hướng nhìn):
 
