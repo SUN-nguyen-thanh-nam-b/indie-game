@@ -51,7 +51,8 @@ namespace Game.Tests.EditMode
 
             Assert.That(prefab.GetComponent<MonsterSway>(), Is.Not.Null);
             Assert.That(renderer.GetComponent<MeshFilter>().sharedMesh.name, Does.Not.Contain("Capsule"));
-            Assert.That(flash.FindProperty("body").objectReferenceValue, Is.EqualTo(renderer));
+            Assert.That(flash.FindProperty("parts").arraySize, Is.EqualTo(1));
+            Assert.That(flash.FindProperty("parts").GetArrayElementAtIndex(0).objectReferenceValue, Is.EqualTo(renderer));
         }
     }
 }

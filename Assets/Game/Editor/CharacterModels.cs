@@ -9,18 +9,20 @@ namespace Game.Editor
     {
         const string Root = "Assets/Game/Art/Models/Characters";
 
+        public const string BodyFolder = Root + "/Bodies";
+        public const string ItemFolder = Root + "/Items";
         public const string MaterialFolder = "Assets/Game/Art/Materials/characters/";
 
         static readonly string[] Loop = { "Idle", "WalkForward" };
 
-        public static string BodyPath(string character) => $"{Root}/Bodies/{character}.fbx";
+        public static string BodyPath(string character) => $"{BodyFolder}/{character}.fbx";
 
         public static string ItemPath(string item, BodyBuild build, string variant = null) =>
-            $"{Root}/Items/{item}_{Suffix(build)}{(variant == null ? "" : "_" + variant)}.fbx";
+            $"{ItemFolder}/{item}_{Suffix(build)}{(variant == null ? "" : "_" + variant)}.fbx";
 
         public static string ClipsPath(BodyBuild build) => $"Assets/Game/Art/Animation/clips_{Suffix(build)}.fbx";
 
-        public static bool IsCharacterModel(string path) => path.StartsWith(Root + "/") && !path.StartsWith(Root + "/survivor");
+        public static bool IsCharacterModel(string path) => path.StartsWith(Root + "/");
 
         public static bool IsClipFile(string path) => path == ClipsPath(BodyBuild.Female) || path == ClipsPath(BodyBuild.Male);
 

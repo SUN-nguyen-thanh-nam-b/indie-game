@@ -35,5 +35,14 @@ namespace Game.Tests.EditMode
         {
             Assert.That(BodyView.For(false, viewerIsGhost, false), Is.EqualTo(BodyMode.Visible));
         }
+
+        [TestCase(false, CombatSide.Hero, BodyLook.Normal)]
+        [TestCase(false, CombatSide.Traitor, BodyLook.Traitor)]
+        [TestCase(true, CombatSide.Hero, BodyLook.Ghost)]
+        [TestCase(true, CombatSide.Traitor, BodyLook.Ghost)]
+        public void Look_follows_death_first_and_then_the_side(bool isGhost, CombatSide side, BodyLook look)
+        {
+            Assert.That(BodyView.Look(isGhost, side), Is.EqualTo(look));
+        }
     }
 }

@@ -24,6 +24,7 @@ namespace Game.Player
             life.Changed += Apply;
             if (IsOwner)
             {
+                OwnBodyLight.Ignore(beam);
                 toggle = controls.FindAction("Player/Flashlight", true);
                 toggle.performed += OnToggle;
                 toggle.Enable();

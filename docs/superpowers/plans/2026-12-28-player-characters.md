@@ -205,7 +205,7 @@ public sealed class CharacterBody : MonoBehaviour
     public event Action Dressed;
     public Animator Animator { get; }
     public IReadOnlyList<Renderer> Parts { get; }
-    public void Dress(BodyBuild build, float height, Outfit outfit);
+    public void Dress(CharacterProfile profile, Outfit outfit);   // the profile gives head, build and height
     public void AddHeld(Renderer part);
     public void Show(BodyMode mode, BodyLook look);   // remembered and applied again after every Dress / AddHeld
 }
@@ -213,7 +213,7 @@ public sealed class PlayerCharacter : NetworkBehaviour { public readonly Network
 public void HitFlash.SetRenderers(IReadOnlyList<Renderer> parts);
 ```
 
-- [ ] **Bước 1:** Viết test thất bại trên prefab dựng trong EditMode:
+- [x] **Bước 1:** Viết test thất bại trên prefab dựng trong EditMode:
   - mặc bộ Linh xong, mọi mảnh có xương khác null và thuộc cùng một bộ xương;
   - `Show(Hidden, Ghost)` rồi mới `Dress`: mọi mảnh vẫn tắt;
   - `Show(Visible, Traitor)`: mọi mảnh dùng vật liệu kẻ phản bội; về `Normal` thì mỗi mảnh nhận lại vật liệu gốc;
@@ -221,13 +221,20 @@ public void HitFlash.SetRenderers(IReadOnlyList<Renderer> parts);
   - đổi mũ khi đang mặc: mảnh áo giữ nguyên, tóc sang `underhat`, không còn mảnh cũ sót lại;
   - danh mục có đủ mọi món và biến thể mà `CharacterRoster` cần; món thiếu dáng m được liệt kê tên (Task 7 bỏ ngoại lệ này);
   - loé trắng tác động lên mọi mảnh, và quái vẫn loé như cũ.
-- [ ] **Bước 2:** Chạy. Mong đợi: FAIL.
-- [ ] **Bước 3:** Cài đặt `CharacterBody` và danh mục. Hồn ma dùng một vật liệu trắng mờ có ghi độ sâu để không nhìn xuyên các lớp đồ bên trong.
-- [ ] **Bước 4:** Chuyển `PlayerLife.ApplyLook` sang `CharacterBody.Show`, `HitFlash` sang danh sách `Renderer`. Người chủ ghi id vào `PlayerCharacter.Id` từ `CharacterChoice` khi spawn; mọi máy mặc đồ theo `CharacterRoster.For`. Nhân vật chưa dựng xong thì tạm dùng hình của Linh cho tới Task 7.
-- [ ] **Bước 5:** Đèn pin của mình bỏ qua thân mình: đặt mảnh của chủ nhân vật ở một rendering layer riêng, bật `customShadowLayers` trên `UniversalAdditionalLightData` của `beam` và loại layer đó. Test: `beam` của chủ không gồm layer thân mình; đèn của người khác giữ như cũ.
-- [ ] **Bước 6:** Chạy lại generator Player, quái, scene, `CreateAtmosphere`; cả bộ EditMode. Mong đợi: PASS.
-- [ ] **Bước 7:** Hai máy: thấy nhau đúng hình; kẻ phản bội đen toàn thân; người sống không thấy mảnh nào của hồn ma; hồn ma thấy hồn ma; hồi sinh hiện lại; người vào giữa ván thấy đúng tất cả.
-- [ ] **Bước 8:** Commit `feat: players wear modular characters`.
+- [x] **Bước 2:** Chạy. Mong đợi: FAIL.
+- [x] **Bước 3:** Cài đặt `CharacterBody` và danh mục. Hồn ma dùng một vật liệu trắng mờ có ghi độ sâu để không nhìn xuyên các lớp đồ bên trong.
+- [x] **Bước 4:** Chuyển `PlayerLife.ApplyLook` sang `CharacterBody.Show`, `HitFlash` sang danh sách `Renderer`. Người chủ ghi id vào `PlayerCharacter.Id` từ `CharacterChoice` khi spawn; mọi máy mặc đồ theo `CharacterRoster.For`. Nhân vật chưa dựng xong thì tạm dùng hình của Linh cho tới Task 7.
+- [x] **Bước 5:** Đèn pin của mình bỏ qua thân mình: đặt mảnh của chủ nhân vật ở một rendering layer riêng, bật `customShadowLayers` trên `UniversalAdditionalLightData` của `beam` và loại layer đó. Test: `beam` của chủ không gồm layer thân mình; đèn của người khác giữ như cũ.
+- [x] **Bước 6:** Chạy lại generator Player, quái, scene, `CreateAtmosphere`; cả bộ EditMode. Mong đợi: PASS.
+- [x] **Bước 7:** Hai máy: thấy nhau đúng hình; kẻ phản bội đen toàn thân; người sống không thấy mảnh nào của hồn ma; hồn ma thấy hồn ma; hồi sinh hiện lại; người vào giữa ván thấy đúng tất cả.
+- [x] **Bước 8:** Commit `feat: players wear modular characters`.
+
+**Ghi chú khi làm (2026-12-28)**
+- `Dress` nhận cả `CharacterProfile`, vì mỗi người một khuôn mặt. Đổi đồ thì chỉ món thay đổi được tháo lắp; đổi người thì dựng lại cả bộ xương.
+- Hồn ma: ghi độ sâu trong cùng một vật liệu chưa đủ (URP/Lit tự tắt ghi độ sâu khi trong suốt, và mặt vẫn lộ tóc phía sau). Dùng shader `Game/Ghost` cùng một renderer feature `GhostDepth` vẽ độ sâu của mọi hồn ma trước, thêm bằng `tools/unity/AddGhostDepthFeature.cs`.
+- Khoảng 6 m trở ra thì dùng lưới nhẹ (`far`), món không có lưới nhẹ giữ lưới thường.
+- Animator bật lại khi hồi sinh. Trước đây hồi sinh xong người vẫn đứng cứng.
+- Hai máy: đủ các trạng thái ở Bước 7 và loé trắng, đều đúng trên cả hai máy.
 
 ### Task 5: Động tác và đồ cầm tay
 

@@ -80,7 +80,8 @@ public static class CreateMonsterPrefabs
         sway.FindProperty("body").objectReferenceValue = body.transform;
         sway.ApplyModifiedPropertiesWithoutUndo();
         var flash = new SerializedObject(root.AddComponent<HitFlash>());
-        flash.FindProperty("body").objectReferenceValue = renderer;
+        flash.FindProperty("parts").arraySize = 1;
+        flash.FindProperty("parts").GetArrayElementAtIndex(0).objectReferenceValue = renderer;
         flash.ApplyModifiedPropertiesWithoutUndo();
         root.AddComponent<HitPopup>();
         if (kind == MonsterKind.Boss)

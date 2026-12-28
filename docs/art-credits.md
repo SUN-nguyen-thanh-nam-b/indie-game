@@ -104,7 +104,6 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 
 | File | Gốc | Cách làm |
 |---|---|---|
-| `Textures/survivor/survivor_atlas.png` | Fabric087, Leather037 (CC0) | `tools/blender/survivor_atlas.py` ghép 4 ô: áo và quần (vải nhuộm màu), da (giày, tóc), màu da trơn |
 | `Textures/seal/seal_circle.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/SealTexturePainter.cs` vẽ bằng code: 2 vòng tròn, sao 7 cánh, ký hiệu hình học |
 | `Textures/rug_medallion_red`, `rug_medallion_green` (+ `_peeling`) | Tự vẽ, không dùng nguồn ngoài | `tools/blender/paint_rug.py` + `rug_motif.py` vẽ thảm Ba Tư bằng hình học: viền hoa thị và dây leo, huy chương giữa, lưới chéo; bản `_peeling` sờn lối đi, bạc màu, ố, lỗ mọt |
 | `Textures/dust/dust_mote.png` | Tự vẽ, không dùng nguồn ngoài | `Assets/Game/Editor/RoomDustBuilder.cs` vẽ bằng code: chấm trắng 64 px, mờ dần ra mép; dùng cho hạt bụi bay |

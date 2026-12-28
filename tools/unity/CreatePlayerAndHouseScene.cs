@@ -17,7 +17,6 @@ using UnityEngine.Rendering.Universal;
 public static class CreatePlayerAndHouseScene
 {
     const string PrefabPath = "Assets/Game/Prefabs/Player.prefab";
-    const string MaterialDir = "Assets/Game/Materials";
     const string ScenePath = "Assets/Game/Scenes/GreyboxHouse.unity";
     const string CatalogPath = "Assets/Game/House/RoomCatalog.asset";
     const string ShadePath = "Assets/Game/Prefabs/Shade.prefab";
@@ -31,7 +30,6 @@ public static class CreatePlayerAndHouseScene
     public static string Run()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
-        Directory.CreateDirectory(MaterialDir);
         AssetDatabase.Refresh();
 
         var prefab = CreatePlayerPrefab();
@@ -55,24 +53,12 @@ public static class CreatePlayerAndHouseScene
         sync.SyncRotAngleZ = false;
         sync.SyncScaleX = sync.SyncScaleY = sync.SyncScaleZ = false;
 
-        SurvivorAssets.ImportModel();
-        var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(SurvivorAssets.ModelPath));
-        model.name = "Body";
-        model.transform.SetParent(root.transform, false);
-        if (!model.TryGetComponent(out Animator animator))
-        {
-            animator = model.AddComponent<Animator>();
-        }
-
-        animator.runtimeAnimatorController = SurvivorAssets.Controller();
-        animator.applyRootMotion = false;
-        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        var skin = model.GetComponentInChildren<SkinnedMeshRenderer>();
-        var normal = Material("PlayerBody");
-        var traitor = Material("TraitorBody");
-        var ghost = Material("GhostBody");
-        SurvivorAssets.Dress(normal, traitor, ghost);
-        skin.sharedMaterial = normal;
+        var catalog = CharacterAssets.BuildCatalog();
+        var figure = new GameObject("Body").AddComponent<CharacterBody>();
+        figure.transform.SetParent(root.transform, false);
+        figure.Animator.applyRootMotion = false;
+        figure.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        Refer(figure, "catalog", catalog);
 
         var eyes = new GameObject("Eyes", typeof(Camera), typeof(AudioListener));
         eyes.transform.SetParent(root.transform, false);
@@ -88,14 +74,8 @@ public static class CreatePlayerAndHouseScene
         root.AddComponent<PlayerStamina>();
         root.AddComponent<PlayerNoise>();
         root.AddComponent<PlayerTraits>();
-        var life = new SerializedObject(root.AddComponent<PlayerLife>());
-        life.FindProperty("body").objectReferenceValue = skin;
-        life.FindProperty("traitorMaterial").objectReferenceValue = traitor;
-        life.FindProperty("ghostMaterial").objectReferenceValue = ghost;
-        life.ApplyModifiedPropertiesWithoutUndo();
-        var animation = new SerializedObject(root.AddComponent<PlayerAnimation>());
-        animation.FindProperty("animator").objectReferenceValue = animator;
-        animation.ApplyModifiedPropertiesWithoutUndo();
+        Refer(root.AddComponent<PlayerLife>(), "body", figure);
+        Refer(root.AddComponent<PlayerAnimation>(), "body", figure);
         var controller = root.AddComponent<FirstPersonController>();
         var serialized = new SerializedObject(controller);
         serialized.FindProperty("controls").objectReferenceValue =
@@ -114,9 +94,10 @@ public static class CreatePlayerAndHouseScene
         var combat = new SerializedObject(root.AddComponent<PlayerCombat>());
         combat.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
         combat.ApplyModifiedPropertiesWithoutUndo();
-        var flash = new SerializedObject(root.AddComponent<HitFlash>());
-        flash.FindProperty("body").objectReferenceValue = skin;
-        flash.ApplyModifiedPropertiesWithoutUndo();
+        root.AddComponent<HitFlash>();
+        var character = root.AddComponent<PlayerCharacter>();
+        Refer(character, "catalog", catalog);
+        Refer(character, "body", figure);
         root.AddComponent<HitPopup>();
         PsychicBoltBuilder.AddCaster(root);
         var psychic = new SerializedObject(root.AddComponent<PlayerPsychic>());
@@ -138,6 +119,13 @@ public static class CreatePlayerAndHouseScene
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
         return prefab;
+    }
+
+    static void Refer(Component component, string property, Object value)
+    {
+        var serialized = new SerializedObject(component);
+        serialized.FindProperty(property).objectReferenceValue = value;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static void BuildScene(GameObject prefab)
@@ -188,18 +176,5 @@ public static class CreatePlayerAndHouseScene
         serialized.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
-    }
-
-    static Material Material(string name)
-    {
-        var path = $"{MaterialDir}/{name}.mat";
-        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (material == null)
-        {
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            AssetDatabase.CreateAsset(material, path);
-        }
-
-        return material;
     }
 }

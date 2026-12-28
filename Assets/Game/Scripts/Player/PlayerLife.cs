@@ -2,16 +2,13 @@ using System;
 using Game.Core;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Game.Player
 {
     [RequireComponent(typeof(PlayerTraits))]
     public sealed partial class PlayerLife : NetworkBehaviour, IDamageable
     {
-        [SerializeField] Renderer body;
-        [SerializeField] Material traitorMaterial;
-        [SerializeField] Material ghostMaterial;
+        [SerializeField] CharacterBody body;
 
         public readonly NetworkVariable<CombatSide> SideVar = new(CombatSide.Hero);
         public readonly NetworkVariable<bool> IsGhost = new();
@@ -21,7 +18,6 @@ namespace Game.Player
         static event Action LocalGhostChanged;
 
         PlayerTraits traits;
-        Material normalMaterial;
 
         public CombatSide Side => SideVar.Value;
 
@@ -32,7 +28,6 @@ namespace Game.Player
         void Awake()
         {
             traits = GetComponent<PlayerTraits>();
-            normalMaterial = body.sharedMaterial;
         }
 
         public override void OnNetworkSpawn()
@@ -134,11 +129,7 @@ namespace Game.Player
         void ApplyLook()
         {
             GetComponent<CharacterController>().enabled = IsAlive;
-            var mode = BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value);
-            body.enabled = mode != BodyMode.Hidden;
-            body.shadowCastingMode = mode == BodyMode.ShadowsOnly ? ShadowCastingMode.ShadowsOnly
-                : IsGhost.Value ? ShadowCastingMode.Off : ShadowCastingMode.On;
-            body.sharedMaterial = IsGhost.Value ? ghostMaterial : Side == CombatSide.Traitor ? traitorMaterial : normalMaterial;
+            body.Show(BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value), BodyView.Look(IsGhost.Value, Side));
         }
 
         bool LocalIsGhost()

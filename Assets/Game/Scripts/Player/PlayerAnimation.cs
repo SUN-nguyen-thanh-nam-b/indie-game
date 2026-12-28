@@ -12,15 +12,22 @@ namespace Game.Player
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int WalkRateId = Animator.StringToHash("WalkRate");
 
-        [SerializeField] Animator animator;
+        [SerializeField] CharacterBody body;
 
         PlayerLife life;
         Vector3 last;
         float speed;
+        bool dressed;
 
         void Awake()
         {
             life = GetComponent<PlayerLife>();
+            body.Dressed += OnDressed;
+        }
+
+        void OnDestroy()
+        {
+            body.Dressed -= OnDressed;
         }
 
         void OnEnable()
@@ -31,12 +38,19 @@ namespace Game.Player
 
         void Update()
         {
+            if (!dressed)
+            {
+                return;
+            }
+
             if (!life.IsAlive)
             {
                 StopForGhost();
                 return;
             }
 
+            var animator = body.Animator;
+            animator.enabled = true;
             var position = transform.position;
             var measured = Mathf.Min(SurvivorGait.Speed(last, position, Time.deltaTime), MaxSpeed);
             last = position;
@@ -45,8 +59,15 @@ namespace Game.Player
             animator.SetFloat(WalkRateId, SurvivorGait.Rate(speed));
         }
 
+        void OnDressed()
+        {
+            dressed = true;
+            body.Animator.enabled = true;
+        }
+
         void StopForGhost()
         {
+            var animator = body.Animator;
             if (!animator.enabled)
             {
                 return;
