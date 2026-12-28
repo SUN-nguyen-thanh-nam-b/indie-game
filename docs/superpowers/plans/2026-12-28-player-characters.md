@@ -13,6 +13,8 @@
 
 **Thiết kế:** `docs/superpowers/specs/2026-12-28-player-characters-design.md`, đọc hết trước khi làm.
 
+**Issue:** milestone 13 "Nhân vật người chơi — trang phục tháo rời, động tác", #94–#102 tương ứng Task 1–9.
+
 ## Ràng buộc chung
 
 - **Con số từ thiết kế:**
