@@ -24,9 +24,20 @@ namespace Game.Tests.EditMode
             holder.transform.localScale = skin.transform.lossyScale;
             solid = holder.AddComponent<MeshCollider>();
             solid.sharedMesh = mesh;
-            var paint = mesh.uv;
-            mouth = mesh.vertices.Where((_, index) => (paint[index] - MouthPaint).magnitude < 0.01f).Select(holder.transform.TransformPoint).ToArray();
+            mouth = Curtain(mesh).Select(holder.transform.TransformPoint).ToArray();
             Physics.SyncTransforms();
+        }
+
+        /// <summary>What hangs behind the lips. The inner edge of the lips has the same paint, but it is sewn to the skin.</summary>
+        static IEnumerable<Vector3> Curtain(Mesh mesh)
+        {
+            var paint = mesh.uv;
+            var spots = mesh.vertices;
+            bool IsPainted(int index) => (paint[index] - MouthPaint).magnitude < 0.01f;
+            var skin = spots.Where((_, index) => !IsPainted(index)).ToHashSet();
+            var faces = mesh.triangles.Select((index, corner) => (index, face: corner / 3)).GroupBy(corner => corner.face, corner => corner.index);
+            var sewn = faces.Where(face => face.Any(index => skin.Contains(spots[index]))).SelectMany(face => face).Select(index => spots[index]).ToHashSet();
+            return spots.Where((spot, index) => IsPainted(index) && !sewn.Contains(spot));
         }
 
         public void Dispose()

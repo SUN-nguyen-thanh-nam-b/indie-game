@@ -9,8 +9,13 @@ using UnityEngine;
 namespace Game.Tests.EditMode
 {
     /// <summary>Hands that look alive: straight wrists, fingers round what they hold, and no fists at rest.</summary>
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class HandPoseTests
     {
+        readonly CharacterProfile who;
+
+        public HandPoseTests(string id) => who = CharacterRoster.For(id);
+
         const float Frame = 1f / 60f;
         const float FingerReach = 0.8f;
 
@@ -26,13 +31,12 @@ namespace Game.Tests.EditMode
         [SetUp]
         public void SetUp()
         {
-            var linh = CharacterRoster.For("linh");
             player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab"));
             body = player.GetComponentInChildren<CharacterBody>();
             held = player.GetComponent<HeldItems>();
             spine = body.GetComponent<LivingSpine>();
             Assert.That(spine, Is.Not.Null, "the player prefab has a stiff back");
-            body.Dress(linh, linh.Outfit);
+            body.Dress(who, who.Outfit);
             body.transform.localScale = Vector3.one;
             body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             body.Animator.Rebind();

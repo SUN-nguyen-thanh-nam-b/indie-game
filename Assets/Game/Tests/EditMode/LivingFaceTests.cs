@@ -7,8 +7,13 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class LivingFaceTests
     {
+        readonly CharacterProfile who;
+
+        public LivingFaceTests(string id) => who = CharacterRoster.For(id);
+
         const float Frame = 1f / 60f;
 
         GameObject player;
@@ -22,8 +27,7 @@ namespace Game.Tests.EditMode
             body = player.GetComponentInChildren<CharacterBody>();
             face = body.GetComponent<LivingFace>();
             Assert.That(face, Is.Not.Null, "the player prefab has a lifeless face");
-            var linh = CharacterRoster.For("linh");
-            body.Dress(linh, linh.Outfit);
+            body.Dress(who, who.Outfit);
         }
 
         [TearDown]

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Game.Core;
 using Game.Editor;
+using Game.Player;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -13,47 +14,41 @@ namespace Game.Tests.EditMode
         const string Near = "near";
         const string Far = "far";
         const int TriangleBudget = 25000;
+        const int FarBudget = TriangleBudget / 2;
 
-        static readonly string[] Worn =
+        static readonly string[] Hem = { "hem_front_l", "hem_front_r", "hem_back_l", "hem_back_r" };
+
+        static IEnumerable<string> People => Wardrobe.People;
+        static IEnumerable<string> Items => Wardrobe.Items;
+        static IEnumerable<string> Tops => Wardrobe.Tops;
+        static IEnumerable<string> Layered => Items.Where(name => name.StartsWith("top_") || name.StartsWith("bottom_") || name.StartsWith("hair_"));
+
+        static IEnumerable<TestCaseData> TopsAndBottoms => Tops.SelectMany(top => Wardrobe.Bottoms
+            .Where(bottom => Wardrobe.BuildOf(bottom) == Wardrobe.BuildOf(top)).Select(bottom => new TestCaseData(top, bottom)));
+
+        static SkinnedMeshRenderer Mesh(string file, string name)
         {
-            "top_parka", "bottom_jeans", "shoes_low_boots", "hat_pom_beanie", "scarf_red", "hair_ponytail:underhat",
-        };
-
-        static readonly string[] Spare =
-        {
-            "top_sweater_cable", "bottom_skirt_wool", "shoes_high_boots", "gloves_wool", "hair_ponytail", "bottom_jeans:tucked",
-        };
-
-        static IEnumerable<string> Items => Worn.Concat(Spare);
-
-        static IEnumerable<string> Layered => Items.Where(i => i.StartsWith("top_") || i.StartsWith("bottom_") || i.StartsWith("hair_"));
-
-        static string PathOf(string item)
-        {
-            var parts = item.Split(':');
-            return CharacterModels.ItemPath(parts[0], BodyBuild.Female, parts.Length > 1 ? parts[1] : null);
-        }
-
-        static SkinnedMeshRenderer Mesh(string item, string name)
-        {
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(PathOf(item));
-            Assert.That(model, Is.Not.Null, PathOf(item));
-            var mesh = model.GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(r => r.name == name);
-            Assert.That(mesh, Is.Not.Null, $"{item} has a {name} mesh");
+            var mesh = Wardrobe.Model(Wardrobe.PathOf(file)).GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(part => part.name == name);
+            Assert.That(mesh, Is.Not.Null, $"{file} has a {name} mesh");
             return mesh;
         }
 
-        static int Triangles(Mesh mesh) => Enumerable.Range(0, mesh.subMeshCount).Sum(i => (int)mesh.GetIndexCount(i)) / 3;
+        [Test]
+        public void There_is_somebody_and_something_to_wear()
+        {
+            Assert.That(People, Does.Contain("linh"));
+            Assert.That(Items, Is.SupersetOf(new[] { "top_parka_f", "top_sweater_cable_f", "bottom_jeans_f_tucked", "hair_ponytail_f_underhat", "hat_pom_beanie_f" }));
+        }
 
         [TestCaseSource(nameof(Items))]
         public void Item_hangs_on_the_shared_skeleton(string item)
         {
-            var body = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterModels.BodyPath("linh"));
-            var skeleton = body.GetComponentsInChildren<Transform>().Select(b => b.name).ToHashSet();
+            var body = Wardrobe.Model(CharacterModels.BodyPath(Wardrobe.WearerOf(item).Id));
+            var skeleton = body.GetComponentsInChildren<Transform>().Select(bone => bone.name).ToHashSet();
             var bones = Mesh(item, Near).bones;
 
             Assert.That(bones, Is.Not.Empty.And.None.Null);
-            Assert.That(bones.Select(b => b.name).Where(b => !skeleton.Contains(b)), Is.Empty);
+            Assert.That(bones.Select(bone => bone.name).Where(bone => !skeleton.Contains(bone)), Is.Empty);
         }
 
         [TestCaseSource(nameof(Items))]
@@ -73,40 +68,59 @@ namespace Game.Tests.EditMode
         [TestCaseSource(nameof(Layered))]
         public void Big_items_have_a_lighter_mesh_for_a_distance(string item)
         {
-            var near = Triangles(Mesh(item, Near).sharedMesh);
-            var far = Triangles(Mesh(item, Far).sharedMesh);
+            var near = Wardrobe.Triangles(Mesh(item, Near));
+            var far = Wardrobe.Triangles(Mesh(item, Far));
 
             Assert.That(far, Is.LessThan(near / 2));
             Assert.That(Mesh(item, Far).sharedMaterials, Is.SubsetOf(Mesh(item, Near).sharedMaterials));
         }
 
-        [Test]
-        public void Linh_fully_dressed_stays_in_the_triangle_budget()
+        [TestCaseSource(nameof(Tops))]
+        public void Lower_edge_of_a_top_hangs_on_the_hem_bones(string top)
         {
-            var body = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterModels.BodyPath("linh"));
-            var skin = body.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r => !r.name.EndsWith("Far")).Sum(r => Triangles(r.sharedMesh));
-            var clothes = Worn.Sum(item => Triangles(Mesh(item, Near).sharedMesh));
+            var cloth = Mesh(top, Near);
+            var names = cloth.bones.Select(bone => bone.name).ToArray();
+            var points = cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).ToArray();
+            var lowest = points.Min(point => point.y);
+            var weights = cloth.sharedMesh.boneWeights;
+            var edge = Enumerable.Range(0, points.Length).Where(i => points[i].y < lowest + 0.02f).ToArray();
 
-            Assert.That(skin + clothes, Is.LessThanOrEqualTo(TriangleBudget), $"skin {skin}, clothes {clothes}");
+            Assert.That(names, Is.SupersetOf(Hem));
+            Assert.That(edge.Where(i => !Hem.Contains(names[weights[i].boneIndex0]) && names[weights[i].boneIndex0] != "pelvis"), Is.Empty);
         }
 
-        [Test]
-        public void Hands_are_a_part_of_their_own_so_gloves_can_replace_them()
+        [TestCaseSource(nameof(People))]
+        public void Everybody_dressed_and_carrying_things_stays_in_the_triangle_budget(string id)
         {
-            var body = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterModels.BodyPath("linh"));
+            var player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab"));
+            try
+            {
+                var body = player.GetComponentInChildren<CharacterBody>();
+                body.Dress(CharacterRoster.For(id), CharacterRoster.For(id).Outfit);
+                player.GetComponent<HeldItems>().Carry(true, true, false);
+                var levels = body.GetComponent<LODGroup>().GetLODs().Select(level => level.renderers.Sum(Wardrobe.Triangles)).ToArray();
 
-            Assert.That(body.GetComponentsInChildren<SkinnedMeshRenderer>().Select(r => r.name), Is.SupersetOf(new[] { "Skin", "Hands" }));
+                Assert.That(body.GetComponent<LODGroup>().GetLODs()[0].renderers.Select(part => part.name), Does.Contain("Flashlight").And.Contain("Walkie"));
+                TestContext.WriteLine($"{id}: {string.Join(", ", levels)}");
+                Assert.That(levels[0], Is.LessThanOrEqualTo(TriangleBudget), "near");
+                Assert.That(levels[1], Is.LessThanOrEqualTo(FarBudget), "at a distance");
+            }
+            finally
+            {
+                Object.DestroyImmediate(player);
+            }
         }
 
-        [Test]
-        public void Every_top_hangs_over_every_waistband(
-            [Values("top_parka", "top_sweater_cable")] string top,
-            [Values("bottom_jeans", "bottom_jeans:tucked", "bottom_skirt_wool")] string bottom)
+        [TestCaseSource(nameof(People))]
+        public void Hands_are_a_part_of_their_own_so_gloves_can_replace_them(string id)
         {
-            Mesh(top, Near);
-            Mesh(bottom, Near);
+            var body = Wardrobe.Model(CharacterModels.BodyPath(id));
 
-            Assert.That(ModelBounds.Of(PathOf(top)).min.y, Is.LessThanOrEqualTo(ModelBounds.Of(PathOf(bottom)).max.y - 0.03f));
+            Assert.That(body.GetComponentsInChildren<SkinnedMeshRenderer>().Select(part => part.name), Is.SupersetOf(new[] { "Skin", "Hands" }));
         }
+
+        [TestCaseSource(nameof(TopsAndBottoms))]
+        public void Every_top_hangs_over_every_waistband(string top, string bottom) =>
+            Assert.That(ModelBounds.Of(Wardrobe.PathOf(top)).min.y, Is.LessThanOrEqualTo(ModelBounds.Of(Wardrobe.PathOf(bottom)).max.y - 0.03f));
     }
 }

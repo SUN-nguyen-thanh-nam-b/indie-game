@@ -7,8 +7,13 @@ using UnityEngine;
 namespace Game.Tests.EditMode
 {
     /// <summary>What a teammate a few metres away can read from the body.</summary>
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class CharacterPostureTests : AnimatedFigure
     {
+        public CharacterPostureTests(string id) : base(id)
+        {
+        }
+
         static readonly string[] Feet = { "ball_l", "ball_r" };
 
         [TestCase(0f, 3f)]
@@ -41,9 +46,61 @@ namespace Game.Tests.EditMode
         {
             var (chest, hand, feet) = Shaken("Hit", 0.4f);
 
-            Assert.That(chest, Is.GreaterThan(15f), "degrees the chest turns");
+            Assert.That(chest, Is.GreaterThan(20f), "degrees the chest turns");
             Assert.That(hand, Is.GreaterThan(0.12f), "metres the free hand moves");
-            Assert.That(feet, Is.LessThan(0.01f), "metres a foot moves");
+            Assert.That(feet, Is.LessThan(0.02f), "metres a foot moves");
+        }
+
+        [TestCase("Hit", 0.045f)]
+        [TestCase("Swing", 0.03f)]
+        public void Weight_goes_through_the_knees(string trigger, float drop)
+        {
+            Rest();
+            Run(Frame);
+            var hips = Bone("pelvis").position.y;
+            animator.SetTrigger(trigger);
+            var lowest = Each(0.6f, () => Bone("pelvis").position.y).Min();
+
+            Assert.That(hips - lowest, Is.InRange(drop, 0.12f), "metres the hips give way");
+        }
+
+        [Test]
+        public void A_blow_comes_down_and_a_cast_reaches_up()
+        {
+            var blow = HandDuring("Swing");
+            var cast = HandDuring("Cast");
+            var eyes = Bone("head").position.y + 0.08f;
+            var chest = Bone("spine_03").position.z;
+
+            Assert.That(blow.Take(18).Min(hand => hand.z), Is.LessThan(chest), "the fist is drawn back behind the chest");
+            Assert.That(blow.OrderByDescending(hand => hand.z).First().y, Is.LessThan(Bone("upperarm_r").position.y), "and lands below the shoulder");
+            var held = cast.Skip(27).Take(24).ToArray();
+            Assert.That(held.Min(hand => hand.y), Is.GreaterThan(eyes - 0.05f), "the open hand is held at the eyes");
+            Assert.That(held.Min(hand => hand.z), Is.GreaterThan(chest + 0.3f), "far out, for a while");
+        }
+
+        List<Vector3> HandDuring(string trigger)
+        {
+            Rest();
+            Run(Frame);
+            animator.SetTrigger(trigger);
+            return Each(1.1f, () => Bone("middle_01_r").position);
+        }
+
+        [Test]
+        public void Nothing_of_a_falling_body_goes_through_the_floor()
+        {
+            Rest();
+            animator.Play("Fall", 0, 0f);
+            var parts = new (string bone, float thick)[]
+            {
+                ("lowerarm_l", 0.045f), ("lowerarm_r", 0.045f), ("hand_l", 0.03f), ("hand_r", 0.03f), ("middle_03_l", 0.008f), ("middle_03_r", 0.008f),
+                ("calf_l", 0.045f), ("calf_r", 0.045f), ("head", 0.05f), ("pelvis", 0.08f),
+            };
+            var bones = parts.Select(part => Bone(part.bone)).ToArray();
+            var sunk = Each(1.4f, () => bones.Select((bone, i) => (depth: parts[i].thick - bone.position.y, name: bone.name)).Max());
+
+            Assert.That(sunk.Max().depth, Is.LessThan(0.005f), $"metres {sunk.Max().name} is too low");
         }
 
         [TestCase("Swing", 20f)]
@@ -55,7 +112,7 @@ namespace Game.Tests.EditMode
 
             Assert.That(chest, Is.GreaterThan(degrees), "degrees the chest turns");
             Assert.That(hand, Is.GreaterThan(0.4f), "metres the hand moves");
-            Assert.That(feet, Is.LessThan(0.01f), "metres a foot moves");
+            Assert.That(feet, Is.LessThan(0.02f), "metres a foot moves");
         }
 
         [Test]

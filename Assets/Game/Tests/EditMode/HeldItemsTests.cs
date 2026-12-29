@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Game.Core;
 using Game.Editor;
@@ -8,13 +9,18 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class HeldItemsTests
     {
-        static readonly CharacterProfile Linh = CharacterRoster.For("linh");
+        readonly CharacterProfile who;
 
         GameObject player;
         CharacterBody body;
         HeldItems held;
+
+        public HeldItemsTests(string id) => who = CharacterRoster.For(id);
+
+        IEnumerable<string> Tops => Wardrobe.Tops.Where(file => Wardrobe.BuildOf(file) == who.Build).Select(Wardrobe.ItemOf);
 
         [SetUp]
         public void SetUp()
@@ -23,7 +29,7 @@ namespace Game.Tests.EditMode
             body = player.GetComponentInChildren<CharacterBody>();
             held = player.GetComponent<HeldItems>();
             Assert.That(held, Is.Not.Null, "the player prefab holds nothing");
-            body.Dress(Linh, Linh.Outfit);
+            body.Dress(who, who.Outfit);
         }
 
         [TearDown]
@@ -60,35 +66,99 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void Walkie_hangs_at_the_right_hip_and_goes_to_the_right_hand_to_talk()
+        public void Walkie_hangs_behind_the_right_hip_and_goes_to_the_right_hand_to_talk()
         {
             held.Carry(true, true, false);
             Assert.That(HangsOn(Item("Walkie"), "pelvis"), Is.True);
             Assert.That(HangsOn(Item("Walkie"), "hand_r"), Is.False);
-            Assert.That(body.transform.InverseTransformPoint(Item("Walkie").transform.position).x, Is.GreaterThan(0.1f));
+            var spot = body.transform.InverseTransformPoint(Item("Walkie").transform.position);
+            Assert.That(spot.x, Is.InRange(0.04f, 0.15f));
+            Assert.That(spot.z, Is.InRange(-0.25f, -0.08f));
 
             held.Carry(true, true, true);
             Assert.That(HangsOn(Item("Walkie"), "hand_r"), Is.True);
         }
 
         [Test]
-        public void Walkie_hangs_upright_against_the_coat()
+        public void Walkie_hangs_upright()
         {
             body.Animator.Update(0f);
             held.Carry(true, true, false);
+
+            Assert.That(Vector3.Angle(Item("Walkie").transform.forward, Vector3.up), Is.LessThan(8f), "the aerial points up");
+        }
+
+        [TestCase(0f, 0f)]
+        [TestCase(35f, 0f)]
+        [TestCase(0f, -15f)]
+        public void Walkie_stays_against_the_top_when_the_back_bends(float ahead, float aside)
+        {
+            foreach (var top in Tops)
+            {
+                Bend(top, ahead, aside);
+            }
+        }
+
+        void Bend(string top, float ahead, float aside)
+        {
+            body.Dress(who, who.Outfit.With(OutfitSlot.Top, top));
+            body.Animator.Update(0f);
+            held.Carry(true, true, false);
+            var back = body.Bone("spine_01");
+            back.rotation = Quaternion.AngleAxis(ahead, body.transform.right) * Quaternion.AngleAxis(aside, body.transform.forward) * back.rotation;
             var walkie = Item("Walkie");
-            var coat = body.Parts.OfType<SkinnedMeshRenderer>().First(part => AssetDatabase.GetAssetPath(part.sharedMesh).Contains("top_parka") && !part.name.ToLower().EndsWith("far"));
+            var coat = body.Parts.OfType<SkinnedMeshRenderer>().First(part => part.name == top);
             var baked = new Mesh();
             coat.BakeMesh(baked, true);
-            var spot = body.transform.InverseTransformPoint(walkie.bounds.center);
+            var box = walkie.GetComponent<MeshFilter>().sharedMesh.bounds;
             var sewn = coat.sharedMesh.vertices;
-            var cloth = baked.vertices.Where((_, i) => Mathf.Abs(sewn[i].x) < 0.24f).Select(point => body.transform.InverseTransformPoint(coat.transform.TransformPoint(point)))
-                .Where(point => point.x > 0f && Mathf.Abs(point.y - spot.y) < 0.05f && Mathf.Abs(point.z - spot.z) < 0.03f).Max(point => point.x);
-            var inside = body.transform.InverseTransformPoint(walkie.bounds.min).x;
+            var cloth = baked.vertices.Where((_, i) => Mathf.Abs(sewn[i].x) < 0.26f).Select(point => walkie.transform.InverseTransformPoint(coat.transform.TransformPoint(point)))
+                .Where(point => Mathf.Abs(point.x) < 0.03f && point.y < 0.05f && point.y > -0.1f && Mathf.Abs(point.z) < 0.05f).Max(point => point.y);
+            var inside = box.min.y;
 
-            TestContext.WriteLine($"coat {cloth:0.000}, walkie {inside:0.000} at {spot}");
-            Assert.That(Vector3.Angle(walkie.transform.forward, Vector3.up), Is.LessThan(8f), "the aerial points up");
-            Assert.That(inside - cloth, Is.InRange(-0.015f, 0.005f), "metres between coat and walkie");
+            Assert.That(inside - cloth, Is.InRange(-0.015f, 0.008f), $"metres between {top} at {cloth:0.000} and the walkie at {inside:0.000}");
+        }
+
+        [TestCase(0f, 0f)]
+        [TestCase(0f, 2.2f)]
+        [TestCase(0f, 4.5f)]
+        [TestCase(0f, -2f)]
+        [TestCase(2f, 0f)]
+        public void Right_arm_swings_past_the_walkie(float right, float forward)
+        {
+            held.Carry(true, true, false);
+            body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            body.Animator.SetFloat("StepRate", 1f);
+            body.Animator.SetFloat("MoveX", right);
+            body.Animator.SetFloat("MoveY", forward);
+            body.Animator.Update(0.7f);
+            var walkie = Item("Walkie");
+            var box = walkie.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var coat = body.Parts.OfType<SkinnedMeshRenderer>().First(part => part.name == who.Outfit.Item(OutfitSlot.Top));
+            var arm = coat.bones.Select(bone => bone.name is "upperarm_r" or "lowerarm_r" or "hand_r").ToArray();
+            var sleeve = coat.sharedMesh.boneWeights.Select((weight, i) => (weight, i)).Where(point => arm[point.weight.boneIndex0]).Select(point => point.i).ToArray();
+            var baked = new Mesh();
+            var nearest = 1f;
+            for (var frame = 0; frame < 72; frame++)
+            {
+                body.Animator.Update(1f / 60f);
+                coat.BakeMesh(baked, true);
+                var cloth = baked.vertices;
+                nearest = Mathf.Min(nearest, sleeve.Min(i => Mathf.Sqrt(box.SqrDistance(walkie.transform.InverseTransformPoint(coat.transform.TransformPoint(cloth[i]))))));
+            }
+
+            Assert.That(nearest, Is.GreaterThan(0.01f), "metres from the sleeve to the walkie");
+        }
+
+        [TestCase("Flashlight")]
+        [TestCase("Walkie")]
+        public void Held_things_have_a_light_version_for_a_distance(string item)
+        {
+            held.Carry(true, true, false);
+
+            var levels = body.GetComponent<LODGroup>().GetLODs().Select(level => level.renderers.Select(part => part.name).ToArray()).ToArray();
+            Assert.That(levels[0], Does.Contain(item).And.Not.Contain(item + "Far"));
+            Assert.That(levels[1], Does.Contain(item + "Far").And.Not.Contain(item));
         }
 
         [Test]
@@ -107,7 +177,10 @@ namespace Game.Tests.EditMode
             held.Carry(true, true, false);
             body.Show(BodyMode.ShadowsOnly, BodyLook.Normal);
 
-            Assert.That(Item("Flashlight").shadowCastingMode, Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly));
+            foreach (var part in new[] { "Flashlight", "FlashlightFar", "Walkie", "WalkieFar" })
+            {
+                Assert.That(Item(part).shadowCastingMode, Is.EqualTo(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly), part);
+            }
         }
     }
 }

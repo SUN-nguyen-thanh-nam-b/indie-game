@@ -8,26 +8,31 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    /// <summary>Linh at scale 1 with the game's animator, moved by hand frame by frame.</summary>
+    /// <summary>Somebody at scale 1 with the game's animator, moved by hand frame by frame.</summary>
     public abstract class AnimatedFigure
     {
         protected const float Frame = 1f / 60f;
 
+        readonly string id;
+
         protected GameObject figure;
         protected Animator animator;
 
-        protected static CharacterCatalog Catalog => AssetDatabase.LoadAssetAtPath<CharacterCatalog>(CharacterAssets.CatalogPath);
+        protected AnimatedFigure(string id) => this.id = id;
+
+        protected static CharacterCatalog Catalog => Wardrobe.Catalog;
+
+        protected CharacterProfile Who => CharacterRoster.For(id);
 
         [SetUp]
         public void SetUp()
         {
-            var linh = CharacterRoster.For("linh");
             var body = new GameObject("Body").AddComponent<CharacterBody>();
             figure = body.gameObject;
             var serialized = new SerializedObject(body);
             serialized.FindProperty("catalog").objectReferenceValue = Catalog;
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            body.Dress(linh, linh.Outfit);
+            body.Dress(Who, Who.Outfit);
             figure.transform.localScale = Vector3.one;
             animator = body.Animator;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -48,6 +53,8 @@ namespace Game.Tests.EditMode
             {
                 animator.Update(Frame);
             }
+
+            figure.GetComponentInChildren<HangingHem>().Hang();
         }
 
         protected Transform Bone(string name) => figure.GetComponentsInChildren<Transform>().First(bone => bone.name == name);

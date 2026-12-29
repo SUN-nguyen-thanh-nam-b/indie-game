@@ -4,8 +4,13 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class LivingSpineTests : AnimatedFigure
     {
+        public LivingSpineTests(string id) : base(id)
+        {
+        }
+
         LivingSpine spine;
 
         [SetUp]

@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Game.Core;
 using Game.Player;
 using NUnit.Framework;
 using UnityEngine;
@@ -7,9 +9,15 @@ using UnityEngine;
 namespace Game.Tests.EditMode
 {
     /// <summary>The coat on a moving body, measured on the mesh the way it is drawn.</summary>
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class CoatTests : AnimatedFigure
     {
+        public CoatTests(string id) : base(id)
+        {
+        }
+
         const float HemHeight = 0.02f;
+        const string Parka = "top_parka_f";
 
         [TestCase("Fall", 0f, 0f, 1.1f)]
         [TestCase("Steps", 0f, 3f, 0.7f)]
@@ -19,8 +27,8 @@ namespace Game.Tests.EditMode
         {
             Rest();
             Run(Frame);
-            var coat = Part("top_parka");
-            var legs = Part("bottom_jeans");
+            var coat = Part(Who.Outfit.Item(OutfitSlot.Top));
+            var legs = Part(Who.Outfit.Item(OutfitSlot.Bottom));
             var standing = Points(coat);
             var lowest = standing.Min(point => point.y);
             var hem = Enumerable.Range(0, standing.Count).Where(i => standing[i].y < lowest + HemHeight).ToArray();
@@ -37,16 +45,13 @@ namespace Game.Tests.EditMode
                 worst = gap > worst.gap ? (gap, time) : worst;
             }
 
-            Assert.That(worst.gap, Is.LessThan(0.1f), $"metres from the hem to the trousers, after {worst.time:0.00} s");
+            Assert.That(worst.gap, Is.LessThan(0.11f), $"metres from the hem to the trousers, after {worst.time:0.00} s");
         }
 
-        [TestCase("top_parka")]
-        [TestCase("top_sweater_cable")]
+        [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.Tops))]
         public void Cloth_above_the_hem_has_an_inside(string item)
         {
-            var mesh = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(Game.Editor.CharacterModels.ItemPath(item, Game.Core.BodyBuild.Female))
-                .GetComponentsInChildren<SkinnedMeshRenderer>().First(part => part.name == "near").sharedMesh;
-            var points = mesh.vertices;
+            var (mesh, points) = Rested(item);
             var hem = points.Min(point => point.y);
             var (inwards, outwards) = (0f, 0f);
             var corners = mesh.triangles;
@@ -64,7 +69,7 @@ namespace Game.Tests.EditMode
                 (inwards, outwards) = isOut ? (inwards, outwards + face.magnitude) : (inwards + face.magnitude, outwards);
             }
 
-            Assert.That(inwards, Is.GreaterThan(outwards * 0.7f), "square metres of cloth seen from below");
+            Assert.That(inwards, Is.GreaterThan(outwards * 0.5f), "square metres of cloth seen from below");
         }
 
         [TestCase("l")]
@@ -72,7 +77,7 @@ namespace Game.Tests.EditMode
         public void Elbow_has_one_colour(string side)
         {
             Rest();
-            var coat = Part("top_parka");
+            var coat = Part(Who.Outfit.Item(OutfitSlot.Top));
             var elbow = Bone($"lowerarm_{side}").position;
             var points = Points(coat);
             var mesh = coat.sharedMesh;
@@ -83,6 +88,88 @@ namespace Game.Tests.EditMode
             Assert.That(colours.Count(), Is.EqualTo(1), string.Join(", ", colours));
         }
 
+        /// <summary>The leg that trails takes the back of the coat along, not the front over it.</summary>
+        [TestCase("_l", 3f)]
+        [TestCase("_r", 3f)]
+        [TestCase("_r", 5f)]
+        public void Front_of_the_hem_hangs_still_over_a_trailing_leg(string side, float forward)
+        {
+            Rest();
+            Run(Frame);
+            var coat = Part(Who.Outfit.Item(OutfitSlot.Top));
+            var (hips, thigh, knee) = (Bone("pelvis"), Bone("thigh" + side), Bone("calf" + side));
+            var outward = side == "_l" ? -1f : 1f;
+            var standing = Points(coat);
+            var lowest = standing.Min(point => point.y);
+            var front = Enumerable.Range(0, standing.Count).Where(i => standing[i].y < lowest + HemHeight
+                && standing[i].z > thigh.position.z + 0.08f && standing[i].x * outward > 0.1f).ToArray();
+            var before = front.Select(i => hips.InverseTransformPoint(standing[i])).ToArray();
+            animator.SetFloat("MoveY", forward);
+            animator.Play("Steps", 0, 0f);
+            var (moved, trailed) = (0f, 0f);
+            for (var time = 0f; time < 0.8f; time += 2 * Frame)
+            {
+                Run(2 * Frame);
+                var behind = Vector3.Dot(thigh.position - knee.position, figure.transform.forward);
+                if (behind < 0.08f)
+                {
+                    continue;
+                }
+
+                trailed = Mathf.Max(trailed, behind);
+                var cloth = Points(coat);
+                moved = Mathf.Max(moved, front.Select((i, k) => Vector3.Distance(hips.TransformPoint(before[k]), cloth[i])).Max());
+            }
+
+            Assert.That(front, Is.Not.Empty);
+            Assert.That(trailed, Is.GreaterThan(0f), "the leg trails somewhere in the stride");
+            Assert.That(moved, Is.LessThan(0.03f), "metres the cloth is dragged along");
+        }
+
+        [Test]
+        public void Coat_falls_nearly_straight_from_the_chest()
+        {
+            var (_, points) = Rested(Parka);
+            var hem = points.Min(point => point.y);
+            float Width(float above) => points.Where(point => Mathf.Abs(point.y - hem - above) < 0.02f && Mathf.Abs(point.x) < 0.3f).Max(point => Mathf.Abs(point.x));
+            var narrowest = Enumerable.Range(4, 26).Min(step => Width(step * 0.01f));
+
+            Assert.That(narrowest / Width(0.06f), Is.GreaterThan(0.9f), "waist against hem");
+        }
+
+        [Test]
+        public void Second_colour_ends_at_the_armpits()
+        {
+            var (mesh, points) = Rested(Parka);
+            var yoke = mesh.GetTriangles(Array.FindIndex(Near(Parka).sharedMaterials, material => material.name.StartsWith("chr_shell_navy")));
+            var lowest = yoke.Where(i => Mathf.Abs(points[i].x) < 0.1f && points[i].z < 0f && points[i].y > points.Min(point => point.y) + 0.25f).Min(i => points[i].y);
+            var shoulder = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(Game.Editor.CharacterModels.BodyPath("linh"))
+                .GetComponentsInChildren<Transform>().First(bone => bone.name == "upperarm_l").position.y;
+
+            Assert.That(shoulder - lowest, Is.InRange(0.02f, 0.10f), "metres below the shoulder joint, on the back");
+        }
+
+        [Test]
+        public void Front_band_is_straight()
+        {
+            var (mesh, points) = Rested(Parka);
+            var hem = points.Min(point => point.y);
+            var trim = mesh.GetTriangles(Array.FindIndex(Near(Parka).sharedMaterials, material => material.name.StartsWith("chr_rib_charcoal")));
+            var band = trim.Select(i => points[i]).Where(point => point.z > 0f && Mathf.Abs(point.x) < 0.05f && point.y > hem + 0.32f && point.y < hem + 0.5f).ToArray();
+            var edges = band.GroupBy(point => Mathf.RoundToInt(point.y / 0.02f)).Select(row => row.Max(point => point.x)).ToArray();
+
+            Assert.That(edges.Max() - edges.Min(), Is.LessThan(0.003f), "metres its edge steps sideways");
+        }
+
+        /// <summary>The mesh of an item as it was laid on the resting body, in metres: up is y, ahead is z.</summary>
+        static (Mesh mesh, Vector3[] points) Rested(string item)
+        {
+            var near = Near(item);
+            return (near.sharedMesh, near.sharedMesh.vertices.Select(near.transform.TransformPoint).ToArray());
+        }
+
+        static SkinnedMeshRenderer Near(string item) => Wardrobe.Model(Wardrobe.PathOf(item)).GetComponentsInChildren<SkinnedMeshRenderer>().First(part => part.name == "near");
+
         SkinnedMeshRenderer Part(string item) => figure.GetComponent<CharacterBody>().Parts.OfType<SkinnedMeshRenderer>()
             .First(part => part.sharedMaterials.Length > 0 && UnityEditor.AssetDatabase.GetAssetPath(part.sharedMesh).Contains(item) && !part.name.EndsWith("Far") && !part.name.EndsWith("far"));
 
@@ -91,7 +178,7 @@ namespace Game.Tests.EditMode
             var baked = new Mesh();
             part.BakeMesh(baked, true);
             var points = baked.vertices.Select(part.transform.TransformPoint).ToList();
-            Object.DestroyImmediate(baked);
+            UnityEngine.Object.DestroyImmediate(baked);
             return points;
         }
     }

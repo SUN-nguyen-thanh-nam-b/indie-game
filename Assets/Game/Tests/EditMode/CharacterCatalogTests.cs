@@ -76,12 +76,13 @@ namespace Game.Tests.EditMode
             }
         }
 
-        [TestCase("top_parka")]
-        [TestCase("top_sweater_cable")]
-        [TestCase("hat_pom_beanie")]
-        public void Main_cloth_near_the_head_has_the_colour_of_whoever_wears_it(string item)
+        static IEnumerable<string> TopsAndHats => Wardrobe.Items.Where(name => name.StartsWith("top_") || name.StartsWith("hat_"));
+
+        [TestCaseSource(nameof(TopsAndHats))]
+        public void Main_cloth_near_the_head_has_the_colour_of_whoever_wears_it(string file)
         {
-            var own = Catalog().Item(item, BodyBuild.Female, null).GetComponentsInChildren<SkinnedMeshRenderer>().First().sharedMaterials;
+            var item = Wardrobe.ItemOf(file);
+            var own = Catalog().Item(item, Wardrobe.BuildOf(file), null).GetComponentsInChildren<SkinnedMeshRenderer>().First().sharedMaterials;
             foreach (var character in CharacterRoster.All)
             {
                 var colours = Catalog().Materials(item, character.Id, own).Select(material => (Color32)material.GetColor("_BaseColor"));

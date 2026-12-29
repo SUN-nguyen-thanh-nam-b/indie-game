@@ -6,8 +6,13 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class CharacterGaitTests : AnimatedFigure
     {
+        public CharacterGaitTests(string id) : base(id)
+        {
+        }
+
         const float OnFloor = 0.03f;
         const float MaxSlip = 0.05f;
 

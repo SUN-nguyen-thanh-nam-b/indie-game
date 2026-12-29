@@ -10,8 +10,13 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
     public sealed class CharacterAnimatorTests : AnimatedFigure
     {
+        public CharacterAnimatorTests(string id) : base(id)
+        {
+        }
+
         static readonly string[] Moving = { "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "Run", "TurnLeft", "TurnRight" };
         static readonly string[] Held = { "TorchUp", "TorchLevel", "TorchDown", "Radio" };
         static readonly string[] Once = { "Fall", "Hit", "Swing", "Cast", "Reach", "SwingBody", "CastBody", "ReachBody" };
@@ -50,6 +55,7 @@ namespace Game.Tests.EditMode
         }
 
         static readonly string[] Back = { "spine_01", "spine_02", "spine_03", "neck_01", "head" };
+        static readonly string[] Knees = { "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r" };
 
         [TestCase("TorchUp", "clavicle_l")]
         [TestCase("RadioUp", "clavicle_r")]
@@ -65,12 +71,12 @@ namespace Game.Tests.EditMode
         [TestCase("Swing")]
         [TestCase("Cast")]
         [TestCase("Reach")]
-        public void Acts_move_the_back_and_the_right_arm_while_legs_and_torch_go_on(string trigger)
+        public void Acts_move_the_back_the_knees_and_the_right_arm_but_not_the_torch(string trigger)
         {
             var moved = MovedBy(trigger);
 
             Assert.That(moved.Select(bone => bone.name), Does.Contain("spine_02").And.Contain("upperarm_r"));
-            Assert.That(moved.Where(bone => !bone.IsChildOf(Bone("clavicle_r"))).Select(bone => bone.name), Is.SubsetOf(Back));
+            Assert.That(moved.Where(bone => !bone.IsChildOf(Bone("clavicle_r"))).Select(bone => bone.name), Is.SubsetOf(Back.Concat(Knees)));
         }
 
         [TestCase("Swing")]
@@ -100,7 +106,7 @@ namespace Game.Tests.EditMode
         {
             Rest();
             Run(after);
-            var bones = Bone("Root").GetComponentsInChildren<Transform>();
+            var bones = Bone("Root").GetComponentsInChildren<Transform>().Where(bone => !bone.name.StartsWith("hem_")).ToArray();
             var before = bones.Select(bone => bone.localRotation).ToList();
             Rest();
             if (animator.parameters.Single(p => p.name == parameter).type == AnimatorControllerParameterType.Bool)
