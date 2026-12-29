@@ -62,7 +62,7 @@ namespace Game.Player
             }
         }
 
-        [Rpc(SendTo.Everyone)]
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void FlashRpc() => Flash();
 
         void Update()

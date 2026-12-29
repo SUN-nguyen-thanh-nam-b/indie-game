@@ -36,7 +36,7 @@ namespace Game.Player
                 return;
             }
 
-            if (bones == null || bones.Any(bone => bone == null))
+            if (bones == null || System.Array.Exists(bones, bone => bone == null))
             {
                 var all = GetComponentsInChildren<Transform>();
                 bones = Bones.Select(name => all.First(bone => bone.name == name)).ToArray();

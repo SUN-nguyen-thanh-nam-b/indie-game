@@ -1,6 +1,8 @@
 using Game.Player;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Game.Tests.EditMode
 {
@@ -37,6 +39,14 @@ namespace Game.Tests.EditMode
 
             var turned = Bone("head").rotation * Quaternion.Inverse(before);
             Assert.That(Quaternion.Angle(turned, Quaternion.Euler(pitch, 0f, 0f)), Is.LessThan(1f));
+        }
+
+        [Test]
+        public void Bending_leaves_no_garbage()
+        {
+            Aim(40f, 20f);
+
+            Assert.That(() => spine.Bend(), Is.Not.AllocatingGCMemory());
         }
 
         [Test]

@@ -10,7 +10,7 @@ namespace Game.Player
         public void MoveServer(Vector3 position) => MoveRpc(position);
 
         // Others see a jump, not a slide through the walls with running legs.
-        [Rpc(SendTo.Owner)]
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
         void MoveRpc(Vector3 position)
         {
             var body = GetComponent<CharacterController>();

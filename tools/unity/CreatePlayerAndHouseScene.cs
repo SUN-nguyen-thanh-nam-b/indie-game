@@ -99,7 +99,6 @@ public static class CreatePlayerAndHouseScene
         var combat = new SerializedObject(root.AddComponent<PlayerCombat>());
         combat.FindProperty("controls").objectReferenceValue = serialized.FindProperty("controls").objectReferenceValue;
         combat.ApplyModifiedPropertiesWithoutUndo();
-        root.AddComponent<HitFlash>();
         var character = root.AddComponent<PlayerCharacter>();
         Refer(character, "catalog", catalog);
         Refer(character, "body", figure);

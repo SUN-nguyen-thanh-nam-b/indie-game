@@ -1,6 +1,9 @@
+using System.Linq;
+using System.Reflection;
 using Game.Editor;
 using Game.Player;
 using NUnit.Framework;
+using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
 
@@ -22,6 +25,23 @@ namespace Game.Tests.EditMode
             Assert.That(Reference(Player.GetComponent<PlayerCharacter>(), "body"), Is.EqualTo(body));
             Assert.That(Reference(Player.GetComponent<PlayerLife>(), "body"), Is.EqualTo(body));
             Assert.That(Reference(Player.GetComponent<PlayerAnimation>(), "body"), Is.EqualTo(body));
+        }
+
+        [Test]
+        public void Player_has_every_script_once()
+        {
+            var twice = Player.GetComponents<MonoBehaviour>().GroupBy(script => script.GetType()).Where(same => same.Count() > 1).Select(same => same.Key.Name);
+
+            Assert.That(twice, Is.Empty);
+        }
+
+        [TestCase(typeof(HitFlash), "FlashRpc")]
+        [TestCase(typeof(PlayerRelocator), "MoveRpc")]
+        public void Only_the_server_may_send(System.Type script, string message)
+        {
+            var method = script.GetMethod(message, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+            Assert.That(method.GetCustomAttribute<RpcAttribute>().InvokePermission, Is.EqualTo(RpcInvokePermission.Server));
         }
 
         [Test]
