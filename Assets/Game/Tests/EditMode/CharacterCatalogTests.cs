@@ -5,6 +5,7 @@ using Game.Editor;
 using Game.Player;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
@@ -33,7 +34,7 @@ namespace Game.Tests.EditMode
         {
             var missing = Catalog().Missing(CharacterRoster.For("tomas"), CharacterRoster.For("tomas").Outfit).ToList();
 
-            Assert.That(missing, Does.Contain("body tomas").And.Contain("top_parka_tomas Male"));
+            Assert.That(missing, Does.Contain("body tomas").And.Contain("top_jacket_boxy Male"));
         }
 
         [Test]
@@ -45,6 +46,47 @@ namespace Game.Tests.EditMode
             }
 
             Assert.That(Catalog().Drawable(CharacterRoster.For("linh")).Id, Is.EqualTo("linh"));
+        }
+
+        [Test]
+        public void Another_colour_of_a_thing_shares_its_model()
+        {
+            var catalog = Catalog();
+            var red = catalog.Item("scarf_red", BodyBuild.Female, null);
+            var own = red.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterials;
+
+            Assert.That(catalog.Item("scarf_cream", BodyBuild.Female, null), Is.SameAs(red));
+            Assert.That(catalog.Materials("scarf_red", "linh", own), Is.EqualTo(own));
+            Assert.That(catalog.Materials("scarf_cream", "linh", own).Select(material => material.name), Is.EqualTo(new[] { "chr_chunky_cream" }));
+        }
+
+        [Test]
+        public void Every_recolour_of_the_palette_can_be_worn()
+        {
+            var recolours = CharacterPalette.Load().recolours;
+            Assert.That(recolours, Is.Not.Empty);
+            foreach (var recolour in recolours)
+            {
+                var model = Catalog().Item(recolour.name, BodyBuild.Female, null);
+                Assert.That(model, Is.Not.Null, recolour.name);
+                var own = model.GetComponentsInChildren<SkinnedMeshRenderer>().First().sharedMaterials;
+                var worn = Catalog().Materials(recolour.name, "linh", own);
+                Assert.That(worn, Has.None.Null, recolour.name);
+                Assert.That(worn, Is.Not.EqualTo(own), recolour.name);
+            }
+        }
+
+        [TestCase("top_parka")]
+        [TestCase("top_sweater_cable")]
+        [TestCase("hat_pom_beanie")]
+        public void Main_cloth_near_the_head_has_the_colour_of_whoever_wears_it(string item)
+        {
+            var own = Catalog().Item(item, BodyBuild.Female, null).GetComponentsInChildren<SkinnedMeshRenderer>().First().sharedMaterials;
+            foreach (var character in CharacterRoster.All)
+            {
+                var colours = Catalog().Materials(item, character.Id, own).Select(material => (Color32)material.GetColor("_BaseColor"));
+                Assert.That(colours, Does.Contain((Color32)character.Signature), character.Id);
+            }
         }
 
         [Test]

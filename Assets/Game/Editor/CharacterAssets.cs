@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -36,6 +37,19 @@ namespace Game.Editor
                 entry.FindPropertyRelative("build").enumValueIndex = (int)(parts["build"].Value == "f" ? BodyBuild.Female : BodyBuild.Male);
                 entry.FindPropertyRelative("variant").stringValue = parts["variant"].Value;
             });
+            var palette = CharacterPalette.Load();
+            Fill(serialized.FindProperty("recolours"), palette.recolours, (entry, recolour) =>
+            {
+                entry.FindPropertyRelative("item").stringValue = recolour.name;
+                entry.FindPropertyRelative("shape").stringValue = recolour.shape;
+                Swap(entry, recolour.swaps.Select(swap => (Cloth(swap.from), Cloth(swap.to))));
+            });
+            Fill(serialized.FindProperty("wearers"), CharacterRoster.All, (entry, character) =>
+            {
+                entry.FindPropertyRelative("character").stringValue = character.Id;
+                Swap(entry, palette.materials.Where(cloth => cloth.color == CharacterPalette.Wearer)
+                    .Select(cloth => (Cloth(cloth.name), Cloth(cloth.name, character.Id))));
+            });
             serialized.FindProperty("female").objectReferenceValue = CharacterAnimator.Build();
             serialized.FindProperty("traitor").objectReferenceValue = Traitor();
             serialized.FindProperty("ghost").objectReferenceValue = Ghost();
@@ -46,13 +60,34 @@ namespace Game.Editor
         static void Fill(SerializedProperty entries, string folder, System.Action<SerializedProperty, string> describe)
         {
             var paths = AssetDatabase.FindAssets("t:Model", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path).ToList();
-            entries.arraySize = paths.Count;
-            for (var i = 0; i < paths.Count; i++)
+            Fill(entries, paths, (entry, path) =>
             {
-                var entry = entries.GetArrayElementAtIndex(i);
-                describe(entry, Path.GetFileNameWithoutExtension(paths[i]));
-                entry.FindPropertyRelative("model").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(paths[i]);
+                describe(entry, Path.GetFileNameWithoutExtension(path));
+                entry.FindPropertyRelative("model").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            });
+        }
+
+        static void Fill<T>(SerializedProperty entries, IReadOnlyList<T> sources, System.Action<SerializedProperty, T> describe)
+        {
+            entries.arraySize = sources.Count;
+            for (var i = 0; i < sources.Count; i++)
+            {
+                describe(entries.GetArrayElementAtIndex(i), sources[i]);
             }
+        }
+
+        static void Swap(SerializedProperty entry, IEnumerable<(Material from, Material to)> swaps) =>
+            Fill(entry.FindPropertyRelative("swaps"), swaps.ToList(), (property, swap) =>
+            {
+                property.FindPropertyRelative("from").objectReferenceValue = swap.from;
+                property.FindPropertyRelative("to").objectReferenceValue = swap.to;
+            });
+
+        static Material Cloth(string name, string wearer = null)
+        {
+            var path = CharacterModels.MaterialPath(name, wearer);
+            var cloth = AssetDatabase.LoadAssetAtPath<Material>(path);
+            return cloth != null ? cloth : throw new FileNotFoundException($"{path}: run CreateCharacterMaterials");
         }
 
         static Material Traitor() => Material(TraitorPath, new Color(0.03f, 0.03f, 0.035f));

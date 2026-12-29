@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using Game.Core;
 using Game.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -17,7 +18,12 @@ public static class CreateCharacterMaterials
         Directory.CreateDirectory(CharacterModels.MaterialFolder);
         foreach (var entry in palette.materials)
         {
-            Build(entry, palette.fabrics.Single(f => f.name == entry.fabric));
+            var fabric = palette.fabrics.Single(f => f.name == entry.fabric);
+            Build(CharacterModels.MaterialPath(entry.name), entry.Of(CharacterRoster.All[0].Signature), fabric);
+            foreach (var character in CharacterRoster.All.Where(_ => entry.color == CharacterPalette.Wearer))
+            {
+                Build(CharacterModels.MaterialPath(entry.name, character.Id), entry.Of(character.Signature), fabric);
+            }
         }
 
         AssetDatabase.SaveAssets();
@@ -26,9 +32,8 @@ public static class CreateCharacterMaterials
         return $"{palette.materials.Length} materials, {models.Count} models, {bound} new bindings";
     }
 
-    static void Build(CharacterPalette.Entry entry, CharacterPalette.Fabric fabric)
+    static void Build(string path, Color color, CharacterPalette.Fabric fabric)
     {
-        var path = $"{CharacterModels.MaterialFolder}{entry.name}.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null)
         {
@@ -36,7 +41,6 @@ public static class CreateCharacterMaterials
             AssetDatabase.CreateAsset(material, path);
         }
 
-        ColorUtility.TryParseHtmlString(entry.color, out var color);
         material.SetColor("_BaseColor", color);
         material.SetTexture("_BaseMap", Texture($"{Textures}/{fabric.map}_Color.png", false, fabric.cutout));
         material.SetFloat("_Metallic", 0f);
@@ -92,7 +96,7 @@ public static class CreateCharacterMaterials
         var loose = AssetDatabase.LoadAllAssetsAtPath(model).OfType<Material>().ToList();
         foreach (var embedded in loose)
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>($"{CharacterModels.MaterialFolder}{embedded.name}.mat");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(CharacterModels.MaterialPath(embedded.name));
             if (material == null)
             {
                 throw new InvalidDataException($"{model} uses {embedded.name}, which outfit_palette.json does not have");

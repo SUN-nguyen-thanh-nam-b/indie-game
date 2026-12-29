@@ -62,7 +62,7 @@ namespace Game.Tests.EditMode
         {
             body.Dress(Linh, Linh.Outfit);
 
-            foreach (var item in new[] { "top_parka_linh", "bottom_jeans", "shoes_low_boots", "hat_pom_beanie", "scarf_red", "hair_ponytail_underhat" })
+            foreach (var item in new[] { "top_parka", "bottom_jeans", "shoes_low_boots", "hat_pom_beanie", "scarf_red", "hair_ponytail_underhat" })
             {
                 Assert.That(Worn(item), Is.Not.Null, item);
             }
@@ -144,15 +144,38 @@ namespace Game.Tests.EditMode
         public void Taking_the_hat_off_swaps_the_hair_and_leaves_the_rest_alone()
         {
             body.Dress(Linh, Linh.Outfit.With(OutfitSlot.Hat, null));
-            var top = Worn("top_parka_linh");
+            var top = Worn("top_parka");
             Assert.That(Worn("hair_ponytail"), Is.Not.Null);
 
             body.Dress(Linh, Linh.Outfit);
 
-            Assert.That(Worn("top_parka_linh"), Is.SameAs(top));
+            Assert.That(Worn("top_parka"), Is.SameAs(top));
             Assert.That(Worn("hair_ponytail_underhat"), Is.Not.Null);
             Assert.That(Worn("hair_ponytail"), Is.Null);
             Assert.That(body.GetComponentsInChildren<Renderer>(true).Any(part => part.name.StartsWith("hair_ponytail") && !body.Parts.Contains(part)), Is.False);
+        }
+
+        [Test]
+        public void Linh_is_mustard_in_every_top()
+        {
+            foreach (var top in new[] { "top_parka", "top_sweater_cable" })
+            {
+                body.Dress(Linh, Linh.Outfit.With(OutfitSlot.Top, top));
+
+                Assert.That(Worn(top).sharedMaterials.Select(material => (Color32)material.GetColor("_BaseColor")), Does.Contain((Color32)Linh.Signature), top);
+            }
+        }
+
+        [Test]
+        public void Changing_the_colour_of_a_scarf_changes_what_is_drawn()
+        {
+            body.Dress(Linh, Linh.Outfit);
+            var red = Worn("scarf_red").sharedMaterials;
+
+            body.Dress(Linh, Linh.Outfit.With(OutfitSlot.Scarf, "scarf_navy"));
+
+            Assert.That(Worn("scarf_red"), Is.Null);
+            Assert.That(Worn("scarf_navy").sharedMaterials, Is.Not.EqualTo(red));
         }
 
         [Test]
@@ -202,7 +225,7 @@ namespace Game.Tests.EditMode
             var levels = body.GetComponent<LODGroup>().GetLODs();
             Assert.That(levels, Has.Length.EqualTo(2));
             Assert.That(levels[0].renderers.Any(part => part.name.EndsWith("Far")), Is.False);
-            Assert.That(levels[1].renderers.Select(part => part.name), Does.Contain("top_parka_linhFar").And.Not.Contain("top_parka_linh").And.Contain("hat_pom_beanie"));
+            Assert.That(levels[1].renderers.Select(part => part.name), Does.Contain("top_parkaFar").And.Not.Contain("top_parka").And.Contain("hat_pom_beanie"));
             Assert.That(levels[0].renderers.Union(levels[1].renderers), Is.EquivalentTo(body.Parts));
             Assert.That(levels[1].screenRelativeTransitionHeight, Is.Zero);
         }
@@ -220,7 +243,7 @@ namespace Game.Tests.EditMode
             body.Animator.Update(0.3f);
 
             Assert.That(Vector3.Distance(hand.position, rest), Is.GreaterThan(0.1f));
-            Assert.That(Worn("top_parka_linh").bones.Contains(hand.parent), Is.True, "the sleeve hangs on the same arm");
+            Assert.That(Worn("top_parka").bones.Contains(hand.parent), Is.True, "the sleeve hangs on the same arm");
         }
     }
 }

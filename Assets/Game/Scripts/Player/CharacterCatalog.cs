@@ -25,8 +25,34 @@ namespace Game.Player
             public GameObject model;
         }
 
+        [Serializable]
+        struct Swap
+        {
+            public Material from;
+            public Material to;
+        }
+
+        /// <summary>Other materials on the model of another item.</summary>
+        [Serializable]
+        struct RecolourEntry
+        {
+            public string item;
+            public string shape;
+            public Swap[] swaps;
+        }
+
+        /// <summary>The cloth that takes the colour of whoever wears it.</summary>
+        [Serializable]
+        struct WearerEntry
+        {
+            public string character;
+            public Swap[] swaps;
+        }
+
         [SerializeField] BodyEntry[] bodies = Array.Empty<BodyEntry>();
         [SerializeField] ItemEntry[] items = Array.Empty<ItemEntry>();
+        [SerializeField] RecolourEntry[] recolours = Array.Empty<RecolourEntry>();
+        [SerializeField] WearerEntry[] wearers = Array.Empty<WearerEntry>();
         [SerializeField] RuntimeAnimatorController female;
         [SerializeField] RuntimeAnimatorController male;
         [SerializeField] Material traitor;
@@ -34,8 +60,25 @@ namespace Game.Player
 
         public GameObject Body(string character) => bodies.FirstOrDefault(entry => entry.character == character).model;
 
-        public GameObject Item(string item, BodyBuild build, string variant) =>
-            items.FirstOrDefault(entry => entry.item == item && entry.build == build && entry.variant == (variant ?? "")).model;
+        public GameObject Item(string item, BodyBuild build, string variant)
+        {
+            var shape = recolours.FirstOrDefault(entry => entry.item == item).shape ?? item;
+            return items.FirstOrDefault(entry => entry.item == shape && entry.build == build && entry.variant == (variant ?? "")).model;
+        }
+
+        /// <summary>What the materials of an item's model become when this character puts it on.</summary>
+        public Material[] Materials(string item, string character, IEnumerable<Material> own)
+        {
+            var colour = recolours.FirstOrDefault(entry => entry.item == item).swaps;
+            var wearer = wearers.FirstOrDefault(entry => entry.character == character).swaps;
+            return own.Select(material => Swapped(wearer, Swapped(colour, material))).ToArray();
+        }
+
+        static Material Swapped(Swap[] swaps, Material material)
+        {
+            var to = swaps?.FirstOrDefault(swap => swap.from == material).to;
+            return to == null ? material : to;
+        }
 
         public RuntimeAnimatorController Controller(BodyBuild build) => build == BodyBuild.Female ? female : male;
 

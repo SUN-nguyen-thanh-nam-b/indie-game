@@ -18,19 +18,22 @@
     {"name": "hair_ponytail01", "map": "hair_ponytail01", "tile": 1, "bump": 0, "smoothness": 0.22, "cutout": true}
   ],
   "materials": [
-    {"name": "chr_shell_mustard", "fabric": "shell", "color": "#D8931F"},
+    {"name": "chr_shell_wearer", "fabric": "shell", "color": "wearer"},
     {"name": "chr_shell_navy", "fabric": "shell", "color": "#2B3A58"},
     {"name": "chr_rib_charcoal", "fabric": "rib", "color": "#2A2B30"},
-    {"name": "chr_cable_plum", "fabric": "cable", "color": "#7E3A62"},
-    {"name": "chr_rib_plum", "fabric": "rib", "color": "#642C4E"},
+    {"name": "chr_cable_wearer", "fabric": "cable", "color": "wearer"},
+    {"name": "chr_rib_wearer", "fabric": "rib", "color": "wearer", "shade": 0.8},
     {"name": "chr_denim_blue", "fabric": "denim", "color": "#44597A"},
     {"name": "chr_wool_grey", "fabric": "wool", "color": "#6C6A6E"},
     {"name": "chr_knit_black", "fabric": "knit", "color": "#2A282C"},
     {"name": "chr_hide_tan", "fabric": "hide", "color": "#8A5A34"},
+    {"name": "chr_hide_black", "fabric": "hide", "color": "#2E2A29"},
     {"name": "chr_hide_dark", "fabric": "hide", "color": "#4A3428"},
     {"name": "chr_rubber_black", "fabric": "rubber", "color": "#2B2826"},
+    {"name": "chr_chunky_wearer", "fabric": "chunky", "color": "wearer"},
     {"name": "chr_chunky_red", "fabric": "chunky", "color": "#B2382E"},
     {"name": "chr_chunky_cream", "fabric": "chunky", "color": "#D9CDB4"},
+    {"name": "chr_chunky_navy", "fabric": "chunky", "color": "#2B3A58"},
     {"name": "chr_fleece_cream", "fabric": "fleece", "color": "#E4DAC6"},
     {"name": "chr_knit_grey", "fabric": "knit", "color": "#77757C"},
     {"name": "chr_skin_linh", "fabric": "skin_linh", "color": "#F4E1D3"},
@@ -38,5 +41,10 @@
     {"name": "chr_brow_black", "fabric": "eyebrow001", "color": "#2A211E"},
     {"name": "chr_lash_black", "fabric": "eyelashes01", "color": "#1A1614"},
     {"name": "chr_hair_ponytail_black", "fabric": "hair_ponytail01", "color": "#3B2F2B"}
+  ],
+  "recolours": [
+    {"name": "scarf_cream", "shape": "scarf_red", "swaps": [{"from": "chr_chunky_red", "to": "chr_chunky_cream"}]},
+    {"name": "scarf_navy", "shape": "scarf_red", "swaps": [{"from": "chr_chunky_red", "to": "chr_chunky_navy"}]},
+    {"name": "shoes_low_black", "shape": "shoes_low_boots", "swaps": [{"from": "chr_hide_tan", "to": "chr_hide_black"}]}
   ]
 }

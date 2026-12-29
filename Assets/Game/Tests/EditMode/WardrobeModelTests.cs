@@ -16,12 +16,12 @@ namespace Game.Tests.EditMode
 
         static readonly string[] Worn =
         {
-            "top_parka_linh", "bottom_jeans", "shoes_low_boots", "hat_pom_beanie", "scarf_red", "hair_ponytail:underhat",
+            "top_parka", "bottom_jeans", "shoes_low_boots", "hat_pom_beanie", "scarf_red", "hair_ponytail:underhat",
         };
 
         static readonly string[] Spare =
         {
-            "top_sweater_marta", "bottom_skirt_wool", "shoes_high_boots", "gloves_wool", "hair_ponytail", "bottom_jeans:tucked",
+            "top_sweater_cable", "bottom_skirt_wool", "shoes_high_boots", "gloves_wool", "hair_ponytail", "bottom_jeans:tucked",
         };
 
         static IEnumerable<string> Items => Worn.Concat(Spare);
@@ -100,7 +100,7 @@ namespace Game.Tests.EditMode
 
         [Test]
         public void Every_top_hangs_over_every_waistband(
-            [Values("top_parka_linh", "top_sweater_marta")] string top,
+            [Values("top_parka", "top_sweater_cable")] string top,
             [Values("bottom_jeans", "bottom_jeans:tucked", "bottom_skirt_wool")] string bottom)
         {
             Mesh(top, Near);

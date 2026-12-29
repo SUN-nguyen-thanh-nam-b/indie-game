@@ -13,8 +13,16 @@ FABRICS = {fabric["name"]: fabric for fabric in _data["fabrics"]}
 MATERIALS = {material["name"]: material for material in _data["materials"]}
 
 
+LINH = "#D8931F"
+
+
 def tile(name):
     return FABRICS[MATERIALS[name]["fabric"]]["tile"]
+
+
+def shown(entry):
+    """The wearer's colours are Unity's business; pictures from Blender show Linh's."""
+    return [c * entry.get("shade", 1) for c in linear(LINH)] if entry["color"] == "wearer" else linear(entry["color"])
 
 
 def linear(color):
@@ -53,7 +61,7 @@ def material(name):
     tint = tree.nodes.new("ShaderNodeMix")
     tint.data_type, tint.blend_type = "RGBA", "MULTIPLY"
     tint.inputs[0].default_value = 1
-    tint.inputs[7].default_value = (*linear(entry["color"]), 1)
+    tint.inputs[7].default_value = (*shown(entry), 1)
     tree.links.new(grey.outputs["Color"], tint.inputs[6])
     tree.links.new(tint.outputs[2], shader.inputs["Base Color"])
     if fabric["bump"] == 0:

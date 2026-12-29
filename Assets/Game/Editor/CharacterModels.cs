@@ -27,6 +27,9 @@ namespace Game.Editor
 
         public static string ClipsPath(BodyBuild build) => $"Assets/Game/Art/Animation/clips_{Suffix(build)}.fbx";
 
+        public static string MaterialPath(string name, string wearer = null) =>
+            $"{MaterialFolder}{name}{(wearer == null ? "" : "_" + wearer)}.mat";
+
         public static bool IsCharacterModel(string path) => path.StartsWith(Root + "/");
 
         public static bool IsBody(string path) => path.StartsWith(BodyFolder + "/");

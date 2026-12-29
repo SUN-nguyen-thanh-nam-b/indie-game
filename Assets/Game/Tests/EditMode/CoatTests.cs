@@ -40,8 +40,8 @@ namespace Game.Tests.EditMode
             Assert.That(worst.gap, Is.LessThan(0.1f), $"metres from the hem to the trousers, after {worst.time:0.00} s");
         }
 
-        [TestCase("top_parka_linh")]
-        [TestCase("top_sweater_marta")]
+        [TestCase("top_parka")]
+        [TestCase("top_sweater_cable")]
         public void Cloth_above_the_hem_has_an_inside(string item)
         {
             var mesh = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(Game.Editor.CharacterModels.ItemPath(item, Game.Core.BodyBuild.Female))

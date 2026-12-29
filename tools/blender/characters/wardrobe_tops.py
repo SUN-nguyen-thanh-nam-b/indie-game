@@ -169,6 +169,6 @@ def cable_sweater(person, wool, rib):
 
 
 TOPS = {
-    "top_parka_linh": lambda p: parka(p, "chr_shell_mustard", "chr_shell_navy", "chr_rib_charcoal", None),
-    "top_sweater_marta": lambda p: cable_sweater(p, "chr_cable_plum", "chr_rib_plum"),
+    "top_parka": lambda p: parka(p, "chr_shell_wearer", "chr_shell_navy", "chr_rib_charcoal", None),
+    "top_sweater_cable": lambda p: cable_sweater(p, "chr_cable_wearer", "chr_rib_wearer"),
 }

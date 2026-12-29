@@ -54,7 +54,7 @@ namespace Game.Player
 
             foreach (var slot in Slots)
             {
-                Wear(slot, outfit.Item(slot), profile.Build, outfit.Variant(slot));
+                Wear(slot, outfit.Item(slot), profile, outfit.Variant(slot));
             }
 
             foreach (var hand in skin.Where(part => part.Renderer.name.StartsWith(Hands)))
@@ -125,7 +125,7 @@ namespace Game.Player
             Animator.Rebind();
         }
 
-        void Wear(OutfitSlot slot, string item, BodyBuild build, string variant)
+        void Wear(OutfitSlot slot, string item, CharacterProfile profile, string variant)
         {
             var key = item == null ? null : variant == null ? item : $"{item}_{variant}";
             if (worn.TryGetValue(slot, out var old))
@@ -144,17 +144,18 @@ namespace Game.Player
                 return;
             }
 
-            worn[slot] = (key, catalog.Item(item, build, variant).GetComponentsInChildren<SkinnedMeshRenderer>()
-                .Select(source => new BodyPart(Hang(source, source.name == FarMesh ? key + Far : key))).ToList());
+            worn[slot] = (key, catalog.Item(item, profile.Build, variant).GetComponentsInChildren<SkinnedMeshRenderer>()
+                .Select(source => new BodyPart(Hang(source, source.name == FarMesh ? key + Far : key,
+                    catalog.Materials(item, profile.Id, source.sharedMaterials)))).ToList());
         }
 
-        SkinnedMeshRenderer Hang(SkinnedMeshRenderer source, string partName)
+        SkinnedMeshRenderer Hang(SkinnedMeshRenderer source, string partName, Material[] materials)
         {
             var part = new GameObject(partName).AddComponent<SkinnedMeshRenderer>();
             part.gameObject.layer = gameObject.layer;
             part.transform.SetParent(transform, false);
             part.sharedMesh = source.sharedMesh;
-            part.sharedMaterials = source.sharedMaterials;
+            part.sharedMaterials = materials;
             part.bones = source.bones.Select(bone => bones[bone.name]).ToArray();
             Enclose(part);
             return part;

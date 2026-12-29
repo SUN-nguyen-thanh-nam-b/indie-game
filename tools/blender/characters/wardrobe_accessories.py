@@ -184,7 +184,7 @@ def gloves(person, wool, rib):
 
 ACCESSORIES = {
     "scarf_red": lambda p: scarf(p, "chr_chunky_red"),
-    "hat_pom_beanie": lambda p: beanie(p, "chr_chunky_cream", "chr_fleece_cream"),
+    "hat_pom_beanie": lambda p: beanie(p, "chr_chunky_wearer", "chr_fleece_cream"),
     "gloves_wool": lambda p: gloves(p, "chr_knit_grey", "chr_rib_charcoal"),
     "hair_ponytail": lambda p: hair_styles.hair(p, "ponytail01", "chr_hair_ponytail_black", Skull(p)),
     "hair_ponytail:underhat": lambda p: hair_styles.hair(p, "ponytail01", "chr_hair_ponytail_black", Skull(p), hat=True),
