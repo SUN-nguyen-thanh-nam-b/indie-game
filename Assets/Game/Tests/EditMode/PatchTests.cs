@@ -70,6 +70,42 @@ namespace Game.Tests.EditMode
             Assert.That(least.found, Is.GreaterThan(Kept * tall), $"metres at {least.time:0.00} s, {tall:0.000} at rest");
         }
 
+        /// <summary>Seen from the side, a pocket on the chest is a flap and not a box.</summary>
+        [Test]
+        public void Chest_pockets_lie_flat([Values("Idle", "WalkForward", "Run")] string move, [Values(-1f, 1f)] float side)
+        {
+            const float Thick = 0.02f;
+            var (coat, hip) = Coat("top_jacket_boxy");
+            var laid = Surface(coat).points;
+            var cloth = Largest(laid, coat.sharedMesh.GetTriangles(0));
+            var rim = coat.sharedMesh.GetTriangles(PartOf(coat, "chr_corduroy_sand")).Distinct().Where(index => laid[index].y > hip + 0.2f && laid[index].y < hip + 0.4f && laid[index].z > 0f && laid[index].x * side > 0.03f && laid[index].x * side < 0.2f).ToArray();
+            Assert.That(rim, Has.Length.GreaterThan(8));
+
+            var most = Each(move, () =>
+            {
+                var points = Surface(coat).points;
+                using var under = new SolidTrunk(points.ToList(), cloth);
+                return rim.Max(index => Enumerable.Range(1, 60).Select(step => step * 0.001f).First(reach => reach > 0.059f || under.Touches(points[index], reach)));
+            }).OrderByDescending(moment => moment.found).First();
+
+            Assert.That(most.found, Is.LessThan(Thick), $"metres off the chest at {most.time:0.00} s");
+        }
+
+        /// <summary>The coat itself, without what is laid on it.</summary>
+        static int[] Largest(Vector3[] points, int[] corners)
+        {
+            var group = Enumerable.Range(0, points.Length).ToArray();
+            int Root(int index)
+            {
+                while (group[index] != index) index = group[index] = group[group[index]];
+                return index;
+            }
+
+            foreach (var same in corners.Distinct().GroupBy(index => Vector3Int.RoundToInt(points[index] * 10000f))) foreach (var index in same) group[Root(index)] = Root(same.First());
+            for (var i = 0; i < corners.Length; i += 3) (group[Root(corners[i + 1])], group[Root(corners[i + 2])]) = (Root(corners[i]), Root(corners[i]));
+            return Enumerable.Range(0, corners.Length / 3).GroupBy(face => Root(corners[face * 3])).OrderByDescending(piece => piece.Count()).First().SelectMany(face => corners.Skip(face * 3).Take(3)).ToArray();
+        }
+
         (SkinnedMeshRenderer coat, float hip) Coat(string top)
         {
             var body = figure.GetComponent<CharacterBody>();

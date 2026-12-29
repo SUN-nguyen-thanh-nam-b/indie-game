@@ -15,14 +15,15 @@ def steps(start, end, count):
     return [start + (end - start) * i / count for i in range(count + 1)]
 
 
-def pocket(top, x, z, wide, tall, flap, edge=None):
-    """A bag of the coat's own cloth under a flap; x is its middle, z its upper end. edge: a rim that peeks out below the flap."""
-    xs = steps(x - wide / 2, x + wide / 2, 5)
-    top.strip(xs, steps(z, z - tall, 5), 0.008, 0, close=(False, False))
-    lid = steps(x - wide / 2 - 0.004, x + wide / 2 + 0.004, 5)
+def pocket(top, x, z, wide, tall, flap, edge=None, bag=0.008, lid=0.017):
+    """A bag of the coat's own cloth under a flap; x is its middle, z its upper end. edge: the flap is bound with this below.
+    bag, lid: how far each stands off what lies under it."""
+    top.strip(steps(x - wide / 2, x + wide / 2, 5), steps(z, z - tall, 5), bag, 0, close=(False, False))
+    across, down = steps(x - wide / 2 - 0.004, x + wide / 2 + 0.004, 5), steps(z + 0.023, z - 0.017, 3)
+    faces = top.strip(across, down + [z - 0.026] * bool(edge), lid, flap, close=(False, False), stiff=True)
     if edge:
-        top.strip(lid, steps(z + 0.020, z - 0.027, 3), 0.014, edge, close=(False, False), stiff=True)
-    top.strip(lid, steps(z + 0.023, z - 0.017, 3), 0.017, flap, close=(False, False), stiff=True)
+        for face in faces[-2 * (len(across) + 1):]:
+            face.material_index = edge
 
 
 def zipper(top, throat, half=0.019, height=0.007, material=1, fine=False):
@@ -51,7 +52,7 @@ def boxy_jacket(person, body, collar, trim):
     top_details.elbow_patches(top, 1)
     zipper(top, top.neck.z - 0.058, half=0.013, fine=True)
     for sign in (1, -1):
-        pocket(top, sign * 0.092, person.joint("upperarm_l").z - 0.105, 0.092, 0.100, 0, edge=2)
+        pocket(top, sign * 0.092, person.joint("upperarm_l").z - 0.105, 0.092, 0.100, 0, edge=2, bag=0.005, lid=0.009)
     return top.done()
 
 

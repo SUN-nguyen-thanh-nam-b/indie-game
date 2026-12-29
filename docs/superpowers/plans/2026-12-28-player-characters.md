@@ -292,7 +292,7 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - [x] **Bước 4:** Đổi bộ thứ hai cho Linh lúc đang chơi bằng eval. Mọi động tác vẫn đúng.
 - [x] **Bước 5:** Đo FPS với 5 Linh ở khu nặng nhất và khi không có người. Dưới mức thì giảm lưới, hạ texture, rồi mới gộp mảnh. Ghi số đo.
 - [x] **Bước 6:** Commit `feat: fallen players dissolve into mist`.
-- [ ] **Bước 7: DỪNG.** Gửi người dùng ảnh trong game (dưới đèn pin, cận mặt, hai bộ đồ, kẻ phản bội, hồn ma), đoạn quay các động tác và số FPS. Chờ duyệt.
+- [x] **Bước 7: DỪNG.** Gửi người dùng ảnh trong game (dưới đèn pin, cận mặt, hai bộ đồ, kẻ phản bội, hồn ma), đoạn quay các động tác và số FPS. Chờ duyệt.
 
 **Ghi chú khi làm:**
 - Bản sao thân là prefab `FallenBody`. Nó tan bằng shader riêng `Game/Melting` (hạt mịn dần biến mất, viền lạnh) kèm làn sương `GhostMist` có sẵn, vì vật liệu quần áo không trong suốt được.
