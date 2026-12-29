@@ -101,7 +101,7 @@ Mỗi người một **màu chủ đạo** ở món đồ lớn nhất, đủ kh
   - ống quần trùm cổ bốt thấp; bốt cao trùm ngoài tất và ống quần được bóp lại;
   - đội mũ thì tóc dùng bản xẹp dưới mũ;
   - găng tay thay cho da bàn tay.
-- **Gấu áo có 4 xương riêng** (`hem_front_l/r`, `hem_back_l/r`, gắn vào hông). Gấu trước chỉ nâng theo chân bước lên, gấu sau theo chân ở sau, nên áo không bị đùi đâm thủng hay kéo lệch.
+- **Gấu áo có 4 xương riêng** (`hem_front_l/r`, `hem_back_l/r`, gắn vào hông). Gấu trước chỉ nâng theo chân bước lên, gấu sau theo chân ở sau, nên áo không bị đùi đâm thủng hay kéo lệch. Chân nhấc cao thì vạt trước gập ở nếp bẹn và phủ lên đùi.
 - **Mỗi áo có số đo riêng** (`Cut`: độ rộng hông, vai, độ dài gấu, độ thẳng, nếp gấp) để 6 người không cùng một dáng.
 - **Thân** chỉ gồm đầu, cổ và bàn tay.
 - **Dữ liệu:** một danh mục món đồ (id, ô, lưới nữ, lưới nam, vật liệu, các biến thể như tóc dưới mũ hoặc ống quần trong bốt cao) và một bảng nhân vật (id, dáng, chiều cao, đầu, tóc, bộ đồ mặc định). Thêm món mới chỉ cần thêm vào danh mục.

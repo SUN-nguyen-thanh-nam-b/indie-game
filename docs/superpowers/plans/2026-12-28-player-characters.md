@@ -347,10 +347,18 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Tung đòn:** tay đưa thẳng ra trước thay vì vắt chéo ngực.
 - Mỗi lỗi có test riêng. 1707 test EditMode xanh, build không lỗi, hai máy đúng (bộ đàm, động tác, ngã, hồi sinh, vào muộn).
 - **Chấm lại sau khi sửa:** `art-director` và Sonnet đều đồng ý dùng khung xương, cách áo bám xương và động tác của Linh cho năm người còn lại.
-- **Phải sửa trước khi làm Marta (váy):** bước sang phải và chạy thì đùi xuyên mặt trước váy; ngã thì váy banh thành một vòng mỏng quanh chân vì không có lớp trong. Chỉ sửa công thức váy, `join_legs` còn dùng cho áo.
-- **Phải sửa trước khi làm Tomás (áo hai màu):** đường phân màu có gờ nhỏ sau nách.
-- **Làm cùng người kế tiếp:** nách còn mảng tối nhỏ khi tung đòn.
-- **Tinh chỉnh sau:** khuỷu tay chìa ra như chống nạnh khi lấy bộ đàm; ăng-ten lọt qua áo một khung hình; bộ đàm hơi thấp so với miệng; quần lộ qua gấu áo khoảng 4 khung hình lúc bắt đầu ngã; tay chạm mũ trước khi tung đòn; cằm chìm vào khăn khi trúng đòn; bụng hơi ưỡn khi tung đòn và đánh.
+- Các điểm hai bên nêu thêm (váy, đường phân màu, nách, khuỷu tay, ăng-ten, gấu áo, tay chạm mũ, cằm trong khăn) đã làm ở lượt thứ năm.
+
+**Lượt thứ năm (2026-12-29):** người dùng yêu cầu sửa nốt mọi điểm còn lại.
+- **Váy:** xoè hơn, có lớp trong; `HangingHem` theo cả hai chân, bắp chân và lúc chân bắt chéo.
+- **Vải trên đùi nhấc cao** gập ở nếp bẹn rồi phủ lên đùi (`Groin`, `Folds`, `Folded`), không xoay quanh khớp hông. Người càng ngả thì vải càng áp xuống. Thân trước áo chuyển từ hông sang đùi trong một đoạn dài hơn (`GENTLE`), nên nẹp và túi không bị xé.
+- **Đường phân màu** ở tay và ngực gặp nhau tại nách; nách giãn mềm (`share_hold`).
+- **Tay phải** khi đi bộ đưa ra cạnh túi (`arm_aside`), không xuyên qua gấu áo đang nhấc.
+- **Bộ đàm** nghiêng theo lưng áo (`hipLean` trong danh mục), vòng ra ngoài 6,5 cm khi đổi tay, không xuyên áo.
+- **Thi phép:** tay gom trước vai rồi đẩy ra ngang mắt. **Trúng đòn:** đầu ngửa theo ngực, miệng không chìm vào khăn.
+- Test mới: `LayersInMotionTests`, `LapTests`, `GestureClearanceTests`, `GarmentShapeTests`. 1787 test EditMode xanh, build không lỗi, hai máy đúng. FPS với năm Linh: 173–208; nhà trống: 190–240.
+- **Giới hạn được nới:** gấu áo cách chân tối đa 12 cm (trước là 11), vì vải giờ nằm trên đùi.
+- **Chưa xong, làm trước khi có thêm váy:** khi ngã, váy vẫn bung cứng cho tới lúc tan. Bốn xương gấu không làm vải võng giữa hai đầu gối được; ép rũ thêm thì chân xuyên vải. Cần hình váy riêng cho động tác ngã hoặc thêm xương.
 
 ### Task 7: Năm người còn lại
 
