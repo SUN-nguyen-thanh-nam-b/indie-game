@@ -92,7 +92,8 @@ namespace Game.Tests.EditMode
             return seen;
         }
 
-        Vector3 MouthCentre()
+        /// <summary>The front of the mouth, between the lips.</summary>
+        public Vector3 MouthCentre()
         {
             var bounds = new Bounds(mouth[0], Vector3.zero);
             foreach (var spot in mouth)

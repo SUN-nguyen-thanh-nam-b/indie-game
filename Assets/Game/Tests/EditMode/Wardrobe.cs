@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Game.Core;
 using Game.Editor;
 using Game.Player;
+using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
@@ -30,6 +31,14 @@ namespace Game.Tests.EditMode
         public static string PathOf(string file) => $"{CharacterModels.ItemFolder}/{file}.fbx";
 
         public static GameObject Model(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path);
+
+        /// <summary>The near or the far mesh of an item file.</summary>
+        public static SkinnedMeshRenderer Mesh(string file, string name)
+        {
+            var mesh = Model(PathOf(file)).GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(part => part.name == name);
+            Assert.That(mesh, Is.Not.Null, $"{file} has a {name} mesh");
+            return mesh;
+        }
 
         public static string ItemOf(string file) => File.Match(file).Groups["item"].Value;
 

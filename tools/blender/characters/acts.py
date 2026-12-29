@@ -57,8 +57,9 @@ def hit(still, seconds=0.8):
         sunk(frame, skeleton, through(knees, time))
         for bone in BACK:
             frame.rotate(skeleton, bone, turn(UP, -10 * max(size, 0)) @ turn(RIGHT, 9 * size) @ turn(FORWARD, 4 * size))
-        frame.rotate(skeleton, "neck_01", turn(RIGHT, -20 * late))
-        frame.rotate(skeleton, "head", turn(UP, 16 * late) @ turn(RIGHT, -9 * late))
+        thrown, lifted = max(late, 0), max(-late, 0)  # the head goes back with the chest, or the mouth ends up in the scarf
+        frame.rotate(skeleton, "neck_01", turn(RIGHT, 20 * lifted + 12 * thrown))
+        frame.rotate(skeleton, "head", turn(UP, 16 * late) @ turn(RIGHT, 9 * lifted + 6 * thrown))
         frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -34 * max(late, 0) - 22 * max(-late, 0)) @ turn(RIGHT, 16 * late))
         frame.rotate(skeleton, "lowerarm_r", turn(RIGHT, 46 * abs(late)))
         return frame

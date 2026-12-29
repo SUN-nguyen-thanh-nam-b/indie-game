@@ -171,3 +171,17 @@ def roll(edit, ring, steps):
         faces += [g for g in made if isinstance(g, bmesh.types.BMFace)]
         ring = [g for g in made if isinstance(g, bmesh.types.BMEdge) and g.is_boundary]
     return faces
+
+
+def line(edit, faces, material, depth):
+    """The inside of the cloth: these faces once more, turned round and a little deeper."""
+    made = bmesh.ops.duplicate(edit, geom=faces)["geom"]
+    faces = [g for g in made if isinstance(g, bmesh.types.BMFace)]
+    bmesh.ops.reverse_faces(edit, faces=faces)
+    for face in faces:
+        face.material_index = material
+    inner = list({v for f in faces for v in f.verts})
+    bmesh.ops.smooth_vert(edit, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True)
+    edit.normal_update()
+    for vertex in inner:
+        vertex.co += vertex.normal * depth

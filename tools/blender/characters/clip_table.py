@@ -118,17 +118,17 @@ def swing(pack):
 
 
 def cast(pack):
-    """The hand gathers something at the temple, then holds it out at the height of the eyes, palm ahead, for as long as
+    """The hand gathers something beside the temple, then holds it out at the height of the eyes, palm ahead, for as long as
     the mind needs. The back goes along with it."""
     still = standing(pack)
     arm = keyed({
         "down": still,
-        "gathered": held(still, "r", (-0.02, 0.14, 0.17), (0.30, 0.05, -0.15), (0, -1, 0.4), (-1, 0, 0), 0, (4, 12)),
+        "gathered": held(still, "r", (0.05, 0.26, 0.145), (0.30, 0.05, -0.15), (0, -1, 0.4), (-1, 0, 0), 0, (4, 12)),
         "out": held(still, "r", (0.11, 0.45, 0.185), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (6, 10)),
         "still_out": held(still, "r", (0.12, 0.465, 0.2), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (6, 10)),
         "ahead": held(still, "r", (0.13, 0.27, -0.27), (0.40, 0.05, -0.20), (-0.3, -0.6, 0.6), (-1, 0, 0), 0, (2, 4)),
     }, [(0, "down"), (0.09, "ahead"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.95, "still_out"), (1.1, "still_out")])
-    return gesture(still, arm, [(0, 0), (0.2, -16), (0.34, 14), (0.8, 13), (1, 0)], [(0, 0), (0.2, -8), (0.34, 5), (0.8, 4), (1, 0)])
+    return gesture(still, arm, [(0, 0), (0.2, -11), (0.34, 9), (0.8, 8), (1, 0)], [(0, 0), (0.2, -6), (0.34, 4), (0.8, 3), (1, 0)])
 
 
 def reach(pack):

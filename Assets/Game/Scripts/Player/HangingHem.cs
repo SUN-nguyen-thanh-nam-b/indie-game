@@ -5,22 +5,32 @@ namespace Game.Player
 {
     /// <summary>
     /// Swings the hem of coats and skirts: the front goes along with a leg that swings ahead, the back with one that trails,
-    /// so neither is dragged to the other side. Sits on the hips; its bones are made in tools/blender/characters/mpfb_api.py.
+    /// so neither is dragged to the other side, and legs that cross stay under it. Sits on the hips; its bones are made in tools/blender/characters/mpfb_api.py.
     /// </summary>
     public sealed class HangingHem : MonoBehaviour
     {
         const float Loose = 30f;
         const float Pull = 0.3f;
 
+        /// <summary>How far down the calf a skirt still reaches.</summary>
+        const float BelowKnee = 0.6f;
+        /// <summary>Metres by which the thigh gets thicker at the hip when it is lifted.</summary>
+        const float Bulge = 0.035f;
+        /// <summary>Degrees inwards between which a leg comes to stand where the other one belongs.</summary>
+        const float Straight = 5f;
+        const float Crossed = 17f;
+
         [Serializable]
         struct Side
         {
             public Transform Thigh;
+            public Transform Calf;
+            public Transform Foot;
             public Transform Front;
             public Transform Back;
-            public Quaternion ThighAtRest;
             public Quaternion FrontAtRest;
             public Quaternion BackAtRest;
+            public Vector3 Joint;
             public float Outward;
         }
 
@@ -28,6 +38,7 @@ namespace Game.Player
         [SerializeField, HideInInspector] Vector3 right;
         [SerializeField, HideInInspector] Vector3 up;
         [SerializeField, HideInInspector] Vector3 ahead;
+        [SerializeField, HideInInspector] float metre;
 
         /// <summary>To be called while the skeleton still stands the way the clothes were laid on it.</summary>
         public static void AddTo(Transform hips, Transform figure)
@@ -36,6 +47,7 @@ namespace Game.Player
             hem.right = hips.InverseTransformDirection(figure.right);
             hem.up = hips.InverseTransformDirection(figure.up);
             hem.ahead = hips.InverseTransformDirection(figure.forward);
+            hem.metre = hips.InverseTransformVector(figure.up).magnitude;
             hem.sides = new[] { hem.On("_l", -1f), hem.On("_r", 1f) };
         }
 
@@ -44,22 +56,45 @@ namespace Game.Player
             var (thigh, front, back) = (transform.Find("thigh" + side), transform.Find("hem_front" + side), transform.Find("hem_back" + side));
             return new Side
             {
-                Thigh = thigh, Front = front, Back = back, Outward = outward,
-                ThighAtRest = thigh.localRotation, FrontAtRest = front.localRotation, BackAtRest = back.localRotation,
+                Thigh = thigh, Calf = thigh.Find("calf" + side), Foot = thigh.Find($"calf{side}/foot{side}"), Front = front, Back = back, Outward = outward,
+                FrontAtRest = front.localRotation, BackAtRest = back.localRotation, Joint = front.localPosition,
             };
         }
 
         public void Hang()
         {
-            foreach (var side in sides)
-            {
-                var leg = side.Thigh.localRotation * Quaternion.Inverse(side.ThighAtRest) * -up;
-                var swing = Mathf.Atan2(Vector3.Dot(leg, ahead), -Vector3.Dot(leg, up)) * Mathf.Rad2Deg;
-                var spread = Mathf.Max(0f, Mathf.Asin(Mathf.Clamp(Vector3.Dot(leg, right) * side.Outward, -1f, 1f)) * Mathf.Rad2Deg);
-                var aside = Quaternion.AngleAxis(spread * side.Outward, ahead);
-                side.Front.localRotation = Quaternion.AngleAxis(-Mathf.Max(0f, swing), right) * aside * side.FrontAtRest;
-                side.Back.localRotation = Quaternion.AngleAxis(-Mathf.Min(0f, swing) - Pull * Mathf.Max(0f, swing - Loose), right) * aside * side.BackAtRest;
-            }
+            var (leftLeg, rightLeg) = (Of(sides[0]), Of(sides[1]));
+            Hang(sides[0], leftLeg, rightLeg);
+            Hang(sides[1], rightLeg, leftLeg);
+        }
+
+        /// <summary>Where a leg is, in degrees: the foremost of it ahead, the last of it back, the farthest out and in.</summary>
+        (float ahead, float back, float outward, float inward) Of(Side side)
+        {
+            var knee = transform.InverseTransformPoint(side.Calf.position);
+            var thigh = (knee - side.Thigh.localPosition).normalized;
+            var calf = (Vector3.Lerp(knee, transform.InverseTransformPoint(side.Foot.position), BelowKnee) - side.Thigh.localPosition).normalized;
+            var (above, below) = (Aside(thigh) * side.Outward, Aside(calf) * side.Outward);
+            return (Mathf.Max(0f, Swing(thigh)), Mathf.Min(0f, Swing(thigh), Swing(calf)), Mathf.Max(0f, above, below), Mathf.Max(0f, -above, -below));
+        }
+
+        float Aside(Vector3 way) => Mathf.Asin(Mathf.Clamp(Vector3.Dot(way, right), -1f, 1f)) * Mathf.Rad2Deg;
+
+        float Swing(Vector3 way) => Mathf.Atan2(Vector3.Dot(way, ahead), -Vector3.Dot(way, up)) * Mathf.Rad2Deg;
+
+        /// <summary>The cloth of one side lies over its own leg, and over the other one as far as that crosses.</summary>
+        void Hang(Side side, (float ahead, float back, float outward, float inward) own, (float ahead, float back, float outward, float inward) other)
+        {
+            var crossed = Mathf.InverseLerp(Straight, Crossed, other.inward);
+            var front = Mathf.Max(own.ahead, other.ahead * crossed);
+            var back = Mathf.Min(own.back, other.back * crossed);
+            var spread = Mathf.Max(own.outward, other.inward - Crossed);
+            var aside = Quaternion.AngleAxis(spread * side.Outward, ahead);
+            var lifted = Quaternion.AngleAxis(-front, right);
+            var room = lifted * ahead * Mathf.Sin(front * Mathf.Deg2Rad) + aside * right * (side.Outward * Mathf.Sin(spread * Mathf.Deg2Rad));
+            side.Front.SetLocalPositionAndRotation(side.Joint + room * (Bulge * metre), lifted * aside * side.FrontAtRest);
+            var behind = Quaternion.AngleAxis(-back - Pull * Mathf.Max(0f, own.ahead - Loose), right);
+            side.Back.SetLocalPositionAndRotation(side.Joint + behind * ahead * (Mathf.Sin(back * Mathf.Deg2Rad) * Bulge * metre), behind * aside * side.BackAtRest);
         }
 
         void LateUpdate() => Hang();

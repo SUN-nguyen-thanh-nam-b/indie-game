@@ -14,6 +14,8 @@ namespace Game.Player
         const float BackToMiddle = 0.022f;
         const float TorchFront = 0.127f;
         const float ChangesHands = 0.12f;
+        /// <summary>Metres the walkie keeps off the cloth while it turns over.</summary>
+        const float OffTheCoat = 0.05f;
 
         /// <summary>The front of the torch is on the side of the little finger, the aerial of the walkie on that of the thumb.</summary>
         static readonly (float slant, float ahead, float depth, float front) TorchGrip = (20f, 0f, 0.033f, -1f);
@@ -76,7 +78,10 @@ namespace Game.Player
 
             settled += deltaTime;
             var share = Mathf.SmoothStep(0f, 1f, settled / ChangesHands);
-            walkieHeld.transform.SetLocalPositionAndRotation(Vector3.Lerp(from.position, to.position, share), Quaternion.Slerp(from.rotation, to.rotation, share));
+            var item = walkieHeld.transform;
+            item.SetLocalPositionAndRotation(Vector3.Lerp(from.position, to.position, share), Quaternion.Slerp(from.rotation, to.rotation, share));
+            var outward = Vector3.ProjectOnPlane(item.position - body.Bone("pelvis").position, body.transform.up).normalized;
+            item.position += outward * (OffTheCoat * Mathf.Sin(Mathf.PI * share));
         }
 
         void LateUpdate() => Settle(Time.deltaTime);

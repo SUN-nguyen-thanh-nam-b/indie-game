@@ -5,7 +5,8 @@ import numpy as np
 
 from garment_mesh import ramp
 
-MIDDLE = 0.11  # from the middle to where cloth follows one leg only
+MIDDLE = 0.08  # from the middle to where cloth follows one leg only
+LOOSE = 0.10  # above the hip joints: cloth below this goes along with the legs
 BOXY = 0.6  # below 1 the sides reach the width of the hips sooner than along a straight line
 CHEST_BACK, CHEST_ABOVE, CHEST_HALF = 0.03, 0.03, 0.19
 
@@ -55,7 +56,7 @@ def join_legs(edit, person):
     deform = edit.verts.layers.deform.active
     groups = {g.name: g.index for g in person.basemesh.vertex_groups}
     joint = person.joint("thigh_l")
-    start = joint.z + 0.06
+    start = joint.z + LOOSE
     for vertex in edit.verts:
         if vertex.co.z > start:
             continue
@@ -67,3 +68,22 @@ def join_legs(edit, person):
         weights[groups["pelvis"]] = 1 - share
         for name, part in (("front_l", front * left), ("front_r", front * (1 - left)), ("back_l", (1 - front) * left), ("back_r", (1 - front) * (1 - left))):
             weights[groups["hem_" + name]] = share * part
+
+
+def share_hold(edit, centre, reach, times):
+    """Near this point every bone hands its hold on the cloth over to its neighbours little by little: less so towards the
+    rim. Otherwise cloth under a raised arm is pinched into a star."""
+    deform = edit.verts.layers.deform.active
+    near = {v: 1 - ramp((v.co - centre).length, reach * 0.5, reach) for v in edit.verts if (v.co - centre).length < reach}
+    for _ in range(times):
+        after = {}
+        for vertex, share in near.items():
+            beside = [e.other_vert(vertex)[deform] for e in vertex.link_edges]
+            bones = set(vertex[deform].keys()).union(*(weights.keys() for weights in beside))
+            mean = {bone: sum(weights.get(bone, 0) for weights in beside) / len(beside) for bone in bones}
+            after[vertex] = {bone: vertex[deform].get(bone, 0) * (1 - share / 2) + mean[bone] * share / 2 for bone in bones}
+        for vertex, weights in after.items():
+            held = vertex[deform]
+            held.clear()
+            for bone, weight in weights.items():
+                held[bone] = weight

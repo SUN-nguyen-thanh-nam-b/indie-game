@@ -62,6 +62,33 @@ namespace Game.Tests.EditMode
             Assert.That(up.Concat(InTheCoat(0.8f)), Is.Empty);
         }
 
+        /// <summary>Cloth pinched into one point under a raised arm catches the light like a tear.</summary>
+        [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.Tops))]
+        public void Armpit_folds_softly_under_a_raised_arm(string file)
+        {
+            var body = figure.GetComponent<CharacterBody>();
+            body.Dress(Who, Who.Outfit.With(OutfitSlot.Top, Wardrobe.ItemOf(file)));
+            figure.transform.localScale = Vector3.one;
+            animator = body.Animator;
+            var top = Part(Wardrobe.ItemOf(file));
+            Rest();
+            var laid = Points(top);
+            var shoulder = Bone("upperarm_r").position;
+            bool IsAtArmpit(Vector3 spot) => Mathf.Abs(spot.x - shoulder.x) < 0.09f && spot.y < shoulder.y && spot.y > shoulder.y - 0.2f;
+            animator.SetTrigger("Cast");
+            Run(0.6f);
+            var points = Points(top);
+            var corners = top.sharedMesh.triangles;
+            Vector3 Out(int face) => Vector3.Cross(points[corners[face + 1]] - points[corners[face]], points[corners[face + 2]] - points[corners[face]]) * 1e6f;
+            var key = laid.Select(spot => Vector3Int.RoundToInt(spot * 1e5f)).ToArray();
+            var sides = from face in Enumerable.Range(0, corners.Length / 3).Select(face => face * 3) from side in new[] { (0, 1), (1, 2), (2, 0) }
+                let a = corners[face + side.Item1] let b = corners[face + side.Item2] where IsAtArmpit(laid[a]) && IsAtArmpit(laid[b])
+                select (edge: key[a].GetHashCode() < key[b].GetHashCode() ? (key[a], key[b]) : (key[b], key[a]), face);
+            var bends = sides.GroupBy(side => side.edge, side => side.face).Where(faces => faces.Count() == 2).Select(faces => Vector3.Angle(Out(faces.First()), Out(faces.Last()))).ToArray();
+
+            Assert.That(bends.Count(bend => bend > 70f) * 100f / bends.Length, Is.LessThan(5f), $"percent of {bends.Length} edges bent by more than 70 degrees, the worst by {bends.Max():0}");
+        }
+
         List<string> InTheCoat(float seconds)
         {
             var coat = Part(Who.Outfit.Item(OutfitSlot.Top));

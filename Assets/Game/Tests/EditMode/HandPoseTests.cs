@@ -196,7 +196,7 @@ namespace Game.Tests.EditMode
             var walkie = Item("Walkie");
             var tip = walkie.TransformPoint(walkie.GetComponent<MeshFilter>().sharedMesh.vertices.OrderByDescending(point => point.z).First());
             Assert.That(tip.x - At("head").x, Is.GreaterThan(0.065f), "metres beside the middle of the face");
-            Assert.That(walkie.position.y, Is.InRange(At("head").y - 0.16f, At("head").y), "close enough to talk into");
+            Assert.That(walkie.position.y, Is.InRange(At("head").y - 0.13f, At("head").y), "close enough to talk into");
             Assert.That(Mathf.Abs(walkie.position.x - At("head").x), Is.LessThan(0.1f), "before the mouth");
         }
 

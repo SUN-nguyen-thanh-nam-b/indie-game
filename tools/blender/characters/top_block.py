@@ -19,6 +19,7 @@ HEM_STEP = 0.045  # between two points round the hem
 BELT = 0.12  # above the hip joints
 TWIST = 0.24  # above the belt: the cloth takes over the turn of the back little by little, all of it at the armpits
 ARM = ("upperarm", "lowerarm", "hand")
+UNDER_ARM, PIT_SIZE, PIT_SOFT = 0.08, 0.13, 12  # metres below the shoulder joint, metres round it, how often the hold is shared
 LINING = 0.011  # behind the cloth; closer and it pokes through when the hem swings
 FORK = 0.03  # above the hip joints: the cut stays above the fork of the legs, the skirt of the coat is added on
 
@@ -125,6 +126,9 @@ class Top:
                     weights[bone] *= 1 - share
                 weights[hips] = weights.get(hips, 0) + share
         garment_drape.join_legs(self.edit, self.person)
+        for side, out in (("l", 1), ("r", -1)):
+            armpit = self.person.joint(f"upperarm_{side}") + Vector((out * yoke_seams.ARMPIT, 0, -UNDER_ARM))
+            garment_drape.share_hold(self.edit, armpit, PIT_SIZE, PIT_SOFT)
 
     def _folds(self, region, along, co):
         if region == "torso":
@@ -157,16 +161,7 @@ class Top:
         """The inside of the cloth from the hem up to this height, or the hem floats when someone looks up at it."""
         inside = [f for f in self.edit.faces if f.material_index == 0 and self.hem - 0.01 < f.calc_center_median().z < height
                   and yoke_seams.sleeve(self.person, f.calc_center_median()) is None]
-        made = bmesh.ops.duplicate(self.edit, geom=inside)["geom"]
-        faces = [g for g in made if isinstance(g, bmesh.types.BMFace)]
-        bmesh.ops.reverse_faces(self.edit, faces=faces)
-        for face in faces:
-            face.material_index = material
-        inner = list({v for f in faces for v in f.verts})
-        bmesh.ops.smooth_vert(self.edit, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True)
-        self.edit.normal_update()
-        for vertex in inner:
-            vertex.co += vertex.normal * LINING
+        gm.line(self.edit, inside, material, LINING)
 
     def strip(self, xs, zs, height, material, front=True, close=(True, False)):
         """A patch laid on the front between these x and z lines."""
