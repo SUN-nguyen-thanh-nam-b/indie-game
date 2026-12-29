@@ -167,10 +167,10 @@ def add(person, face, meshes):
     race = max(face["race"], key=face["race"].get)
     by_name = {mesh.name: mesh for mesh in meshes}
     fitted = "mouth" in face
-    if fitted:
-        for distance in ("", "Far"):
+    for distance in ("", "Far"):
+        if fitted:
             face_fit.refit(person, by_name["Skin" + distance], face["mouth"], hang_curtain)
-            face_fit.mend_palm(by_name["Hands" + distance], by_name["Hands"])
+        face_fit.mend_palm(by_name["Hands" + distance], by_name["Hands"])
     for mesh in meshes:
         if mesh.name in (*FOLLOWS, "Eyes"):
             mesh.shape_key_add(name="Basis", from_mix=False)
