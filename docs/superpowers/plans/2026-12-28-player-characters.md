@@ -378,6 +378,7 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 
 **Còn lại sau lượt bảy:**
 - Đầu gối ló qua váy khoảng 1/30 giây giữa cú ngã, ống bốt xước qua gấu váy 1–2 khung khi chạy: xử lý cùng bước làm nhẹ váy cho Marta.
+- Khi ngã, gối co lên làm váy dồn tới giữa đùi rồi nằm lại đó (quần tất che kín). Đã thử kéo vải dọc theo chân: chỉ xuống thêm vài phần trăm mà gấu váy hở khỏi chân và đùi xuyên vải, nên bỏ. Xem lại cùng lưới váy mới của Marta.
 - Áo khoác và quần bò trông trơn so với đồ len: thêm vân vải và đường may vào vật liệu chung trước khi dựng năm người.
 - Ý kiến về gu, chưa sửa: tư thế làm phép nhìn từ trước giống ra hiệu "dừng lại"; sương tan còn tròn như bông; bộ đàm ở ngang cằm khi nhìn thẳng; bốt thấp giống giày lười.
 
