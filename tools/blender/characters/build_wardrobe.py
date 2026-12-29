@@ -18,6 +18,7 @@ from wardrobe_accessories import ACCESSORIES  # noqa: E402
 from wardrobe_bottoms import BOTTOMS  # noqa: E402
 from wardrobe_skirt import SKIRTS  # noqa: E402
 from wardrobe_tops import TOPS  # noqa: E402
+from worn_normals import face_as_worn  # noqa: E402
 
 WARDROBE = {**TOPS, **BOTTOMS, **SKIRTS, **ACCESSORIES}
 ITEMS = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../Assets/Game/Art/Models/Characters/Items"))
@@ -31,7 +32,11 @@ def build(person, item):
     far = None
     if item.startswith(WITH_FAR):
         triangles = sum(len(f.verts) - 2 for f in edit.faces)
-        far = as_object(person, "far", gm.lighten(edit.copy(), int(triangles * FAR)), materials)
+        far = gm.lighten(edit.copy(), int(triangles * FAR))
+    if item.startswith("top_"):
+        for cloth in (edit, far):
+            face_as_worn(person, cloth)
+    far = as_object(person, "far", far, materials) if far else None
     return [as_object(person, "near", edit, materials)] + ([far] if far else [])
 
 

@@ -374,7 +374,7 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Áo khoác cắt qua bộ đàm khi bước (tới 5 cm):** bộ đàm đung đưa cùng thân sau áo (`HangingHem.BehindRight`).
 - **Nhìn xuyên áo thấy sàn khi ngã:** lớp lót thiếu hai bên hông và hở ở eo; nay lót kín vòng và có nắp trên cạp quần. Áp dụng cho mọi áo sau này.
 - **Tóc thái dương đứt thành sọc da:** thêm lớp tóc kín phía sau các lọn thưa.
-- **Vết đen ở nách áo len:** file áo cũ hơn công thức dựng, dựng lại là hết.
+- **Vết đen ở nách áo khi chạy:** hướng mặt vải được tính lúc tay dang nên sai khi tay hạ xuống. Giờ tính theo tư thế tay hạ và ngả dần trong nếp gấp (`worn_normals.py`, test `ArmpitLightTests`). Lần soát đầu ghi "dựng lại là hết" là nhầm.
 
 **Còn lại sau lượt bảy:**
 - Đầu gối ló qua váy khoảng 1/30 giây giữa cú ngã, ống bốt xước qua gấu váy 1–2 khung khi chạy: xử lý cùng bước làm nhẹ váy cho Marta.
