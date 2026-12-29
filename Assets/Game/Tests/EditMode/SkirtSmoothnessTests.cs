@@ -50,8 +50,9 @@ namespace Game.Tests.EditMode
                 before = now;
             }
 
-            Assert.That((farthest.way * rate, turned.angle * rate), Is.LessThan((Fastest, FastestTurn)).Using<(float way, float turn)>((a, b) => a.way < b.way && a.turn < b.turn ? -1 : 1),
-                $"metres and degrees per second, {farthest.way * 1000f:0} mm in one frame at {farthest.time:0.00} s, {turned.angle:0} degrees at {turned.time:0.00} s");
+            var told = $"metres and degrees per second, {farthest.way * 1000f:0} mm in one frame at {farthest.time:0.00} s, {turned.angle:0} degrees at {turned.time:0.00} s";
+            Assert.That(farthest.way * rate, Is.LessThan(Fastest), told);
+            Assert.That(turned.angle * rate, Is.LessThan(FastestTurn), told);
         }
     }
 }

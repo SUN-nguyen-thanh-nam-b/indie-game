@@ -15,7 +15,7 @@ namespace Game.Player
         /// <summary>How strongly wool goes back to its cut, per second, on somebody upright and on somebody who lies.</summary>
         const float Keeps = 3f;
         const float KeepsLying = 1f;
-        /// <summary>The share of the way of the hips that the cloth goes along without being dragged.</summary>
+        /// <summary>The share of the way of the hips, and of a turn on the spot, that the cloth goes along without being dragged.</summary>
         const float Along = 0.9f;
         const float Jump = 1f;
         /// <summary>
@@ -41,6 +41,7 @@ namespace Game.Player
         [SerializeField, HideInInspector] StrandCloth cloth;
         [SerializeField, HideInInspector] int rows;
         [SerializeField, HideInInspector] Vector3 stood;
+        [SerializeField, HideInInspector] float faced;
         [SerializeField, HideInInspector] bool hangs;
 
         Vector3[] shape;
@@ -86,8 +87,9 @@ namespace Game.Player
                 shape[i] = hem.Carry(rest[i]);
             }
 
-            var way = hips.position - stood;
-            stood = hips.position;
+            var (way, around) = (hips.position - stood, stood);
+            var turn = Mathf.DeltaAngle(faced, ground.eulerAngles.y);
+            (stood, faced) = (hips.position, ground.eulerAngles.y);
             if (!hangs || way.magnitude > Jump)
             {
                 cloth.Reset(shape);
@@ -95,7 +97,7 @@ namespace Game.Player
             }
             else
             {
-                cloth.Shift(way * Along);
+                cloth.Shift(way * Along, Quaternion.AngleAxis(turn * Along, Vector3.up), around);
             }
 
             if (seconds > 0f)

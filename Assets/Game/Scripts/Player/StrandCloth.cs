@@ -64,13 +64,13 @@ namespace Game.Player
             Array.Clear(speeds, 0, speeds.Length);
         }
 
-        public void Shift(Vector3 way)
+        /// <summary>Takes the cloth along without dragging it.</summary>
+        public void Shift(Vector3 way, Quaternion turn, Vector3 around)
         {
+            Vector3 Moved(Vector3 spot) => around + turn * (spot - around) + way;
             for (var i = 0; i < spots.Length; i++)
             {
-                spots[i] += way;
-                earlier[i] += way;
-                shown[i] += way;
+                (spots[i], earlier[i], shown[i], speeds[i]) = (Moved(spots[i]), Moved(earlier[i]), Moved(shown[i]), turn * speeds[i]);
             }
         }
 
