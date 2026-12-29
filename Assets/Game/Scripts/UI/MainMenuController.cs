@@ -17,6 +17,7 @@ namespace Game.UI
         Label statusLabel;
         Button createButton;
         Button joinButton;
+        VisualElement characterRow;
 
         void OnEnable()
         {
@@ -25,10 +26,12 @@ namespace Game.UI
             statusLabel = root.Q<Label>("status");
             createButton = root.Q<Button>("create");
             joinButton = root.Q<Button>("join");
+            characterRow = root.Q("character");
             var languageButton = root.Q<Button>("language");
             var quitButton = root.Q<Button>("quit");
 
             bindings = new LocalizedTextBindings();
+            bindings.Bind(root.Q<Label>("character-title"), "menu.character");
             bindings.Bind(createButton, "menu.create");
             bindings.Bind(joinButton, "menu.join");
             bindings.Bind(quitButton, "menu.quit");
@@ -37,6 +40,8 @@ namespace Game.UI
                 languageButton.text = $"{value}: {LanguageController.CurrentCode?.ToUpperInvariant()}");
             status = bindings.Bind(ConnectingKey, value => statusLabel.text = value);
             SetStatus(SessionService.Instance?.TakePendingStatusKey());
+
+            _ = new CharacterPicker(root, () => PlayerPrefs.GetString(CharacterChoice.PlayerPrefsKey, ""), SaveCharacter);
 
             createButton.clicked += OnCreate;
             joinButton.clicked += OnJoin;
@@ -73,6 +78,12 @@ namespace Game.UI
             SetBusy(false);
         }
 
+        static void SaveCharacter(string id)
+        {
+            PlayerPrefs.SetString(CharacterChoice.PlayerPrefsKey, id);
+            PlayerPrefs.Save();
+        }
+
         void ToggleLanguage()
         {
             var next = LanguageController.CurrentCode == LanguagePreference.Vietnamese
@@ -95,6 +106,7 @@ namespace Game.UI
 
             createButton.SetEnabled(!busy);
             joinButton.SetEnabled(!busy);
+            characterRow.SetEnabled(!busy);
             if (busy)
             {
                 SetStatus(ConnectingKey);

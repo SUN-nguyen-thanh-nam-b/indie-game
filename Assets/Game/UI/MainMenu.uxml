@@ -2,6 +2,15 @@
     <Style src="MainMenu.uss" />
     <ui:VisualElement class="menu">
         <ui:VisualElement class="panel">
+            <ui:Label name="character-title" class="character-title" />
+            <ui:VisualElement name="character" class="character-row">
+                <ui:Button name="character-previous" class="character-step" text="&lt;" />
+                <ui:VisualElement class="character-shown">
+                    <ui:VisualElement name="character-portrait" class="portrait" />
+                    <ui:Label name="character-name" class="character-name" />
+                </ui:VisualElement>
+                <ui:Button name="character-next" class="character-step" text="&gt;" />
+            </ui:VisualElement>
             <ui:Button name="create" class="menu-button" />
             <ui:VisualElement class="join-row">
                 <ui:TextField name="code" class="code-field" max-length="12" />

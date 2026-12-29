@@ -40,10 +40,10 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 | [dirt](https://polyhaven.com/a/dirt) | texture | 1k | `soil` | đống đất, vệt đất |
 | [dense_sand](https://polyhaven.com/a/dense_sand) | texture | 1k | `sand` | đống cát |
 | [rubble](https://polyhaven.com/a/rubble) | texture | 1k | `rubble` | gạch vữa đổ nát |
-| [stretch_poplin](https://polyhaven.com/a/stretch_poplin) | cloth | 1k | `characters/shell` | vải áo khoác của người chơi |
+| [stretch_poplin](https://polyhaven.com/a/stretch_poplin) | cloth | 1k | `characters/shell`, `characters/puff` | vải áo khoác và áo phao của người chơi |
 | [denim_fabric_05](https://polyhaven.com/a/denim_fabric_05) | cloth | 1k | `characters/denim` | quần jean của người chơi |
 | [ribbed_corduroy](https://polyhaven.com/a/ribbed_corduroy) | cloth | 1k | `characters/corduroy` | quần nhung kẻ của người chơi |
-| [polar_fleece](https://polyhaven.com/a/polar_fleece) | cloth | 1k | `characters/fleece` | lót áo, quả bông mũ của người chơi |
+| [polar_fleece](https://polyhaven.com/a/polar_fleece) | cloth | 1k | `characters/fleece` | lót áo, cổ áo lông, quả bông mũ của người chơi |
 | [Chandelier_02](https://polyhaven.com/a/Chandelier_02) | model | 2k | `chandelier_02` | đèn chùm phòng chính |
 | [vintage_grandfather_clock_01](https://polyhaven.com/a/vintage_grandfather_clock_01) | model | 2k | `vintage_grandfather_clock_01` | đồng hồ đứng |
 | [ArmChair_01](https://polyhaven.com/a/ArmChair_01) | model | 1k | `armchair_01` | ghế bành phòng khách |
@@ -134,6 +134,7 @@ Texture nhân vật ở `Textures/characters/`:
 | `shell`, `puff`, `denim`, `corduroy`, `fleece` | Poly Haven (CC0), xem bảng trên | `outfit_textures.py` đổi sang ảnh xám, độ bóng nằm ở kênh alpha; `shell`, `denim`, `wool` vẽ thêm đường may |
 | `wool`, `hide` | `poly_wool_herringbone` (Poly Haven), Leather037 (ambientCG), CC0 | như trên |
 | `knit`, `rib`, `cable` | Tự vẽ, không dùng nguồn ngoài | `outfit_textures.py` vẽ mũi len, gân len và dây thừng bằng công thức |
+| `portraits/<tên>` | Chụp model của game, không dùng nguồn ngoài | `tools/unity/CreateCharacterPortraits.cs` chụp sáu người cho hàng chọn ở màn hình chính; đổi quần áo thì chạy lại |
 
 Quần áo, giày, mũ, khăn, găng: tự dựng bằng `tools/blender/characters/build_wardrobe.py`, cắt từ lưới phụ của MPFB (CC0). Tóc: mẫu CC0 của MakeHuman system assets, cắt lại thành từng dải sợi và thêm mái (`hair_ponytail.py`, `hair_cards.py`, `hair_scalp.py`). Tóc của năm người còn lại tự dựng, không dùng nguồn ngoài: lọn tóc dạng dải (`hair_short.py`, `hair_flow.py`, `hair_strokes.py`), bím và tóc sát đầu dạng khối (`hair_solid.py`).
 
