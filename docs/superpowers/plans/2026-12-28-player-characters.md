@@ -334,10 +334,23 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Test theo kho đồ:** `Wardrobe.cs` liệt kê mọi người và món đã dựng, nên người mới ở Task 7 tự được kiểm. Ngân sách tính cả đồ cầm tay: gần tối đa 25.000, xa tối đa 12.500 tam giác.
 - **Dựng lại:** `tools/blender/characters/build_all.sh`, hướng dẫn ở `README.md` cùng thư mục.
 - **Soát lại lần nữa** (`art-director`, Sonnet) rồi sửa tiếp: tay phải chui vào áo khi đánh, vai lòi ra khi tung đòn (xương bả vai nay đi theo tay), eo áo vặn thành một dải hẹp (`TWIST`), tóc hồn ma đen đặc, vai áo xuôi, đứng yên không thấy thở, bộ đàm biến khỏi tay trước khi tay hạ xong. Có test cho từng lỗi, trừ tóc hồn ma và dáng vai (xem bằng ảnh).
-- **Góp ý không đúng:** "gai vải" ở tay áo trái là mảng sáng lọt giữa bóng đổ, lưới áo không có gai.
+- **"Gai vải" ở tay áo trái** là một nếp gấp nhỏ ở cẳng tay, không phải gai; chỉ thấy khi nhìn sát, để lại.
 - **Để lại, chưa làm:** quần, áo khoác và bốt thấp thiếu đường may; ngã còn thẳng như tấm ván ở nhịp đầu; ăng-ten bộ đàm che một phần mặt khi nói; đi 3 m/s vẫn nhấc gối cao; tóc đuôi ngựa không thấy từ phía trước.
 - 1694 test EditMode xanh, build không lỗi, hai máy đúng (động tác, ngã, kẻ phản bội, hồi sinh, vào muộn).
 - FPS với MSAA 4x, 1920×1080, 5 Linh: hall 204–235, stairs_lower 190–204 (không người 209–230). Có lúc giật một khung 40–80 ms, chưa rõ nguyên nhân.
+
+**Lượt soát thứ tư (2026-12-29):** `art-director` và Sonnet cùng chỉ ra nách áo; người dùng đồng ý sửa 5 lỗi.
+- **Nách áo:** phần vải đi theo hông giảm dần theo độ bám của cánh tay và hết ở ngang nách (`_still_at_the_hips`), không cắt cứng ở mốc tay áo. Nếp gấp sâu ở nách được là phẳng (`gm.iron`), điểm quá sát nhau ở đường phân màu được gộp, áo xuất ra bằng tam giác để Unity không tự gấp mặt.
+- **Ngã:** `LeftPose` giữ tư thế lúc chết rồi nhả dần trong 0,3 s, nên tay cầm đèn không nhảy xuống hông.
+- **Bộ đàm:** tay phải ra hông lấy, vòng quanh áo, đưa lên miệng, rồi trả về hông (`RadioHip`, `RadioAside`, `Radio`). `WalkieArm` đọc trạng thái animator để biết bộ đàm đang ở tay hay ở hông. Từ lúc bấm nói đến lúc tay tới miệng khoảng 0,55 s; tiếng vẫn truyền ngay.
+- **Ăng-ten** ngả ra ngoài má, không chạm mặt từ ngẩng 60° đến cúi 60°.
+- **Tung đòn:** tay đưa thẳng ra trước thay vì vắt chéo ngực.
+- Mỗi lỗi có test riêng. 1707 test EditMode xanh, build không lỗi, hai máy đúng (bộ đàm, động tác, ngã, hồi sinh, vào muộn).
+- **Chấm lại sau khi sửa:** `art-director` và Sonnet đều đồng ý dùng khung xương, cách áo bám xương và động tác của Linh cho năm người còn lại.
+- **Phải sửa trước khi làm Marta (váy):** bước sang phải và chạy thì đùi xuyên mặt trước váy; ngã thì váy banh thành một vòng mỏng quanh chân vì không có lớp trong. Chỉ sửa công thức váy, `join_legs` còn dùng cho áo.
+- **Phải sửa trước khi làm Tomás (áo hai màu):** đường phân màu có gờ nhỏ sau nách.
+- **Làm cùng người kế tiếp:** nách còn mảng tối nhỏ khi tung đòn.
+- **Tinh chỉnh sau:** khuỷu tay chìa ra như chống nạnh khi lấy bộ đàm; ăng-ten lọt qua áo một khung hình; bộ đàm hơi thấp so với miệng; quần lộ qua gấu áo khoảng 4 khung hình lúc bắt đầu ngã; tay chạm mũ trước khi tung đòn; cằm chìm vào khăn khi trúng đòn; bụng hơi ưỡn khi tung đòn và đánh.
 
 ### Task 7: Năm người còn lại
 

@@ -137,7 +137,7 @@ Hai lớp: **cả người** (di chuyển) và **nửa trên** (tay), để vừ
 - **Nguồn:** thư viện CC0 của Quaternius, bản miễn phí, chuyển sang bộ xương của mình. Thiếu hoặc không hợp thì tự làm trong Blender. Không mua bản trả phí.
 - Bước chân khớp tốc độ thật để chân không trượt. Tốc độ đi và chạy của game giữ nguyên.
 - **Tay trái cầm đèn pin, tay phải** đánh, nói bộ đàm, thao tác **[Claude đề xuất]**. Chỉ model đèn nằm ở tay trái. Điểm tính trúng sáng **giữ nguyên chỗ cũ** cạnh mắt (máy người khác vẽ ánh sáng từ đầu đèn trên tay), vì nhiều kịch bản (tranh, bóng ma, Ada) tính trúng sáng từ điểm đó.
-- **Bộ đàm** đeo sau hông phải (tay phải buông xuống hay vung khi đi đều quét qua cạnh hông), nói thì đưa lên miệng. Người không có bộ đàm thì không hiện.
+- **Bộ đàm** đeo sau hông phải (tay phải buông xuống hay vung khi đi đều quét qua cạnh hông), nói thì tay ra hông lấy, đưa lên trước miệng, nói xong trả về hông. Người không có bộ đàm thì không hiện.
 - **Chết [Claude đề xuất]:** thân ngã trong khoảng 1 giây rồi tan thành sương lạnh trong 1 giây. Không để lại xác, theo giọng "rùng mình chứ không ghê tởm". Người chết thành hồn ma ngay như hiện nay; cảnh ngã chỉ là hình trên máy người khác. Hồi sinh thì hiện lại bình thường. Người vào giữa ván cũng thành hồn ma nhưng **không** diễn cảnh ngã.
 - **Động tác chỉ là hình ảnh.** Không đổi thời gian hồi chiêu, tầm đánh, tốc độ hay luật nào.
 - Việc phải thêm: hiện lệnh đánh và lệnh bấm E (chỗ chứa, cửa, cần gạt) chỉ gửi tới host, nên cần báo cho mọi máy biết ai vừa làm gì.
