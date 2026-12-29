@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Game.Core;
@@ -5,6 +6,7 @@ using Game.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace Game.Tests.EditMode
@@ -42,6 +44,22 @@ namespace Game.Tests.EditMode
             Open(id);
 
             Assert.That(Shown(), Is.EqualTo((CharacterRoster.For(id).Name, id)));
+        }
+
+        /// <summary>A style sheet that was read before its pictures leaves them out and says nothing.</summary>
+        [UnityTest]
+        public IEnumerator Portrait_is_there_to_see([ValueSource(nameof(Ids))] string id)
+        {
+            Open(id);
+            var portrait = window.rootVisualElement.Q("character-portrait");
+            for (var frame = 0; frame < 20 && portrait.resolvedStyle.backgroundImage.texture == null; frame++)
+            {
+                window.Repaint();
+                yield return null;
+            }
+
+            Assert.That(portrait.resolvedStyle.width, Is.GreaterThan(0f), "the window has been laid out");
+            Assert.That(AssetDatabase.GetAssetPath(portrait.resolvedStyle.backgroundImage.texture), Does.EndWith($"/{id}.png"));
         }
 
         [TestCase("henrik", "character-next", "linh")]
