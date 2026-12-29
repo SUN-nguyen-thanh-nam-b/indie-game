@@ -55,7 +55,24 @@ namespace Game.Tests.EditMode
                 animator.Update(Frame);
             }
 
+            Hang(Frame);
+        }
+
+        /// <summary>One round of a movement that repeats, so that loose cloth already swings along; nothing for a movement that happens once.</summary>
+        protected void WarmUp(AnimationClip clip)
+        {
+            for (var time = 0f; clip.isLooping && time < clip.length; time += Frame)
+            {
+                clip.SampleAnimation(animator.gameObject, time);
+                Hang(Frame);
+            }
+        }
+
+        /// <summary>What the clothes do after every frame of the game.</summary>
+        protected void Hang(float seconds)
+        {
             figure.GetComponentInChildren<HangingHem>().Hang();
+            figure.GetComponentInChildren<HangingSkirt>()?.Hang(seconds);
         }
 
         protected Transform Bone(string name) => figure.GetComponentsInChildren<Transform>().First(bone => bone.name == name);

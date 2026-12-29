@@ -43,7 +43,7 @@ namespace Game.Tests.EditMode
             var bones = Mesh(item, Near).bones;
 
             Assert.That(bones, Is.Not.Empty.And.None.Null);
-            Assert.That(bones.Select(bone => bone.name).Where(bone => !skeleton.Contains(bone)), Is.Empty);
+            Assert.That(bones.Select(bone => bone.name).Where(bone => !skeleton.Contains(bone) && !(item.Contains("skirt") && bone.StartsWith("skirt_"))), Is.Empty, "only a skirt brings bones of its own");
         }
 
         [TestCaseSource(nameof(Items))]

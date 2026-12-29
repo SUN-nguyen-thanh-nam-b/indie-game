@@ -23,7 +23,7 @@ namespace Game.Player
         [SerializeField] CharacterCatalog catalog;
 
         readonly Dictionary<string, Transform> bones = new();
-        readonly Dictionary<OutfitSlot, (string key, List<BodyPart> parts)> worn = new();
+        readonly Dictionary<OutfitSlot, (string key, List<BodyPart> parts, HangingSkirt skirt)> worn = new();
         readonly List<BodyPart> skin = new();
         readonly List<BodyPart> held = new();
         readonly List<Renderer> parts = new();
@@ -139,6 +139,10 @@ namespace Game.Player
 
                 old.parts.ForEach(part => Drop(part.Renderer.gameObject));
                 worn.Remove(slot);
+                if (old.skirt != null)
+                {
+                    Drop(old.skirt.gameObject);
+                }
             }
 
             if (key == null)
@@ -146,9 +150,16 @@ namespace Game.Player
                 return;
             }
 
-            worn[slot] = (key, catalog.Item(item, profile.Build, variant).GetComponentsInChildren<SkinnedMeshRenderer>()
+            var meshes = catalog.Item(item, profile.Build, variant).GetComponentsInChildren<SkinnedMeshRenderer>();
+            var skirt = HangingSkirt.AddTo(bones[Hips].GetComponent<HangingHem>(), transform, meshes.SelectMany(mesh => mesh.bones));
+            foreach (var bone in skirt != null ? skirt.Bones : Array.Empty<Transform>())
+            {
+                bones[bone.name] = bone;
+            }
+
+            worn[slot] = (key, meshes
                 .Select(source => new BodyPart(Hang(source, source.name == FarMesh ? key + BodyDistance.Far : key,
-                    catalog.Materials(item, profile.Id, source.sharedMaterials)))).ToList());
+                    catalog.Materials(item, profile.Id, source.sharedMaterials)))).ToList(), skirt);
         }
 
         SkinnedMeshRenderer Hang(SkinnedMeshRenderer source, string partName, Material[] materials)

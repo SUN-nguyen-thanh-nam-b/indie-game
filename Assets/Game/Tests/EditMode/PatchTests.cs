@@ -89,7 +89,7 @@ namespace Game.Tests.EditMode
             for (var time = 0f; time < clip.length; time += 2 * Frame)
             {
                 clip.SampleAnimation(animator.gameObject, time);
-                figure.GetComponentInChildren<HangingHem>().Hang();
+                Hang(2 * Frame);
                 moments.Add((time, measure()));
             }
 

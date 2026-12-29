@@ -16,9 +16,10 @@ import mpfb_api  # noqa: E402
 from build_body import as_object  # noqa: E402
 from wardrobe_accessories import ACCESSORIES  # noqa: E402
 from wardrobe_bottoms import BOTTOMS  # noqa: E402
+from wardrobe_skirt import SKIRTS  # noqa: E402
 from wardrobe_tops import TOPS  # noqa: E402
 
-WARDROBE = {**TOPS, **BOTTOMS, **ACCESSORIES}
+WARDROBE = {**TOPS, **BOTTOMS, **SKIRTS, **ACCESSORIES}
 ITEMS = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../Assets/Game/Art/Models/Characters/Items"))
 WITH_FAR = ("top_", "bottom_", "hair_")
 FAR = 0.3

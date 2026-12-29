@@ -1,11 +1,10 @@
-"""Trousers, skirts and boots, cut from MPFB's helper meshes. Waistbands sit high under every top's hem."""
+"""Trousers and boots, cut from MPFB's helper meshes. Waistbands sit high under every top's hem."""
 import math
 
 import bmesh
 import bpy
 from mathutils import Vector
 
-import garment_drape
 import garment_mesh as gm
 import garment_patches
 from limb_frames import LimbFrames, lay_box, lay_fabric
@@ -14,7 +13,6 @@ from outfit_materials import tile
 UP = Vector((0, 0, 1))
 WAIST = 0.03  # above the hip joints; tops hang to about 0.12 below them
 LEGS = ("pelvis", "thigh", "calf", "spine")
-LINING = 0.004  # behind the wool
 LOW_BOOT, HIGH_BOOT = 0.13, 0.26  # shaft height above the ankle
 
 
@@ -47,35 +45,6 @@ def trousers(person, cloth, tucked, thigh=0.013, ankle=0.030, folds=0.011):
                 gm.roll(edit, ring, [(1.03, UP * -0.004), (1.0, UP * -0.018), (0.93, UP * 0.0), (0.97, UP * 0.05)])
     lay_fabric(edit, frames, lambda index: tile(cloth))
     return edit, [cloth]
-
-
-def skirt(person, cloth, tights, length=0.46, flare=0.2):
-    """An A-line skirt with soft flutes and an inside, and tights up to the hips."""
-    hip, foot = person.joint("thigh_l").z, person.joint("foot_l").z
-    top, hem = hip + WAIST, hip + WAIST - length
-    frames = LimbFrames(person, torso_bones=("thigh", "calf"))
-    edit = gm.cut(person, "helper-skirt", (), [(UP * top, -UP), (UP * hem, UP)], lambda co: 0.004 + 0.012 * gm.ramp(top - co.z, 0.16, 0.24), smooth=6)
-    gm.refine(edit, 1)
-    axis = person.joint("pelvis").y
-    for vertex in edit.verts:
-        down = gm.ramp(top - vertex.co.z, 0.15, length)
-        angle = math.atan2(vertex.co.x, vertex.co.y - axis)
-        flute = 1 + down * (flare + 0.035 * math.sin(angle * 9 + 0.6 * math.sin(angle * 2)))
-        vertex.co.x *= flute
-        vertex.co.y = axis + (vertex.co.y - axis) * flute
-    garment_drape.join_legs(edit, person)
-    edit = gm.lighten(edit, 2200)
-    low = min(gm.openings(edit), key=lambda opening: opening[0].z)[1]
-    gm.level(low, UP * hem, UP)
-    gm.roll(edit, low, [(0.995, UP * -0.010), (0.97, UP * 0.002), (0.90, UP * 0.05)])
-    gm.line(edit, [f for f in edit.faces if f.calc_center_median().z > hem + 0.01], 0, LINING)
-
-    legs = gm.cut(person, "helper-tights", LEGS, [(UP * (hip - 0.02), -UP), (UP * (foot + 0.02), UP)], lambda co: 0.004, smooth=1)
-    legs = gm.lighten(legs, 1500)
-    edit = join(edit, legs, 1)
-    frames.bind(edit)
-    lay_fabric(edit, frames, lambda index: tile((cloth, tights)[index]))
-    return edit, [cloth, tights]
 
 
 def join(edit, other, material_index):
@@ -177,7 +146,6 @@ def tie(edit, person, rows):
 BOTTOMS = {
     "bottom_jeans": lambda p: trousers(p, "chr_denim_blue", False),
     "bottom_jeans:tucked": lambda p: trousers(p, "chr_denim_blue", True),
-    "bottom_skirt_wool": lambda p: skirt(p, "chr_wool_grey", "chr_knit_black"),
     "shoes_low_boots": lambda p: boots(p, "chr_hide_tan", "chr_rubber_black", LOW_BOOT, 1500, 4),
     "shoes_high_boots": lambda p: boots(p, "chr_hide_dark", "chr_rubber_black", HIGH_BOOT, 1900, 0),
 }

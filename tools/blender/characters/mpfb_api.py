@@ -75,7 +75,6 @@ class Person:
         self.rig = human.add_builtin_rig(self.basemesh, RIG)
         self.rig.name = self.rig.data.name = "Armature"
         self._add_hem_bones()
-        self.bones = {bone.name for bone in self.rig.data.bones}
         self.extras = {}
         if face_id:
             self._wear_face(FACES[face_id])
@@ -86,18 +85,21 @@ class Person:
     def _add_hem_bones(self):
         """Cloth round both legs hangs on these: the front goes along with a leg that swings ahead, the back with one that
         trails. The game turns them (HangingHem.cs)."""
-        hips = {side: self.joint(f"thigh_{side}") for side in "lr"}
+        self.add_hip_bones({name: self.joint(f"thigh_{name[-1]}") for name in HEM_BONES})
+
+    def add_hip_bones(self, spots):
+        """Bones that hang from the hips at these spots, and the index of the vertex group of each."""
         bpy.context.view_layer.objects.active = self.rig
         bpy.ops.object.mode_set(mode="EDIT")
         bones = self.rig.data.edit_bones
-        for name in HEM_BONES:
+        for name, spot in spots.items():
             bone = bones.new(name)
-            bone.head = hips[name[-1]]
+            bone.head = spot
             bone.tail = bone.head - Vector((0, 0, 0.1))
             bone.parent = bones["pelvis"]
         bpy.ops.object.mode_set(mode="OBJECT")
-        for name in HEM_BONES:
-            self.basemesh.vertex_groups.new(name=name)
+        self.bones = {bone.name for bone in self.rig.data.bones}
+        return {name: self.basemesh.vertex_groups.new(name=name).index for name in spots}
 
     def _wear_face(self, face):
         """Blend the face in from the middle of the neck up; below it stays the build's own shape."""

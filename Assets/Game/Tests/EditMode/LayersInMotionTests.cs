@@ -15,6 +15,10 @@ namespace Game.Tests.EditMode
         const float Edge = 0.02f;
         /// <summary>So many points of a mesh may touch for a moment: nobody sees it.</summary>
         const int Graze = 10;
+        /// <summary>Loose wool lies closer: a knee that swings through presses on more of it.</summary>
+        const int GrazeWool = 20;
+        /// <summary>Metres below the hip joints down to which every top hides the waistband.</summary>
+        const float UnderTheTop = 0.06f;
         const int Skirt = 0;
         const int Tights = 1;
 
@@ -34,7 +38,7 @@ namespace Game.Tests.EditMode
         {
             Wear(OutfitSlot.Bottom, "bottom_skirt_wool");
             var skirt = Part("bottom_skirt_wool");
-            Assert.That(Bare(skirt, Tights, skirt, Skirt, move, 10f), Is.Empty);
+            Assert.That(Bare(skirt, Tights, skirt, Skirt, move, 10f, GrazeWool), Is.Empty);
         }
 
         [TestCaseSource(nameof(TopsInMotion))]
@@ -53,7 +57,7 @@ namespace Game.Tests.EditMode
         }
 
         /// <summary>The moments at which something below, well above the edge of the cloth, lies outside it.</summary>
-        List<string> Bare(SkinnedMeshRenderer below, int belowPart, SkinnedMeshRenderer over, int? overPart, string move, float seconds)
+        List<string> Bare(SkinnedMeshRenderer below, int belowPart, SkinnedMeshRenderer over, int? overPart, string move, float seconds, int graze = Graze)
         {
             var faces = overPart is { } part ? over.sharedMesh.GetTriangles(part) : over.sharedMesh.triangles;
             var laid = Points(over);
@@ -69,25 +73,27 @@ namespace Game.Tests.EditMode
             using var standing = new SolidTrunk(atRest.ToList(), legs);
             var middle = (hips.left + hips.right) / 2f;
             bool IsOutside(int index) => Vector3.Dot(overFacing[index], Vector3.ProjectOnPlane(laidOver[index] - middle, Vector3.up).normalized) > 0.3f;
-            var rim = faces.Distinct().Where(index => IsOutside(index) && laidOver[index].y < atRest.Max(spot => spot.y) && !standing.HasSwallowed(laidOver[index], overFacing[index], 0f)).ToArray();
+            var highest = overPart == null ? atRest.Max(spot => spot.y) : middle.y - UnderTheTop;
+            var rim = faces.Distinct().Where(index => IsOutside(index) && laidOver[index].y < highest && !standing.HasSwallowed(laidOver[index], overFacing[index], 0f)).ToArray();
             var clip = CharacterModels.Clip(BodyBuild.Female, move);
             var bare = new List<string>();
+            WarmUp(clip);
             for (var time = 0f; time < Mathf.Min(seconds, clip.length); time += 2 * Frame)
             {
                 clip.SampleAnimation(animator.gameObject, time);
-                figure.GetComponentInChildren<HangingHem>().Hang();
+                Hang(2 * Frame);
                 using var cloth = new SolidTrunk(Points(over), faces);
                 var (points, normals) = Surface(below);
                 var seen = spots.Where(index => cloth.IsPiercedAt(points[index], normals[index], Slack)).ToArray();
                 var (outside, outwards) = Surface(over);
                 using var leg = new SolidTrunk(points.ToList(), legs);
                 var sunk = rim.Where(index => leg.HasSwallowed(outside[index], outwards[index], Slack)).ToArray();
-                if (sunk.Length > Graze)
+                if (sunk.Length > graze)
                 {
                     bare.Add($"{sunk.Length} of {rim.Length} at {time:0.00} s: cloth inside, {string.Join(", ", sunk.GroupBy(index => Side(laidOver[index])).Select(side => $"{side.Count()} {side.Key}"))}, {sunk.Min(index => laidOver[index].y) - edge:0.00} to {sunk.Max(index => laidOver[index].y) - edge:0.00} m up; {Legs()}");
                 }
 
-                if (seen.Length > Graze)
+                if (seen.Length > graze)
                 {
                     var where = seen.GroupBy(index => Side(atRest[index])).OrderByDescending(side => side.Count()).Select(side => $"{side.Count()} {side.Key}");
                     bare.Add($"{seen.Length} of {spots.Length} at {time:0.00} s: {string.Join(", ", where)}; {Legs()}");

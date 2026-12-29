@@ -35,6 +35,9 @@ namespace Game.Player
         const float Lies = 0.2f;
         const float Stands = 0.9f;
 
+        /// <summary>Metres from the middle to where cloth follows one leg only.</summary>
+        const float Middle = 0.12f;
+
         [Serializable]
         struct Side
         {
@@ -65,6 +68,27 @@ namespace Game.Player
             hem.metre = hips.InverseTransformVector(figure.up).magnitude;
             hem.sides = new[] { hem.On("_l", -1f), hem.On("_r", 1f) };
         }
+
+        /// <summary>The way up along the back, seen from the hips.</summary>
+        public Vector3 Up => up * metre;
+
+        public Vector3 Ahead => ahead;
+
+        /// <summary>1 for somebody who stands, 0 for somebody who lies.</summary>
+        public float Upright => Mathf.InverseLerp(Lies, Stands, transform.TransformDirection(up).y);
+
+        /// <summary>Where cloth goes that rests at this spot, seen from the hips: shared among the bones as in garment_drape.join_legs.</summary>
+        public Vector3 Carry(Vector3 spot)
+        {
+            var (ahead, left) = (Vector3.Dot(spot - sides[0].Joint, this.ahead) / metre, -Vector3.Dot(spot - (sides[0].Joint + sides[1].Joint) / 2f, right) / metre);
+            var front = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.07f, 0.05f, ahead));
+            var share = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-Middle, Middle, left));
+            Vector3 With(Side side) => Vector3.Lerp(Moved(side.Back, side.BackAtRest, side.Joint, spot), Moved(side.Front, side.FrontAtRest, side.Joint, spot), front);
+            return transform.TransformPoint(Vector3.Lerp(With(sides[1]), With(sides[0]), share));
+        }
+
+        static Vector3 Moved(Transform bone, Quaternion atRest, Vector3 joint, Vector3 spot) =>
+            bone.localPosition + bone.localRotation * Quaternion.Inverse(atRest) * (spot - joint);
 
         Side On(string side, float outward)
         {
@@ -105,12 +129,11 @@ namespace Game.Player
             var back = Mathf.Min(own.back, other.back * crossed);
             var spread = Mathf.Max(own.outward, other.inward - Crossed);
             var aside = Quaternion.AngleAxis(spread * side.Outward, ahead);
-            var upright = Mathf.InverseLerp(Lies, Stands, transform.TransformDirection(up).y);
             var fold = Mathf.InverseLerp(Folds, Folded, front);
-            var lifted = Quaternion.AngleAxis(-front * (1f - fold * Mathf.Lerp(SinksLying, Sinks, upright)), right);
+            var lifted = Quaternion.AngleAxis(-front * (1f - fold * Mathf.Lerp(SinksLying, Sinks, Upright)), right);
             var groin = ahead * Groin.x + up * Groin.y;
             var over = Vector3.Lerp(lifted * ahead * (Mathf.Sin(front * Mathf.Deg2Rad) * Bulge), groin - lifted * groin,
-                fold * upright * Mathf.InverseLerp(Beside, 0f, Mathf.Max(own.outward, own.inward)));
+                fold * Upright * Mathf.InverseLerp(Beside, 0f, Mathf.Max(own.outward, own.inward)));
             var room = over + aside * right * (side.Outward * Mathf.Sin(spread * Mathf.Deg2Rad) * Bulge);
             side.Front.SetLocalPositionAndRotation(side.Joint + room * metre, lifted * aside * side.FrontAtRest);
             var behind = Quaternion.AngleAxis(-back - Pull * Mathf.Max(0f, own.ahead - Loose), right);
