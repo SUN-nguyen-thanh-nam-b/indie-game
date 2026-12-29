@@ -144,8 +144,12 @@ def tie(edit, person, rows):
 
 
 BOTTOMS = {
-    "bottom_jeans": lambda p: trousers(p, "chr_denim_blue", False),
+    "bottom_jeans": lambda p: trousers(p, "chr_denim_blue", False, ankle=0.030 if p.build == "f" else 0.038),
     "bottom_jeans:tucked": lambda p: trousers(p, "chr_denim_blue", True),
+    "bottom_trousers_olive": lambda p: trousers(p, "chr_canvas_olive", False, thigh=0.015, ankle=0.036, folds=0.009),
+    "bottom_trousers_olive:tucked": lambda p: trousers(p, "chr_canvas_olive", True, thigh=0.015, folds=0.009),
+    "bottom_corduroy": lambda p: trousers(p, "chr_corduroy_umber", False, thigh=0.017, ankle=0.036, folds=0.008),
+    "bottom_corduroy:tucked": lambda p: trousers(p, "chr_corduroy_umber", True, thigh=0.017, folds=0.008),
     "shoes_low_boots": lambda p: boots(p, "chr_hide_tan", "chr_rubber_black", LOW_BOOT, 1500, 4),
     "shoes_high_boots": lambda p: boots(p, "chr_hide_dark", "chr_rubber_black", HIGH_BOOT, 1900, 0),
 }

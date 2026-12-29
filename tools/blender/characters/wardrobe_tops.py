@@ -2,54 +2,106 @@
 from mathutils import Vector
 
 import garment_mesh as gm
+import top_details
 import yoke_seams
 from top_block import Cut, Top
 
 UP = Vector((0, 0, 1))
 LINED = 0.16  # above the hip joints
-YOKE = 0.14  # above the chest joint: level with the armpits
+YOKE = 0.078  # below the shoulder joints: level with the armpits
 
 
 def steps(start, end, count):
     return [start + (end - start) * i / count for i in range(count + 1)]
 
 
-def stand_collar(top, height, material, flare=1.04):
-    """A stand-up collar, doubled over so its inside shows cloth."""
-    def shape(edit, ring):
-        rise = [(0.93, UP * 0.010), (flare, UP * (height * 0.5)), (1.03, UP * (height * 0.5)), (0.95, UP * 0.004), (0.93, UP * -height * 0.5), (0.95, UP * -height * 0.5)]
-        for face in gm.roll(edit, ring, rise):
-            face.material_index = material
-    return shape
+def pocket(top, x, z, wide, tall, flap, edge=None):
+    """A bag of the coat's own cloth under a flap; x is its middle, z its upper end. edge: a rim that peeks out below the flap."""
+    xs = steps(x - wide / 2, x + wide / 2, 5)
+    top.strip(xs, steps(z, z - tall, 5), 0.008, 0, close=(False, False))
+    lid = steps(x - wide / 2 - 0.004, x + wide / 2 + 0.004, 5)
+    if edge:
+        top.strip(lid, steps(z + 0.020, z - 0.027, 3), 0.014, edge, close=(False, False), stiff=True)
+    top.strip(lid, steps(z + 0.023, z - 0.017, 3), 0.017, flap, close=(False, False), stiff=True)
+
+
+def zipper(top, throat, half=0.019, height=0.007, material=1):
+    top.strip(steps(-half, half, 4), steps(throat, top.hem - 0.04, 34), height, material)
 
 
 def parka(person, body, yoke, trim):
     top = Top(person, Cut(straight=0.9, shoulders=0.014, hips=0.031), body, trim, yoke)
-    top.finish_openings(stand_collar(top, 0.062, 2))
+    top.finish_openings(top_details.stand_collar(0.062, 2))
     top.line(1, top.hip + LINED)
-    chest = person.joint("spine_03").z + YOKE
-    yoke_seams.split(top.edit, person, chest, top.yoke)
-    hem, throat = top.hem - 0.04, top.neck.z + 0.015
-    top.strip(steps(-0.019, 0.019, 4), steps(throat, hem, 34), 0.007, 1)
+    yoke_seams.split(top.edit, person, person.joint("upperarm_l").z - YOKE, top.yoke)
+    zipper(top, top.neck.z + 0.015)
     for sign in (1, -1):
-        xs = steps(sign * 0.062, sign * 0.150, 5)
-        top.strip(xs, steps(top.hip + 0.085, top.hip - 0.035, 5), 0.008, 0, close=(False, False))
-        top.strip(steps(sign * 0.058, sign * 0.154, 5), steps(top.hip + 0.108, top.hip + 0.068, 3), 0.017, top.yoke, close=(False, False), stiff=True)
+        pocket(top, sign * 0.106, top.hip + 0.085, 0.088, 0.120, top.yoke)
+    return top.done()
+
+
+def boxy_jacket(person, body, collar, trim):
+    """Short and square, gathered at the waist, with a wide collar laid down over the shoulders."""
+    top = Top(person, Cut(ease=0.032, shoulders=0.024, hips=0.052, hem=-0.045, straight=1.0, grip=0.90, folds=0.007, triangles=2300), body, trim, collar)
+    top.finish_openings(top_details.flat_collar(2, 1, top.neck, top.neck.z))
+    top.line(1, top.hip + LINED)
+    top_details.elbow_patches(top, 1)
+    zipper(top, top.neck.z - 0.072, half=0.013)
+    for sign in (1, -1):
+        pocket(top, sign * 0.092, person.joint("upperarm_l").z - 0.105, 0.092, 0.100, 0, edge=2)
+    return top.done()
+
+
+def puffer(person, shell, lining, trim):
+    """Down in rows, wide in the shoulders, with a high lined collar."""
+    top = Top(person, Cut(ease=0.040, shoulders=0.032, hips=0.044, hem=-0.060, straight=1.0, grip=0.90, folds=0.004, triangles=1500), shell, trim, lining)
+    top.finish_openings(top_details.lined_collar(0.066, 0, 2))
+    top.line(1, top.hip + LINED)
+    top_details.quilt(top, every=0.070, puff=0.014, sunk=0.005)
+    zipper(top, top.neck.z + 0.004, half=0.012, height=0.010)
+    return top.done()
+
+
+def long_coat(person, wool, turned, buttons):
+    """Straight down to the middle of the thighs, buttoned in two rows under a wide collar."""
+    top = Top(person, Cut(ease=0.026, shoulders=0.012, hips=0.031, hem=-0.200, straight=0.7, grip=0.97, folds=0.010, triangles=2300), wool, turned, buttons)
+    top.finish_openings(top_details.flat_collar(1, 1, top.neck, top.neck.z))
+    top.line(1, top.hip + LINED)
+    top.strip(steps(0.052, 0.062, 2), steps(top.neck.z - 0.060, top.hem - 0.030, 30), 0.005, 0)
+    chest = person.joint("upperarm_l").z
+    for x in (0.045, -0.045):
+        for z in steps(chest - 0.085, top.hip + 0.060, 3):
+            top_details.button(top, x, z, 2)
+    for sign in (1, -1):
+        top.strip(steps(sign * 0.090, sign * 0.165, 4), steps(top.hip + 0.040, top.hip - 0.012, 3), 0.010, 1, close=(False, False), stiff=True)
+    top.strip(steps(-0.105, 0.105, 7), steps(top.hip + 0.165, top.hip + 0.120, 2), 0.008, 1, front=False, close=(False, False))
     return top.done()
 
 
 def cable_sweater(person, wool, rib):
     top = Top(person, Cut(ease=0.018, folds=0.009, triangles=3300, grip=0.97), wool, rib)
-    def polo(edit, ring):
-        rise = [(0.90, UP * 0.012), (0.93, UP * 0.045), (1.08, UP * 0.006), (1.12, UP * -0.030), (1.02, UP * -0.004), (0.92, UP * 0.02)]
-        for face in gm.roll(edit, ring, rise):
-            face.material_index = 1
-    top.finish_openings(polo)
+    rise = [(0.90, UP * 0.012), (0.93, UP * 0.045), (1.08, UP * 0.006), (1.12, UP * -0.030), (1.02, UP * -0.004), (0.92, UP * 0.02)]
+    top.finish_openings(top_details.rolled(rise, [1] * len(rise)))
     top.line(1, top.hip + LINED)
+    return top.done()
+
+
+def heavy_sweater(person, wool, rib, patches):
+    """Long and slack, with a low roll neck and patches where a rucksack and a workbench wear it through."""
+    top = Top(person, Cut(ease=0.034, shoulders=0.012, hips=0.036, hem=-0.115, straight=0.8, grip=0.97, folds=0.014, triangles=2600), wool, rib, patches)
+    rise = [(0.93, UP * 0.010), (0.95, UP * 0.028), (1.07, UP * 0.005), (1.10, UP * -0.022), (1.01, UP * -0.003), (0.92, UP * 0.015)]
+    top.finish_openings(top_details.rolled(rise, [1] * len(rise)))
+    top.line(1, top.hip + LINED)
+    top_details.elbow_patches(top, 2)
+    top_details.shoulder_patches(top, 2)
     return top.done()
 
 
 TOPS = {
     "top_parka": lambda p: parka(p, "chr_shell_wearer", "chr_shell_navy", "chr_rib_charcoal"),
     "top_sweater_cable": lambda p: cable_sweater(p, "chr_cable_wearer", "chr_rib_wearer"),
+    "top_jacket_boxy": lambda p: boxy_jacket(p, "chr_canvas_wearer", "chr_corduroy_sand", "chr_rib_brown"),
+    "top_puffer": lambda p: puffer(p, "chr_puff_wearer", "chr_fleece_cream", "chr_rib_grey"),
+    "top_coat_long": lambda p: long_coat(p, "chr_wool_wearer", "chr_wool_wearer_dark", "chr_hide_dark"),
+    "top_sweater_heavy": lambda p: heavy_sweater(p, "chr_chunky_wearer", "chr_rib_wearer", "chr_canvas_brown"),
 }

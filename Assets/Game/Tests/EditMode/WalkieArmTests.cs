@@ -69,18 +69,19 @@ namespace Game.Tests.EditMode
             foreach (var talks in new[] { true, false })
             {
                 body.Animator.SetBool("RadioUp", talks);
-                var (before, apart) = (1f, 1f);
+                var (before, apart, way) = (1f, 1f, Vector3.zero);
                 for (var time = 0f; time < 1f && arm.Holds != talks; time += Frame)
                 {
                     before = apart;
                     Step();
-                    apart = Vector3.Distance(body.Bone("middle_01_r").position, body.Bone("pelvis").TransformPoint(spot));
+                    way = body.transform.InverseTransformVector(body.Bone("pelvis").TransformPoint(spot) - body.Bone("middle_01_r").position);
+                    apart = way.magnitude;
                 }
 
                 apart = talks ? before : apart;
 
                 Assert.That(arm.Holds, Is.EqualTo(talks));
-                Assert.That(apart, Is.LessThan(0.07f), $"metres from the hand to the hip when it {(talks ? "takes" : "leaves")} the walkie");
+                Assert.That(apart, Is.LessThan(0.07f), $"metres from the hand to the hip when it {(talks ? "takes" : "leaves")} the walkie, {way} to go");
                 Assert.That(Fastest(talks, 0.6f), Is.LessThan(0.2f), "metres in one frame");
             }
         }

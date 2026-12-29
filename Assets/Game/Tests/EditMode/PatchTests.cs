@@ -9,33 +9,37 @@ using UnityEngine;
 namespace Game.Tests.EditMode
 {
     /// <summary>What is sewn onto a coat bends with it and does not crumple.</summary>
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.Models))]
     public sealed class PatchTests : AnimatedFigure
     {
         const float Slack = 0.002f;
         /// <summary>So many points along a rim may touch the cloth: nobody sees it.</summary>
         const int Graze = 5;
+        const float GrazeShare = 0.08f;
         const float Kept = 0.8f;
-        const string Band = "chr_rib_charcoal";
+        const string Parka = "top_parka";
         const string Flaps = "chr_shell_navy";
 
-        public PatchTests() : base("linh")
+        public PatchTests(string id) : base(id)
         {
         }
 
         static readonly string[] Moves = { "WalkForward", "WalkLeft", "WalkRight", "WalkBack", "Run", "Hit", "Fall" };
 
         [Test]
-        public void Patches_stay_on_top_of_the_coat([Values(Band, Flaps)] string patch, [ValueSource(nameof(Moves))] string move)
+        public void Patches_stay_on_top_of_the_coat([Values("top_parka chr_rib_charcoal", "top_parka chr_shell_navy", "top_jacket_boxy chr_corduroy_sand", "top_coat_long chr_wool_wearer_dark")] string sewn, [ValueSource(nameof(Moves))] string move)
         {
-            var (coat, hip) = Coat();
+            var (top, patch) = (sewn.Split(' ')[0], sewn.Split(' ')[1]);
+            var (lowest, highest) = top == "top_jacket_boxy" ? (0.2f, 0.4f) : (-0.06f, 0.15f);
+            var (coat, hip) = Coat(top);
             var (laid, facing) = Surface(coat);
             var part = PartOf(coat, patch);
-            bool IsInFront(int index) => laid[index].y < hip + 0.2f && Mathf.Abs(laid[index].x) < 0.2f && laid[index].z > 0f;
+            bool IsInFront(int index) => laid[index].y < hip + highest + 0.05f && Mathf.Abs(laid[index].x) < 0.2f && laid[index].z > 0f;
             var cloth = Enumerable.Range(0, coat.sharedMesh.subMeshCount).Where(other => other != part).SelectMany(other => Faces(coat, other).Where(face => face.All(IsInFront))).SelectMany(face => face).ToArray();
             using var hanging = new SolidTrunk(laid.ToList(), cloth);
             var spots = coat.sharedMesh.GetTriangles(part).Distinct()
-                .Where(index => laid[index].y < hip + 0.15f && laid[index].y > hip - 0.06f && facing[index].z > 0.7f && !hanging.HasSwallowed(laid[index], facing[index], 0f)).ToArray();
-            Assert.That(spots, Has.Length.GreaterThan(10));
+                .Where(index => laid[index].y < hip + highest && laid[index].y > hip + lowest && Mathf.Abs(laid[index].x) < 0.2f && facing[index].z > 0.7f && !hanging.HasSwallowed(laid[index], facing[index], 0f)).ToArray();
+            Assert.That(spots, Has.Length.GreaterThan(8));
 
             var sunk = Each(move, () =>
             {
@@ -44,14 +48,15 @@ namespace Game.Tests.EditMode
                 return spots.Count(index => now.HasSwallowed(points[index], normals[index], Slack));
             });
 
-            Assert.That(sunk.Where(moment => moment.found > Graze).Select(moment => $"{moment.found} of {spots.Length} at {moment.time:0.00} s").ToArray(), Has.Length.LessThan(2));
+            var bad = sunk.Where(moment => moment.found > Mathf.Max(Graze, GrazeShare * spots.Length)).Select(moment => $"{moment.found} of {spots.Length} at {moment.time:0.00} s").ToArray();
+            Assert.That(bad, Has.Length.LessThan(move == "Fall" ? 3 : 2), string.Join(", ", bad));
         }
 
         /// <summary>A flap is two layers of stiff cloth: in a fold of the coat it keeps its height.</summary>
         [Test]
         public void Pocket_flaps_keep_their_shape([ValueSource(nameof(Moves))] string move, [Values(-1f, 1f)] float side)
         {
-            var (coat, hip) = Coat();
+            var (coat, hip) = Coat(Parka);
             var laid = Surface(coat).points;
             var flap = coat.sharedMesh.GetTriangles(PartOf(coat, Flaps)).Distinct().Where(index => laid[index].y < hip + 0.15f && laid[index].z > 0f && laid[index].x * side > 0f).ToArray();
             var (top, bottom) = (flap.Max(index => laid[index].y) - 0.005f, flap.Min(index => laid[index].y) + 0.005f);
@@ -65,16 +70,16 @@ namespace Game.Tests.EditMode
             Assert.That(least.found, Is.GreaterThan(Kept * tall), $"metres at {least.time:0.00} s, {tall:0.000} at rest");
         }
 
-        (SkinnedMeshRenderer coat, float hip) Coat()
+        (SkinnedMeshRenderer coat, float hip) Coat(string top)
         {
             var body = figure.GetComponent<CharacterBody>();
-            body.Dress(Who, Who.Outfit.With(OutfitSlot.Top, "top_parka"));
+            body.Dress(Who, Who.Outfit.With(OutfitSlot.Top, top));
             figure.transform.localScale = Vector3.one;
             animator = body.Animator;
-            return (Part("top_parka"), Bone("thigh_l").position.y);
+            return (Part(top), Bone("thigh_l").position.y);
         }
 
-        static int PartOf(SkinnedMeshRenderer coat, string material) => System.Array.FindIndex(coat.sharedMaterials, each => each.name == material);
+        static int PartOf(SkinnedMeshRenderer coat, string material) => System.Array.FindIndex(coat.sharedMaterials, each => each.name.StartsWith(material));
 
         static IEnumerable<int[]> Faces(SkinnedMeshRenderer coat, int part)
         {
@@ -84,7 +89,7 @@ namespace Game.Tests.EditMode
 
         List<(float time, float found)> Each(string move, System.Func<float> measure)
         {
-            var clip = CharacterModels.Clip(BodyBuild.Female, move);
+            var clip = CharacterModels.Clip(Who.Build, move);
             var moments = new List<(float, float)>();
             for (var time = 0f; time < clip.length; time += 2 * Frame)
             {

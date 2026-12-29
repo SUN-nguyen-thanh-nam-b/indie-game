@@ -41,42 +41,6 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void Walkie_lies_against_the_coat([Values("top_parka", "top_sweater_cable")] string top)
-        {
-            body.Dress(who, who.Outfit.With(OutfitSlot.Top, top));
-            Run(0.1f).Count();
-            var (coat, trunk) = Trunk(top);
-            var walkie = body.Parts.First(part => part.name == "Walkie");
-            var box = walkie.GetComponent<MeshFilter>().sharedMesh.bounds;
-            using var solid = new SolidTrunk(Points(coat), trunk);
-            var gaps = new[] { -0.05f, 0f, 0.05f }.Select(height => solid.Gap(walkie.transform.TransformPoint(new Vector3(0f, box.min.y, height)), -walkie.transform.up)).ToArray();
-            Assert.That(gaps.Max(), Is.LessThan(0.016f), "metres from the back of the walkie to the coat, at the bottom, the middle and the top: " + string.Join(", ", gaps));
-        }
-
-        /// <summary>The coat swings with a leg that trails; what is clipped to it swings along instead of sinking in or being left behind.</summary>
-        [Test]
-        public void Walkie_swings_with_the_coat([Values("top_parka", "top_sweater_cable")] string top, [Values("0 2.2", "0 -2", "2 0", "-2 0", "0 4.5")] string way)
-        {
-            body.Dress(who, who.Outfit.With(OutfitSlot.Top, top));
-            var speed = way.Split(' ').Select(float.Parse).ToArray();
-            body.Animator.SetFloat("MoveX", speed[0]);
-            body.Animator.SetFloat("MoveY", speed[1]);
-            Run(0.7f).Count();
-            var (coat, trunk) = Trunk(top);
-            var walkie = body.Parts.First(part => part.name == "Walkie");
-            var box = walkie.GetComponent<MeshFilter>().sharedMesh.bounds;
-            var found = Run(1.2f).Select(time =>
-            {
-                using var solid = new SolidTrunk(Points(coat), trunk);
-                return (time, gaps: new[] { -0.05f, 0f, 0.05f }.Select(height => solid.Gap(walkie.transform.TransformPoint(new Vector3(0f, box.min.y, height)), -walkie.transform.up)).ToArray());
-            }).ToArray();
-            var (deepest, loosest) = (found.OrderBy(moment => moment.gaps.Min()).First(), found.OrderBy(moment => moment.gaps.Max()).Last());
-            string Told((float time, float[] gaps) moment) => $"at {moment.time:0.00} s, bottom, middle and top: {string.Join(" ", moment.gaps.Select(gap => $"{gap:0.000}"))}";
-            Assert.That(deepest.gaps.Min(), Is.GreaterThan(-0.015f), $"metres off the coat, less than 0 is in it, {Told(deepest)}; {Told(loosest)}");
-            Assert.That(loosest.gaps.Max(), Is.LessThan(0.025f), $"metres off the coat, {Told(loosest)}");
-        }
-
-        [Test]
         public void Walkie_stays_out_of_the_coat_on_its_way()
         {
             var (coat, trunk) = Trunk();
@@ -89,10 +53,10 @@ namespace Game.Tests.EditMode
                 foreach (var time in Run(0.7f))
                 {
                     using var solid = new SolidTrunk(Points(coat), trunk);
-                    var inside = spots.Count(spot => solid.Hides(walkie.transform.TransformPoint(spot)));
-                    if (inside > 0)
+                    var inside = spots.Where(spot => solid.Hides(walkie.transform.TransformPoint(spot))).ToArray();
+                    if (inside.Length > 0)
                     {
-                        hidden.Add($"{inside} of {spots.Length} at {time:0.00} s, talks: {talks}");
+                        hidden.Add($"{inside.Length} of {spots.Length} at {time:0.00} s, talks: {talks}, such as {inside[0]:F3}");
                     }
                 }
             }

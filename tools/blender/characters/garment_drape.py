@@ -8,7 +8,7 @@ from garment_mesh import ramp
 MIDDLE = 0.08  # from the middle to where cloth follows one leg only
 LOOSE = 0.10  # above the hip joints: cloth below this goes along with the legs
 BOXY = 0.6  # below 1 the sides reach the width of the hips sooner than along a straight line
-CHEST_BACK, CHEST_ABOVE, CHEST_HALF = 0.03, 0.03, 0.19
+CHEST_BACK, CHEST_BELOW, CHEST_HALF = {"f": 0.03, "m": 0.008}, 0.188, 0.19  # below the shoulder joints
 
 
 def drape(edit, axis_y, belongs, strength, sides):
@@ -42,12 +42,12 @@ def drape(edit, axis_y, belongs, strength, sides):
 
 def flatten_front(edit, person):
     """A padded coat does not follow the chest: pushes its front back so that it falls straight from the collarbone."""
-    middle, chest = person.joint("spine_02").y, person.joint("spine_03").z
+    middle, chest = person.joint("spine_02").y, person.joint("upperarm_l").z - CHEST_BELOW
     for vertex in edit.verts:
         co = vertex.co
         if co.y < middle and abs(co.x) < CHEST_HALF:
-            near = math.exp(-(((co.z - chest - CHEST_ABOVE) / 0.095) ** 2)) * (1 - ramp(abs(co.x), CHEST_HALF - 0.05, CHEST_HALF))
-            co.y += CHEST_BACK * near * ramp(middle - co.y, 0.02, 0.1)
+            near = math.exp(-(((co.z - chest) / 0.095) ** 2)) * (1 - ramp(abs(co.x), CHEST_HALF - 0.05, CHEST_HALF))
+            co.y += CHEST_BACK[person.build] * near * ramp(middle - co.y, 0.02, 0.1)
 
 
 def join_legs(edit, person, middle=MIDDLE, gentle=0.0):

@@ -12,7 +12,7 @@ namespace Game.Player
         public const float HipHeight = 0.03f;
         /// <summary>Degrees from the right side towards the back, where the arm never swings.</summary>
         public const float HipTurn = 65f;
-        const float BackToMiddle = 0.026f;
+        const float BackToMiddle = 0.029f;
         const float TorchFront = 0.127f;
         const float ChangesHands = 0.12f;
         /// <summary>The share of the swing of the coat that the walkie clipped to it goes along with: that of the cloth behind its middle.</summary>

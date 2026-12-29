@@ -5,7 +5,6 @@ using Game.Editor;
 using Game.Player;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Game.Tests.EditMode
@@ -26,17 +25,26 @@ namespace Game.Tests.EditMode
         {
             foreach (var name in Moving.Concat(Held).Concat(Once))
             {
-                var clip = CharacterModels.Clip(BodyBuild.Female, name);
+                var clip = CharacterModels.Clip(Who.Build, name);
                 Assert.That(clip, Is.Not.Null, name);
                 Assert.That(clip.isLooping, Is.EqualTo(!Once.Contains(name)), name);
             }
         }
 
+        /// <summary>Clips made for the other build put the hands beside the eyes, the torch and the hips of somebody else.</summary>
+        [Test]
+        public void Everybody_moves_with_the_clips_of_their_build()
+        {
+            var clips = Catalog.Controller(Who.Build).animationClips;
+
+            Assert.That(clips, Is.Not.Empty);
+            Assert.That(clips.Select(AssetDatabase.GetAssetPath), Is.All.EqualTo(CharacterModels.ClipsPath(Who.Build)));
+        }
+
         [Test]
         public void Controller_has_what_the_game_drives()
         {
-            var controller = (AnimatorController)Catalog.Controller(BodyBuild.Female);
-            var parameters = controller.parameters.ToDictionary(p => p.name, p => p.type);
+            var parameters = animator.parameters.ToDictionary(p => p.name, p => p.type);
 
             Assert.That(parameters, Is.EquivalentTo(new Dictionary<string, AnimatorControllerParameterType>
             {
@@ -107,7 +115,7 @@ namespace Game.Tests.EditMode
         {
             Rest();
             Run(after);
-            var bones = Bone("Root").GetComponentsInChildren<Transform>().Where(bone => !bone.name.StartsWith("hem_")).ToArray();
+            var bones = Bone("Root").GetComponentsInChildren<Transform>().Where(bone => !bone.name.StartsWith("hem_") && !bone.name.StartsWith("skirt_")).ToArray();
             var before = bones.Select(bone => bone.localRotation).ToList();
             Rest();
             if (animator.parameters.Single(p => p.name == parameter).type == AnimatorControllerParameterType.Bool)

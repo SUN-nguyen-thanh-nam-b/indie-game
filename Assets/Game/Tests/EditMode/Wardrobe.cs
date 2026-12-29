@@ -20,6 +20,15 @@ namespace Game.Tests.EditMode
         /// <summary>Ids of the characters with a body.</summary>
         public static IEnumerable<string> People => CharacterRoster.All.Select(character => character.Id).Where(id => Model(CharacterModels.BodyPath(id)) != null);
 
+        /// <summary>One person of every build, for what depends on the build and not on the face.</summary>
+        public static IEnumerable<string> Models => People.GroupBy(id => CharacterRoster.For(id).Build).Select(build => build.First());
+
+        public static IEnumerable<string> TopIds => Tops.Select(ItemOf).Distinct();
+
+        /// <summary>Everybody in their own top, and one person of every build in each of the others: (character, top).</summary>
+        public static IEnumerable<object[]> Dressed => People.Select(id => (id, top: CharacterRoster.For(id).Outfit.Item(OutfitSlot.Top)))
+            .Union(Models.SelectMany(id => TopIds.Select(top => (id, top)))).Select(pair => new object[] { pair.id, pair.top });
+
         /// <summary>Names of the item files, such as hair_ponytail_f_underhat.</summary>
         public static IEnumerable<string> Items => AssetDatabase.FindAssets("t:Model", new[] { CharacterModels.ItemFolder })
             .Select(AssetDatabase.GUIDToAssetPath).Select(System.IO.Path.GetFileNameWithoutExtension).OrderBy(name => name);

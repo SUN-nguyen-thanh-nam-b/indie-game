@@ -10,25 +10,23 @@ namespace Game.Tests.EditMode
 {
     /// <summary>Cloth is cut with the arms held out and worn with the arms down: where it folds away in the armpit it must
     /// not turn from the light all at once, or a black spot sits in the middle of a bright sleeve.</summary>
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.Dressed))]
     public sealed class ArmpitLightTests : AnimatedFigure
     {
         const float Reach = 0.07f;
         /// <summary>Degrees between two points beside each other, as light sees them.</summary>
-        const float Turn = 60f;
+        const float Turn = 67f;
 
-        public ArmpitLightTests() : base("linh")
+        readonly string item;
+
+        public ArmpitLightTests(string id, string item) : base(id) => this.item = item;
+
+        [Test]
+        public void Light_goes_over_the_armpit_without_a_break([Values("Idle", "WalkForward", "Run")] string move)
         {
-        }
-
-        static IEnumerable<TestCaseData> TopsInMotion => from top in Wardrobe.Tops where Wardrobe.BuildOf(top) == BodyBuild.Female
-            from move in new[] { "Idle", "WalkForward", "Run" } select new TestCaseData(top, move);
-
-        [TestCaseSource(nameof(TopsInMotion))]
-        public void Light_goes_over_the_armpit_without_a_break(string file, string move)
-        {
-            figure.GetComponent<CharacterBody>().Dress(Who, Who.Outfit.With(OutfitSlot.Top, Wardrobe.ItemOf(file)));
-            var top = Part(Wardrobe.ItemOf(file));
-            var clip = CharacterModels.Clip(BodyBuild.Female, move);
+            figure.GetComponent<CharacterBody>().Dress(Who, Who.Outfit.With(OutfitSlot.Top, item));
+            var top = Part(item);
+            var clip = CharacterModels.Clip(Who.Build, move);
             var breaks = new List<string>();
             for (var time = 0f; time < clip.length; time += 4 * Frame)
             {

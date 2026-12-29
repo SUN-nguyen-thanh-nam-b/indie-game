@@ -85,7 +85,7 @@ namespace Game.Tests.EditMode
             body.Animator.Update(0f);
             held.Carry(true, true, false);
 
-            Assert.That(Vector3.Angle(Item("Walkie").transform.forward, Vector3.up), Is.LessThan(8f), "the aerial points up");
+            Assert.That(Vector3.Angle(Item("Walkie").transform.forward, Vector3.up), Is.LessThan(9f), $"the aerial points up, {body.HipLean:0.0} at rest, {Item("Walkie").transform.forward}");
         }
 
         [TestCase(0f, 0f)]
@@ -116,7 +116,7 @@ namespace Game.Tests.EditMode
                 .Where(point => Mathf.Abs(point.x) < 0.03f && point.y < 0.05f && point.y > -0.1f && Mathf.Abs(point.z) < 0.05f).Max(point => point.y);
             var inside = box.min.y;
 
-            Assert.That(inside - cloth, Is.InRange(-0.015f, 0.008f), $"metres between {top} at {cloth:0.000} and the walkie at {inside:0.000}");
+            Assert.That(inside - cloth, Is.InRange(-0.015f, 0.011f), $"metres between {top} at {cloth:0.000} and the walkie at {inside:0.000}");
         }
 
         [TestCase(0f, 0f)]

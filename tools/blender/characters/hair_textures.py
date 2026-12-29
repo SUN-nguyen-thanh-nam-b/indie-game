@@ -1,4 +1,4 @@
-"""The hair map every style shares: grey strands with a cut-out alpha; the colour comes from the material.
+"""Maps for hair made of cards, long and short: grey strands with a cut-out alpha; the colour comes from the material.
 
 blender -b -P tools/blender/characters/hair_textures.py
 """
@@ -11,13 +11,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from face_textures import SIZE, save  # noqa: E402
 
-NAME = "hair_strands"
 # left, right of each strip; roots at v 0, tips at v 1. The scalp strip is SCALP_LENGTH metres long and half as wide.
 SCALP, SCALP_LENGTH = (0.004, 0.496), 0.30
 DENSE = ((0.508, 0.604), (0.612, 0.708))
 UNDER = (0.716, 0.812)
 WISPY = ((0.820, 0.894), (0.902, 0.976))
 BAND = (0.984, 0.998)
+# the map for short hair: a cap that starts within a centimetre, blunt locks, thin locks
+CAP, CAP_LENGTH, CAP_FUZZ = SCALP, 0.16, 0.055
+BLUNT = ((0.508, 0.604), (0.612, 0.708), (0.716, 0.812))
+THIN = ((0.820, 0.894), (0.902, 0.976))
 
 
 def bell(at, middle, width):
@@ -63,7 +66,7 @@ def wander(random, v, size):
     return size * (np.sin(v * random.uniform(2, 5) + random.uniform(0, 6.3)) + 0.4 * np.sin(v * random.uniform(7, 13) + random.uniform(0, 6.3)))
 
 
-def scalp(v, count=2600):
+def scalp(v, count=2600, fuzz=0.10):
     """Combed-back hair: thin at the hairline, solid behind it, with a sheen that breaks from strand to strand."""
     strip = Strip(SCALP, 3)
     random = strip.random
@@ -76,13 +79,13 @@ def scalp(v, count=2600):
         shade = (0.17 + 0.46 * depth ** 1.5) * tone * random.uniform(0.72, 1.28)
         shine = 1 + random.uniform(0.1, 0.75) * bell(v, 0.33 + shift + random.normal(0, 0.03), 0.10)
         root = 0.55 + 0.45 * np.clip(v / 0.20, 0, 1)
-        start = 0.012 + 0.10 * random.random() ** 0.25
+        start = 0.012 + fuzz * random.random() ** 0.25
         strip.hair(start, 1, x + gather + drift + wander(random, v, 1.6), np.clip((v - start) * 60, 0.5, random.uniform(1.3, 2.6)), shade * shine * root)
-    strip.close(0.105)
+    strip.close(fuzz + 0.005)
     return strip
 
 
-def lock(strip_at, v, seed, count, clumps, spread, light=1.0, reach=(0.55, 1.0)):
+def lock(strip_at, v, seed, count, clumps, spread, light=1.0, reach=(0.55, 1.0), root=0.50, shine=0.5):
     """A lock that splits into clumps, each thinning to a few hairs; spread is how much of the strip the tips cover."""
     strip = Strip(strip_at, seed)
     random = strip.random
@@ -98,26 +101,37 @@ def lock(strip_at, v, seed, count, clumps, spread, light=1.0, reach=(0.55, 1.0))
         pull = np.clip(v / end, 0, 1) ** 1.3
         x = middle + half * (across * (1 - pull) + target * pull) + drift * v + wander(random, v, 0.8)
         shade = (0.20 + 0.48 * depth ** 1.3) * tone * light * random.uniform(0.72, 1.28)
-        shine = 1 + random.uniform(0.1, 0.6) * bell(v, 0.36 + random.normal(0, 0.035), 0.13)
-        root = 0.50 + 0.50 * np.clip(v / 0.22, 0, 1)
+        glint = 1 + random.uniform(0.1, 0.1 + shine) * bell(v, 0.36 + random.normal(0, 0.035), 0.13)
+        rise = root + (1 - root) * np.clip(v / 0.22, 0, 1)
         thick = random.uniform(1.4, 2.6) * np.clip((end - v) / 0.22, 0.42, 1)
-        strip.hair(0.15 * random.random() ** 0.35, end, x, thick, shade * shine * root)
+        strip.hair(0.15 * random.random() ** 0.35, end, x, thick, shade * glint * rise)
     return strip
 
 
-def paint():
-    v = (np.arange(SIZE) + 0.5) / SIZE
+def paint(name, strips, band=None):
     made = np.zeros((SIZE, SIZE, 4), dtype=np.float32)
-    strips = [scalp(v)]
-    strips += [lock(at, v, 11 + i, 520, 5 + i, 0.72) for i, at in enumerate(DENSE)]
-    strips += [lock(UNDER, v, 21, 560, 4, 0.8, light=0.6, reach=(0.7, 1.0))]
-    strips += [lock(at, v, 31 + i, 70, 4 + i, 0.8, reach=(0.6, 1.0)) for i, at in enumerate(WISPY)]
     for strip in strips:
         strip.lay(made)
-    left, right = (round(edge * SIZE) for edge in BAND)
-    made[:, left:right] = (0.16, 0.16, 0.16, 1)
-    save(NAME, made)
+    if band:
+        left, right = (round(edge * SIZE) for edge in band)
+        made[:, left:right] = (0.16, 0.16, 0.16, 1)
+    save(name, made)
+
+
+def long_hair(v):
+    yield scalp(v)
+    yield from (lock(at, v, 11 + i, 520, 5 + i, 0.72) for i, at in enumerate(DENSE))
+    yield lock(UNDER, v, 21, 560, 4, 0.8, light=0.6, reach=(0.7, 1.0))
+    yield from (lock(at, v, 31 + i, 70, 4 + i, 0.8, reach=(0.6, 1.0)) for i, at in enumerate(WISPY))
+
+
+def short_hair(v):
+    yield scalp(v, fuzz=CAP_FUZZ)
+    yield from (lock(at, v, 41 + i, 500, 3 + i, 0.80, reach=(0.72, 1.0), root=0.75, shine=0.25) for i, at in enumerate(BLUNT))
+    yield from (lock(at, v, 51 + i, 110, 4 + i, 0.85, reach=(0.60, 1.0), root=0.75, shine=0.25) for i, at in enumerate(THIN))
 
 
 if __name__ == "__main__":
-    paint()
+    heights = (np.arange(SIZE) + 0.5) / SIZE
+    paint("hair_strands", long_hair(heights), BAND)
+    paint("hair_short", short_hair(heights))

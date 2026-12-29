@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mpfb_api  # noqa: E402
 from build_body import dressed_body  # noqa: E402
-from build_wardrobe import WARDROBE, build  # noqa: E402
+from build_wardrobe import build, fits  # noqa: E402
+from wardrobe_hair import OWNER  # noqa: E402
 
 POSES = {
     "stand": {"upperarm_l": ("y", 26), "upperarm_r": ("y", -26)},
@@ -103,14 +104,15 @@ def main():
         bpy.data.objects.remove(obj, do_unlink=True)
     mpfb_api.enable()
     tailor = mpfb_api.Person(options.build)
-    pieces = {name: build(tailor, name)[0] for name in WARDROBE if not options.wear or name in options.wear.split(",")}
+    names = [name for name in fits(options.build) if OWNER.get(name.partition(":")[0], options.character) == options.character]
+    pieces = {name: build(tailor, name)[0] for name in names if not options.wear or name in options.wear.split(",")}
     model = mpfb_api.Person(options.build, options.character)
     body = {m.name: m for m in dressed_body(model, options.character) if not m.name.endswith("Far")}
     for obj in list(bpy.data.objects):
         if obj not in (tailor.rig, model.rig, *pieces.values(), *body.values()):
             bpy.data.objects.remove(obj, do_unlink=True)
     scene = studio((options.size, options.size * 3 // 2))
-    looks = [options.wear.split(",")] if options.wear else [variants(worn) for worn in outfits(list(WARDROBE))]
+    looks = [options.wear.split(",")] if options.wear else [variants(worn) for worn in outfits(names)]
     part, parts = map(int, options.part.split("/"))
     for look in looks[part - 1::parts]:
         for name, piece in pieces.items():

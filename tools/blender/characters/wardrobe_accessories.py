@@ -1,4 +1,4 @@
-"""Scarves, hats, gloves and hair."""
+"""Scarves, hats and gloves."""
 import math
 
 import bmesh
@@ -7,7 +7,6 @@ from mathutils import Matrix, Vector, noise
 import garment_drape
 import garment_mesh as gm
 import garment_patches
-import hair_styles
 from limb_frames import LimbFrames, lay_box
 from outfit_materials import tile
 
@@ -49,22 +48,24 @@ def sweep(edit, path, sides, tile_size, weigh, around=8):
     return faces
 
 
-def scarf(person, wool):
-    """Two turns round the neck and one hanging end that clears the thickest top."""
+def scarf(person, wool, fringe=None, lift=0, tuck=0):
+    """Two turns round the neck and one hanging end that clears the thickest top.
+    lift raises the turns above a collar; tuck draws both ends of the wrap in under the wool."""
     edit, groups = new_edit(person)
     size = tile(wool)
     neck = person.joint("neck_01")
-    middle = Vector((0, neck.y - 0.010, neck.z + 0.022))
+    middle = Vector((0, neck.y - 0.010, neck.z + 0.022 + lift))
     chest = {groups["spine_03"]: 1.0}
     path, sides = [], []
     for i in range(49):
         k = i / 48
         a = math.pi + k * 4 * math.pi
-        reach = 0.094 + 0.010 * math.sin(a * 0.5 + 0.6)
+        ending = max(0, 1 - min(k, 1 - k) * 8)
+        reach = 0.094 + 0.010 * math.sin(a * 0.5 + 0.6) - tuck * ending
         out = Vector((math.sin(a), -math.cos(a), 0))
-        centre = middle + Vector((out.x * reach, out.y * reach * 1.04, (k - 0.5) * 0.05 + 0.008 * math.sin(a + 1) + 0.012 * out.y))
+        centre = middle + Vector((out.x * reach, out.y * reach * 1.04, (k - 0.5) * 0.05 * (1 - ending * bool(tuck)) + 0.008 * math.sin(a + 1) + 0.012 * out.y))
         lean = (out * 0.35 + UP).normalized()
-        path.append((centre, lean.cross(out.cross(UP)).normalized(), 0.033 + 0.004 * math.sin(3 * a), 0.017))
+        path.append((centre, lean.cross(out.cross(UP)).normalized(), (0.033 + 0.004 * math.sin(3 * a)) * (1 - 0.5 * ending * bool(tuck)), 0.017))
         sides.append(lean)
     sweep(edit, path, sides, size, lambda co: chest)
 
@@ -76,7 +77,7 @@ def scarf(person, wool):
         return dict(min(padded.faces[face].verts, key=lambda v: (v.co - co).length)[padded_deform].items())
     path, sides = [], []
     for i in range(17):
-        z = middle.z - 0.015 - i * 0.021
+        z = middle.z - lift - 0.015 - i * 0.021
         x = 0.040 + 0.006 * math.sin(i * 0.6)
         hit = tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]
         front = min(hit.y if hit else 0, middle.y - 0.085)
@@ -87,9 +88,10 @@ def scarf(person, wool):
     for j in range(9):
         x = -0.038 + j * 0.0095
         strand = [(end + Vector((x + 0.002 * math.sin(j * 2 + k), 0, -0.018 * k)), Vector((0, -1, 0)), 0.0032, 0.0032) for k in range(4)]
-        sweep(edit, strand, [Vector((1, 0, 0))] * 4, size, weigh, around=4)
+        for face in sweep(edit, strand, [Vector((1, 0, 0))] * 4, size, weigh, around=4):
+            face.material_index = 1 if fringe else 0
     padded.free()
-    return edit, [wool]
+    return edit, [wool, fringe] if fringe else [wool]
 
 
 class Skull:
@@ -124,12 +126,17 @@ class Skull:
         return self.cap(angle, math.asin(min(1.0, height / (self.top - self.brow))) * 2 / math.pi, grow)
 
 
-def beanie(person, wool, pom=None, around=36):
+POM_BAND = [(0.10, 0.004), (0.0, 0.007), (0.0, 0.016), (0.14, 0.019), (0.38, 0.018), (0.45, 0.013), (0.42, 0.008)]
+POM_CROWN = [(0.45 + 0.55 * i / 8, 0.009 + 0.007 * math.sin(math.pi * i / 8)) for i in range(1, 9)]
+# turned up twice, over a slack crown without a pom
+FOLDED_BAND = [(0.10, 0.004), (0.0, 0.007), (0.0, 0.015), (0.10, 0.019), (0.22, 0.019), (0.25, 0.015), (0.23, 0.016), (0.36, 0.021), (0.47, 0.020), (0.51, 0.015), (0.48, 0.009)]
+SLACK_CROWN = [(0.58, 0.011), (0.66, 0.013), (0.74, 0.014), (0.82, 0.012), (0.90, 0.008), (0.96, 0.004), (1.0, 0.0)]
+
+
+def beanie(person, wool, pom=None, around=36, band=POM_BAND, crown=POM_CROWN):
     edit, groups = new_edit(person)
     deform, layer = edit.verts.layers.deform.verify(), edit.loops.layers.uv.new("UVMap")
     skull, size = Skull(person), tile(wool)
-    band = [(0.10, 0.004), (0.0, 0.007), (0.0, 0.016), (0.14, 0.019), (0.38, 0.018), (0.45, 0.013), (0.42, 0.008)]
-    crown = [(0.45 + 0.55 * i / 8, 0.009 + 0.007 * math.sin(math.pi * i / 8)) for i in range(1, 9)]
     turns = round(2 * math.pi * skull.half_width / size)
     rows, run = [], 0.0
     for index, (k, grow) in enumerate(band + crown):
@@ -185,8 +192,8 @@ def gloves(person, wool, rib):
 
 ACCESSORIES = {
     "scarf_red": lambda p: scarf(p, "chr_chunky_red"),
+    "scarf_teal": lambda p: scarf(p, "chr_chunky_teal", "chr_chunky_cream", lift=0.003, tuck=0.028),
+    "hat_plain_beanie": lambda p: beanie(p, "chr_chunky_wearer", band=FOLDED_BAND, crown=SLACK_CROWN),
     "hat_pom_beanie": lambda p: beanie(p, "chr_chunky_wearer", "chr_fleece_cream"),
     "gloves_wool": lambda p: gloves(p, "chr_knit_grey", "chr_rib_charcoal"),
-    "hair_ponytail": lambda p: hair_styles.hair(p, "ponytail01", "chr_hair_ponytail_black", Skull(p)),
-    "hair_ponytail:underhat": lambda p: hair_styles.hair(p, "ponytail01", "chr_hair_ponytail_black", Skull(p), hat=True),
 }

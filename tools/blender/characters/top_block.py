@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import bmesh
 from mathutils import Vector
 
+import garment_creases
 import garment_drape
 import garment_mesh as gm
 import garment_patches
@@ -14,12 +15,15 @@ from outfit_materials import tile
 
 UP = Vector((0, 0, 1))
 BONES = ("spine", "clavicle", "upperarm", "lowerarm", "pelvis", "thigh", "neck")
-ARMPITS = 0.09  # above the chest joint; the sides hang from there
+ARMPITS = 0.128  # below the shoulder joints; the sides hang from there
+NECKLINE = {"f": 0.0, "m": -0.015}  # against the neck joint: men have a shorter neck and a chin closer to the collar
 HEM_STEP = 0.045  # between two points round the hem
 BELT = 0.12  # above the hip joints
 TWIST = 0.24  # above the belt: the cloth takes over the turn of the back little by little, all of it at the armpits
 ARM = ("upperarm", "lowerarm", "hand")
+PIT_EASE, PIT_WIDE = 0.026, 0.075  # under the arm even a padded jacket lies close, or its two walls run into each other
 UNDER_ARM, PIT_SIZE, PIT_SOFT = 0.08, 0.13, 12  # metres below the shoulder joint, metres round it, how often the hold is shared
+FOLDED = 1.7  # radians between two faces under the arm: more looks like a tear
 MIDDLE, GENTLE = 0.12, 0.10  # a coat lies in a wide soft fold over a leg, wider than a skirt: bands and pockets stay whole
 LINING = 0.011  # behind the cloth; closer and it pokes through when the hem swings
 FORK = 0.03  # above the hip joints: the cut stays above the fork of the legs, the skirt of the coat is added on
@@ -52,7 +56,7 @@ class Top:
         self.yoke = self.materials.index(yoke) if yoke else 0
         self.hip = person.joint("thigh_l").z
         self.hem = self.hip + cut.hem
-        self.neck = person.joint("neck_01")
+        self.neck = person.joint("neck_01") + UP * NECKLINE[person.build]
         self.frames = LimbFrames(person, torso_bones=("thigh",))
         self.edit = gm.cut(person, "helper-tights", BONES, self._planes(), self._ease, smooth=6)
         garment_drape.flatten_front(self.edit, person)
@@ -60,7 +64,7 @@ class Top:
         gm.refine(self.edit, 2)
         gm.fold(self.edit, person, self.frames.bind(self.edit), self._folds)
         self.edit = gm.lighten(self.edit, cut.triangles)
-        gm.iron(self.edit)
+        garment_creases.iron(self.edit)
         self._lengthen()
         self.frames.bind(self.edit)
 
@@ -81,11 +85,13 @@ class Top:
         shoulder = self.person.joint("upperarm_l")
         near_shoulder = bump((co - Vector((math.copysign(shoulder.x, co.x), shoulder.y, shoulder.z))).length, 0, 0.13)
         body = self.cut.ease * (1 - 0.55 * near_shoulder) + self.cut.shoulders * near_shoulder
+        body += min(0.0, PIT_EASE - body) * bump((co - self._armpit("l" if co.x > 0 else "r")).length, 0, PIT_WIDE)
         return body + (self.cut.hips - body) * low
 
     def _hang_from_chest(self):
         self.frames.bind(self.edit)
-        shoulder, chest = self.person.joint("upperarm_l").z, self.person.joint("spine_03").z + ARMPITS
+        shoulder = self.person.joint("upperarm_l").z
+        chest = shoulder - ARMPITS
         torso = {v for v in self.edit.verts if self.frames.locate(v)[0] == "torso" and v.co.z < shoulder}
         fade = lambda z: max(0.0, min(1.0, (shoulder - z) / (shoulder - chest)))
         sides = chest, self.hip + FORK, self.cut.straight, self._legs()
@@ -107,6 +113,8 @@ class Top:
         for vertex in {v for e in self._lowest() for v in e.verts}:
             vertex.co.z = fork
         bmesh.ops.remove_doubles(self.edit, verts=[v for v in self.edit.verts if v.co.z < fork + 0.03], dist=0.014)
+        pressed_flat = [f for f in self.edit.faces if all(abs(v.co.z - fork) < 1e-5 for v in f.verts)]
+        bmesh.ops.delete(self.edit, geom=pressed_flat, context="FACES")
         ring = gm.closer(self.edit, self._lowest(), HEM_STEP)
         gm.even_ring(ring, 6)
         for vertex in {v for e in ring for v in e.verts}:
@@ -127,9 +135,8 @@ class Top:
                     weights[bone] *= 1 - share
                 weights[hips] = weights.get(hips, 0) + share
         garment_drape.join_legs(self.edit, self.person, MIDDLE, GENTLE)
-        for side, out in (("l", 1), ("r", -1)):
-            armpit = self.person.joint(f"upperarm_{side}") + Vector((out * yoke_seams.ARMPIT, 0, -UNDER_ARM))
-            garment_drape.share_hold(self.edit, armpit, PIT_SIZE, PIT_SOFT)
+        for side in "lr":
+            garment_drape.share_hold(self.edit, self._armpit(side), PIT_SIZE, PIT_SOFT)
 
     def _folds(self, region, along, co):
         if region == "torso":
@@ -176,8 +183,16 @@ class Top:
             face.material_index = material
         return faces
 
+    def _armpit(self, side):
+        out = 1 if side == "l" else -1
+        return self.person.joint(f"upperarm_{side}") + Vector((out * yoke_seams.ARMPIT, 0, -UNDER_ARM))
+
     def done(self):
+        pits = [self._armpit(side) for side in "lr"]
+        away = lambda co: min((co - pit).length for pit in pits)
+        garment_creases.iron(self.edit, FOLDED, 8, {v for v in self.edit.verts if away(v.co) < PIT_SIZE})
         size = lambda index: tile(self.materials[index])
         lay_fabric(self.edit, self.frames, size)
         bmesh.ops.triangulate(self.edit, faces=self.edit.faces[:])  # Unity would fold the uneven faces along a seam its own way
+        garment_creases.flatten(self.edit, 1.2 * FOLDED, lambda co: away(co) < 1.6 * PIT_SIZE)
         return self.edit, self.materials

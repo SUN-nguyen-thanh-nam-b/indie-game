@@ -34,7 +34,7 @@ def skirt(person, cloth, tights, length=0.46, flare=0.2):
         vertex.co.x *= flute
         vertex.co.y = axis + (vertex.co.y - axis) * flute
     garment_drape.join_legs(edit, person, MIDDLE, GENTLE)
-    edit = gm.lighten(edit, 2200)
+    edit = gm.lighten(edit, 1600)
     low = min(gm.openings(edit), key=lambda opening: opening[0].z)[1]
     gm.level(low, UP * hem, UP)
     surface = BVHTree.FromBMesh(edit)
@@ -45,7 +45,7 @@ def skirt(person, cloth, tights, length=0.46, flare=0.2):
     knee = person.joint("calf_l").z
     legs = gm.cut(person, "helper-tights", LEGS, [(UP * (hip - 0.02), -UP), (UP * (foot + 0.02), UP)],
         lambda co: 0.004 - SLIM * gm.ramp(co.z, knee + 0.02, knee + 0.12), smooth=1)
-    legs = gm.lighten(legs, 1500)
+    legs = gm.lighten(legs, 1150)
     edit = join(edit, legs, 1)
     frames.bind(edit)
     lay_fabric(edit, frames, lambda index: tile((cloth, tights)[index]))

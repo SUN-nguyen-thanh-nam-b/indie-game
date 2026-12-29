@@ -12,6 +12,7 @@ class Cards:
         self.layer = self.edit.loops.layers.uv.new("UVMap")
         # Blender reads a vertex layer of this name as the mesh's own normals
         self.normal = self.edit.verts.layers.float_vector.new("custom_normal")
+        self.material = 0  # of the sheets made from now on
         self.groups = {g.name: g.index for g in person.basemesh.vertex_groups}
 
     def sheet(self, rows):
@@ -30,6 +31,7 @@ class Cards:
             for j in range(len(upper) - 1):
                 corners = [upper[j], upper[j + 1], lower[j + 1], lower[j]]
                 face = self.edit.faces.new([vertex for vertex, _ in corners])
+                face.material_index = self.material
                 face.normal_update()
                 if face.normal.dot(sum((vertex[self.normal] for vertex, _ in corners), Vector())) < 0:
                     face.normal_flip()
@@ -37,7 +39,7 @@ class Cards:
                 for vertex, uv in corners:
                     next(loop for loop in face.loops if loop.vert is vertex)[self.layer].uv = uv
 
-    def ribbon(self, spots, outs, width, strip, bow=0.002, weigh=lambda t: {"head": 1.0}, flip=False, end=1.0, lean=0.7):
+    def ribbon(self, spots, outs, width, strip, bow=0.002, weigh=lambda t: {"head": 1.0}, flip=False, end=1.0, lean=0.7, across=(-1, 0, 1)):
         """A lock along spots, facing outs; width(t) in metres, bow lifts its middle, lean turns its normals out to the sides."""
         rows, last = [], len(spots) - 1
         left, right = reversed(strip) if flip else strip
@@ -46,7 +48,7 @@ class Cards:
             along = spots[min(i + 1, last)] - spots[max(i - 1, 0)]
             side = along.cross(out).normalized()
             rows.append([(spot + side * j * width(t) / 2 + out * bow * (1 - abs(j)) * min(1.0, 5 * t), out + side * j * lean, weigh(t),
-                          (left + (right - left) * (j + 1) / 2, t * end)) for j in (-1, 0, 1)])
+                          (left + (right - left) * (j + 1) / 2, t * end)) for j in across])
         self.sheet(rows)
 
     def tube(self, spots, outs, reach, strip, sides, high, low, weigh):

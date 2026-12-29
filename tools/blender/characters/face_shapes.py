@@ -5,11 +5,13 @@ meshes that go into the game.
 """
 import math
 import os
+import statistics
 
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
 
+import face_fit
 import mpfb_api
 from face_textures import MOUTH, TEETH
 
@@ -30,6 +32,8 @@ CORNER = 0.0005
 AWAY = 0.35  # a face of the lips that hardly looks ahead belongs to the mouth
 BEHIND_LIPS = 0.004
 TEETH_HEIGHTS, BEFORE_CURTAIN = (0.008, 0.001), 0.002
+OVER_LINE = 0.0005  # the teeth end this far over the line where the lips meet, or they would show between closed lips
+CURTAIN = ((0.008, 0), (-0.006, 0), (-0.022, 0))  # rows: height over the middle of the lips, how far forward
 CHEEK, UNDER_CHEEK = 1.2, 0.0008  # half mouths from the middle; how deep under the skin, close enough to move with it
 
 
@@ -46,16 +50,19 @@ def offsets(person, race, shape):
     return total
 
 
-def carry(person, made, moves, shape):
+def carry(person, made, moves, shape, fitted):
     """The same movement on another mesh that lies on the skin."""
     source = person.basemesh
     tree, faces = skin_tree(person)
     key = made.shape_key_add(name=shape, from_mix=False)
     key.value = 0.0
+    teeth = {loop.vertex_index for loop, spot in zip(made.data.loops, made.data.uv_layers.active.data) if (spot.uv - Vector(TEETH)).length < CORNER}
     for vertex in made.data.vertices:
         spot, _, face, away = tree.find_nearest(vertex.co)
-        if made.name == "Skin" and away > ON_SKIN:
+        if made.name == "Skin" and (away > ON_SKIN or fitted and vertex.index in teeth):
             continue
+        if made.name == "Skin" and fitted:  # the lip that faces the same way, not the one that lies against it
+            spot, _, face, _ = min(tree.find_nearest_range(vertex.co, away + ON_SKIN), key=lambda near: near[3] - near[1].dot(vertex.normal) * ON_SKIN)
         a, b, c = faces[face]
         corners = [source.data.vertices[i].co for i in (a, b, c)]
         move = barycentric_transform(spot, *corners, moves[a], moves[b], moves[c])
@@ -92,46 +99,55 @@ def turn_eyes(eyes):
 def back_of_mouth(person, head):
     """MPFB's lips open onto nothing: a dark curtain behind them, bent like the lips and closed against the cheeks, and the
     edge of the upper teeth."""
+    lips = lips_of(person)
+    raised = max(0.0, shade_lip_edge(head, lips) - middle(lips).z + OVER_LINE - TEETH_HEIGHTS[1])
+    bone = person.basemesh.vertex_groups["head"].index
+    hang_curtain(person, head, bone, CURTAIN)
+    hang_curtain(person, head, bone, [(z + raised, BEFORE_CURTAIN) for z in TEETH_HEIGHTS], (-0.7, -0.35, 0, 0.35, 0.7), TEETH)
+    return head
+
+
+def lips_of(person):
     group = person.basemesh.vertex_groups["lips"].index
-    lips = [v.co for v in person.basemesh.data.vertices if any(g.group == group for g in v.groups)]
+    return [v.co for v in person.basemesh.data.vertices if any(g.group == group for g in v.groups)]
+
+
+def hang_curtain(person, head, bone, rows, across=(-CHEEK, -1.1, -0.6, 0, 0.6, 1.1, CHEEK), paint=MOUTH, sunk=None):
+    """sunk: how deep the ends lie, square to the skin; a cheek that slopes away needs that."""
+    lips = lips_of(person)
     centre, half = middle(lips), max(v.x for v in lips)
     inner = max(v.y for v in lips if abs(v.x) < half * 0.2) + BEHIND_LIPS
     corner = max(v.y for v in lips) + BEHIND_LIPS
-
     skin = skin_tree(person)[0]
-    shade_lip_edge(head, lips)
 
     def spot(x, z, forward):
         if abs(x) < CHEEK:
             return x * half, inner + (corner - inner) * x * x - forward, z
-        cheek = skin.ray_cast(Vector((x * half, -1.0, z)), Vector((0, 1, 0)))[0]
-        return x * half, cheek.y + UNDER_CHEEK, z
-
-    def curtain(across, heights, forward, paint):
-        hang(person, head, [[spot(x, centre.z + z, forward) for x in across] for z in heights], paint)
-    curtain((-CHEEK, -1.1, -0.6, 0, 0.6, 1.1, CHEEK), (0.008, -0.006, -0.022), 0, MOUTH)
-    curtain((-0.7, -0.35, 0, 0.35, 0.7), TEETH_HEIGHTS, BEFORE_CURTAIN, TEETH)
-    return head
+        cheek, normal, _, _ = skin.ray_cast(Vector((x * half, -1.0, z)), Vector((0, 1, 0)))
+        return (x * half, cheek.y + UNDER_CHEEK, z) if sunk is None else cheek - normal * sunk
+    hang(head, bone, [[spot(x, centre.z + z, forward) for x in across] for z, forward in rows], paint)
 
 
 def shade_lip_edge(head, lips):
-    """The lips' inner edge takes the colour of the mouth: shadows are too coarse to keep a torch from lighting it."""
+    """The lips' inner edge takes the colour of the mouth: shadows are too coarse to keep a torch from lighting it.
+    Returns the height at which the lips meet."""
     layer = head.loops.layers.uv.active
     low, high = (Vector(f(p[i] for p in lips) for i in range(3)) for f in (min, max))
     edge = {v for e in head.edges if e.is_boundary for v in e.verts if all(low[i] <= v.co[i] <= high[i] for i in range(3))}
     corner_of_mouth = max(abs(v.co.x) for v in edge)
+    inner = set(edge)
     head.normal_update()
     edge |= {v for corner in edge for face in corner.link_faces for v in face.verts}
     for face in {face for corner in edge for face in corner.link_faces}:
         if -face.normal.y < AWAY or abs(face.calc_center_median().x) > corner_of_mouth - CORNER:
             for loop in face.loops:
                 loop[layer].uv = MOUTH
+    return statistics.median(v.co.z for v in inner if abs(v.co.x) < corner_of_mouth / 2)
 
 
-def hang(person, head, rows, paint):
+def hang(head, bone, rows, paint):
     """A strip of faces that moves with the head bone, all in one colour of the skin map."""
     deform, layer = head.verts.layers.deform.active, head.loops.layers.uv.active
-    bone = person.basemesh.vertex_groups["head"].index
     made = [[head.verts.new(spot) for spot in row] for row in rows]
     for vertex in (v for row in made for v in row):
         vertex[deform][bone] = 1.0
@@ -150,6 +166,11 @@ def middle(points):
 def add(person, face, meshes):
     race = max(face["race"], key=face["race"].get)
     by_name = {mesh.name: mesh for mesh in meshes}
+    fitted = "mouth" in face
+    if fitted:
+        for distance in ("", "Far"):
+            face_fit.refit(person, by_name["Skin" + distance], face["mouth"], hang_curtain)
+            face_fit.mend_palm(by_name["Hands" + distance], by_name["Hands"])
     for mesh in meshes:
         if mesh.name in (*FOLLOWS, "Eyes"):
             mesh.shape_key_add(name="Basis", from_mix=False)
@@ -157,5 +178,5 @@ def add(person, face, meshes):
         moves = offsets(person, race, shape)
         for name, shapes in FOLLOWS.items():
             if shape in shapes:
-                carry(person, by_name[name], moves, shape)
+                carry(person, by_name[name], moves, shape, fitted)
     turn_eyes(by_name["Eyes"])

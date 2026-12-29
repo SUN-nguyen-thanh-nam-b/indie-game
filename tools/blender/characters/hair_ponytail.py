@@ -1,41 +1,33 @@
-"""Hair built from locks of the shared strand map, whole or cut down to what shows under a hat."""
+"""Hair pulled back into a tail, with a light fringe; whole or cut down to what shows under a hat."""
 import math
 
-import bmesh
 from mathutils import Vector, noise
 
 import garment_mesh as gm
 from hair_cards import Cards
 from hair_scalp import Scalp
+from hair_strokes import arc, bend, hairline, hang, hide
 from hair_textures import BAND, DENSE, SCALP, SCALP_LENGTH, UNDER, WISPY
 
 COLUMNS, TURNS = 48, 4
 HAIRLINE = ((0, 0.043), (35, 0.052), (48, 0.070), (58, 0.096), (69, 0.117), (80, 0.108), (92, 0.104), (102, 0.110), (109, 0.134), (118, 0.156), (138, 0.174), (180, 0.178))
-# tie: metres under the crown at the back; parting: angle and metres under the crown; fall: the tail's bends from the tie (left, back, down)
-STYLES = {"ponytail01": {
-    "tie": 0.082, "tie_hat": 0.150, "parting": (14, 0.012), "parting_hat": (14, 0.046),
-    "fall": ((0, 0, 0), (0.002, 0.046, 0.004), (0.014, 0.080, -0.060), (0.034, 0.076, -0.150), (0.044, 0.058, -0.270)),
-    "fall_hat": ((0, 0, 0), (0.002, 0.050, 0.006), (0.014, 0.112, 0.000), (0.034, 0.102, -0.100), (0.044, 0.078, -0.230)),
-}}
+PARTING, PARTING_HAT = (14, 0.012), (14, 0.046)  # angle and metres under the crown
+TIE, TIE_HAT = 0.082, 0.150  # metres under the crown at the back
+# the tail's bends from the tie (left, back, down)
+FALL = ((0, 0, 0), (0.002, 0.046, 0.004), (0.014, 0.080, -0.060), (0.034, 0.076, -0.150), (0.044, 0.058, -0.270))
+FALL_HAT = ((0, 0, 0), (0.002, 0.050, 0.006), (0.014, 0.112, 0.000), (0.034, 0.102, -0.100), (0.044, 0.078, -0.230))
 
 
-def hair(person, style, material, skull, hat=False):
-    shape = STYLES[style]
+def ponytail(person, material, skull, hat=False):
     cards, scalp = Cards(person), Scalp(person, skull, hat)
-    tie = scalp.toward(180, shape["tie_hat" if hat else "tie"])
+    tie = scalp.toward(180, TIE_HAT if hat else TIE)
     combed(cards, scalp, tie)
     loose(cards, scalp, tie)
-    fringe(cards, scalp, shape["parting_hat" if hat else "parting"])
-    tail(cards, scalp.at(tie, 0.012), shape["fall_hat" if hat else "fall"])
+    fringe(cards, scalp, PARTING_HAT if hat else PARTING)
+    tail(cards, scalp.at(tie, 0.012), FALL_HAT if hat else FALL)
     if hat:
         hide(cards.edit, scalp)
     return cards.finish(), [material]
-
-
-def arc(start, end, t):
-    """Along the shortest way from one direction to another; t may run past both ends."""
-    angle = start.angle(end)
-    return ((start * math.sin((1 - t) * angle) + end * math.sin(t * angle)) / math.sin(angle)).normalized()
 
 
 def pulled(start, tie, t, angle):
@@ -43,14 +35,6 @@ def pulled(start, tie, t, angle):
     height = tie.z + (max(tie.z, 0.12) - tie.z) * (1 - gm.ramp(abs(angle), 104, 122))
     high = Vector((tie.x, tie.y, height)).normalized()
     return (arc(start, high, t) + (tie - high) * max(0.0, t) ** 3).normalized()
-
-
-def hairline(angle):
-    """Metres under the crown where the hair starts, at this angle from the nose."""
-    for (a, high), (b, low) in zip(HAIRLINE, HAIRLINE[1:]):
-        if abs(angle) <= b:
-            return high + (low - high) * (abs(angle) - a) / (b - a)
-    return HAIRLINE[-1][1]
 
 
 def thickness(direction, t, angle):
@@ -64,7 +48,7 @@ def combed(cards, scalp, tie):
     columns = []
     for i in range(COLUMNS + 1):
         angle = 360 * (i % COLUMNS) / COLUMNS - 180
-        start = scalp.toward(angle, hairline(angle))
+        start = scalp.toward(angle, hairline(HAIRLINE, angle))
         length = start.angle(tie) * 0.1
         stop = 1 - 0.013 / length
         ridge = 0.0022 * noise.noise(Vector((i % COLUMNS * 1.7, 0.5, 0)))
@@ -96,7 +80,7 @@ def loose(cards, scalp, tie):
     """Locks over the combed layer, so it is not one smooth cap."""
     for i in range(18):
         angle = 20 * i - 170 + 5 * math.sin(i * 2.4)
-        start = scalp.toward(angle, hairline(angle) - 0.012)
+        start = scalp.toward(angle, hairline(HAIRLINE, angle) - 0.012)
         spots, outs = [], []
         for k in range(6):
             t = 0.10 + 0.05 * math.sin(i * 1.9) + (0.84 - 0.012 / (start.angle(tie) * 0.1)) * k / 5
@@ -127,24 +111,6 @@ def fringe(cards, scalp, parting):
             root = scalp.toward(middle * 0.55 * (1 - k) + side * (21 + 37 * k), parting[1] + 0.010 + 0.020 * k)
             tip = scalp.beside(side * (58 + 17 * k), 0.166 - 0.030 * abs(k - 0.35) + 0.008 * math.sin(i * 2.3 + side))
             hang(cards, scalp, root, tip, 0.018 - 0.004 * k, 0.005 + 0.002 * (i % 2), (DENSE[0], WISPY[0], DENSE[1], WISPY[1], WISPY[0])[i], side > 0)
-
-
-def hang(cards, scalp, root, tip, broad, lift, strip, flip, steps=7):
-    """A lock that rises from the combed hair, clears the hairline and falls along the face."""
-    rise = 0.004 if scalp.hat else 0.012
-    spots, outs = [], []
-    for k in range(steps + 1):
-        t = k / steps
-        direction = arc(root, tip, t)
-        spots.append(scalp.at(direction, lift + rise * math.cos(math.pi / 2 * t ** 1.5), above=spots[-1] if spots else None))
-        outs.append(direction)
-    cards.ribbon(spots, outs, lambda t: broad * (1 - 0.4 * t), strip, flip=flip)
-
-
-def bend(points, t):
-    while len(points) > 1:
-        points = [a.lerp(b, t) for a, b in zip(points, points[1:])]
-    return points[0]
 
 
 def tail(cards, tie, fall):
@@ -179,11 +145,3 @@ def tail(cards, tie, fall):
             outs.append(away)
         broad = 0.025 + 0.004 * math.sin(i * 2.2)
         cards.ribbon(spots, outs, lambda t: broad * (0.65 + 0.6 * math.sin(math.pi * t ** 0.8) - 0.15 * t), (UNDER, DENSE[0], DENSE[1], DENSE[1])[i % 4], weigh=lambda t: weigh(last * t ** 1.25), flip=i % 3 == 0)
-
-
-def hide(edit, scalp):
-    """Drop what a hat covers."""
-    def covered(vertex):
-        return vertex.co.z > scalp.rim(math.atan2(vertex.co.x, scalp.skull.y - vertex.co.y)) + 0.014
-    bmesh.ops.delete(edit, geom=[f for f in edit.faces if all(covered(v) for v in f.verts)], context="FACES")
-    bmesh.ops.delete(edit, geom=[v for v in edit.verts if not v.link_faces], context="VERTS")

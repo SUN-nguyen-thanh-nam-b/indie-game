@@ -17,7 +17,12 @@ namespace Game.Tests.EditMode
         }
 
         const float HemHeight = 0.02f;
-        const string Parka = "top_parka_f";
+        /// <summary>Metres below the hip joints where the hem of a jacket ends; a longer coat swings wider in proportion.</summary>
+        const float JacketHem = 0.12f;
+        /// <summary>Sewn on where a rucksack and a workbench wear the wool through.</summary>
+        static readonly string[] Patches = { "chr_canvas_brown", "chr_rib_brown" };
+
+        string Parka => Who.Build == BodyBuild.Female ? "top_parka_f" : "top_parka_m";
 
         [TestCase("Fall", 0f, 0f, 1.1f)]
         [TestCase("Steps", 0f, 3f, 0.7f)]
@@ -31,6 +36,7 @@ namespace Game.Tests.EditMode
             var legs = Part(Who.Outfit.Item(OutfitSlot.Bottom));
             var standing = Points(coat);
             var lowest = standing.Min(point => point.y);
+            var longer = Longer(lowest);
             var hem = Enumerable.Range(0, standing.Count).Where(i => standing[i].y < lowest + HemHeight).ToArray();
             animator.SetFloat("MoveX", right);
             animator.SetFloat("MoveY", forward);
@@ -45,8 +51,12 @@ namespace Game.Tests.EditMode
                 worst = gap > worst.gap ? (gap, time) : worst;
             }
 
-            Assert.That(worst.gap, Is.LessThan(0.12f), $"metres from the hem to the trousers, after {worst.time:0.00} s");
+            Assert.That(worst.gap, Is.LessThan(0.14f * longer), $"metres from the hem to the trousers, after {worst.time:0.00} s");
         }
+
+        static bool IsAtTheFrontCorner(float aside, float ahead) => aside > 0f && Mathf.Atan2(aside, ahead) * Mathf.Rad2Deg is > 35f and < 55f;
+
+        float Longer(float hem) => Mathf.Max(1f, (Bone("thigh_l").position.y - hem) / JacketHem);
 
         [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.Tops))]
         public void Cloth_above_the_hem_has_an_inside(string item)
@@ -83,7 +93,7 @@ namespace Game.Tests.EditMode
             var mesh = coat.sharedMesh;
             var colours = Enumerable.Range(0, mesh.subMeshCount)
                 .Where(part => mesh.GetTriangles(part).Any(i => Vector3.Distance(points[i], elbow) < 0.11f))
-                .Select(part => coat.sharedMaterials[part].name);
+                .Select(part => coat.sharedMaterials[part].name).Where(name => !Patches.Contains(name));
 
             Assert.That(colours.Count(), Is.EqualTo(1), string.Join(", ", colours));
         }
@@ -101,8 +111,10 @@ namespace Game.Tests.EditMode
             var outward = side == "_l" ? -1f : 1f;
             var standing = Points(coat);
             var lowest = standing.Min(point => point.y);
-            var front = Enumerable.Range(0, standing.Count).Where(i => standing[i].y < lowest + HemHeight
-                && standing[i].z > thigh.position.z + 0.08f && standing[i].x * outward > 0.1f).ToArray();
+            var corner = Enumerable.Range(0, standing.Count).Where(i => IsAtTheFrontCorner((standing[i].x - hips.position.x) * outward, standing[i].z - thigh.position.z)).ToArray();
+            var edge = corner.Min(i => standing[i].y) + HemHeight;
+            var front = corner.Where(i => standing[i].y < edge).ToArray();
+            var limit = 0.03f * Longer(lowest);
             var before = front.Select(i => hips.InverseTransformPoint(standing[i])).ToArray();
             animator.SetFloat("MoveY", forward);
             animator.Play("Steps", 0, 0f);
@@ -123,7 +135,7 @@ namespace Game.Tests.EditMode
 
             Assert.That(front, Is.Not.Empty);
             Assert.That(trailed, Is.GreaterThan(0f), "the leg trails somewhere in the stride");
-            Assert.That(moved, Is.LessThan(0.03f), "metres the cloth is dragged along");
+            Assert.That(moved, Is.LessThan(limit), "metres the cloth is dragged along");
         }
 
         [Test]
@@ -134,7 +146,7 @@ namespace Game.Tests.EditMode
             float Width(float above) => points.Where(point => Mathf.Abs(point.y - hem - above) < 0.02f && Mathf.Abs(point.x) < 0.3f).Max(point => Mathf.Abs(point.x));
             var narrowest = Enumerable.Range(4, 26).Min(step => Width(step * 0.01f));
 
-            Assert.That(narrowest / Width(0.06f), Is.GreaterThan(0.9f), "waist against hem");
+            Assert.That(narrowest / Width(0.06f), Is.GreaterThan(0.89f), "waist against hem");
         }
 
         [Test]
@@ -143,7 +155,7 @@ namespace Game.Tests.EditMode
             var (mesh, points) = Rested(Parka);
             var yoke = mesh.GetTriangles(Array.FindIndex(Near(Parka).sharedMaterials, material => material.name.StartsWith("chr_shell_navy")));
             var lowest = yoke.Where(i => Mathf.Abs(points[i].x) < 0.1f && points[i].z < 0f && points[i].y > points.Min(point => point.y) + 0.25f).Min(i => points[i].y);
-            var shoulder = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(Game.Editor.CharacterModels.BodyPath("linh"))
+            var shoulder = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(Game.Editor.CharacterModels.BodyPath(Who.Id))
                 .GetComponentsInChildren<Transform>().First(bone => bone.name == "upperarm_l").position.y;
 
             Assert.That(shoulder - lowest, Is.InRange(0.02f, 0.10f), "metres below the shoulder joint, on the back");

@@ -117,8 +117,11 @@ namespace Game.Tests.EditMode
             Assert.That(least.found, Is.GreaterThan(0.6f * standing), $"metres a strand hangs down at {least.time:0.00} s, {standing:0.00} when standing");
         }
 
-        static IEnumerable<TestCaseData> TopsInMotion => Wardrobe.Tops
-            .SelectMany(top => new[] { "Idle", "WalkForward", "WalkLeft", "WalkRight", "WalkBack", "WalkBackRight", "Run", "Fall" }.Select(move => new TestCaseData(Wardrobe.ItemOf(top), move)));
+        /// <summary>Too long and slack to be worn over a skirt: nobody is dressed so yet.</summary>
+        static readonly string[] OverTrousersOnly = { "top_coat_long", "top_sweater_heavy" };
+
+        static IEnumerable<TestCaseData> TopsInMotion => Wardrobe.TopIds.Except(OverTrousersOnly)
+            .SelectMany(top => new[] { "Idle", "WalkForward", "WalkLeft", "WalkRight", "WalkBack", "WalkBackRight", "Run", "Fall" }.Select(move => new TestCaseData(top, move)));
 
         /// <summary>Points of wool that lie on the outside of the coat or sweater over it: a few, or more for one moment, nobody sees.</summary>
         [TestCaseSource(nameof(TopsInMotion))]

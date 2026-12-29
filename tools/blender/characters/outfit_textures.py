@@ -4,6 +4,7 @@ blender -b -P tools/blender/characters/outfit_textures.py
 Woven cloths come from CC0 photos (tools/art/fetch_polyhaven.py); knits are drawn here.
 """
 import os
+import sys
 
 import bpy
 import numpy as np
@@ -14,9 +15,11 @@ OUT = os.path.join(TEXTURES, "characters")
 CACHE = os.path.join(ROOT, ".cache/polyhaven")
 SIZE = 1024
 MEAN = 0.72
+SEWN = ("shell", "denim", "wool")  # with a felled seam up the middle: two tiles go round a leg or a sleeve, so it runs up both sides
 # name: (folder, file prefix, contrast of the photo that is kept)
 PHOTOS = {
     "shell": (f"{CACHE}/stretch_poplin", "stretch_poplin", 0.5),
+    "puff": (f"{CACHE}/stretch_poplin", "stretch_poplin", 0.5),
     "denim": (f"{CACHE}/denim_fabric_05", "denim_fabric_05", 0.8),
     "corduroy": (f"{CACHE}/ribbed_corduroy", "ribbed_corduroy", 0.8),
     "fleece": (f"{CACHE}/polar_fleece", "polar_fleece", 0.8),
@@ -60,7 +63,10 @@ def photo(name):
     color, normal, rough = (load(f"{folder}/{prefix}_{kind}.jpg") for kind in ("Color", "NormalGL", "Roughness"))
     grey = color[..., :3] @ np.array([0.3, 0.6, 0.1], dtype=np.float32)
     grey = MEAN * (1 + (grey / grey.mean() - 1) * contrast)
-    write(name, np.clip(grey, 0.05, 1), normal[..., :3], 1 - rough[..., 0])
+    normal = normal[..., :3]
+    if name in SEWN:
+        grey, normal = sewn(grey, normal)
+    write(name, np.clip(grey, 0.05, 1), normal, 1 - rough[..., 0])
 
 
 def grid():
@@ -75,6 +81,33 @@ def noise(cells, seed):
     fall = np.exp(-(f[:, None] ** 2 + f[None, :] ** 2) / (2 * cells ** 2))
     field = np.real(np.fft.ifft2(spectrum * fall))
     return field / np.abs(field).max()
+
+
+def threads(seed):
+    """Uneven yarn, -1..1: streaks some 5 mm apart that run along and across, enough to tell cloth from clay at 3 m."""
+    field = 0
+    for turned in (False, True):
+        spectrum = np.fft.fft2(np.random.default_rng(seed + turned).standard_normal((SIZE, SIZE)))
+        f = np.fft.fftfreq(SIZE) * SIZE
+        across, along = f[None, :], f[:, None]
+        streaks = np.real(np.fft.ifft2(spectrum * np.exp(-((across / 60) ** 2 + (along / 8) ** 2) / 2)))
+        field = field + (streaks.T if turned else streaks)
+    return field / (3 * field.std())
+
+
+def sewn(grey, normal):
+    """Slubs, and a seam 11 mm wide with a row of stitches along each edge."""
+    u, v = grid()
+    away = np.abs(u - 0.5) * SIZE
+    fold = 1 / (1 + np.exp((away - 21) / 1.2))
+    row = np.exp(-(((away - 14) / 1.8) ** 2)) * (np.abs((v * 64) % 1 - 0.5) < 0.36)
+    ditch = np.exp(-(((away - 23) / 2.5) ** 2))
+    height = 3.0 * fold + 1.3 * row
+    tilt = np.dstack([np.roll(height, 1, 1) - np.roll(height, -1, 1), np.roll(height, 1, 0) - np.roll(height, -1, 0)]) * 0.35
+    bent = normal * 2 - 1
+    bent = np.dstack([bent[..., :2] + tilt, bent[..., 2]])
+    bent /= np.linalg.norm(bent, axis=2, keepdims=True)
+    return grey * (1 + 0.07 * threads(7)) * (1 - 0.45 * ditch) * (1 + 0.28 * row), bent * 0.5 + 0.5
 
 
 def stitches(u, v, columns, rows):
@@ -118,8 +151,11 @@ def cables(u, v):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for cloth in PHOTOS:
+    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else PHOTOS
+    for cloth in only:
         photo(cloth)
+    if "--" in sys.argv:
+        sys.exit()
     knit("knit", 20, 26, lambda u, v: 0)
     knit("rib", 20, 26, ribs(10))
     knit("cable", 32, 42, cables)

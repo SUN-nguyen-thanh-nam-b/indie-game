@@ -11,8 +11,8 @@ namespace Game.Tests.EditMode
 {
     public sealed class CharacterCatalogTests
     {
-        // Characters whose models are still to come; each one leaves this list when it is built.
-        static readonly string[] Unbuilt = { "marta", "amara", "tomas", "kofi", "henrik" };
+        /// <summary>Somebody whose models are not there.</summary>
+        static readonly CharacterProfile Unbuilt = new("nobody", "Nobody", BodyBuild.Male, 1f, Color.white, CharacterRoster.All[0].Outfit.With(OutfitSlot.Top, "top_of_nobody"));
 
         static CharacterCatalog Catalog()
         {
@@ -21,31 +21,25 @@ namespace Game.Tests.EditMode
             return catalog;
         }
 
-        static IEnumerable<CharacterProfile> Built => CharacterRoster.All.Where(character => !Unbuilt.Contains(character.Id));
-
         [Test]
-        public void Everything_the_built_characters_wear_is_in_the_catalog()
+        public void Everything_the_characters_wear_is_in_the_catalog()
         {
-            Assert.That(Built.SelectMany(character => Catalog().Missing(character, character.Outfit)), Is.Empty);
+            Assert.That(CharacterRoster.All.SelectMany(character => Catalog().Missing(character, character.Outfit)), Is.Empty);
         }
 
         [Test]
         public void Missing_pieces_are_listed_by_name()
         {
-            var missing = Catalog().Missing(CharacterRoster.For("tomas"), CharacterRoster.For("tomas").Outfit).ToList();
+            var missing = Catalog().Missing(Unbuilt, Unbuilt.Outfit).ToList();
 
-            Assert.That(missing, Does.Contain("body tomas").And.Contain("top_jacket_boxy Male"));
+            Assert.That(missing, Does.Contain("body nobody").And.Contain("top_of_nobody Male"));
         }
 
         [Test]
-        public void Unbuilt_characters_borrow_the_look_of_a_built_one()
+        public void Only_a_character_without_models_borrows_the_look_of_another()
         {
-            foreach (var id in Unbuilt)
-            {
-                Assert.That(Catalog().Drawable(CharacterRoster.For(id)).Id, Is.EqualTo("linh"), id);
-            }
-
-            Assert.That(Catalog().Drawable(CharacterRoster.For("linh")).Id, Is.EqualTo("linh"));
+            Assert.That(Catalog().Drawable(Unbuilt).Id, Is.EqualTo("linh"));
+            Assert.That(CharacterRoster.All.Select(character => Catalog().Drawable(character)), Is.EqualTo(CharacterRoster.All));
         }
 
         [Test]
@@ -65,9 +59,9 @@ namespace Game.Tests.EditMode
         {
             var recolours = CharacterPalette.Load().recolours;
             Assert.That(recolours, Is.Not.Empty);
-            foreach (var recolour in recolours)
+            foreach (var (recolour, build) in recolours.SelectMany(recolour => new[] { (recolour, BodyBuild.Female), (recolour, BodyBuild.Male) }))
             {
-                var model = Catalog().Item(recolour.name, BodyBuild.Female, null);
+                var model = Catalog().Item(recolour.name, build, null);
                 Assert.That(model, Is.Not.Null, recolour.name);
                 var own = model.GetComponentsInChildren<SkinnedMeshRenderer>().First().sharedMaterials;
                 var worn = Catalog().Materials(recolour.name, "linh", own);

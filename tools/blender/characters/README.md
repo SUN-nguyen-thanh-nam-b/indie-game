@@ -45,7 +45,8 @@ Bước `unity` dựng lại scene `GreyboxHouse`: lưu việc đang làm và th
 
 ## Thêm một món đồ
 
-1. Viết hàm dựng trong `wardrobe_tops.py`, `wardrobe_bottoms.py` hoặc `wardrobe_accessories.py`, rồi thêm một dòng vào bảng cuối file. Id bắt đầu bằng `top_`, `bottom_`, `shoes_`, `hat_`, `scarf_`, `gloves_` hoặc `hair_`: `build_wardrobe.py` và `render_combos.py` dựa vào đó.
+1. Viết hàm dựng trong `wardrobe_tops.py`, `wardrobe_bottoms.py`, `wardrobe_accessories.py` hoặc `wardrobe_hair.py`, rồi thêm một dòng vào bảng cuối file. Id bắt đầu bằng `top_`, `bottom_`, `shoes_`, `hat_`, `scarf_`, `gloves_` hoặc `hair_`: `build_wardrobe.py` và `render_combos.py` dựa vào đó.
+   Tóc ôm theo đầu của một người: ghi người đó vào `OWNER`, tóc chỉ được dựng cho dáng của họ. Váy chỉ có cỡ nữ.
 2. Dựng cho cả hai dáng: `build_all.sh --build f --only items`, rồi `--build m`.
 3. Xem ảnh ghép với đồ khác bằng `render_combos.py` (cách gọi ở đầu file).
 4. Chạy `build_all.sh --only unity`. Danh mục lấy mọi FBX trong thư mục `Items`, nên đổi tên hay bỏ món nào thì xóa file cũ.
@@ -58,5 +59,6 @@ Xem `outfit_palette.json`.
 ## Thêm một khuôn mặt
 
 1. Thêm một mục vào `FACES` trong `character_builds.py`: dáng, chủng tộc, tuổi, các chỉnh sửa trên mặt, da, màu mắt, lông mày.
+   Màn che sau khoang miệng được tính riêng cho từng mặt (`face_fit.py`), màu da pha từ nhiều ảnh (`skin_paint.py`). Đường chân tóc `hairline` phải khớp với `edge` của kiểu tóc.
 2. Thêm vào `outfit_palette.json` vải `skin_<id>` và các vật liệu `chr_skin_<id>`, `chr_eye_<màu mắt>`, vật liệu lông mày. Thiếu thì `build_body.py` dừng.
 3. Chạy `build_all.sh --only textures,bodies,unity`, rồi xem mũ và tóc có lún vào đầu không: `render_combos.py --faces`.

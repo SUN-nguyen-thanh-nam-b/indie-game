@@ -28,30 +28,11 @@ namespace Game.Tests.EditMode
             Assert.That(turned, Is.LessThan(4f), "degrees between chest and hips, more than before the gesture");
         }
 
-        /// <summary>A leg that comes up lifts the hem, but not over the hand that swings past it.</summary>
-        [Test]
-        public void Free_hand_never_goes_into_the_coat([Values("top_parka", "top_sweater_cable")] string top, [Values(-3f, 0f, 3f)] float right, [Values(-3f, 0f, 3f, 5f)] float forward)
-        {
-            body.Dress(who, who.Outfit.With(OutfitSlot.Top, top));
-            var (coat, trunk) = Trunk(top);
-            var speed = Mathf.Max(3f, forward);
-            var way = new Vector2(right, forward).normalized * speed;
-            body.Animator.SetFloat("MoveX", way.x);
-            body.Animator.SetFloat("MoveY", way.y);
-            var bones = new[] { "hand_r" }.Concat(new[] { "index", "middle", "ring", "pinky", "thumb" }.SelectMany(finger => new[] { finger + "_01_r", finger + "_02_r", finger + "_03_r" })).ToArray();
-            var worst = Run(1.2f).Select(time =>
-            {
-                using var solid = new SolidTrunk(Points(coat), trunk);
-                return (hidden: bones.Count(bone => solid.Hides(At(bone))), time);
-            }).ToArray().Max();
-            Assert.That(worst.hidden, Is.Zero, $"joints of the hand inside the coat after {worst.time:0.00} s");
-        }
-
         [Test]
         public void Gathering_hand_does_not_hold_the_head()
         {
             var fingers = new[] { "index", "middle", "ring", "pinky", "thumb" }.Select(finger => finger + "_03_r").Append("hand_r").ToArray();
-            var above = new[] { Worn("Skin"), Worn(who.Outfit.Item(OutfitSlot.Hat)) };
+            var above = new[] { Worn("Skin"), Worn(who.Outfit.Item(OutfitSlot.Hat) ?? who.Outfit.Item(OutfitSlot.Hair)) };
             body.Animator.SetTrigger("Cast");
             var nearest = Run(0.6f).Min(_ =>
             {
@@ -63,22 +44,22 @@ namespace Game.Tests.EditMode
             Assert.That(nearest, Is.GreaterThan(0.12f), "metres from the hand to the head");
         }
 
-        /// <summary>Tucking the chin in after a blow must not push the mouth into the scarf.</summary>
+        /// <summary>Tucking the chin in after a blow must not push the mouth into the scarf, or into the collar of who wears none.</summary>
         [TestCase(0f)]
         [TestCase(30f)]
-        public void Mouth_stays_above_the_scarf(float down)
+        public void Mouth_stays_above_scarf_and_collar(float down)
         {
             var upright = body.Bone("head").rotation;
             pitch = down;
             Run(0.5f).Count();
-            var scarf = Worn("scarf");
+            var scarf = Worn(who.Outfit.Item(OutfitSlot.Scarf) == null ? who.Outfit.Item(OutfitSlot.Top) : "scarf");
             var skin = Worn("Skin");
             float Deepest()
             {
                 using var face = new SolidHead(skin);
                 var mouth = face.MouthCentre();
                 var turned = body.Bone("head").rotation * Quaternion.Inverse(upright);
-                return Points(scarf).Select(point => Quaternion.Inverse(turned) * (point - mouth)).Where(point => Mathf.Abs(point.x) < 0.03f && point.z > -0.03f).Max(point => point.y);
+                return Points(scarf).Select(point => Quaternion.Inverse(turned) * (point - mouth)).Where(point => Mathf.Abs(point.x) < 0.03f && point.z > -0.03f).Select(point => point.y).DefaultIfEmpty(float.MinValue).Max();
             }
 
             var before = Deepest();

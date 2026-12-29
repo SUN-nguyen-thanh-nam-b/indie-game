@@ -16,7 +16,11 @@ namespace Game.Editor
         const string GhostPath = "Assets/Game/Materials/GhostBody.mat";
         const float SleeveAway = 0.06f;
         const float SteepestLean = 0.2f;
-        static readonly Vector2 HipPatch = new(0.04f, 0.05f);
+        static readonly Vector2 HipPatch = new(0.04f, 0.075f);
+        /// <summary>The aerial above it: half as wide as this reaches, how high up, and how much further off the cloth than the case.</summary>
+        const float AerialWidth = 0.015f;
+        const float AerialTop = 0.165f;
+        const float AerialOff = 0.018f;
         const float GhostAlpha = 0.35f;
 
         static readonly Regex ItemFile = new($"^(?<item>.+)_(?<build>[fm])(_(?<variant>{Outfit.UnderHat}|{Outfit.Tucked}))?$");
@@ -56,7 +60,9 @@ namespace Game.Editor
                 Swap(entry, palette.materials.Where(cloth => cloth.color == CharacterPalette.Wearer)
                     .Select(cloth => (Cloth(cloth.name), Cloth(cloth.name, character.Id))));
             });
-            serialized.FindProperty("female").objectReferenceValue = CharacterAnimator.Build();
+            var women = CharacterAnimator.Build();
+            serialized.FindProperty("female").objectReferenceValue = women;
+            serialized.FindProperty("male").objectReferenceValue = CharacterAnimator.ForMen(women);
             serialized.FindProperty("traitor").objectReferenceValue = Traitor();
             serialized.FindProperty("ghost").objectReferenceValue = Ghost();
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -83,11 +89,13 @@ namespace Game.Editor
             var middle = (Place("thigh_l") + Place("thigh_r")) / 2f + Vector3.up * HeldItems.HipHeight;
             var shoulder = Place("upperarm_r").x;
             var turn = Quaternion.AngleAxis(-HeldItems.HipTurn, Vector3.up);
-            var patch = cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).Where(point => point.x < shoulder + SleeveAway)
-                .Select(point => turn * (point - middle)).Where(point => Mathf.Abs(point.y) < HipPatch.y && Mathf.Abs(point.z) < HipPatch.x).ToArray();
-            var (low, high) = (patch.Where(point => point.y < 0f).OrderByDescending(point => point.x).First(), patch.Where(point => point.y > HipPatch.y / 2f).OrderByDescending(point => point.x).First());
-            var slope = Mathf.Clamp((low.x - high.x) / (high.y - low.y), 0f, SteepestLean);
-            return (patch.Max(point => point.x + point.y * slope), Mathf.Atan(slope) * Mathf.Rad2Deg);
+            var around = cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).Where(point => point.x < shoulder + SleeveAway)
+                .Select(point => turn * (point - middle)).ToArray();
+            var patch = around.Where(point => Mathf.Abs(point.y) < HipPatch.y && Mathf.Abs(point.z) < HipPatch.x)
+                .Concat(around.Where(point => point.y >= HipPatch.y && point.y < AerialTop && Mathf.Abs(point.z) < AerialWidth).Select(point => point - Vector3.right * AerialOff)).ToArray();
+            float Width(float slope) => patch.Max(point => point.x + point.y * slope);
+            var slope = Enumerable.Range(-5, 26).Select(step => step * SteepestLean / 20f).OrderBy(Width).First();
+            return (Width(slope), Mathf.Atan(slope) * Mathf.Rad2Deg);
         }
 
         static void Fill<T>(SerializedProperty entries, IReadOnlyList<T> sources, System.Action<SerializedProperty, T> describe)

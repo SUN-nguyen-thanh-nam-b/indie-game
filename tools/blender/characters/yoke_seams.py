@@ -2,6 +2,7 @@
 import bmesh
 from mathutils import Vector
 
+import garment_creases
 import garment_mesh as gm
 
 ARMPIT = 0.035  # outwards from the shoulder joint
@@ -41,4 +42,4 @@ def split(edit, person, height, yoke):
         point, normal = cuts[sleeve(person, vertex.co)]
         if abs((vertex.co - point).dot(normal)) < 0.0005:
             vertex.co += vertex.normal * -SUNK
-    gm.iron(edit, sharpest=FOLDED)
+    garment_creases.iron(edit, sharpest=FOLDED)

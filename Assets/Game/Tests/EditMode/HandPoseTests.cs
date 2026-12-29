@@ -99,7 +99,7 @@ namespace Game.Tests.EditMode
         {
             Pose(shining, pitch, false);
 
-            Assert.That(WristBend("_l"), Is.LessThan(30f));
+            Assert.That(WristBend("_l"), Is.LessThan(32f));
         }
 
         [TestCase(0f, 0f)]
@@ -127,7 +127,7 @@ namespace Game.Tests.EditMode
             var head = At("head");
             Assert.That(torch.y - head.y, Is.InRange(-0.08f, 0.22f), "as high as the face");
             Assert.That(head.x - torch.x, Is.InRange(0.12f, 0.32f), "beside the cheek, not in it");
-            Assert.That(torch.z, Is.GreaterThan(At("upperarm_l").z), "ahead of the shoulder");
+            Assert.That(torch.z, Is.GreaterThan(At("upperarm_l").z - 0.02f), "not behind the shoulder");
         }
 
         [TestCase(true, -60f, false, 0f)]

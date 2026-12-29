@@ -132,9 +132,9 @@ make_bodies() {
 
 make_items() {
     local build part list
-    run_blender --python-expr "import sys; sys.path.insert(0, '$HERE'); from build_wardrobe import WARDROBE; print('IDS', *WARDROBE)" >"$LOGS/ids" 2>&1 ||
-        { show_error "$LOGS/ids"; stop "cannot read the wardrobe"; }
     for build in $builds; do
+        run_blender --python-expr "import sys; sys.path.insert(0, '$HERE'); from build_wardrobe import fits; print('IDS', *fits('$build'))" >"$LOGS/ids" 2>&1 ||
+            { show_error "$LOGS/ids"; stop "cannot read the wardrobe"; }
         for part in $(seq 1 $PARTS); do
             list="$(sed -n 's/^IDS //p' "$LOGS/ids" | tr ' ' '\n' | awk -v n=$PARTS -v k="$part" '(NR - 1) % n == k - 1' | paste -sd, -)"
             [ -z "$list" ] || start "items_${build}_$part" run_blender -P "$HERE/build_wardrobe.py" -- --build "$build" --items "$list" --out "$MODELS/Items"

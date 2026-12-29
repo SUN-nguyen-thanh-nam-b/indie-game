@@ -16,14 +16,21 @@ import mpfb_api  # noqa: E402
 from build_body import as_object  # noqa: E402
 from wardrobe_accessories import ACCESSORIES  # noqa: E402
 from wardrobe_bottoms import BOTTOMS  # noqa: E402
+from wardrobe_hair import HAIR, HAIR_BUILD  # noqa: E402
 from wardrobe_skirt import SKIRTS  # noqa: E402
 from wardrobe_tops import TOPS  # noqa: E402
 from worn_normals import face_as_worn  # noqa: E402
 
-WARDROBE = {**TOPS, **BOTTOMS, **SKIRTS, **ACCESSORIES}
+WARDROBE = {**TOPS, **BOTTOMS, **SKIRTS, **ACCESSORIES, **HAIR}
+ONLY = {**HAIR_BUILD, **{item: "f" for item in SKIRTS}}  # hair fits the head of the one who has it
 ITEMS = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../Assets/Game/Art/Models/Characters/Items"))
-WITH_FAR = ("top_", "bottom_", "hair_")
+WITH_FAR = ("top_", "bottom_", "hair_", "shoes_")
 FAR = 0.3
+
+
+def fits(build):
+    """Everything that is made for this build."""
+    return [item for item in WARDROBE if ONLY.get(item.partition(":")[0], build) == build]
 
 
 def build(person, item):
@@ -46,7 +53,7 @@ def main():
     parser.add_argument("--items", default="all")
     parser.add_argument("--out", default=ITEMS)
     options = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
-    items = list(WARDROBE) if options.items == "all" else options.items.split(",")
+    items = fits(options.build) if options.items == "all" else options.items.split(",")
     mpfb_api.enable()
     for item in items:
         for obj in list(bpy.data.objects):

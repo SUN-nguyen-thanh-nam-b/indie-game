@@ -14,7 +14,15 @@ namespace Game.Tests.EditMode
         }
 
         const float OnFloor = 0.03f;
-        const float MaxSlip = 0.05f;
+        /// <summary>For every metre from the floor to the hip joints: longer legs take wider steps.</summary>
+        const float SlipOfLeg = 0.06f;
+
+        float MaxSlip => SlipOfLeg * hips;
+
+        float hips;
+
+        [SetUp]
+        public void Measure() => hips = Bone("thigh_l").position.y;
 
         [TestCase(0f, 3f)]
         [TestCase(0f, 5f)]

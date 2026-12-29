@@ -223,7 +223,7 @@ namespace Game.Tests.EditMode
         [Test]
         public void Linh_is_mustard_in_every_top()
         {
-            foreach (var top in new[] { "top_parka", "top_sweater_cable" })
+            foreach (var top in Wardrobe.TopIds)
             {
                 body.Dress(Linh, Linh.Outfit.With(OutfitSlot.Top, top));
 

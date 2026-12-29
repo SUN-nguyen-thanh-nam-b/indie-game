@@ -14,7 +14,7 @@ namespace Game.Player
         const float Pull = 0.3f;
 
         /// <summary>Metres by which cloth over the seat swells out behind a leg that trails.</summary>
-        const float Room = 0.02f;
+        const float Room = 0.055f;
 
         /// <summary>How far down the calf a skirt still reaches.</summary>
         const float BelowKnee = 0.6f;
@@ -96,8 +96,9 @@ namespace Game.Player
         {
             var side = sides[1];
             var turn = side.Back.localRotation * Quaternion.Inverse(side.BackAtRest);
-            var room = -ahead * (Mathf.Max(0f, Vector3.Dot(turn * up, ahead)) * Room * metre);
-            return (Vector3.Lerp(position, side.Back.localPosition + turn * (position - side.Joint), share) + room, Quaternion.Slerp(Quaternion.identity, turn, share) * rotation);
+            var trails = Mathf.Max(0f, Vector3.Dot(turn * up, ahead));
+            var room = -ahead * (trails * trails * Room * metre);
+            return (Vector3.Lerp(position, side.Back.localPosition + turn * (position - side.Joint), share) + room, Quaternion.Slerp(Quaternion.identity, turn, share * 0.75f) * rotation);
         }
 
         static Vector3 Moved(Transform bone, Quaternion atRest, Vector3 joint, Vector3 spot) =>

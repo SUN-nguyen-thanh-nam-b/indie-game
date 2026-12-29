@@ -9,24 +9,27 @@ using UnityEngine;
 namespace Game.Tests.EditMode
 {
     /// <summary>Cloth over a leg that is lifted high folds at the groin and lies down on the thigh.</summary>
+    [TestFixtureSource(nameof(Clothes))]
     public sealed class LapTests : AnimatedFigure
     {
         const float Slack = 0.01f;
-        /// <summary>So many points may lie in a crease, on average over the movement.</summary>
-        const int Creased = 10;
+        /// <summary>So many points may lie in a crease, on average over the movement; more on cloth that reaches further down than this (metres below the hip joints).</summary>
+        const float Creased = 10f;
+        const float JacketHem = 0.12f;
         const int Skirt = 0;
 
-        public LapTests() : base("linh")
-        {
-        }
+        readonly string item;
 
-        static readonly string[] Items = { "top_parka", "top_sweater_cable", "bottom_skirt_wool" };
+        public LapTests(string id, string item) : base(id) => this.item = item;
+
+        static IEnumerable<object[]> Clothes => Wardrobe.Dressed.Append(new object[] { "linh", "bottom_skirt_wool" });
+
         static readonly string[] Moves = { "Fall", "Run", "WalkForward" };
 
         [Test]
-        public void Front_of_the_cloth_does_not_sink_into_itself([ValueSource(nameof(Items))] string item, [ValueSource(nameof(Moves))] string move)
+        public void Front_of_the_cloth_does_not_sink_into_itself([ValueSource(nameof(Moves))] string move)
         {
-            var cloth = Wear(item);
+            var cloth = Wear();
             var faces = Faces(cloth);
             var hip = Bone("thigh_l").position.y;
             var (laid, facing) = Surface(cloth);
@@ -41,10 +44,11 @@ namespace Game.Tests.EditMode
                 return spots.Count(index => now.HasSwallowed(points[index], normals[index], Slack));
             });
 
-            Assert.That(sunk.Average(moment => moment.found), Is.LessThan(Creased), $"points of {spots.Length} inside the cloth above, at worst {sunk.Max(moment => moment.found)}");
+            var longer = item.StartsWith("top") ? Mathf.Max(1f, (hip - laid.Min(point => point.y)) / JacketHem) : 1f;
+            Assert.That(sunk.Average(moment => moment.found), Is.LessThan(Creased * longer), $"points of {spots.Length} inside the cloth above, at worst {sunk.Max(moment => moment.found)}");
         }
 
-        SkinnedMeshRenderer Wear(string item)
+        SkinnedMeshRenderer Wear()
         {
             var body = figure.GetComponent<CharacterBody>();
             body.Dress(Who, Who.Outfit.With(item.StartsWith("top") ? OutfitSlot.Top : OutfitSlot.Bottom, item));
@@ -57,7 +61,7 @@ namespace Game.Tests.EditMode
 
         List<(float time, float found)> Each(string move, System.Func<float> measure)
         {
-            var clip = CharacterModels.Clip(BodyBuild.Female, move);
+            var clip = CharacterModels.Clip(Who.Build, move);
             var moments = new List<(float, float)>();
             for (var time = 0f; time < clip.length; time += 2 * Frame)
             {

@@ -3,7 +3,7 @@ import functools
 import math
 
 from acts import BODY, gesture, hit, keyed
-from arm_poses import held
+from arm_poses import fitted, held
 from carrying import AIM_DOWN, AIM_UP, radio, radio_aside, radio_hip, torch
 from falling import fall
 from gait import grounded, heading, nailed, round_seconds, straightened, upright
@@ -16,9 +16,10 @@ WALK, RUN = 3.0, 5.0
 # against the time in which a foot would stand still by itself
 WALK_IS_JOG, WALK_ROUND, WALK_STANDS = 0.25, 1.1, 0.38
 RUN_IS_JOG, RUN_ROUND, RUN_STRAIGHT = 1.0, 0.78, 0.35
-STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.095, 0.025, 8
+STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.97, 0.025, 8  # the first as a share of the width of the hips
 HIPS_BELOW_REST = 0.002
 HAND_ASIDE, ARM_ASIDE = 28, 8  # degrees: a free arm of somebody in a coat passes beside the pocket, not before the belly
+TO_THE_RIGHT = 7  # degrees more when the right leg pushes the hem of a coat against that hand
 CHEST_RISES, SHOULDERS_RISE = 2.2, 2.5  # degrees with every breath
 # stepping round on the spot: SurvivorPose.TurnSpeed, seconds for one step of each foot, how much of that a foot is up
 TURN_SPEED, TURN_ROUND, FOOT_UP, STEP_HEIGHT = 150, 0.5, 0.4, 0.05
@@ -31,22 +32,22 @@ def steps(pack, speed, jog, pace, degrees=0, backwards=False):
     motion = mix.resampled(count, True)
     motion = upright(motion, walk.resampled(count, True)) if speed == WALK else straightened(motion, RUN_STRAIGHT)
     if speed == WALK:
-        motion = motion.each(lambda frame: arm_aside(frame, mix.skeleton))
+        motion = motion.each(lambda frame: arm_aside(frame, mix.skeleton, TO_THE_RIGHT if degrees == -90 else 0))
     motion = grounded(motion, mix.skeleton.head["ball_l"].z)
     if backwards:
         motion = motion.reversed()
     return nailed(heading(motion, degrees), speed, degrees, backwards, WALK_STANDS if speed == WALK else 0)
 
 
-def arm_aside(frame, skeleton):
+def arm_aside(frame, skeleton, further):
     """The left arm needs none of this: it holds the torch."""
-    frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -ARM_ASIDE) @ turn(UP, -HAND_ASIDE))
+    frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -ARM_ASIDE - further) @ turn(UP, -HAND_ASIDE))
 
 
 def put_foot(frame, skeleton, side, out, yaw=0, lift=0):
     """Under its own hip; yaw: how far it is left behind by a body that turns above it."""
     round_body = turn(UP, yaw)
-    ankle = round_body @ Vector((out * STANCE_WIDTH, STANCE_DEPTH * -out, 0)) + UP * (skeleton.head["foot_l"].z + lift)
+    ankle = round_body @ Vector((out * STANCE_WIDTH * abs(skeleton.head["thigh_l"].x), STANCE_DEPTH * -out, 0)) + UP * (skeleton.head["foot_l"].z + lift)
     knee = frame.joints(skeleton)[f"thigh_{side}"] + turn(UP, yaw / 2) @ Vector((out * 0.08, 1, -0.4))
     frame.reach(skeleton, f"thigh_{side}", f"calf_{side}", f"foot_{side}", ankle, knee)
     for bone in ("foot", "ball"):
@@ -73,7 +74,7 @@ def standing(pack):
         for side, out in (("l", -1), ("r", 1)):
             put_foot(frame, skeleton, side, out)
             shoulder = frame.joints(skeleton)[f"upperarm_{side}"]
-            wrist, elbow = Vector((out * 0.13, 0.05, -0.47)), Vector((out * 0.3, -0.2, -0.25))
+            wrist, elbow = fitted(skeleton, side, (out * 0.13, 0.05, -0.47), None), Vector((out * 0.3, -0.2, -0.25))
             frame.reach(skeleton, f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}", shoulder + wrist, shoulder + elbow)
             loosen_wrist(frame, skeleton, side)
     still = straightened(source).each(change)
@@ -132,8 +133,8 @@ def cast(pack):
     arm = keyed({
         "down": still,
         "gathered": held(still, "r", (0.04, 0.26, 0.0), (0.35, -0.05, -0.25), (0, -1, 0.4), (-1, 0, 0), 0, (0, 8)),
-        "out": held(still, "r", (0.06, 0.455, 0.185), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (6, 10)),
-        "still_out": held(still, "r", (0.07, 0.47, 0.2), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (6, 10)),
+        "out": held(still, "r", (0.06, 0.455, 0.185), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (6, 10), "head"),
+        "still_out": held(still, "r", (0.07, 0.47, 0.2), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (6, 10), "head"),
         "ahead": held(still, "r", (0.13, 0.27, -0.27), (0.40, 0.05, -0.20), (-0.3, -0.6, 0.6), (-1, 0, 0), 0, (2, 4)),
     }, [(0, "down"), (0.09, "ahead"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.95, "still_out"), (1.1, "still_out")])
     return gesture(still, arm, [(0, 0), (0.2, -12), (0.34, 2), (0.8, 1), (1, 0)], [(0, 0), (0.2, -5), (0.34, 2), (0.8, 1), (1, 0)])
