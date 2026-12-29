@@ -67,6 +67,18 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Talking_moves_the_head_and_not_the_chest()
+        {
+            var head = Bone("head").rotation;
+            var chest = Bone("spine_03").rotation;
+            spine.Gesture = new Vector2(6f, 3f);
+            Aim(0f, 0f);
+
+            Assert.That(Quaternion.Angle(Bone("head").rotation, head), Is.EqualTo(6.7f).Within(0.3f));
+            Assert.That(Quaternion.Angle(Bone("spine_03").rotation, chest), Is.LessThan(0.1f));
+        }
+
+        [Test]
         public void A_bend_is_not_added_twice_when_the_animator_rests()
         {
             Aim(40f, 20f);

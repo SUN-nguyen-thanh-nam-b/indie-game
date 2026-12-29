@@ -72,6 +72,26 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Walkie_hangs_upright_against_the_coat()
+        {
+            body.Animator.Update(0f);
+            held.Carry(true, true, false);
+            var walkie = Item("Walkie");
+            var coat = body.Parts.OfType<SkinnedMeshRenderer>().First(part => AssetDatabase.GetAssetPath(part.sharedMesh).Contains("top_parka") && !part.name.ToLower().EndsWith("far"));
+            var baked = new Mesh();
+            coat.BakeMesh(baked, true);
+            var spot = body.transform.InverseTransformPoint(walkie.bounds.center);
+            var sewn = coat.sharedMesh.vertices;
+            var cloth = baked.vertices.Where((_, i) => Mathf.Abs(sewn[i].x) < 0.24f).Select(point => body.transform.InverseTransformPoint(coat.transform.TransformPoint(point)))
+                .Where(point => point.x > 0f && Mathf.Abs(point.y - spot.y) < 0.05f && Mathf.Abs(point.z - spot.z) < 0.03f).Max(point => point.x);
+            var inside = body.transform.InverseTransformPoint(walkie.bounds.min).x;
+
+            TestContext.WriteLine($"coat {cloth:0.000}, walkie {inside:0.000} at {spot}");
+            Assert.That(Vector3.Angle(walkie.transform.forward, Vector3.up), Is.LessThan(8f), "the aerial points up");
+            Assert.That(inside - cloth, Is.InRange(-0.015f, 0.005f), "metres between coat and walkie");
+        }
+
+        [Test]
         public void Nothing_is_carried_without_a_walkie_or_as_a_ghost()
         {
             held.Carry(true, false, false);

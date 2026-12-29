@@ -10,7 +10,7 @@ namespace Game.Editor
 {
     /// <summary>
     /// The animator of every character: steps for the whole body, one layer per arm so that people can walk, shine and
-    /// talk at once, and a jolt of the chest on top when they are hit.
+    /// talk at once, and on top what a gesture or a hit does to the back.
     /// </summary>
     public static partial class CharacterAnimator
     {
@@ -21,6 +21,9 @@ namespace Game.Editor
         const float GestureIn = 0.06f;
         const float JoltIn = 0.03f;
         const float LookRange = 60f;
+
+        /// <summary>What a gesture does to the back is a clip of its own, added to any steps.</summary>
+        const string InTheBack = "Body";
 
         static readonly string[] Gestures = { "Swing", "Cast", "Reach" };
 
@@ -43,7 +46,7 @@ namespace Game.Editor
             Steps(controller);
             LeftArm(Layer(controller, "Left arm", bone => bone.Contains("/clavicle_l")), controller);
             RightArm(Layer(controller, "Right arm", bone => bone.Contains("/clavicle_r")));
-            Jolt(Layer(controller, "Jolt", bone => bone.StartsWith(Spine) && !bone.Contains("/clavicle_"), AnimatorLayerBlendingMode.Additive));
+            Jolt(Layer(controller, "Jolt", bone => bone.StartsWith(Spine) && !bone.Contains("/clavicle_l"), AnimatorLayerBlendingMode.Additive));
             EditorUtility.SetDirty(controller);
             return controller;
         }
@@ -113,7 +116,7 @@ namespace Game.Editor
             var radio = HeldPose(arm, free, Clip("Radio"), "RadioUp");
             foreach (var name in Gestures)
             {
-                var gesture = Gesture(arm, name, GestureIn);
+                var gesture = Gesture(arm, name, name, GestureIn);
                 After(gesture, radio, ArmBlend).AddCondition(AnimatorConditionMode.If, 0f, "RadioUp");
                 After(gesture, free, ArmBlend);
             }
@@ -122,7 +125,11 @@ namespace Game.Editor
         static void Jolt(AnimatorStateMachine chest)
         {
             var still = chest.AddState("Still");
-            After(Gesture(chest, "Hit", JoltIn), still, StepBlend);
+            After(Gesture(chest, "Hit", "Hit", JoltIn), still, StepBlend);
+            foreach (var name in Gestures)
+            {
+                After(Gesture(chest, name, name + InTheBack, GestureIn), still, ArmBlend);
+            }
         }
 
         static AnimatorState HeldPose(AnimatorStateMachine arm, AnimatorState free, Motion pose, string parameter)
@@ -135,11 +142,11 @@ namespace Game.Editor
             return held;
         }
 
-        static AnimatorState Gesture(AnimatorStateMachine layer, string name, float blend)
+        static AnimatorState Gesture(AnimatorStateMachine layer, string trigger, string clip, float blend)
         {
-            var state = layer.AddState(name);
-            state.motion = Clip(name);
-            Now(layer.AddAnyStateTransition(state), blend).AddCondition(AnimatorConditionMode.If, 0f, name);
+            var state = layer.AddState(clip);
+            state.motion = Clip(clip);
+            Now(layer.AddAnyStateTransition(state), blend).AddCondition(AnimatorConditionMode.If, 0f, trigger);
             return state;
         }
 

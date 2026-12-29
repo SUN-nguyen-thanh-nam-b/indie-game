@@ -101,6 +101,33 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Head_and_brows_go_along_with_the_words()
+        {
+            var face = new FaceMotion(1);
+            Run(face, 5f, false, () => Assert.That((face.Nod, face.Tilt, face.Brows), Is.EqualTo((0f, 0f, 0f))));
+
+            float down = 0f, up = 0f, tilt = 0f, brows = 0f, jump = 0f, before = 0f;
+            Run(face, 8f, true, () =>
+            {
+                Assert.That(Math.Abs(face.Nod), Is.LessThanOrEqualTo(1f));
+                Assert.That(Math.Abs(face.Tilt), Is.LessThanOrEqualTo(1f));
+                Assert.That(face.Brows, Is.InRange(0f, 1f));
+                (down, up) = (Math.Max(down, face.Nod), Math.Min(up, face.Nod));
+                tilt = Math.Max(tilt, Math.Abs(face.Tilt));
+                brows = Math.Max(brows, face.Brows);
+                jump = Math.Max(jump, Math.Abs(face.Nod - before));
+                before = face.Nod;
+            });
+            Assert.That(down - up, Is.GreaterThan(0.8f));
+            Assert.That(tilt, Is.GreaterThan(0.3f));
+            Assert.That(brows, Is.GreaterThan(0.5f));
+            Assert.That(jump, Is.LessThan(0.2f), "in one frame");
+
+            Run(face, 2f, false, () => { });
+            Assert.That((face.Nod, face.Tilt, face.Brows), Is.EqualTo((0f, 0f, 0f)));
+        }
+
+        [Test]
         public void Two_people_do_not_blink_together()
         {
             var one = new FaceMotion(1);

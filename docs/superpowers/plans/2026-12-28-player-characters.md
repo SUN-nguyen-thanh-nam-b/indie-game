@@ -313,8 +313,15 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Xoay người:** đầu và vai quay trước; lệch quá 45°, hoặc quá 12° trong 0,9 s, thì chân bước theo (`FeetTurn`, clip `TurnLeft` / `TurnRight`).
 - **Mặt:** chớp mắt, liếc, ba hình miệng Open / Wide / Round đổi qua lại khi nói, có răng trên. Chết thì nhắm mắt.
 - **Khung bao:** mỗi mảnh dùng khung rộng quanh hông (`CharacterBody.Enclose`), vì khung của model chỉ vừa tư thế gốc và tay giơ lên sẽ không được vẽ khi đứng sát.
-- FPS sau khi sửa, cùng cách chạy: hall không người 273–305, 5 Linh 245–255; stairs_lower không người 240–258, 5 Linh 215–232.
-- Lỗi nhỏ còn lại: đùi lộ qua vạt áo khoác ở đỉnh bước chạy.
+
+**Sửa theo một lượt review độc lập (2026-12-29):** agent khác xem phim và ảnh, nêu 12 điểm; sửa 11 điểm.
+- **Dáng đi:** thân thẳng, bước dài, bàn chân đứng yên khi chạm đất (`gait.py`). Đi 3 m/s vẫn là nửa đi nửa chạy vì tốc độ thật nhanh hơn đi bộ thường.
+- **Động tác tự làm** (`acts.py`): trúng đòn giật cả người; ngã đổ ra sau từ thế đứng, không ngồi xổm trước. Vung tay, tung đòn, với tay có thêm clip đuôi `Body` để lưng và vai xoay theo, cộng dồn ở lớp Jolt nên chân vẫn bước.
+- **Quần áo:** áo khoác gọn hơn, đường nối hai màu thẳng (`yoke_seams.py`), có lớp lót trong gấu áo, khăn nằm sát ngực. Bộ đàm treo thẳng đứng.
+- **Mặt và tóc:** bỏ mi dưới, khoé miệng bớt cong, tóc mái nhiều lớp và bớt bóng. Khi nói thì gật, nghiêng đầu và nhướng mày. Màn che sau miệng khép vào trong má.
+- **Không sửa:** đèn pin che một phần mặt, vì người dùng đã chọn giơ đèn cạnh mắt.
+- FPS, 1920×1080: hall không người 246–283, 5 Linh 224–259; stairs_lower không người 228–265, 5 Linh 209–235.
+- Lỗi nhỏ còn lại: nhìn sát mặt dưới đèn pin có một vệt sáng mảnh ở khoé miệng; nhìn gần như ngang mặt (trên 45°) lúc há to có thể lọt một khe rất nhỏ ở khoé.
 
 ### Task 7: Năm người còn lại
 

@@ -36,7 +36,7 @@ namespace Game.Editor
         public static bool Loops(string clip) => Loop.Contains(clip);
 
         /// <summary>Added on top of what the body does, as the difference from where the clip ends.</summary>
-        public static bool AddsUp(string clip) => clip == "Hit";
+        public static bool AddsUp(string clip) => clip == "Hit" || clip.EndsWith("Body");
 
         public static AnimationClip Clip(BodyBuild build, string name) =>
             AssetDatabase.LoadAllAssetsAtPath(ClipsPath(build)).OfType<AnimationClip>().FirstOrDefault(clip => clip.name == name);

@@ -16,7 +16,8 @@ BENDS = (range(0, 85, 6), range(6, 103, 6), range(6, 67, 6))
 EASY = (40, 50, 30)
 TOGETHER = 0.7
 # bends per finger, and the thumb tip from the knuckle of the middle finger: towards the fingers, across, out of the palm
-LOOSE = ({"index": (14, 26, 14), "middle": (20, 30, 16), "ring": (24, 33, 18), "pinky": (28, 35, 20)}, (-0.004, 0.034, 0.034))
+LOOSE = ({"index": (19, 27, 13), "middle": (22, 30, 15), "ring": (25, 33, 17), "pinky": (28, 36, 19)}, (0.012, 0.036, 0.020))
+OPEN = ({"index": (8, 12, 8), "middle": (10, 14, 8), "ring": (13, 17, 10), "pinky": (16, 20, 12)}, (0.004, 0.05, 0.028))
 FIST = ({"index": (68, 88, 50), "middle": (72, 90, 50), "ring": (74, 90, 50), "pinky": (76, 88, 50)}, (0.012, 0.006, 0.05))
 
 

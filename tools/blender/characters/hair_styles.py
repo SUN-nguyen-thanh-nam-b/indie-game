@@ -8,11 +8,9 @@ from mathutils import Vector
 import garment_mesh as gm
 import mpfb_api
 
-TRIANGLES = 2800
-
-
-# One loose strand in the hair map: left, right, root, tip. Styles without one get no fringe.
-STRAND = {"ponytail01": (0.458, 0.522, 0.47, 0.05)}
+TRIANGLES = 2400
+# Loose strands in the hair map: left, right, root, tip. Styles without any get no fringe.
+STRANDS = {"ponytail01": ((0.458, 0.522, 0.47, 0.035), (0.100, 0.190, 0.42, 0.030), (0.015, 0.095, 0.45, 0.030), (0.860, 0.925, 0.45, 0.045))}
 
 
 def hair(person, style, material, skull, hat=False):
@@ -35,24 +33,28 @@ def hair(person, style, material, skull, hat=False):
     if hat:
         under(edit, skull)
     edit = gm.lighten(edit, TRIANGLES)
-    if style in STRAND:
-        fringe(edit, skull, STRAND[style], groups["head"], hat)
+    if style in STRANDS:
+        fringe(edit, skull, STRANDS[style], groups["head"], hat)
     return edit, [material]
 
 
-def fringe(edit, skull, strand, bone, hat):
-    """A side-swept fringe and a lock before each ear, as strands lying on the forehead."""
+def fringe(edit, skull, strands, bone, hat):
+    """A side-swept fringe and thin locks before each ear, in two layers, no two of them alike."""
     root = 0.010 if hat else 0.062
-    for i in range(12):
-        sweep = -1 + 2 * i / 11
-        tip = sweep * 0.98
-        lock(edit, skull, strand, bone, (0.28 + (tip - 0.28) * 0.35, root), (tip, (-0.032 if hat else -0.024) - 0.022 * abs(sweep) ** 2 + 0.004 * math.sin(i * 2.6)), 0.0125, 0.004 + 0.0015 * (i % 3))
+    count = 20
+    for i in range(count):
+        sweep = -1 + 2 * i / (count - 1)
+        tip = sweep * 0.98 + 0.03 * math.sin(i * 4.1)
+        drop = (-0.030 if hat else -0.022) - 0.024 * abs(sweep) ** 2 + 0.005 * math.sin(i * 2.6)
+        lock(edit, skull, strands[i % len(strands)], bone, (0.28 + (tip - 0.28) * 0.7, root), (tip, drop), 0.0095 + 0.002 * math.sin(i * 1.7), 0.003 + 0.003 * (i % 2))
     for side in (1, -1):
-        for i, (start, end, drop) in enumerate(((0.55, 1.06, -0.070), (0.72, 1.18, -0.112), (0.90, 1.30, -0.098), (1.08, 1.42, -0.060))):
-            lock(edit, skull, strand, bone, (side * start, root), (side * end, drop), 0.0135, 0.007 - 0.001 * i)
+        for i in range(7):
+            k = i / 6
+            end = (side * (1.04 + 0.42 * k), -0.062 - 0.050 * math.sin(math.pi * min(1, k + 0.12)) + 0.006 * math.sin(i * 2.3 + side))
+            lock(edit, skull, strands[(i + 1) % len(strands)], bone, (side * (0.62 + 0.50 * k), root), end, 0.0085, 0.003 + 0.002 * (i % 3))
 
 
-def lock(edit, skull, strand, bone, start, end, half, lift, steps=8):
+def lock(edit, skull, strand, bone, start, end, half, lift, steps=6):
     """One strand from start to end, each (angle round the head, height over the brow line)."""
     deform, layer = edit.verts.layers.deform.active, edit.loops.layers.uv.active
     left, right, top, bottom = strand
@@ -63,7 +65,7 @@ def lock(edit, skull, strand, bone, start, end, half, lift, steps=8):
         height = start[1] + (end[1] - start[1]) * t
         row = []
         for j in (-1, 0, 1):
-            around = angle + j * half / skull.half_width * (1 - 0.45 * t)
+            around = angle + j * half / skull.half_width * (1 - 0.35 * t)
             spot = skull.at(around, height, lift + 0.010 * math.sin(math.pi * min(1, t * 1.2)) + 0.002 * (j == 0))
             vertex = edit.verts.new(spot)
             vertex[deform][bone] = 1.0
@@ -83,7 +85,7 @@ def lock(edit, skull, strand, bone, start, end, half, lift, steps=8):
 
 def under(edit, skull):
     """Drop the crown and press the rest flat, so nothing pokes through the hat's band."""
-    hidden = skull.brow + 0.035
+    hidden = skull.brow + 0.012
     bmesh.ops.delete(edit, geom=[f for f in edit.faces if min(v.co.z for v in f.verts) > hidden], context="FACES")
     bmesh.ops.delete(edit, geom=[v for v in edit.verts if not v.link_faces], context="VERTS")
     for vertex in edit.verts:

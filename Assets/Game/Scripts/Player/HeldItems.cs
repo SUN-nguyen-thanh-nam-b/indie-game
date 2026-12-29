@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using UnityEngine;
 
 namespace Game.Player
@@ -83,8 +85,17 @@ namespace Game.Player
             var left = body.Bone("thigh_l").position;
             var right = body.Bone("thigh_r").position;
             var outward = (right - left).normalized;
-            var up = Vector3.ProjectOnPlane(body.Bone("spine_01").position - left, outward).normalized;
-            Put(item, body.Bone("pelvis"), (left + right) / 2f + outward * HipWidth + up * HipHeight, Quaternion.LookRotation(up, outward));
+            var pelvis = body.Bone("pelvis");
+            var up = Vector3.ProjectOnPlane(UpAtRest(pelvis), outward).normalized;
+            Put(item, pelvis, (left + right) / 2f + outward * HipWidth + up * HipHeight, Quaternion.LookRotation(up, outward));
+        }
+
+        /// <summary>What was up for a bone when the clothes were laid on it, wherever it is turned to now.</summary>
+        Vector3 UpAtRest(Transform bone)
+        {
+            var part = body.Parts.OfType<SkinnedMeshRenderer>().First(part => part.bones.Contains(bone));
+            var up = part.transform.InverseTransformDirection(body.transform.up);
+            return bone.TransformDirection(part.sharedMesh.bindposes[Array.IndexOf(part.bones, bone)].MultiplyVector(up));
         }
 
         void Put(Transform item, Transform bone, Vector3 position, Quaternion rotation)

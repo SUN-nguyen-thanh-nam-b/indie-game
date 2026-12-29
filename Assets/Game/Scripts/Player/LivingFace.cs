@@ -9,12 +9,17 @@ namespace Game.Player
     public sealed class LivingFace : MonoBehaviour
     {
         const float Full = 100f;
+        const float NodDegrees = 7f;
+        const float TiltDegrees = 4f;
 
         readonly List<(SkinnedMeshRenderer part, int index, string shape)> shapes = new();
         FaceMotion motion;
         bool shut;
 
         public bool Talking { get; set; }
+
+        /// <summary>Degrees the head nods down and tilts to the right with the words.</summary>
+        public Vector2 HeadTurn => shut || motion == null ? Vector2.zero : new Vector2(motion.Nod * NodDegrees, motion.Tilt * TiltDegrees);
 
         public void Step(float deltaTime, bool talking)
         {
@@ -64,6 +69,7 @@ namespace Game.Player
             "Open" => motion.Open,
             "Wide" => motion.Wide,
             "Round" => motion.Round,
+            "BrowsUp" => motion.Brows,
             "LookLeft" => Mathf.Max(0f, -motion.LookX),
             "LookRight" => Mathf.Max(0f, motion.LookX),
             "LookUp" => Mathf.Max(0f, motion.LookY),

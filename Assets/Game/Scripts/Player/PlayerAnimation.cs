@@ -85,6 +85,7 @@ namespace Game.Player
             animator.enabled = true;
             Step(animator);
             spine.Aim(look.Pitch.Value, feet.Twist);
+            spine.Gesture = face.HeadTurn;
             animator.SetFloat(LookPitch, look.Pitch.Value);
             animator.SetBool(TorchUp, SurvivorPose.TorchUp(torch.IsOn.Value, false));
             animator.SetBool(RadioUp, talks);
@@ -141,6 +142,7 @@ namespace Game.Player
 
             feet.Reset();
             spine.Aim(0f, 0f);
+            spine.Gesture = Vector2.zero;
             spine.Straighten();
             body.transform.localRotation = Quaternion.identity;
             animator.Rebind();

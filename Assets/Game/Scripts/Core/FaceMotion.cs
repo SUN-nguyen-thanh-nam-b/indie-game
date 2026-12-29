@@ -14,6 +14,9 @@ namespace Game.Core
         const float SyllablesPerSecond = 4.5f;
         const float MouthSpeed = 22f;
         const float Closed = 0.01f;
+        const float ShortestStress = 0.35f;
+        const float LongestStress = 1.1f;
+        const float HeadSpeed = 7f;
 
         static readonly (float open, float wide, float round)[] Sounds =
         {
@@ -28,6 +31,10 @@ namespace Game.Core
         float syllable;
         float loudness;
         int sound;
+        float stressIn;
+        float wantedNod;
+        float wantedTilt;
+        float wantedBrows;
 
         public FaceMotion(int seed)
         {
@@ -51,11 +58,21 @@ namespace Game.Core
 
         public float Round { get; private set; }
 
+        /// <summary>What the head does to stress the words: -1 is back, 1 down.</summary>
+        public float Nod { get; private set; }
+
+        /// <summary>-1 is towards the left shoulder, 1 the right.</summary>
+        public float Tilt { get; private set; }
+
+        /// <summary>1 is fully raised.</summary>
+        public float Brows { get; private set; }
+
         public void Step(float deltaTime, bool talking)
         {
             StepBlink(deltaTime);
             StepGlance(deltaTime);
             StepMouth(deltaTime, talking);
+            StepHead(deltaTime, talking);
         }
 
         void StepBlink(float deltaTime)
@@ -108,10 +125,32 @@ namespace Game.Core
             Round = Nearer(Round, round * strength, share, talking);
         }
 
+        /// <summary>Every few words another stress: down with the head or back, often with the brows.</summary>
+        void StepHead(float deltaTime, bool talking)
+        {
+            stressIn -= deltaTime;
+            if (!talking)
+            {
+                (stressIn, wantedNod, wantedTilt, wantedBrows) = (0f, 0f, 0f, 0f);
+            }
+            else if (stressIn <= 0f)
+            {
+                stressIn = Between(ShortestStress, LongestStress);
+                wantedNod = wantedNod > 0f ? -Between(0.1f, 0.6f) : Between(0.5f, 1f);
+                wantedTilt = Between(-1f, 1f);
+                wantedBrows = random.NextDouble() < 0.5 ? Between(0.6f, 1f) : 0f;
+            }
+
+            var share = Share(HeadSpeed, deltaTime);
+            Nod = Nearer(Nod, wantedNod, share, talking);
+            Tilt = Nearer(Tilt, wantedTilt, share * 0.5f, talking);
+            Brows = Nearer(Brows, wantedBrows, share, talking);
+        }
+
         static float Nearer(float now, float wanted, float share, bool talking)
         {
             var next = now + (wanted - now) * share;
-            return !talking && next < Closed ? 0f : next;
+            return !talking && Math.Abs(next) < Closed ? 0f : next;
         }
 
         static float Share(float speed, float deltaTime) => 1f - (float)Math.Exp(-speed * deltaTime);

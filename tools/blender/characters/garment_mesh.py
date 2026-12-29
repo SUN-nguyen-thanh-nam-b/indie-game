@@ -31,9 +31,12 @@ def cut(person, helper, bones, planes, offset, smooth=3):
     return edit
 
 
-def clip(edit, point, normal, clear=False):
-    """Slice along a plane; with clear, drop the side the normal points away from."""
-    bmesh.ops.bisect_plane(edit, geom=edit.verts[:] + edit.edges[:] + edit.faces[:], plane_co=point, plane_no=normal, clear_inner=clear)
+def clip(edit, point, normal, clear=False, faces=None):
+    """Slice along a plane, all of it or only these faces; with clear, drop the side the normal points away from."""
+    parts = edit.verts[:] + edit.edges[:] + edit.faces[:]
+    if faces is not None:
+        parts = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+    bmesh.ops.bisect_plane(edit, geom=parts, plane_co=point, plane_no=normal, clear_inner=clear)
     if clear:
         bmesh.ops.delete(edit, geom=[v for v in edit.verts if not v.link_faces], context="VERTS")
 

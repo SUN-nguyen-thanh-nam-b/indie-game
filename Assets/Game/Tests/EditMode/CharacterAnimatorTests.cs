@@ -14,7 +14,7 @@ namespace Game.Tests.EditMode
     {
         static readonly string[] Moving = { "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "Run", "TurnLeft", "TurnRight" };
         static readonly string[] Held = { "TorchUp", "TorchLevel", "TorchDown", "Radio" };
-        static readonly string[] Once = { "Fall", "Hit", "Swing", "Cast", "Reach" };
+        static readonly string[] Once = { "Fall", "Hit", "Swing", "Cast", "Reach", "SwingBody", "CastBody", "ReachBody" };
 
         [Test]
         public void Every_clip_is_there_and_only_steps_and_held_poses_repeat()
@@ -49,11 +49,10 @@ namespace Game.Tests.EditMode
             }));
         }
 
+        static readonly string[] Back = { "spine_01", "spine_02", "spine_03", "neck_01", "head" };
+
         [TestCase("TorchUp", "clavicle_l")]
         [TestCase("RadioUp", "clavicle_r")]
-        [TestCase("Swing", "clavicle_r")]
-        [TestCase("Cast", "clavicle_r")]
-        [TestCase("Reach", "clavicle_r")]
         public void One_arm_moves_and_the_rest_keeps_walking(string parameter, string arm)
         {
             var moved = MovedBy(parameter);
@@ -62,13 +61,16 @@ namespace Game.Tests.EditMode
             Assert.That(moved.Where(bone => !bone.IsChildOf(Bone(arm))).Select(bone => bone.name), Is.Empty);
         }
 
-        [Test]
-        public void A_hit_shakes_the_chest_and_head_but_not_the_legs()
+        [TestCase("Hit")]
+        [TestCase("Swing")]
+        [TestCase("Cast")]
+        [TestCase("Reach")]
+        public void Acts_move_the_back_and_the_right_arm_while_legs_and_torch_go_on(string trigger)
         {
-            var moved = MovedBy("Hit").Select(bone => bone.name).ToList();
+            var moved = MovedBy(trigger);
 
-            Assert.That(moved, Does.Contain("spine_02"));
-            Assert.That(moved, Is.SubsetOf(new[] { "spine_01", "spine_02", "spine_03", "neck_01", "head" }));
+            Assert.That(moved.Select(bone => bone.name), Does.Contain("spine_02").And.Contain("upperarm_r"));
+            Assert.That(moved.Where(bone => !bone.IsChildOf(Bone("clavicle_r"))).Select(bone => bone.name), Is.SubsetOf(Back));
         }
 
         [TestCase("Swing")]

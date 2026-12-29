@@ -8,7 +8,6 @@ namespace Game.Editor
     {
         const float TurnBlend = 0.08f;
         const float TurnsRound = 0.5f;
-        const float FallSpeed = 1.4f;
 
         static void Steps(AnimatorController controller)
         {
@@ -34,7 +33,6 @@ namespace Game.Editor
             TurnRound(body, state, "TurnRight", AnimatorConditionMode.Greater, TurnsRound);
             var fall = body.AddState("Fall");
             fall.motion = Clip("Fall");
-            fall.speed = FallSpeed;
         }
 
         static void TurnRound(AnimatorStateMachine body, AnimatorState steps, string clip, AnimatorConditionMode way, float from)

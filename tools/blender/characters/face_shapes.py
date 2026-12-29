@@ -1,6 +1,6 @@
-"""Shape keys that let a face live (LivingFace.cs plays them): lids, mouth, and eyes that turn.
+"""Shape keys that let a face live (LivingFace.cs plays them): lids, brows, mouth, and eyes that turn.
 
-Lids and mouth come from MPFB's expression targets (CC0), measured on the full basemesh and carried over to the lighter
+Lids, brows and mouth come from MPFB's expression targets (CC0), measured on the full basemesh and carried over to the lighter
 meshes that go into the game.
 """
 import math
@@ -19,14 +19,16 @@ SKIN_SHAPES = {
     "Open": (("mouth-open", 0.42), ("mouth-part-later", 0.25)),
     "Wide": (("mouth-open", 0.16), ("mouth-part-later", 0.45), ("mouth-retraction", 0.55)),
     "Round": (("mouth-open", 0.24), ("mouth-pursing", 0.5), ("mouth-protusion", 0.35)),
+    "BrowsUp": (("eyebrows-left-up", 0.75), ("eyebrows-right-up", 0.75), ("eyebrows-left-inner-up", 0.25), ("eyebrows-right-inner-up", 0.25)),
 }
-FOLLOWS = {"Skin": tuple(SKIN_SHAPES), "Eyelashes": ("Blink",)}
+FOLLOWS = {"Skin": tuple(SKIN_SHAPES), "Eyelashes": ("Blink",), "Eyebrows": ("BrowsUp",)}
 # degrees about the up axis and the axis to the side
 LOOKS = {"LookLeft": (18, 0), "LookRight": (-18, 0), "LookUp": (0, 10), "LookDown": (0, -12)}
 STILL = 0.00005
 ON_SKIN = 0.002
 BEHIND_LIPS = 0.004
 TEETH_HEIGHTS, BEFORE_CURTAIN = (0.008, -0.0015), 0.002
+CHEEK, UNDER_CHEEK = 1.2, 0.0008  # half mouths from the middle; how deep under the skin, close enough to move with it
 
 
 def offsets(person, race, shape):
@@ -45,10 +47,7 @@ def offsets(person, race, shape):
 def carry(person, made, moves, shape):
     """The same movement on another mesh that lies on the skin."""
     source = person.basemesh
-    body = source.vertex_groups["body"].index
-    skin = {v.index for v in source.data.vertices if any(g.group == body for g in v.groups)}
-    faces = [tuple(t.vertices) for t in triangles(source.data) if skin.issuperset(t.vertices)]
-    tree = BVHTree.FromPolygons([v.co for v in source.data.vertices], faces)
+    tree, faces = skin_tree(person)
     key = made.shape_key_add(name=shape, from_mix=False)
     key.value = 0.0
     for vertex in made.data.vertices:
@@ -60,6 +59,14 @@ def carry(person, made, moves, shape):
         move = barycentric_transform(spot, *corners, moves[a], moves[b], moves[c])
         if move.length > STILL:
             key.data[vertex.index].co = vertex.co + move
+
+
+def skin_tree(person):
+    source = person.basemesh
+    body = source.vertex_groups["body"].index
+    skin = {v.index for v in source.data.vertices if any(g.group == body for g in v.groups)}
+    faces = [tuple(t.vertices) for t in triangles(source.data) if skin.issuperset(t.vertices)]
+    return BVHTree.FromPolygons([v.co for v in source.data.vertices], faces), faces
 
 
 def triangles(data):
@@ -81,17 +88,25 @@ def turn_eyes(eyes):
 
 
 def back_of_mouth(person, head):
-    """MPFB's lips open onto nothing: a dark curtain behind them, bent like the lips, and the edge of the upper teeth."""
+    """MPFB's lips open onto nothing: a dark curtain behind them, bent like the lips and closed against the cheeks, and the
+    edge of the upper teeth."""
     group = person.basemesh.vertex_groups["lips"].index
     lips = [v.co for v in person.basemesh.data.vertices if any(g.group == group for g in v.groups)]
     centre, half = middle(lips), max(v.x for v in lips)
     inner = max(v.y for v in lips if abs(v.x) < half * 0.2) + BEHIND_LIPS
     corner = max(v.y for v in lips) + BEHIND_LIPS
 
+    skin = skin_tree(person)[0]
+
+    def spot(x, z, forward):
+        if abs(x) < CHEEK:
+            return x * half, inner + (corner - inner) * x * x - forward, z
+        cheek = skin.ray_cast(Vector((x * half, -1.0, z)), Vector((0, 1, 0)))[0]
+        return x * half, cheek.y + UNDER_CHEEK, z
+
     def curtain(across, heights, forward, paint):
-        rows = [[(x * half, inner + (corner - inner) * x * x - forward, centre.z + z) for x in across] for z in heights]
-        hang(person, head, rows, paint)
-    curtain((-1.5, -1.1, -0.6, 0, 0.6, 1.1, 1.5), (0.008, -0.006, -0.022), 0, MOUTH)
+        hang(person, head, [[spot(x, centre.z + z, forward) for x in across] for z in heights], paint)
+    curtain((-CHEEK, -1.1, -0.6, 0, 0.6, 1.1, CHEEK), (0.008, -0.006, -0.022), 0, MOUTH)
     curtain((-0.7, -0.35, 0, 0.35, 0.7), TEETH_HEIGHTS, BEFORE_CURTAIN, TEETH)
     return head
 

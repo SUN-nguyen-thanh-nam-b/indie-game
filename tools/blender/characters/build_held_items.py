@@ -32,7 +32,11 @@ def flashlight():
 
 
 def walkie():
-    parts = spare_walkie()
+    """With a clip on its back, which hides in the palm while someone talks."""
+    parts = spare_walkie() + [
+        bc.box("ClipFoot", (0.022, 0.014, 0.010), (0.0, 0.045, -0.004), "metal_old", bevel=0.001),
+        bc.box("Clip", (0.022, 0.07, 0.003), (0.0, 0.017, -0.0095), "metal_old", bevel=0.001),
+    ]
     for part in parts:
         part.location.z -= WALKIE_GRIP
     return parts

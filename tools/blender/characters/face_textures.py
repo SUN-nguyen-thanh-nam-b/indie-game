@@ -27,6 +27,7 @@ LAYOUT = (
 )
 # plain patches of the map for the inside of the mouth: their middles, half size, colours
 MOUTH, TEETH, PATCH = (0.65, 0.45), (0.8, 0.45), 0.05
+UPPER_LASHES = 0.4  # MPFB's lower ones are as thick as the upper ones, which looks painted on
 MOUTH_COLOR, TEETH_COLOR = (0.16, 0.045, 0.04), (0.66, 0.6, 0.53)
 
 
@@ -97,9 +98,10 @@ def skin(character):
     save("skin_" + character, made)
 
 
-def tintable(name, path):
-    """Grey strands with their cut-out alpha; the colour comes from the material."""
+def tintable(name, path, above=0):
+    """Grey strands with their cut-out alpha; the colour comes from the material. Nothing below `above` is kept."""
     pixels = shrink(load(path), SIZE)
+    pixels[:int(above * pixels.shape[0]), :, 3] = 0
     grey = pixels[..., :3].mean(axis=2)
     solid = pixels[..., 3] > 0.5
     light = np.sqrt(np.clip(grey, 0, 1))
@@ -127,7 +129,7 @@ if __name__ == "__main__":
         skin(character)
     for brows in sorted({face["brows"] for face in FACES.values()}):
         tintable(brows, picture(mpfb_api.asset("eyebrows", brows)))
-    tintable("eyelashes01", picture(mpfb_api.asset("eyelashes", "eyelashes01")))
+    tintable("eyelashes01", picture(mpfb_api.asset("eyelashes", "eyelashes01")), UPPER_LASHES)
     for eyes in sorted({face["eyes"] for face in FACES.values()}):
         save("eye_" + eyes, calm(shrink(load(mpfb_api.asset("eyes", "materials", eyes + "_eye.png")), 512)))
     for style in HAIR:

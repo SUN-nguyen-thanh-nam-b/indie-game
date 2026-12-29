@@ -80,6 +80,55 @@ namespace Game.Tests.EditMode
             Assert.That(most, Is.GreaterThan(40f));
         }
 
+        [TestCase("Open")]
+        [TestCase("Wide")]
+        [TestCase("Round")]
+        public void Nobody_sees_through_an_open_mouth(string shape)
+        {
+            var skin = Part("Skin");
+            skin.SetBlendShapeWeight(skin.sharedMesh.GetBlendShapeIndex(shape), 100f);
+            using var head = new SolidHead(skin);
+
+            Assert.That(head.HolesRoundTheMouth(), Is.Empty);
+        }
+
+        [Test]
+        public void Back_of_the_mouth_stays_inside_the_head()
+        {
+            using var head = new SolidHead(Part("Skin"));
+
+            Assert.That(head.MouthOutsideTheSkin(), Is.Empty);
+        }
+
+        [Test]
+        public void Brows_rise_with_the_skin_under_them_while_talking()
+        {
+            var most = 0f;
+            for (var time = 0f; time < 8f; time += Frame)
+            {
+                face.Step(Frame, true);
+                most = Mathf.Max(most, Weight("Eyebrows", "BrowsUp"));
+                Assert.That(Weight("Skin", "BrowsUp"), Is.EqualTo(Weight("Eyebrows", "BrowsUp")));
+            }
+
+            Assert.That(most, Is.GreaterThan(50f));
+        }
+
+        [Test]
+        public void Head_moves_while_talking_and_not_after_death()
+        {
+            var most = 0f;
+            for (var time = 0f; time < 8f; time += Frame)
+            {
+                face.Step(Frame, true);
+                most = Mathf.Max(most, face.HeadTurn.magnitude);
+            }
+
+            Assert.That(most, Is.InRange(4f, 10f), "degrees");
+            face.Shut();
+            Assert.That(face.HeadTurn, Is.EqualTo(Vector2.zero));
+        }
+
         [Test]
         public void Dead_eyes_are_shut_and_stay_shut()
         {

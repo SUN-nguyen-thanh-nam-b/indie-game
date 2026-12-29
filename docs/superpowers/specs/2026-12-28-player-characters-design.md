@@ -120,13 +120,13 @@ Hai lớp: **cả người** (di chuyển) và **nửa trên** (tay), để vừ
 | Đi tới, đi lùi, đi ngang trái / phải | Cả người | Theo hướng di chuyển so với hướng nhìn |
 | Chạy | Cả người | Nhanh hơn tốc độ đi bộ |
 | Ngã xuống | Cả người | Khi chết |
-| Trúng đòn | Nửa trên | Cùng lúc loé trắng |
-| Vung tay đánh | Nửa trên | Mỗi lần đánh hợp lệ, kể cả đánh hụt |
+| Trúng đòn | Nửa trên | Cùng lúc loé trắng; cả lưng, cổ và đầu giật về sau |
+| Vung tay đánh | Nửa trên | Mỗi lần đánh hợp lệ, kể cả đánh hụt; vai và lưng xoay theo tay |
 | Tung đòn tâm linh | Nửa trên | Khi bắn đòn tâm linh **[Claude đề xuất thêm]** |
 | Cúi / với tay thao tác | Nửa trên | Mở chỗ chứa, nhặt đồ, gạt cần, bấm E với đồ vật |
 | Soi đèn pin | Nửa trên | Đèn pin đang bật: giơ cạnh mắt, tay, đầu và lưng ngẩng cúi theo hướng nhìn **[đã chốt 2026-12-29]** |
 | Xoay tại chỗ | Cả người | Đầu và vai quay trước, chân bước theo sau **[đã chốt 2026-12-29]** |
-| Chớp mắt, liếc, mấp máy miệng | Mặt | Luôn luôn; miệng chỉ khi đang nói **[đã chốt 2026-12-29]** |
+| Chớp mắt, liếc, mấp máy miệng, nhướng mày, gật nghiêng đầu | Mặt, đầu | Luôn luôn; miệng, mày và đầu chỉ khi đang nói **[đã chốt 2026-12-29]** |
 | Nói bộ đàm | Nửa trên | Đang phát qua bộ đàm |
 
 - **Nguồn:** thư viện CC0 của Quaternius, bản miễn phí, chuyển sang bộ xương của mình. Thiếu hoặc không hợp thì tự làm trong Blender. Không mua bản trả phí.

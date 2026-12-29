@@ -1,10 +1,12 @@
 """Jackets and sweaters, cut from MPFB's tights. Every top ends at the same hem so it covers every waistband."""
 import math
 
+import bmesh
 from mathutils import Vector
 
 import garment_drape
 import garment_mesh as gm
+import yoke_seams
 from limb_frames import LimbFrames, lay_fabric
 from outfit_materials import tile
 
@@ -12,7 +14,7 @@ UP = Vector((0, 0, 1))
 BONES = ("spine", "clavicle", "upperarm", "lowerarm", "pelvis", "thigh", "neck")
 HEM = -0.075  # below the hip joints
 FORK = 0.03  # above the hip joints: the cut stays above the fork of the legs, the skirt of the coat is added on
-ZIP = 0.009
+LINED = 0.16  # above the hip joints
 
 
 def bump(value, centre, width):
@@ -22,7 +24,7 @@ def bump(value, centre, width):
 class Top:
     """body, yoke, trim, lining: material names. ease: how far the cloth stands off the body."""
 
-    def __init__(self, person, body, trim, yoke=None, lining=None, ease=0.03, folds=0.012, triangles=4000, hem_grip=0.96, hang=1.0):
+    def __init__(self, person, body, trim, yoke=None, lining=None, ease=0.024, folds=0.012, triangles=3400, hem_grip=0.96, hang=0.6):
         self.person, self.ease, self.folds, self.hem_grip, self.hang = person, ease, folds, hem_grip, hang
         self.materials = [body, trim] + [m for m in (yoke, lining) if m]
         self.yoke = self.materials.index(yoke) if yoke else 0
@@ -30,6 +32,7 @@ class Top:
         self.neck = person.joint("neck_01")
         self.frames = LimbFrames(person, torso_bones=("thigh",))
         self.edit = gm.cut(person, "helper-tights", BONES, self._planes(), self._ease, smooth=6)
+        garment_drape.flatten_front(self.edit, person)
         self._hang_from_chest()
         self._lengthen()
         gm.refine(self.edit, 2)
@@ -97,17 +100,19 @@ class Top:
         for face in trim:
             face.material_index = 1
 
-    def split_yoke(self, height):
-        """A straight colour change across chest and sleeves, with a raised seam."""
-        for offset in (0.004, 0.0, -0.004):
-            gm.clip(self.edit, Vector((0, 0, height + offset)), UP)
-        for face in self.edit.faces:
-            if face.material_index == 0 and face.calc_center_median().z > height:
-                face.material_index = self.yoke
+    def line(self, material, height):
+        """The inside of the cloth from the hem up to this height, or the hem floats when someone looks up at it."""
+        hem = self.hip + HEM
+        inside = [f for f in self.edit.faces if f.material_index == 0 and hem - 0.01 < f.calc_center_median().z < height
+                  and yoke_seams.sleeve(self.person, f.calc_center_median()) is None]
+        made = bmesh.ops.duplicate(self.edit, geom=inside)["geom"]
+        faces = [g for g in made if isinstance(g, bmesh.types.BMFace)]
+        bmesh.ops.reverse_faces(self.edit, faces=faces)
+        for face in faces:
+            face.material_index = material
         self.edit.normal_update()
-        for vertex in self.edit.verts:
-            if abs(vertex.co.z - height) < 0.0005:
-                vertex.co += vertex.normal * -0.003
+        for vertex in {v for f in faces for v in f.verts}:
+            vertex.co += vertex.normal * 0.004
 
     def strip(self, xs, zs, height, material, front=True, close=(True, False)):
         """A patch laid on the front between these x and z lines."""
@@ -140,8 +145,9 @@ def stand_collar(top, height, material, flare=1.04):
 def parka(person, body, yoke, trim, lining):
     top = Top(person, body, trim, yoke, lining)
     top.finish_openings(stand_collar(top, 0.062, 2))
+    top.line(1, top.hip + LINED)
     chest = person.joint("spine_03").z + 0.07
-    top.split_yoke(chest)
+    yoke_seams.split(top.edit, person, chest, top.yoke)
     hem, throat = top.hip + HEM - 0.03, top.neck.z + 0.015
     top.strip(steps(-0.022, 0.022, 4), steps(throat, hem, 34), 0.007, 1)
     for sign in (1, -1):
@@ -158,6 +164,7 @@ def cable_sweater(person, wool, rib):
         for face in gm.roll(edit, ring, rise):
             face.material_index = 1
     top.finish_openings(polo)
+    top.line(1, top.hip + LINED)
     return top.done()
 
 
