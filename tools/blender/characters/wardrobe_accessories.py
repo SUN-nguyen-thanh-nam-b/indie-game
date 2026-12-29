@@ -51,7 +51,7 @@ def sweep(edit, path, sides, tile_size, weigh, around=8):
 
 def scarf(person, wool, fringe=None, lift=0, tuck=0):
     """Two turns round the neck and one hanging end that clears the thickest top.
-    lift raises the turns above a collar; tuck draws both ends of the wrap in under the wool."""
+    lift raises the turns above a collar; tuck draws both ends of the wrap, and the upper end of the hanging one, in under the wool."""
     edit, groups = new_edit(person)
     size = tile(wool)
     neck = person.joint("neck_01")
@@ -82,6 +82,8 @@ def scarf(person, wool, fringe=None, lift=0, tuck=0):
         x = 0.040 + 0.006 * math.sin(i * 0.6)
         hit = tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]
         front = min(hit.y if hit else 0, middle.y - 0.085)
+        if tuck and i < 4:
+            front += (middle.y - 0.080 - front) * (1 - i / 4)
         path.append((Vector((x, front - 0.010, z)), Vector((0, -1, 0)), 0.044, 0.009))
         sides.append(Vector((1, 0.05 * math.sin(i * 0.5), 0)).normalized())
     sweep(edit, path, sides, size, weigh)

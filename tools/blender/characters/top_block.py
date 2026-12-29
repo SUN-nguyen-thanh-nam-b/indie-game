@@ -144,8 +144,7 @@ class Top:
             if abs(centre.x) > 0.1:
                 hand, inward = self._wrist("l" if centre.x > 0 else "r")
                 gm.level(ring, hand + inward * 0.03, inward)
-                out = -inward
-                trim += gm.roll(self.edit, ring, [(0.86, out * 0.004), (0.98, out * 0.022), (0.97, out * 0.022), (0.82, out * 0.002), (0.95, -out * 0.03)])
+                garment_lining.cuff(self.edit, ring, -inward, 1)
             elif centre.z < self.neck.z - 0.2:
                 gm.level(ring, Vector((0, 0, self.hem)), UP)
                 trim += gm.roll(self.edit, ring, [(self.cut.grip, UP * -0.004), (1.0, UP * -0.022), (0.995, UP * -0.022), (0.95, UP * 0.002), (1.0, UP * 0.05)])

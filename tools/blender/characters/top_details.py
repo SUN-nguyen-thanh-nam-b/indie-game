@@ -11,6 +11,8 @@ import yoke_seams
 
 UP = Vector((0, 0, 1))
 SLIVER = 0.004  # points closer than this beside a quilting seam become one
+SINK_AHEAD, SINK_BEHIND = 0.4, 0.15  # inwards for every metre down: the chest is steeper than the shoulders
+
 
 
 def rolled(rise, materials):
@@ -25,7 +27,7 @@ def rolled(rise, materials):
 def stand_collar(height, material, flare=1.04):
     """A stand-up collar, doubled over so its inside shows cloth."""
     half = UP * (height * 0.5)
-    return rolled([(0.93, UP * 0.010), (flare, half), (1.03, half), (0.95, UP * 0.004), (0.93, -half), (0.95, -half)], [material] * 6)
+    return rolled([(0.93, UP * 0.010), (flare, half), (1.03, half), (0.95, UP * 0.004), (0.93, -half), (1.05, -half - UP * 0.020)], [material] * 6)
 
 
 def lined_collar(height, cloth, lining):
@@ -35,15 +37,38 @@ def lined_collar(height, cloth, lining):
                   [cloth] * 4 + [lining] * 5)
 
 
-def flat_collar(material, under, middle, throat):
-    """Laid down over the shoulders, open at the throat, where the knitted neck of what is worn under it shows."""
+def settled(cloth, spot, neck):
+    """Where a loose edge comes to rest when it sinks down and in towards the neck."""
+    inwards = Vector((neck.x - spot.x, neck.y - spot.y, 0)).normalized()
+    way = (inwards * (SINK_AHEAD if spot.y < neck.y else SINK_BEHIND) - UP).normalized()
+    hit, normal, _, _ = cloth.ray_cast(spot - way * 0.03, way, 0.09)
+    return (hit, normal) if hit else cloth.find_nearest(spot)[:2]
+
+
+def evenly(ways, times=3):
+    """Neighbours on a ring move alike, so that its edge stays a smooth line."""
+    beside = {v: [n for e in v.link_edges if (n := e.other_vert(v)) in ways] for v in ways}
+    for _ in range(times):
+        ways = {v: sum((ways[n] for n in beside[v]), way * 2) / (2 + len(beside[v])) for v, way in ways.items()}
+    return ways
+
+
+def flat_collar(material, under, middle, throat, stand=1.0):
+    """Laid down over the shoulders, open at the throat, where the knitted neck of what is worn under it shows.
+    stand: how high it rises before it falls; low under a scarf."""
     knit = [(0.90, UP * 0.014), (0.98, UP * 0.022), (0.99, UP * 0.014), (0.95, UP * 0.003), (0.94, UP * -0.020)]
-    laid = [(1.0, UP * 0.012), (1.02, UP * 0.022), (1.08, UP * 0.006), (1.16, UP * -0.006), (1.22, UP * -0.026), (0.97, UP * -0.010), (0.86, UP * 0.004)]
+    laid = [(1.0, UP * 0.012 * stand), (1.02, UP * 0.022 * stand), (1.08, UP * 0.006 * stand), (1.16, UP * -0.006), (1.22, UP * -0.026), (0.97, UP * -0.010), (0.86, UP * 0.004)]
 
     def shape(edit, ring):
         for face in gm.roll(edit, ring, knit):
             face.material_index = under
-        made = gm.roll(edit, ring, laid)
+        cloth = garment_patches.surface(edit)
+        made, rows = [], []
+        for step in laid:
+            faces = gm.roll(edit, ring, [step])
+            ring = [e for f in faces for e in f.edges if e.is_boundary]
+            made += faces
+            rows.append({v for e in ring for v in e.verts})
         for face in made:
             face.material_index = material
         for vertex in {v for f in made for v in f.verts} - {v for e in ring for v in e.verts}:
@@ -52,6 +77,13 @@ def flat_collar(material, under, middle, throat):
                 near = 1 - gm.ramp(abs(vertex.co.x), 0.004, 0.050)
                 vertex.co.z -= near * 0.022
                 vertex.co.y += near * 0.004
+        for row, share, height in ((rows[3], 0.4, 0.010), (rows[4], 1, 0.012), (rows[5], 1, -0.008), (rows[6], 1, -0.012)):
+            sunk = {}
+            for vertex in row:
+                spot, normal = settled(cloth, vertex.co, middle)
+                sunk[vertex] = (spot + normal * height - vertex.co) * share
+            for vertex, way in evenly(sunk).items():
+                vertex.co += way
     return shape
 
 

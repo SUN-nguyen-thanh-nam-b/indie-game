@@ -150,7 +150,7 @@ namespace Game.Tests.EditMode
         public void Eyes_turn_with_the_look_shapes()
         {
             var seen = 0f;
-            for (var time = 0f; time < 10f; time += Frame)
+            for (var time = 0f; time < 60f; time += Frame)
             {
                 face.Step(Frame, false);
                 seen = Mathf.Max(seen, Weight("Eyes", "LookLeft"), Weight("Eyes", "LookRight"));

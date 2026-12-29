@@ -33,7 +33,7 @@ def zipper(top, throat, half=0.019, height=0.007, material=1, fine=False):
 
 
 def parka(person, body, yoke, trim):
-    top = Top(person, Cut(straight=0.9, shoulders=0.014, hips=0.031), body, trim, yoke)
+    top = Top(person, Cut(straight=0.9, shoulders=0.014, hips=0.031, triangles=2400), body, trim, yoke)
     top.finish_openings(top_details.stand_collar(0.062, 2))
     top.line(1, top.hip + LINED)
     yoke_seams.split(top.edit, person, person.joint("upperarm_l").z - YOKE, top.yoke)
@@ -68,7 +68,7 @@ def puffer(person, shell, lining, trim):
 def long_coat(person, wool, turned, buttons):
     """Straight down to the middle of the thighs, buttoned in two rows under a wide collar."""
     top = Top(person, Cut(ease=0.026, shoulders=0.012, hips=0.031, hem=-0.200, straight=0.7, grip=0.97, folds=0.010, triangles=2300), wool, turned, buttons)
-    top.finish_openings(top_details.flat_collar(1, 1, top.neck, top.neck.z))
+    top.finish_openings(top_details.flat_collar(1, 1, top.neck, top.neck.z, stand=0.3))
     top.line(1, top.hip + LINED)
     top.strip(steps(0.052, 0.062, 2), steps(top.neck.z - 0.060, top.hem - 0.030, 30), 0.005, 0)
     chest = person.joint("upperarm_l").z
@@ -83,7 +83,7 @@ def long_coat(person, wool, turned, buttons):
 
 def cable_sweater(person, wool, rib):
     top = Top(person, Cut(ease=0.018, folds=0.009, triangles=3200, grip=0.97), wool, rib)
-    rise = [(0.90, UP * 0.012), (0.93, UP * 0.045), (1.08, UP * 0.006), (1.12, UP * -0.030), (1.0, UP * -0.004), (0.96, UP * -0.008)]
+    rise = [(0.90, UP * 0.012), (0.95, UP * 0.024), (0.98, UP * 0.022), (0.95, UP * 0.004), (0.95, UP * -0.022), (0.97, UP * -0.046)]
     top.finish_openings(top_details.rolled(rise, [1] * len(rise)))
     top.set_in_sleeves()
     top.line(1, top.hip + LINED)
@@ -91,9 +91,9 @@ def cable_sweater(person, wool, rib):
 
 
 def heavy_sweater(person, wool, rib, patches):
-    """Slack over a tight band at the hips, with a low roll neck and patches where a rucksack and a workbench wear it through."""
+    """Slack over a tight band at the hips, with a low neck and patches where a rucksack and a workbench wear it through."""
     top = Top(person, Cut(ease=0.034, shoulders=0.012, hips=0.042, hem=-0.050, straight=1.0, grip=0.90, folds=0.014, triangles=2600), wool, rib, patches)
-    rise = [(0.93, UP * 0.010), (0.95, UP * 0.028), (1.07, UP * 0.005), (1.10, UP * -0.022), (1.0, UP * -0.003), (0.96, UP * -0.008)]
+    rise = [(0.93, UP * 0.010), (0.97, UP * 0.015), (0.98, UP * 0.014), (0.95, UP * 0.004), (0.95, UP * -0.014), (0.97, UP * -0.035)]
     top.finish_openings(top_details.rolled(rise, [1] * len(rise)))
     top.set_in_sleeves()
     top.line(1, top.hip + LINED)

@@ -92,6 +92,9 @@ namespace Game.Tests.EditMode
             Assert.That(holes, Is.Empty);
         }
 
+        /// <summary>A look straight at the line where two triangles meet may miss both.</summary>
+        static readonly Vector3 BesideTheSeam = new(0.0013f, 0f, 0.0017f);
+
         /// <summary>Whoever looks along the legs of somebody who lies on the floor sees cloth in the coat, not the floor behind it.</summary>
         [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.Tops))]
         public void Top_is_closed_above_the_waistband(string top)
@@ -100,7 +103,8 @@ namespace Game.Tests.EditMode
             var hip = (cloth.bones.First(bone => bone.name == "thigh_l").position + cloth.bones.First(bone => bone.name == "thigh_r").position) / 2f;
             using var solid = new SolidTrunk(cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).ToList(), cloth.sharedMesh.triangles);
             var holes = from x in new[] { -0.1f, 0f, 0.1f } from z in new[] { -0.06f, 0f, 0.06f } from ahead in new[] { -30f, 0f, 30f }
-                where !solid.HasWallAt(hip + new Vector3(x, 0f, z), Quaternion.AngleAxis(ahead, Vector3.right) * Vector3.up) select $"{x} m aside, {z} m ahead, looking {ahead} degrees ahead";
+                let spot = hip + new Vector3(x, 0f, z) let way = Quaternion.AngleAxis(ahead, Vector3.right) * Vector3.up
+                where !solid.HasWallAt(spot, way) && !solid.HasWallAt(spot + BesideTheSeam, way) select $"{x} m aside, {z} m ahead, looking {ahead} degrees ahead";
 
             Assert.That(holes, Is.Empty);
         }

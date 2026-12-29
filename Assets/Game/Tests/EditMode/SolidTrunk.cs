@@ -39,8 +39,14 @@ namespace Game.Tests.EditMode
         /// <summary>Somebody inside who looks this way sees cloth.</summary>
         public bool HasWallAt(Vector3 inside, Vector3 way) => solid.Raycast(new Ray(inside, way), out _, 1f);
 
+        /// <summary>Somebody this far off who looks at the spot sees this, there or on the way.</summary>
+        public bool IsSeen(Vector3 spot, Vector3 look, float away) => solid.Raycast(new Ray(spot - look * away, look), out _, away + 0.03f);
+
         /// <summary>Metres from a spot to the cloth in this direction.</summary>
         public float Gap(Vector3 spot, Vector3 way) => solid.Raycast(new Ray(spot - way * Below, way), out var hit, 1f) ? hit.distance - Below : float.MaxValue;
+
+        /// <summary>The surface comes this close to the spot.</summary>
+        public bool Touches(Vector3 spot, float within) => Physics.OverlapSphere(spot, within).Contains(solid);
 
         public void Dispose()
         {
