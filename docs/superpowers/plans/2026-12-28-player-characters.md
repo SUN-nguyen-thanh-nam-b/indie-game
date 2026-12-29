@@ -367,6 +367,20 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Để nguyên:** mảng xanh sẫm ở nách khi giơ tay là cầu vai trong bóng tay áo; dải tối ở hông khi ngã là gấu sau nằm trên sàn.
 - Test mới: `SkirtTests`, `StrandClothTests`, `WalkieWayTests`.
 
+**Lượt thứ bảy (2026-12-29):** ba agent (art-director, Sonnet, unity-specialist) xem lại Linh theo yêu cầu của người dùng.
+- **Váy tuột lên hông khi bước dài:** hai gối dạng rộng hơn vòng gấu nên vải trèo lên. Gấu nay nở thêm tối đa 10%, và vải bị chân hất thì dừng ngay. Mọi hướng đi còn ít nhất 60% độ dài lúc đứng.
+- **Váy giật ở máy nhanh:** ở 144 và 200 FPS có lúc vải nhảy hơn 10 cm trong một khung. `StrandCloth` nay luôn tính theo bước 1/60 giây rồi nội suy; `SkirtSmoothnessTests` chạy ở 60, 144 và 200 FPS.
+- **Đùi chọc qua váy khi chạy:** đùi dưới váy thon lại 1 cm, dải vải trên cùng né đùi tối đa 4 cm.
+- **Áo khoác cắt qua bộ đàm khi bước (tới 5 cm):** bộ đàm đung đưa cùng thân sau áo (`HangingHem.BehindRight`).
+- **Nhìn xuyên áo thấy sàn khi ngã:** lớp lót thiếu hai bên hông và hở ở eo; nay lót kín vòng và có nắp trên cạp quần. Áp dụng cho mọi áo sau này.
+- **Tóc thái dương đứt thành sọc da:** thêm lớp tóc kín phía sau các lọn thưa.
+- **Vết đen ở nách áo len:** file áo cũ hơn công thức dựng, dựng lại là hết.
+
+**Còn lại sau lượt bảy:**
+- Đầu gối ló qua váy khoảng 1/30 giây giữa cú ngã, ống bốt xước qua gấu váy 1–2 khung khi chạy: xử lý cùng bước làm nhẹ váy cho Marta.
+- Áo khoác và quần bò trông trơn so với đồ len: thêm vân vải và đường may vào vật liệu chung trước khi dựng năm người.
+- Ý kiến về gu, chưa sửa: tư thế làm phép nhìn từ trước giống ra hiệu "dừng lại"; sương tan còn tròn như bông; bộ đàm ở ngang cằm khi nhìn thẳng; bốt thấp giống giày lười.
+
 ### Task 7: Năm người còn lại
 
 **File:** thêm món trong các file `wardrobe_*.py`, model dáng m, `body_m.fbx`, dữ liệu `CharacterRoster`, `docs/art-credits.md`; sửa `CharacterCatalogTests.cs`.

@@ -119,6 +119,9 @@ def fringe(cards, scalp, parting):
         strip = WISPY[i // 2 % 2] if i % 2 else DENSE[i // 2 % 2]
         hang(cards, scalp, root, scalp.toward(angle, drop), 0.017 + 0.003 * math.sin(i * 1.7), 0.004 + 0.002 * (i % 2), strip, i % 3 == 0)
     for side in (1, -1):
+        for k in (0.15, 0.55, 0.95):  # closed hair behind the light locks, or the temple shows between them as pale dashes
+            root = scalp.toward(middle * 0.55 * (1 - k) + side * (21 + 37 * k), parting[1] + 0.012 + 0.020 * k)
+            hang(cards, scalp, root, scalp.beside(side * (57 + 17 * k), 0.142 - 0.010 * k), 0.024, 0.003, UNDER, side > 0, steps=4)
         for i in range(5):
             k = i / 4
             root = scalp.toward(middle * 0.55 * (1 - k) + side * (21 + 37 * k), parting[1] + 0.010 + 0.020 * k)
