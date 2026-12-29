@@ -15,6 +15,7 @@ namespace Game.Editor
         const string TraitorPath = "Assets/Game/Materials/TraitorBody.mat";
         const string GhostPath = "Assets/Game/Materials/GhostBody.mat";
         const float SleeveAway = 0.06f;
+        const float SteepestLean = 0.2f;
         static readonly Vector2 HipPatch = new(0.04f, 0.05f);
         const float GhostAlpha = 0.35f;
 
@@ -38,7 +39,9 @@ namespace Game.Editor
                 entry.FindPropertyRelative("item").stringValue = parts["item"].Value;
                 entry.FindPropertyRelative("build").enumValueIndex = (int)(parts["build"].Value == "f" ? BodyBuild.Female : BodyBuild.Male);
                 entry.FindPropertyRelative("variant").stringValue = parts["variant"].Value;
-                entry.FindPropertyRelative("hipWidth").floatValue = name.StartsWith("top_") ? HipWidth((GameObject)entry.FindPropertyRelative("model").objectReferenceValue) : 0f;
+                var hip = name.StartsWith("top_") ? Hip((GameObject)entry.FindPropertyRelative("model").objectReferenceValue) : default;
+                entry.FindPropertyRelative("hipWidth").floatValue = hip.width;
+                entry.FindPropertyRelative("hipLean").floatValue = hip.lean;
             });
             var palette = CharacterPalette.Load();
             Fill(serialized.FindProperty("recolours"), palette.recolours, (entry, recolour) =>
@@ -71,8 +74,8 @@ namespace Game.Editor
             });
         }
 
-        /// <summary>Measured on the model as it was laid on the resting body.</summary>
-        static float HipWidth(GameObject top)
+        /// <summary>Metres and degrees of the plane that lies against a top where things hang, measured on the model as it was laid on the resting body.</summary>
+        static (float width, float lean) Hip(GameObject top)
         {
             var cloth = top.GetComponentsInChildren<SkinnedMeshRenderer>().First(part => part.name == "near");
             var bones = top.GetComponentsInChildren<Transform>();
@@ -80,9 +83,11 @@ namespace Game.Editor
             var middle = (Place("thigh_l") + Place("thigh_r")) / 2f + Vector3.up * HeldItems.HipHeight;
             var shoulder = Place("upperarm_r").x;
             var turn = Quaternion.AngleAxis(-HeldItems.HipTurn, Vector3.up);
-            return cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).Where(point => point.x < shoulder + SleeveAway)
-                .Select(point => turn * (point - middle)).Where(point => Mathf.Abs(point.y) < HipPatch.y && Mathf.Abs(point.z) < HipPatch.x)
-                .Max(point => point.x);
+            var patch = cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).Where(point => point.x < shoulder + SleeveAway)
+                .Select(point => turn * (point - middle)).Where(point => Mathf.Abs(point.y) < HipPatch.y && Mathf.Abs(point.z) < HipPatch.x).ToArray();
+            var (low, high) = (patch.Where(point => point.y < 0f).OrderByDescending(point => point.x).First(), patch.Where(point => point.y > HipPatch.y / 2f).OrderByDescending(point => point.x).First());
+            var slope = Mathf.Clamp((low.x - high.x) / (high.y - low.y), 0f, SteepestLean);
+            return (patch.Max(point => point.x + point.y * slope), Mathf.Atan(slope) * Mathf.Rad2Deg);
         }
 
         static void Fill<T>(SerializedProperty entries, IReadOnlyList<T> sources, System.Action<SerializedProperty, T> describe)

@@ -39,6 +39,9 @@ namespace Game.Tests.EditMode
         /// <summary>Somebody inside who looks this way sees cloth.</summary>
         public bool HasWallAt(Vector3 inside, Vector3 way) => solid.Raycast(new Ray(inside, way), out _, 1f);
 
+        /// <summary>Metres from a spot to the cloth in this direction.</summary>
+        public float Gap(Vector3 spot, Vector3 way) => solid.Raycast(new Ray(spot - way * Below, way), out var hit, 1f) ? hit.distance - Below : float.MaxValue;
+
         public void Dispose()
         {
             UnityEngine.Object.DestroyImmediate(holder);

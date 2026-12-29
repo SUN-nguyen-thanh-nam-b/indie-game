@@ -60,12 +60,16 @@ namespace Game.Player
             }
 
             HipWidth = catalog.HipWidth(outfit.Item(OutfitSlot.Top), profile.Build);
+            HipLean = catalog.HipLean(outfit.Item(OutfitSlot.Top), profile.Build);
             Refresh();
             Dressed?.Invoke();
         }
 
         /// <summary>Metres from the middle of the body to the outside of what it wears where the walkie hangs, for a body of height 1.</summary>
         public float HipWidth { get; private set; }
+
+        /// <summary>Degrees by which the clothes lean in towards the waist there.</summary>
+        public float HipLean { get; private set; }
 
         public Transform Bone(string name) => bones[name];
 

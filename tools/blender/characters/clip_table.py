@@ -18,6 +18,7 @@ WALK_IS_JOG, WALK_ROUND, WALK_STANDS = 0.25, 1.1, 0.38
 RUN_IS_JOG, RUN_ROUND, RUN_STRAIGHT = 1.0, 0.78, 0.35
 STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.095, 0.025, 8
 HIPS_BELOW_REST = 0.002
+HAND_ASIDE, ARM_ASIDE = 28, 8  # degrees: a free arm of somebody in a coat passes beside the pocket, not before the belly
 CHEST_RISES, SHOULDERS_RISE = 2.2, 2.5  # degrees with every breath
 # stepping round on the spot: SurvivorPose.TurnSpeed, seconds for one step of each foot, how much of that a foot is up
 TURN_SPEED, TURN_ROUND, FOOT_UP, STEP_HEIGHT = 150, 0.5, 0.4, 0.05
@@ -29,10 +30,17 @@ def steps(pack, speed, jog, pace, degrees=0, backwards=False):
     count = round(round_seconds(mix, speed) * pace * mix.fps)
     motion = mix.resampled(count, True)
     motion = upright(motion, walk.resampled(count, True)) if speed == WALK else straightened(motion, RUN_STRAIGHT)
+    if speed == WALK:
+        motion = motion.each(lambda frame: arm_aside(frame, mix.skeleton))
     motion = grounded(motion, mix.skeleton.head["ball_l"].z)
     if backwards:
         motion = motion.reversed()
     return nailed(heading(motion, degrees), speed, degrees, backwards, WALK_STANDS if speed == WALK else 0)
+
+
+def arm_aside(frame, skeleton):
+    """The left arm needs none of this: it holds the torch."""
+    frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -ARM_ASIDE) @ turn(UP, -HAND_ASIDE))
 
 
 def put_foot(frame, skeleton, side, out, yaw=0, lift=0):
@@ -118,12 +126,12 @@ def swing(pack):
 
 
 def cast(pack):
-    """The hand gathers something beside the temple, then holds it out at the height of the eyes, palm ahead, for as long as
+    """The hand gathers something before the shoulder, then holds it out at the height of the eyes, palm ahead, for as long as
     the mind needs. The back goes along with it."""
     still = standing(pack)
     arm = keyed({
         "down": still,
-        "gathered": held(still, "r", (0.05, 0.26, 0.145), (0.30, 0.05, -0.15), (0, -1, 0.4), (-1, 0, 0), 0, (4, 12)),
+        "gathered": held(still, "r", (0.04, 0.26, 0.0), (0.35, -0.05, -0.25), (0, -1, 0.4), (-1, 0, 0), 0, (0, 8)),
         "out": held(still, "r", (0.11, 0.45, 0.185), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (6, 10)),
         "still_out": held(still, "r", (0.12, 0.465, 0.2), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (6, 10)),
         "ahead": held(still, "r", (0.13, 0.27, -0.27), (0.40, 0.05, -0.20), (-0.3, -0.6, 0.6), (-1, 0, 0), 0, (2, 4)),

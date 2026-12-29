@@ -13,7 +13,7 @@ namespace Game.Tests.EditMode
     {
         const float Slack = 0.01f;
         /// <summary>So many points may lie in a crease, on average over the movement.</summary>
-        const int Creased = 25;
+        const int Creased = 15;
         const int Skirt = 0;
 
         public LapTests() : base("linh")

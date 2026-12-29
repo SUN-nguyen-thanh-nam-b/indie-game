@@ -11,11 +11,11 @@ namespace Game.Player
         public const float HipHeight = 0.12f;
         /// <summary>Degrees from the right side towards the back, where the arm never swings.</summary>
         public const float HipTurn = 65f;
-        const float BackToMiddle = 0.022f;
+        const float BackToMiddle = 0.026f;
         const float TorchFront = 0.127f;
         const float ChangesHands = 0.12f;
         /// <summary>Metres the walkie keeps off the cloth while it turns over.</summary>
-        const float OffTheCoat = 0.05f;
+        const float OffTheCoat = 0.065f;
 
         /// <summary>The front of the torch is on the side of the little finger, the aerial of the walkie on that of the thumb.</summary>
         static readonly (float slant, float ahead, float depth, float front) TorchGrip = (20f, 0f, 0.033f, -1f);
@@ -131,7 +131,8 @@ namespace Game.Player
             var up = Vector3.ProjectOnPlane(UpAtRest(pelvis), aside).normalized;
             var outward = Quaternion.AngleAxis(HipTurn, up) * aside;
             var scale = body.transform.lossyScale.y;
-            Put(item, pelvis, (left + right) / 2f + outward * (body.HipWidth * scale + BackToMiddle) + up * HipHeight * scale, Quaternion.LookRotation(up, outward));
+            var lean = Quaternion.AngleAxis(body.HipLean, Vector3.Cross(outward, up));
+            Put(item, pelvis, (left + right) / 2f + outward * (body.HipWidth * scale) + lean * outward * BackToMiddle + up * HipHeight * scale, Quaternion.LookRotation(lean * up, lean * outward));
         }
 
         /// <summary>What was up for a bone when the clothes were laid on it, wherever it is turned to now.</summary>

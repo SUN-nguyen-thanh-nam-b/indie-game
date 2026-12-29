@@ -20,6 +20,7 @@ BELT = 0.12  # above the hip joints
 TWIST = 0.24  # above the belt: the cloth takes over the turn of the back little by little, all of it at the armpits
 ARM = ("upperarm", "lowerarm", "hand")
 UNDER_ARM, PIT_SIZE, PIT_SOFT = 0.08, 0.13, 12  # metres below the shoulder joint, metres round it, how often the hold is shared
+MIDDLE, GENTLE = 0.12, 0.10  # a coat lies in a wide soft fold over a leg, wider than a skirt: bands and pockets stay whole
 LINING = 0.011  # behind the cloth; closer and it pokes through when the hem swings
 FORK = 0.03  # above the hip joints: the cut stays above the fork of the legs, the skirt of the coat is added on
 
@@ -125,7 +126,7 @@ class Top:
                 for bone in weights.keys():
                     weights[bone] *= 1 - share
                 weights[hips] = weights.get(hips, 0) + share
-        garment_drape.join_legs(self.edit, self.person)
+        garment_drape.join_legs(self.edit, self.person, MIDDLE, GENTLE)
         for side, out in (("l", 1), ("r", -1)):
             armpit = self.person.joint(f"upperarm_{side}") + Vector((out * yoke_seams.ARMPIT, 0, -UNDER_ARM))
             garment_drape.share_hold(self.edit, armpit, PIT_SIZE, PIT_SOFT)

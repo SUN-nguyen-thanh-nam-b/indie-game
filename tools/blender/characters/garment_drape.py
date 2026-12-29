@@ -50,22 +50,27 @@ def flatten_front(edit, person):
             co.y += CHEST_BACK * near * ramp(middle - co.y, 0.02, 0.1)
 
 
-def join_legs(edit, person):
+def join_legs(edit, person, middle=MIDDLE, gentle=0.0):
     """For cloth in one piece round both legs: below the hips the front hangs on the front hem bones and the back on the back ones,
-    shared smoothly from side to side. Tops and skirts use the same rule, so a hem and the skirt under it move together."""
+    shared smoothly from side to side within middle. gentle: how much higher up the front starts to follow, and how much longer it takes."""
     deform = edit.verts.layers.deform.active
     groups = {g.name: g.index for g in person.basemesh.vertex_groups}
+    arms = {index for name, index in groups.items() if name.startswith(("upperarm", "lowerarm", "hand"))}
     joint = person.joint("thigh_l")
-    start = joint.z + LOOSE
     for vertex in edit.verts:
-        if vertex.co.z > start:
+        if sum(vertex[deform].get(arm, 0) for arm in arms) > 0.1:
             continue
         front = ramp(joint.y - vertex.co.y, -0.07, 0.05)
-        left = ramp(vertex.co.x, -MIDDLE, MIDDLE)
-        share = ramp(start - vertex.co.z, 0, 0.12)
+        start = joint.z + LOOSE + gentle * front
+        if vertex.co.z > start:
+            continue
+        left = ramp(vertex.co.x, -middle, middle)
+        share = ramp(start - vertex.co.z, 0, 0.12 + gentle * front)
         weights = vertex[deform]
+        held = {groups["pelvis"]: 1.0} if vertex.co.z < joint.z + LOOSE else dict(weights.items())
         weights.clear()
-        weights[groups["pelvis"]] = 1 - share
+        for bone, hold in held.items():
+            weights[bone] = hold * (1 - share)
         for name, part in (("front_l", front * left), ("front_r", front * (1 - left)), ("back_l", (1 - front) * left), ("back_r", (1 - front) * (1 - left))):
             weights[groups["hem_" + name]] = share * part
 

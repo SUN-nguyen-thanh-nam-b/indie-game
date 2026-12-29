@@ -24,6 +24,7 @@ namespace Game.Player
             public string variant;
             public GameObject model;
             public float hipWidth;
+            public float hipLean;
         }
 
         [Serializable]
@@ -65,6 +66,9 @@ namespace Game.Player
 
         /// <summary>Metres from the middle of the body to the outside of this top where things hang at the hip.</summary>
         public float HipWidth(string top, BodyBuild build) => Entry(top, build, null).hipWidth;
+
+        /// <summary>Degrees by which the cloth leans in towards the waist there.</summary>
+        public float HipLean(string top, BodyBuild build) => Entry(top, build, null).hipLean;
 
         ItemEntry Entry(string item, BodyBuild build, string variant)
         {
