@@ -8,7 +8,7 @@ namespace Game.Player
     public sealed class HeldItems : MonoBehaviour
     {
         /// <summary>Above the hip joints, where the cloth goes with the hips: BELT in tools/blender/characters/top_block.py.</summary>
-        public const float HipHeight = 0.12f;
+        public const float HipHeight = 0.03f;
         /// <summary>Degrees from the right side towards the back, where the arm never swings.</summary>
         public const float HipTurn = 65f;
         const float BackToMiddle = 0.026f;

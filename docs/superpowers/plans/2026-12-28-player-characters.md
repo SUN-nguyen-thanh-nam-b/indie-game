@@ -359,7 +359,13 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Nắp túi áo khoác** là miếng cứng (`stiffen`), không bị ép dẹp trong nếp gập khi đùi nhấc lên. Miếng vá lấy trọng số nội suy theo vị trí trên mặt vải.
 - Test mới: `LayersInMotionTests`, `LapTests`, `GestureClearanceTests`, `GarmentShapeTests`, `PatchTests`. 1815 test EditMode xanh, build không lỗi, hai máy đúng. FPS với năm Linh: 173–208; nhà trống: 190–240.
 - **Giới hạn được nới:** gấu áo cách chân tối đa 12 cm (trước là 11), vì vải giờ nằm trên đùi.
-- **Chưa xong, làm trước khi có thêm váy:** khi ngã, váy vẫn bung cứng cho tới lúc tan. Bốn xương gấu không làm vải võng giữa hai đầu gối được; ép rũ thêm thì chân xuyên vải. Cần hình váy riêng cho động tác ngã hoặc thêm xương.
+
+**Lượt thứ sáu (2026-12-29):** người dùng yêu cầu sửa các điểm còn ghi "chưa xong".
+- **Váy là vải thật:** thân dưới váy treo bằng 12 dải, mỗi dải 4 xương riêng của món đồ (`skirt_CC_R`, dựng ở `wardrobe_skirt.py`). `StrandCloth` tính trọng lượng, độ dài, độ cứng, va chạm với đùi, bắp chân và sàn; `HangingSkirt` nối với cơ thể. Khi ngã, váy phủ lên chân; đi ngang không còn cứng như chuông. Váy của Marta dùng luôn cách này.
+- **Bộ đàm** treo thấp hơn 9 cm (`HipHeight`), tay lấy và trả ở tầm thấp, khuỷu tay thấp hơn vai ít nhất 13 cm (trước là 7).
+- **Thi phép:** ngực chỉ xoay thêm 2° khi giơ tay (trước là 9°), nên nẹp áo không bị cong như bụng ưỡn.
+- **Để nguyên:** mảng xanh sẫm ở nách khi giơ tay là cầu vai trong bóng tay áo; dải tối ở hông khi ngã là gấu sau nằm trên sàn.
+- Test mới: `SkirtTests`, `StrandClothTests`, `WalkieWayTests`.
 
 ### Task 7: Năm người còn lại
 

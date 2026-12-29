@@ -16,7 +16,6 @@ namespace Game.Player
         const string Hands = "Hands";
         const string FarMesh = "far";
         const string Hips = "pelvis";
-        const float Reach = 1.25f;
 
         static readonly OutfitSlot[] Slots = (OutfitSlot[])Enum.GetValues(typeof(OutfitSlot));
 
@@ -118,7 +117,7 @@ namespace Game.Player
 
             foreach (var part in GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                Enclose(part);
+                WornMesh.Enclose(part, transform, bones[Hips]);
             }
 
             HangingHem.AddTo(bones[Hips], transform);
@@ -158,27 +157,8 @@ namespace Game.Player
             }
 
             worn[slot] = (key, meshes
-                .Select(source => new BodyPart(Hang(source, source.name == FarMesh ? key + BodyDistance.Far : key,
-                    catalog.Materials(item, profile.Id, source.sharedMaterials)))).ToList(), skirt);
-        }
-
-        SkinnedMeshRenderer Hang(SkinnedMeshRenderer source, string partName, Material[] materials)
-        {
-            var part = new GameObject(partName).AddComponent<SkinnedMeshRenderer>();
-            part.gameObject.layer = gameObject.layer;
-            part.transform.SetParent(transform, false);
-            part.sharedMesh = source.sharedMesh;
-            part.sharedMaterials = materials;
-            part.bones = source.bones.Select(bone => bones[bone.name]).ToArray();
-            Enclose(part);
-            return part;
-        }
-
-        /// <summary>The model's own box fits its rest pose only; a raised hand outside it would not be drawn.</summary>
-        void Enclose(SkinnedMeshRenderer part)
-        {
-            part.rootBone = bones[Hips];
-            part.localBounds = new Bounds(Vector3.zero, Vector3.one * (2f * Reach / part.rootBone.lossyScale.y * transform.lossyScale.y));
+                .Select(source => new BodyPart(WornMesh.Hang(source, source.name == FarMesh ? key + BodyDistance.Far : key,
+                    catalog.Materials(item, profile.Id, source.sharedMaterials), transform, bones, Hips))).ToList(), skirt);
         }
 
         void Refresh()

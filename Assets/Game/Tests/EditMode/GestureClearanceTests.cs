@@ -8,95 +8,24 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    /// <summary>What hands, walkie-talkie and face keep clear of while somebody acts.</summary>
+    /// <summary>What the free hand, the chest and the face do while somebody acts.</summary>
     [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
-    public sealed class GestureClearanceTests
+    public sealed class GestureClearanceTests : ActingPerson
     {
-        const float Frame = 1f / 60f;
-
-        readonly CharacterProfile who;
-        readonly WalkieArm arm = new();
-
-        GameObject player;
-        CharacterBody body;
-        HeldItems held;
-        LivingSpine spine;
-        float pitch;
-
-        public GestureClearanceTests(string id) => who = CharacterRoster.For(id);
-
-        [SetUp]
-        public void SetUp()
+        public GestureClearanceTests(string id) : base(id)
         {
-            player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab"));
-            body = player.GetComponentInChildren<CharacterBody>();
-            held = player.GetComponent<HeldItems>();
-            spine = body.GetComponent<LivingSpine>();
-            body.Dress(who, who.Outfit);
-            body.transform.localScale = Vector3.one;
-            body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            body.Animator.Rebind();
-            body.Animator.SetFloat("StepRate", 1f);
-            body.Animator.SetBool("TorchUp", true);
-            pitch = 0f;
-            Run(0.5f).Count();
         }
 
-        [TearDown]
-        public void TearDown() => Object.DestroyImmediate(player);
-
-        /// <summary>Goes on frame by frame, as in the game, and tells the time.</summary>
-        IEnumerable<float> Run(float seconds)
-        {
-            for (var time = 0f; time < seconds; time += Frame)
-            {
-                spine.Straighten();
-                body.Animator.SetFloat("LookPitch", pitch);
-                body.Animator.Update(Frame);
-                spine.Aim(pitch, 0f);
-                spine.Bend();
-                body.GetComponentInChildren<HangingHem>().Hang();
-                arm.Follow(body.Animator);
-                held.Carry(true, true, arm.Holds);
-                held.Settle(Frame);
-                yield return time;
-            }
-        }
-
-        Vector3 At(string bone) => body.Bone(bone).position;
-
-        SkinnedMeshRenderer Worn(string part) => body.Parts.OfType<SkinnedMeshRenderer>()
-            .First(mesh => mesh.name == part || (!mesh.name.EndsWith("far", System.StringComparison.OrdinalIgnoreCase) && AssetDatabase.GetAssetPath(mesh.sharedMesh).Contains(part)));
-
-        static List<Vector3> Points(SkinnedMeshRenderer part)
-        {
-            var baked = new Mesh();
-            part.BakeMesh(baked, true);
-            var points = baked.vertices.Select(part.transform.TransformPoint).ToList();
-            Object.DestroyImmediate(baked);
-            return points;
-        }
-
-        /// <summary>An elbow far out at the side looks like a hand put on the hip.</summary>
+        /// <summary>A chest that turns far over hips that stay bends the front of the coat like a belly pushed out.</summary>
         [Test]
-        public void Elbow_stays_close_while_the_hand_fetches_the_walkie()
+        public void Chest_stays_over_the_hips_while_the_hand_is_held_out()
         {
-            foreach (var talks in new[] { true, false })
-            {
-                body.Animator.SetBool("RadioUp", talks);
-                var widest = Run(0.9f).Max(_ => At("lowerarm_r").x - At("upperarm_r").x);
-                Assert.That(widest, Is.LessThan(0.165f), $"metres beside the shoulder, talks: {talks}");
-            }
-        }
-
-        /// <summary>The top without its sleeves.</summary>
-        (SkinnedMeshRenderer coat, int[] trunk) Trunk(string top = null)
-        {
-            var coat = Worn(top ?? who.Outfit.Item(OutfitSlot.Top));
-            var sleeves = coat.bones.Select(bone => bone.IsChildOf(body.Bone("upperarm_r")) || bone.IsChildOf(body.Bone("upperarm_l"))).ToArray();
-            var weights = coat.sharedMesh.boneWeights;
-            return (coat, coat.sharedMesh.triangles.Select((index, corner) => (index, face: corner / 3)).GroupBy(corner => corner.face, corner => corner.index)
-                .Where(face => face.All(index => !sleeves[weights[index].boneIndex0])).SelectMany(face => face).ToArray());
+            Vector3 Front() => Quaternion.Inverse(body.Bone("pelvis").rotation) * body.Bone("spine_03").rotation * Vector3.right;
+            Vector3 Side() => Quaternion.Inverse(body.Bone("pelvis").rotation) * body.Bone("spine_03").rotation * Vector3.up;
+            var (front, side) = (Front(), Side());
+            body.Animator.SetTrigger("Cast");
+            var turned = Run(0.9f).Where(time => time > 0.35f).Max(_ => Mathf.Max(Vector3.Angle(front, Front()), Vector3.Angle(side, Side())));
+            Assert.That(turned, Is.LessThan(4f), "degrees between chest and hips, more than before the gesture");
         }
 
         /// <summary>A leg that comes up lifts the hem, but not over the hand that swings past it.</summary>
@@ -116,43 +45,6 @@ namespace Game.Tests.EditMode
                 return (hidden: bones.Count(bone => solid.Hides(At(bone))), time);
             }).ToArray().Max();
             Assert.That(worst.hidden, Is.Zero, $"joints of the hand inside the coat after {worst.time:0.00} s");
-        }
-
-        [Test]
-        public void Walkie_lies_against_the_coat([Values("top_parka", "top_sweater_cable")] string top)
-        {
-            body.Dress(who, who.Outfit.With(OutfitSlot.Top, top));
-            Run(0.1f).Count();
-            var (coat, trunk) = Trunk(top);
-            var walkie = body.Parts.First(part => part.name == "Walkie");
-            var box = walkie.GetComponent<MeshFilter>().sharedMesh.bounds;
-            using var solid = new SolidTrunk(Points(coat), trunk);
-            var gaps = new[] { -0.05f, 0f, 0.05f }.Select(height => solid.Gap(walkie.transform.TransformPoint(new Vector3(0f, box.min.y, height)), -walkie.transform.up)).ToArray();
-            Assert.That(gaps.Max(), Is.LessThan(0.016f), "metres from the back of the walkie to the coat, at the bottom, the middle and the top: " + string.Join(", ", gaps));
-        }
-
-        [Test]
-        public void Walkie_stays_out_of_the_coat_on_its_way()
-        {
-            var (coat, trunk) = Trunk();
-            var walkie = body.Parts.First(part => part.name == "Walkie");
-            var spots = walkie.GetComponent<MeshFilter>().sharedMesh.vertices;
-            var hidden = new List<string>();
-            foreach (var talks in new[] { true, false })
-            {
-                body.Animator.SetBool("RadioUp", talks);
-                foreach (var time in Run(0.7f))
-                {
-                    using var solid = new SolidTrunk(Points(coat), trunk);
-                    var inside = spots.Count(spot => solid.Hides(walkie.transform.TransformPoint(spot)));
-                    if (inside > 0)
-                    {
-                        hidden.Add($"{inside} of {spots.Length} at {time:0.00} s, talks: {talks}");
-                    }
-                }
-            }
-
-            Assert.That(hidden, Is.Empty);
         }
 
         [Test]

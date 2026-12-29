@@ -21,9 +21,9 @@ def radio(still):
 def radio_hip(still):
     """The palm on the walkie that hangs behind the hip: HipTurn and HipHeight in HeldItems.cs. The aerial lies along the
     back of the coat, so that the walkie turns over on the cloth and not through it."""
-    return held(still, "r", (-0.09, -0.16, -0.26), (0.05, -1, 0.1), (1, 0.1, -0.1), (-0.2, 1, 0), WALKIE[1])
+    return held(still, "r", (-0.09, -0.16, -0.35), (0.35, -1, -0.1), (1, 0.1, -0.1), (-0.2, 1, 0), WALKIE[1])
 
 
 def radio_aside(still):
     """Between hip and mouth the arm goes round the coat, wide enough for the walkie."""
-    return held(still, "r", (0.24, -0.06, -0.27), (0.2, -0.7, -0.1), (0.8, -0.1, 0.6), (-0.7, 0.7, 0), WALKIE[1])
+    return held(still, "r", (0.24, -0.08, -0.35), (0.3, -0.7, -0.3), (0.8, -0.1, 0.6), (-0.7, 0.7, 0), WALKIE[1])
