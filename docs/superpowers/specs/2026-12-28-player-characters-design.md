@@ -71,13 +71,15 @@ Mỗi người một **màu chủ đạo** ở món đồ lớn nhất, đủ kh
 
 | Tên | Người | Màu chủ đạo | Trang phục mặc định |
 |---|---|---|---|
-| **Linh** | Nữ, 24, người Việt, tóc đuôi ngựa | Vàng nghệ | Áo khoác hai màu vàng và xanh đen, khăn đỏ, mũ len có quả bông, quần jean, bốt nâu |
+| **Linh** | Nữ, 24, người Việt, tóc đuôi ngựa | Vàng nghệ | Áo khoác hai màu vàng và xanh đen, khăn đỏ, mũ len vàng nghệ có quả bông kem **[đã chốt 2026-12-29]**, quần jean, bốt nâu |
 | **Marta** | Nữ, 46, người Ba Lan, tóc ngắn | Mận chín | Áo len cổ cao, váy len xám, tất đen, bốt cao |
 | **Amara** | Nữ, 31, người Nigeria, tóc tết | Xanh cổ vịt | Áo khoác một màu, khăn kem, quần sẫm, bốt đen |
-| **Tomás** | Nam, 35, người Tây Ban Nha, tóc nâu rẽ ngôi | Đỏ gạch | Áo khoác hai màu đỏ gạch và cát, quần ô liu, bốt nâu |
+| **Tomás** | Nam, 35, người Tây Ban Nha, tóc nâu rẽ ngôi | Đỏ gạch | Áo khoác hai màu đỏ gạch và cát, không khăn **[đã chốt 2026-12-29]**, quần ô liu, bốt nâu |
 | **Kofi** | Nam, 28, người Ghana, tóc cắt sát | Trắng kem | Áo khoác kem, khăn xanh đen, găng tay, quần xám |
 | **Henrik** | Nam, 58, người Na Uy, tóc bạc | Xanh rêu | Áo len dệt thừng, mũ len trơn, quần nhung kẻ, bốt đen |
 
+- **Màu chủ đạo phải thấy được từ ngực trở lên**, cả trước lẫn sau, vì trong tối phần đầu và vai hiện ra trước.
+- **Áo và mũ lấy màu của người mặc [đã chốt 2026-12-29 cho áo; Claude áp thêm cho mũ].** Linh mặc áo len của Marta thì áo thành vàng nghệ, nên đổi đồ vẫn nhận ra người. Khăn, quần, giày, găng giữ màu riêng.
 - Tên chỉ hiện ở màn hình chính. Các câu thông báo trong trận vẫn không gọi tên người chơi như hiện nay.
 - Kiểu tóc lấy theo mẫu CC0 có sẵn; mẫu nào xấu thì người làm được đổi kiểu khác, miễn 6 người dễ phân biệt và không rơi vào danh sách cấm ở mục 2.
 
@@ -99,6 +101,8 @@ Mỗi người một **màu chủ đạo** ở món đồ lớn nhất, đủ kh
   - ống quần trùm cổ bốt thấp; bốt cao trùm ngoài tất và ống quần được bóp lại;
   - đội mũ thì tóc dùng bản xẹp dưới mũ;
   - găng tay thay cho da bàn tay.
+- **Gấu áo có 4 xương riêng** (`hem_front_l/r`, `hem_back_l/r`, gắn vào hông). Gấu trước chỉ nâng theo chân bước lên, gấu sau theo chân ở sau, nên áo không bị đùi đâm thủng hay kéo lệch.
+- **Mỗi áo có số đo riêng** (`Cut`: độ rộng hông, vai, độ dài gấu, độ thẳng, nếp gấp) để 6 người không cùng một dáng.
 - **Thân** chỉ gồm đầu, cổ và bàn tay.
 - **Dữ liệu:** một danh mục món đồ (id, ô, lưới nữ, lưới nam, vật liệu, các biến thể như tóc dưới mũ hoặc ống quần trong bốt cao) và một bảng nhân vật (id, dáng, chiều cao, đầu, tóc, bộ đồ mặc định). Thêm món mới chỉ cần thêm vào danh mục.
 - Qua mạng chỉ gửi id nhân vật. Trang phục suy ra từ bảng nhân vật. Khi làm màn hình thay đồ mới cần gửi thêm trang phục.
@@ -106,8 +110,9 @@ Mỗi người một **màu chủ đạo** ở món đồ lớn nhất, đủ kh
 ### 4.3 Hình ảnh
 - Tỉ lệ người thật, da và mặt hơi mịn. Vải có vân thật: len dệt, nhung kẻ, jean, vải khoác. Dùng vải CC0 có sẵn trong dự án, thiếu thì lấy thêm ở ambientCG hoặc Poly Haven.
 - Áo khoác có chi tiết: khoá kéo, túi, đường may, viền gấu.
-- **Kẻ phản bội** vẫn hoá đen toàn thân, gồm cả mặt, tóc và đồ cầm tay.
+- **Kẻ phản bội** vẫn hoá đen toàn thân, gồm cả mặt, tóc và đồ cầm tay; mắt vẫn thấy, tóc và mi giữ nguyên hình sợi.
 - **Hồn ma** vẫn trắng mờ trong suốt. Không được nhìn xuyên thấy các lớp đồ chồng nhau bên trong.
+- **Khử răng cưa** bằng MSAA 4x, để sợi tóc và mép áo không lởm chởm.
 - **Loé trắng khi trúng đòn** áp cho mọi mảnh.
 - **Bóng của mình:** máy mình vẫn ẩn thân và chỉ đổ bóng, tính cho mọi mảnh và đồ cầm tay. Riêng **đèn pin của chính mình phải bỏ qua thân, tay và đồ cầm của mình**: đèn đặt sát trước mắt, tay giơ lên sẽ che mất luồng sáng.
 
@@ -132,7 +137,7 @@ Hai lớp: **cả người** (di chuyển) và **nửa trên** (tay), để vừ
 - **Nguồn:** thư viện CC0 của Quaternius, bản miễn phí, chuyển sang bộ xương của mình. Thiếu hoặc không hợp thì tự làm trong Blender. Không mua bản trả phí.
 - Bước chân khớp tốc độ thật để chân không trượt. Tốc độ đi và chạy của game giữ nguyên.
 - **Tay trái cầm đèn pin, tay phải** đánh, nói bộ đàm, thao tác **[Claude đề xuất]**. Chỉ model đèn nằm ở tay trái. Điểm tính trúng sáng **giữ nguyên chỗ cũ** cạnh mắt (máy người khác vẽ ánh sáng từ đầu đèn trên tay), vì nhiều kịch bản (tranh, bóng ma, Ada) tính trúng sáng từ điểm đó.
-- **Bộ đàm** đeo ở hông, nói thì đưa lên miệng. Người không có bộ đàm thì không hiện.
+- **Bộ đàm** đeo sau hông phải (tay phải buông xuống hay vung khi đi đều quét qua cạnh hông), nói thì đưa lên miệng. Người không có bộ đàm thì không hiện.
 - **Chết [Claude đề xuất]:** thân ngã trong khoảng 1 giây rồi tan thành sương lạnh trong 1 giây. Không để lại xác, theo giọng "rùng mình chứ không ghê tởm". Người chết thành hồn ma ngay như hiện nay; cảnh ngã chỉ là hình trên máy người khác. Hồi sinh thì hiện lại bình thường. Người vào giữa ván cũng thành hồn ma nhưng **không** diễn cảnh ngã.
 - **Động tác chỉ là hình ảnh.** Không đổi thời gian hồi chiêu, tầm đánh, tốc độ hay luật nào.
 - Việc phải thêm: hiện lệnh đánh và lệnh bấm E (chỗ chứa, cửa, cần gạt) chỉ gửi tới host, nên cần báo cho mọi máy biết ai vừa làm gì.

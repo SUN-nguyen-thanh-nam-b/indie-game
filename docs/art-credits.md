@@ -129,14 +129,15 @@ Texture nhân vật ở `Textures/characters/`:
 | File | Gốc | Cách làm |
 |---|---|---|
 | `skin_<tên>` | MakeHuman system assets (CC0) | `face_textures.py` cắt riêng phần mặt, gáy và bàn tay, xếp lại lên ảnh 1K; không có phần da nào khác |
-| `eye_*`, `eyebrow*`, `eyelashes*`, `hair_*` | MakeHuman system assets (CC0) | `face_textures.py` đổi sang ảnh xám có độ trong suốt, màu nhuộm bằng vật liệu |
+| `eye_*`, `eyebrow*`, `eyelashes*` | MakeHuman system assets (CC0) | `face_textures.py` đổi sang ảnh xám có độ trong suốt, màu nhuộm bằng vật liệu |
+| `hair_strands` | Tự vẽ, không dùng nguồn ngoài | `hair_textures.py` vẽ sợi tóc bằng công thức |
 | `shell`, `denim`, `corduroy`, `fleece` | Poly Haven (CC0), xem bảng trên | `outfit_textures.py` đổi sang ảnh xám, độ bóng nằm ở kênh alpha |
 | `wool`, `hide` | `poly_wool_herringbone` (Poly Haven), Leather037 (ambientCG), CC0 | như trên |
 | `knit`, `rib`, `cable` | Tự vẽ, không dùng nguồn ngoài | `outfit_textures.py` vẽ mũi len, gân len và dây thừng bằng công thức |
 
-Quần áo, giày, mũ, khăn, găng: tự dựng bằng `tools/blender/characters/build_wardrobe.py`, cắt từ lưới phụ của MPFB (CC0). Tóc: mẫu CC0 của MakeHuman system assets, thêm mái tự dựng.
+Quần áo, giày, mũ, khăn, găng: tự dựng bằng `tools/blender/characters/build_wardrobe.py`, cắt từ lưới phụ của MPFB (CC0). Tóc: mẫu CC0 của MakeHuman system assets, cắt lại thành từng dải sợi và thêm mái (`hair_styles.py`, `hair_cards.py`, `hair_scalp.py`).
 
-Đồ cầm tay (`tools/blender/characters/build_held_items.py`, tự dựng, không dùng nguồn ngoài): `flashlight`, `walkie` (cùng hình với món `spare_walkie`).
+Đồ cầm tay (`tools/blender/characters/build_held_items.py`, tự dựng, không dùng nguồn ngoài): `flashlight`, `walkie` (gần giống món `spare_walkie`).
 
 ## Model
 

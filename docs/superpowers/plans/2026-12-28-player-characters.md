@@ -317,11 +317,27 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 **Sửa theo một lượt review độc lập (2026-12-29):** agent khác xem phim và ảnh, nêu 12 điểm; sửa 11 điểm.
 - **Dáng đi:** thân thẳng, bước dài, bàn chân đứng yên khi chạm đất (`gait.py`). Đi 3 m/s vẫn là nửa đi nửa chạy vì tốc độ thật nhanh hơn đi bộ thường.
 - **Động tác tự làm** (`acts.py`): trúng đòn giật cả người; ngã đổ ra sau từ thế đứng, không ngồi xổm trước. Vung tay, tung đòn, với tay có thêm clip đuôi `Body` để lưng và vai xoay theo, cộng dồn ở lớp Jolt nên chân vẫn bước.
-- **Quần áo:** áo khoác gọn hơn, đường nối hai màu thẳng (`yoke_seams.py`), có lớp lót trong gấu áo, khăn nằm sát ngực. Bộ đàm treo thẳng đứng.
+- **Quần áo:** áo khoác gọn hơn, đường nối hai màu thẳng (nay ở `top_block.py`), có lớp lót trong gấu áo, khăn nằm sát ngực. Bộ đàm treo thẳng đứng.
 - **Mặt và tóc:** bỏ mi dưới, khoé miệng bớt cong, tóc mái nhiều lớp và bớt bóng. Khi nói thì gật, nghiêng đầu và nhướng mày. Màn che sau miệng khép vào trong má.
 - **Không sửa:** đèn pin che một phần mặt, vì người dùng đã chọn giơ đèn cạnh mắt.
 - FPS, 1920×1080: hall không người 246–283, 5 Linh 224–259; stairs_lower không người 228–265, 5 Linh 209–235.
-- Lỗi nhỏ còn lại: nhìn sát mặt dưới đèn pin có một vệt sáng mảnh ở khoé miệng; nhìn gần như ngang mặt (trên 45°) lúc há to có thể lọt một khe rất nhỏ ở khoé.
+- Lỗi nhỏ còn lại (vệt sáng ở khoé miệng đã sửa ở lượt dưới): nhìn gần như ngang mặt (trên 45°) lúc há to có thể lọt một khe rất nhỏ ở khoé.
+
+**Sửa theo góp ý của `art-director`, `unity-shader-specialist`, `technical-artist` và Sonnet (2026-12-29):** người dùng đồng ý toàn bộ đề xuất.
+- **Áo:** `top_block.py` dựng mọi áo từ một bảng số đo `Cut`. Đường phân màu ở ngang nách, thân áo thẳng, nẹp và nắp túi gọn. Gấu áo gắn vào 4 xương mới, chạy bằng `HangingHem`.
+- **Màu:** tách khỏi hình (`outfit_palette.json`: `recolours` và màu `wearer`). Id món đồ không còn tên người: `top_parka`, `top_sweater_cable`.
+- **Tóc:** cắt thành sợi (`hair_cards.py`, `hair_scalp.py`), texture tự vẽ (`hair_textures.py`).
+- **Hồn ma, kẻ phản bội:** `BodyLooks` giữ tóc, mi, mắt; hồn ma nhìn xuyên được, có viền lạnh.
+- **Động tác:** trúng đòn gập người và khuỵu gối; ngã thì tay chạm đất sau và không lún sàn (`falling.py`); đánh là bổ từ trên xuống, tung đòn là xoè bàn tay ngang mắt.
+- **Bộ đàm** dời ra sau hông phải, tự áp lại khi đổi áo. Đèn pin và bộ đàm có lưới `far`.
+- **Miệng:** mép trong của môi tô màu miệng, vì bóng đổ không đủ mịn để che đèn pin.
+- **Test theo kho đồ:** `Wardrobe.cs` liệt kê mọi người và món đã dựng, nên người mới ở Task 7 tự được kiểm. Ngân sách tính cả đồ cầm tay: gần tối đa 25.000, xa tối đa 12.500 tam giác.
+- **Dựng lại:** `tools/blender/characters/build_all.sh`, hướng dẫn ở `README.md` cùng thư mục.
+- **Soát lại lần nữa** (`art-director`, Sonnet) rồi sửa tiếp: tay phải chui vào áo khi đánh, vai lòi ra khi tung đòn (xương bả vai nay đi theo tay), eo áo vặn thành một dải hẹp (`TWIST`), tóc hồn ma đen đặc, vai áo xuôi, đứng yên không thấy thở, bộ đàm biến khỏi tay trước khi tay hạ xong. Có test cho từng lỗi, trừ tóc hồn ma và dáng vai (xem bằng ảnh).
+- **Góp ý không đúng:** "gai vải" ở tay áo trái là mảng sáng lọt giữa bóng đổ, lưới áo không có gai.
+- **Để lại, chưa làm:** quần, áo khoác và bốt thấp thiếu đường may; ngã còn thẳng như tấm ván ở nhịp đầu; ăng-ten bộ đàm che một phần mặt khi nói; đi 3 m/s vẫn nhấc gối cao; tóc đuôi ngựa không thấy từ phía trước.
+- 1694 test EditMode xanh, build không lỗi, hai máy đúng (động tác, ngã, kẻ phản bội, hồi sinh, vào muộn).
+- FPS với MSAA 4x, 1920×1080, 5 Linh: hall 204–235, stairs_lower 190–204 (không người 209–230). Có lúc giật một khung 40–80 ms, chưa rõ nguyên nhân.
 
 ### Task 7: Năm người còn lại
 
