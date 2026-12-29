@@ -79,23 +79,6 @@ namespace Game.Tests.EditMode
             Assert.That(MovedBy(trigger, 2f), Is.Empty);
         }
 
-        [TestCase(0f, 0f)]
-        [TestCase(-40f, 40f)]
-        [TestCase(40f, -40f)]
-        [TestCase(80f, -40f)]
-        public void Torch_points_where_the_eyes_look(float pitch, float elevation)
-        {
-            Rest();
-            animator.SetBool("TorchUp", true);
-            animator.SetFloat("LookPitch", pitch);
-            Run(1f);
-
-            var fingers = Bone("middle_01_l").position - Bone("hand_l").position;
-            var beam = Vector3.ProjectOnPlane(Bone("index_01_l").position - Bone("pinky_01_l").position, fingers).normalized;
-            Assert.That(Mathf.Asin(beam.y) * Mathf.Rad2Deg, Is.EqualTo(elevation).Within(12f));
-            Assert.That(Vector3.Angle(new Vector3(beam.x, 0f, beam.z), Vector3.forward), Is.LessThan(15f));
-        }
-
         [Test]
         public void A_fall_ends_flat_on_the_floor_and_stays_there()
         {

@@ -1,6 +1,9 @@
 """How each of our clips is made from the Quaternius packs. Names of theirs end in _Loop when they loop."""
+import functools
+
 from arm_poses import held, pitched
 from gait import grounded, heading, nailed, round_seconds
+from hand_poses import FIST, LOOSE, TORCH, WALKIE, Hand, with_hands
 from motion import RIGHT, UP, turn
 from mathutils import Vector
 
@@ -8,6 +11,7 @@ WALK, RUN = 3.0, 5.0
 WALK_IS_JOG, RUN_IS_JOG = 0.5, 1.0
 STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.095, 0.025, 8
 HIPS_BELOW_REST = 0.012
+LOWEST_BEAM = -34
 
 
 def steps(pack, speed, jog, degrees=0, backwards=False):
@@ -43,14 +47,13 @@ def standing(pack):
 
 
 def torch(pack, pitch):
-    grip = pack("Idle_Torch_Loop").frames[0]
-    lift = {0: (-0.03, 0.27, -0.30), 40: (-0.03, 0.34, -0.12), -40: (-0.03, 0.20, -0.40)}[pitch]
-    return held(standing(pack), "l", lift, (-0.12, -0.2, -0.3), pitched((0.05, 0.55, -0.8), pitch), pitched((0.05, 1, 0.12), pitch), grip)
+    wrist, elbow = {0: ((-0.02, 0.20, -0.42), (-0.1, -0.3, -0.25)), 40: ((-0.02, 0.33, -0.20), (-0.12, -0.1, -0.4)),
+                    -40: ((-0.07, 0.12, -0.46), (-0.2, -0.3, -0.25))}[pitch]
+    return held(standing(pack), "l", wrist, elbow, pitched((0.04, 1, 0.08), max(pitch, LOWEST_BEAM)), (1, 0, 0), TORCH[1])
 
 
 def radio(pack):
-    grip = pack("Idle_Torch_Loop").mirrored().frames[0]
-    return held(standing(pack), "r", (-0.04, 0.25, 0.04), (0.3, 0.1, -0.35), (-1, 0.15, 0.1), (-0.1, 0.2, 1), grip)
+    return held(standing(pack), "r", (-0.07, 0.23, 0.03), (0.25, 0.1, -0.35), (0.15, 0.1, 1), (-0.2, -1, 0.1), WALKIE[1])
 
 
 def right_arm(pack, source):
@@ -83,3 +86,17 @@ CLIPS = {
     "TorchDown": lambda p: torch(p, -40),
     "Radio": radio,
 }
+
+OWN_FINGERS = ("Cast", "Reach")
+
+
+@functools.lru_cache(maxsize=None)
+def hand(skeleton, side):
+    return Hand(skeleton, side)
+
+
+def in_hands(name, motion):
+    """The left hand always holds the torch; the right one hangs loose unless the clip needs it."""
+    left, right = hand(motion.skeleton, "l"), hand(motion.skeleton, "r")
+    fingers = right.closed(WALKIE) if name == "Radio" else right.posed(FIST if name == "Swing" else LOOSE)
+    return with_hands(motion, left.closed(TORCH), None if name in OWN_FINGERS else fingers)

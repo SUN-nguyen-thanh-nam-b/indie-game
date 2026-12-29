@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import character_export as ce  # noqa: E402
 import mpfb_api  # noqa: E402
-from clip_table import CLIPS  # noqa: E402
+from clip_table import CLIPS, in_hands  # noqa: E402
 from motion import Frame, Motion, Skeleton  # noqa: E402
 
 ALIASES = {"head": "Head"}
@@ -131,7 +131,7 @@ if __name__ == "__main__":
         index = next(i for i, (_, clips) in enumerate(packs) if clip in clips)
         return read(packs[index][0], skeleton, packs[index][1][clip], fixes[index])
 
-    ours = {name: recipe(pack) for name, recipe in CLIPS.items()}
+    ours = {name: in_hands(name, recipe(pack)) for name, recipe in CLIPS.items()}
     for action in list(bpy.data.actions):
         bpy.data.actions.remove(action)
     for name, motion in ours.items():
