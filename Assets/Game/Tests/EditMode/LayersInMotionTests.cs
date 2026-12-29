@@ -16,7 +16,7 @@ namespace Game.Tests.EditMode
         /// <summary>So many points of a mesh may touch for a moment: nobody sees it.</summary>
         const int Graze = 10;
         /// <summary>Loose wool lies closer: a knee that swings through presses on more of it.</summary>
-        const int GrazeWool = 20;
+        const int GrazeWool = 8;
         /// <summary>Metres below the hip joints down to which every top hides the waistband.</summary>
         const float UnderTheTop = 0.06f;
         const int Skirt = 0;
@@ -32,6 +32,16 @@ namespace Game.Tests.EditMode
             { "Idle", "WalkForward", "WalkLeft", "WalkRight", "WalkBack", "WalkBackLeft", "WalkBackRight", "Run", "TurnLeft", "TurnRight", "Hit" };
 
         static IEnumerable<TestCaseData> TopsInMotion => Wardrobe.Tops.SelectMany(top => Moves.Append("Fall").Select(move => new TestCaseData(top, move)));
+
+        /// <summary>A knee pulled up in the middle of the fall comes through for one moment at most.</summary>
+        [Test]
+        public void Legs_come_back_under_the_skirt_at_once_in_the_fall()
+        {
+            Wear(OutfitSlot.Bottom, "bottom_skirt_wool");
+            var skirt = Part("bottom_skirt_wool");
+            var bare = Bare(skirt, Tights, skirt, Skirt, "Fall", 10f);
+            Assert.That(bare.Select(moment => moment.Split(" at ")[1].Split(' ')[0]).Distinct().Count(), Is.LessThan(2), string.Join("\n", bare));
+        }
 
         [TestCaseSource(nameof(Moves))]
         public void Legs_stay_inside_the_skirt(string move)

@@ -4,16 +4,19 @@ using UnityEngine;
 
 namespace Game.Player
 {
-    /// <summary>The torch in the left hand, and the walkie-talkie behind the right hip or in the right hand.</summary>
+    /// <summary>The torch in the left hand, and the walkie-talkie behind the right hip or in the right hand. Moves after the clothes do.</summary>
+    [DefaultExecutionOrder(5)]
     public sealed class HeldItems : MonoBehaviour
     {
-        /// <summary>Above the hip joints, where the cloth goes with the hips: BELT in tools/blender/characters/top_block.py.</summary>
+        /// <summary>Metres above the hip joints, low enough for an arm that fetches it with the elbow down.</summary>
         public const float HipHeight = 0.03f;
         /// <summary>Degrees from the right side towards the back, where the arm never swings.</summary>
         public const float HipTurn = 65f;
         const float BackToMiddle = 0.026f;
         const float TorchFront = 0.127f;
         const float ChangesHands = 0.12f;
+        /// <summary>The share of the swing of the coat that the walkie clipped to it goes along with: that of the cloth behind its middle.</summary>
+        const float WithTheCoat = 0.55f;
         /// <summary>Metres the walkie keeps off the cloth while it turns over.</summary>
         const float OffTheCoat = 0.065f;
 
@@ -31,6 +34,7 @@ namespace Game.Player
         float hungAt;
         (Vector3 position, Quaternion rotation) from;
         (Vector3 position, Quaternion rotation) to;
+        HangingHem coat;
         float settled = ChangesHands;
 
         /// <summary>Where the light leaves the torch, if there is one in the hand.</summary>
@@ -63,6 +67,7 @@ namespace Game.Player
 
                 settled = changesHands ? 0f : ChangesHands;
                 to = (item.localPosition, item.localRotation);
+                coat = item.parent.GetComponent<HangingHem>();
                 from = (item.parent.InverseTransformPoint(position), Quaternion.Inverse(item.parent.rotation) * rotation);
                 Settle(0f);
             }
@@ -71,15 +76,16 @@ namespace Game.Player
         /// <summary>From the hip into the hand and back the walkie turns over quickly, but never jumps.</summary>
         public void Settle(float deltaTime)
         {
-            if (walkieHeld == null || settled >= ChangesHands)
+            if (walkieHeld == null || (atMouth && settled >= ChangesHands))
             {
                 return;
             }
 
-            settled += deltaTime;
+            settled = Mathf.Min(settled + deltaTime, ChangesHands);
             var share = Mathf.SmoothStep(0f, 1f, settled / ChangesHands);
             var item = walkieHeld.transform;
-            item.SetLocalPositionAndRotation(Vector3.Lerp(from.position, to.position, share), Quaternion.Slerp(from.rotation, to.rotation, share));
+            var goal = atMouth ? to : coat.BehindRight(to.position, to.rotation, WithTheCoat);
+            item.SetLocalPositionAndRotation(Vector3.Lerp(from.position, goal.position, share), Quaternion.Slerp(from.rotation, goal.rotation, share));
             var outward = Vector3.ProjectOnPlane(item.position - body.Bone("pelvis").position, body.transform.up).normalized;
             item.position += outward * (OffTheCoat * Mathf.Sin(Mathf.PI * share));
         }

@@ -18,6 +18,8 @@ namespace Game.Tests.EditMode
         const float Lies = 0.9f;
         const int Few = 6;
         const float Close = 0.12f;
+        /// <summary>Moments, a tenth of a second in all, that wool takes to follow knees that come together.</summary>
+        const int FallsBack = 4;
 
         public SkirtTests() : base("linh")
         {
@@ -79,16 +81,40 @@ namespace Game.Tests.EditMode
             var (left, right) = (Bone("calf_l"), Bone("calf_r"));
             float Knees() => Mathf.Abs(left.position.x - right.position.x);
             var apart = Knees();
+            var lately = new Queue<float>();
             float Loose()
             {
                 var points = Points(skirt);
-                var knees = Mathf.Max(Knees(), apart);
+                lately.Enqueue(Mathf.Max(Knees(), apart));
+                if (lately.Count > FallsBack)
+                {
+                    lately.Dequeue();
+                }
+
+                var knees = lately.Max();
                 return hem.Max(index => points[index].x) - hem.Min(index => points[index].x) - knees;
             }
 
             var standing = Loose();
+            lately.Clear();
             var widest = Each(move, Loose).OrderByDescending(moment => moment.found).First();
             Assert.That(widest.found, Is.LessThan(standing + 0.05f), $"metres the hem is wider than the knees at {widest.time:0.00} s, {standing:0.00} when standing");
+        }
+
+        /// <summary>Legs far apart need more width than the hem has; it must not climb to the hips to find it.</summary>
+        [TestCase("WalkForward")]
+        [TestCase("WalkLeft")]
+        [TestCase("WalkRight")]
+        [TestCase("WalkBackLeft")]
+        [TestCase("WalkBackRight")]
+        public void Skirt_does_not_ride_up_in_a_long_step(string move)
+        {
+            Wear();
+            var strands = figure.GetComponentInChildren<HangingSkirt>().Bones.GroupBy(bone => bone.name[..^1]).Select(strand => strand.OrderBy(bone => bone.name).ToArray()).ToArray();
+            float Shortest() => strands.Min(strand => strand[0].position.y - strand[^1].position.y);
+            var standing = Shortest();
+            var least = Each(move, Shortest).OrderBy(moment => moment.found).First();
+            Assert.That(least.found, Is.GreaterThan(0.6f * standing), $"metres a strand hangs down at {least.time:0.00} s, {standing:0.00} when standing");
         }
 
         static IEnumerable<TestCaseData> TopsInMotion => Wardrobe.Tops

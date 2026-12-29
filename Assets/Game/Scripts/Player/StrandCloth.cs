@@ -5,41 +5,43 @@ namespace Game.Player
 {
     /// <summary>
     /// Cloth as strands of points round somebody: every strand hangs from its first point, keeps its length, stays together with
-    /// its neighbours and lies on legs and floor. Rest lengths are in the units of the rest points, all else in metres of the world. Survives being copied together with its owner.
+    /// its neighbours and lies on legs and floor. It always moves in steps of the same length, a little ahead of the game, and is
+    /// shown on its way between the last two, so that it falls alike on every machine. Rest lengths are in the units of the rest
+    /// points, all else in metres of the world. Survives being copied together with its owner.
     /// </summary>
     [Serializable]
     public sealed class StrandCloth
     {
         const float Step = 1f / 60f;
+        const float Moment = 1e-4f;
         const int MostSteps = 4;
         const int Rounds = 5;
+        /// <summary>How fast air stops cloth, per second: what falls, and what a leg throws up or aside, which must not fly on.</summary>
         const float Drag = 3f;
-        const float Fastest = 6f;
+        const float Flung = 60f;
+        /// <summary>Metres per second. Cloth that a leg pushes further takes more than one step to get there.</summary>
+        const float Fastest = 8f;
         /// <summary>Neighbours may come together down to this share of the cloth between them.</summary>
         const float Gathers = 0.35f;
+        /// <summary>The hem opens to this many times its width at rest when legs far apart push it: cloth that lies in folds until then.</summary>
+        const float Opens = 1.1f;
         /// <summary>Along a strand the cloth bends only so far that this share of its length is left.</summary>
         const float Bends = 0.92f;
 
         [SerializeField] int rows;
         [SerializeField] Vector3[] spots;
+        [SerializeField] Vector3[] earlier;
+        [SerializeField] Vector3[] shown;
         [SerializeField] Vector3[] speeds;
         [SerializeField] float[] down;
         [SerializeField] float[] across;
-
-        /// <summary>A stretch of a leg. Outside turns the way a point looks at rest to the way it looks round this leg.</summary>
-        public struct Limb
-        {
-            public Vector3 From;
-            public Vector3 To;
-            public float FromRadius;
-            public float ToRadius;
-            public Quaternion Outside;
-        }
+        [SerializeField] float early;
 
         public StrandCloth(int rows, Vector3[] rest)
         {
             this.rows = rows;
-            (spots, speeds) = ((Vector3[])rest.Clone(), new Vector3[rest.Length]);
+            (spots, earlier, shown) = ((Vector3[])rest.Clone(), (Vector3[])rest.Clone(), (Vector3[])rest.Clone());
+            speeds = new Vector3[rest.Length];
             (down, across) = (new float[rest.Length], new float[rest.Length]);
             for (var i = 0; i < rest.Length; i++)
             {
@@ -48,15 +50,17 @@ namespace Game.Player
             }
         }
 
-        public Vector3 this[int index] => spots[index];
-
-        public Vector3[] Spots => spots;
+        /// <summary>Where the cloth is right now.</summary>
+        public Vector3[] Shown => shown;
 
         public int Beside(int index, int way = 1) => (index + way * rows + spots.Length) % spots.Length;
 
         public void Reset(Vector3[] shape)
         {
             shape.CopyTo(spots, 0);
+            shape.CopyTo(earlier, 0);
+            shape.CopyTo(shown, 0);
+            early = 0f;
             Array.Clear(speeds, 0, speeds.Length);
         }
 
@@ -65,6 +69,8 @@ namespace Game.Player
             for (var i = 0; i < spots.Length; i++)
             {
                 spots[i] += way;
+                earlier[i] += way;
+                shown[i] += way;
             }
         }
 
@@ -72,31 +78,36 @@ namespace Game.Player
         /// <param name="shape">Where a stiff cloth would be; the first point of each strand is always there.</param>
         /// <param name="hold">How strongly the cloth goes back to that shape, per second.</param>
         /// <param name="looks">The way each strand looks at rest, seen from the body.</param>
-        public void Fall(float seconds, float size, Vector3[] shape, float hold, Vector3[] looks, Limb[] limbs, float floor)
+        public void Fall(float seconds, float size, Vector3[] shape, float hold, Vector3[] looks, ClothLimb[] limbs, float floor)
         {
-            var steps = Mathf.Clamp(Mathf.CeilToInt(seconds / Step - 0.01f), 1, MostSteps);
-            var step = Mathf.Min(seconds / steps, Step);
-            for (var i = 0; i < steps; i++)
+            early -= seconds;
+            for (var i = 0; i < MostSteps && early < -Moment; i++)
             {
-                Once(step, size, shape, 1f - Mathf.Exp(-hold * step), looks, limbs, floor);
+                spots.CopyTo(earlier, 0);
+                Once(size, shape, 1f - Mathf.Exp(-hold * Step), looks, limbs, floor);
+                early += Step;
+            }
+
+            early = Mathf.Max(early, 0f);
+            for (var i = 0; i < spots.Length; i++)
+            {
+                shown[i] = i % rows == 0 ? shape[i] : Vector3.Lerp(spots[i], earlier[i], early / Step);
             }
         }
 
-        void Once(float step, float size, Vector3[] shape, float hold, Vector3[] looks, Limb[] limbs, float floor)
+        void Once(float size, Vector3[] shape, float hold, Vector3[] looks, ClothLimb[] limbs, float floor)
         {
-            Span<Vector3> before = stackalloc Vector3[spots.Length];
             for (var i = 0; i < spots.Length; i++)
             {
-                before[i] = spots[i];
-                speeds[i] = Vector3.ClampMagnitude((speeds[i] + Physics.gravity * step) * Mathf.Exp(-Drag * step), Fastest);
-                spots[i] = i % rows == 0 ? shape[i] : Vector3.Lerp(spots[i] + speeds[i] * step, shape[i], hold);
+                speeds[i] = Vector3.ClampMagnitude(Slower(speeds[i]) + Physics.gravity * Step, Fastest);
+                spots[i] = i % rows == 0 ? shape[i] : Vector3.Lerp(spots[i] + speeds[i] * Step, shape[i], hold);
             }
 
             for (var round = 0; round < Rounds; round++)
             {
                 for (var i = 0; i < spots.Length; i++)
                 {
-                    KeepApart(i, Beside(i), across[i] * size * Gathers, across[i] * size);
+                    KeepApart(i, Beside(i), across[i] * size * Gathers, across[i] * size * Mathf.Lerp(1f, Opens, i % rows / (rows - 1f)));
                 }
 
                 for (var i = 0; i < spots.Length; i++)
@@ -131,8 +142,15 @@ namespace Game.Player
 
             for (var i = 0; i < spots.Length; i++)
             {
-                speeds[i] = i % rows == 0 ? Vector3.zero : (spots[i] - before[i]) / step;
+                speeds[i] = i % rows == 0 ? Vector3.zero : Vector3.ClampMagnitude((spots[i] - earlier[i]) / Step, Fastest);
+                spots[i] = i % rows == 0 ? spots[i] : earlier[i] + speeds[i] * Step;
             }
+        }
+
+        static Vector3 Slower(Vector3 speed)
+        {
+            var falls = Mathf.Min(speed.y, 0f);
+            return (speed - Vector3.up * falls) * Mathf.Exp(-Flung * Step) + Vector3.up * (falls * Mathf.Exp(-Drag * Step));
         }
 
         void KeepApart(int a, int b, float least, float most)
@@ -155,24 +173,11 @@ namespace Game.Player
         }
 
         /// <summary>Halfway between two points, or on one point given twice.</summary>
-        void LieOn(int a, int b, Vector3[] looks, Limb[] limbs)
+        void LieOn(int a, int b, Vector3[] looks, ClothLimb[] limbs)
         {
             foreach (var limb in limbs)
             {
-                var spot = (spots[a] + spots[b]) / 2f;
-                var along = limb.To - limb.From;
-                var share = Mathf.Clamp01(Vector3.Dot(spot - limb.From, along) / along.sqrMagnitude);
-                var away = spot - limb.From - along * share;
-                var radius = Mathf.Lerp(limb.FromRadius, limb.ToRadius, share);
-                if (away.sqrMagnitude >= radius * radius)
-                {
-                    continue;
-                }
-
-                var outside = Vector3.ProjectOnPlane(limb.Outside * (looks[a / rows] + looks[b / rows]), along).normalized;
-                var side = away - outside * Mathf.Min(0f, Vector3.Dot(away, outside));
-                side = side.sqrMagnitude < 1e-6f ? outside : side.normalized;
-                Move(a, b, (side * radius - away) * 2f, 1f);
+                Move(a, b, limb.PushOut((spots[a] + spots[b]) / 2f, looks[a / rows] + looks[b / rows]) * 2f, 1f);
             }
         }
 

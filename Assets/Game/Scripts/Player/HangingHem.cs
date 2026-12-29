@@ -13,6 +13,9 @@ namespace Game.Player
         const float Loose = 30f;
         const float Pull = 0.3f;
 
+        /// <summary>Metres by which cloth over the seat swells out behind a leg that trails.</summary>
+        const float Room = 0.02f;
+
         /// <summary>How far down the calf a skirt still reaches.</summary>
         const float BelowKnee = 0.6f;
         /// <summary>Metres by which the thigh gets thicker at the hip when it is lifted.</summary>
@@ -87,6 +90,16 @@ namespace Game.Player
             return transform.TransformPoint(Vector3.Lerp(With(sides[1]), With(sides[0]), share));
         }
 
+        /// <summary>Where something goes that is clipped to the back of a coat on the right side, seen from the hips.</summary>
+        /// <param name="share">Of the swing of the hem there.</param>
+        public (Vector3 position, Quaternion rotation) BehindRight(Vector3 position, Quaternion rotation, float share)
+        {
+            var side = sides[1];
+            var turn = side.Back.localRotation * Quaternion.Inverse(side.BackAtRest);
+            var room = -ahead * (Mathf.Max(0f, Vector3.Dot(turn * up, ahead)) * Room * metre);
+            return (Vector3.Lerp(position, side.Back.localPosition + turn * (position - side.Joint), share) + room, Quaternion.Slerp(Quaternion.identity, turn, share) * rotation);
+        }
+
         static Vector3 Moved(Transform bone, Quaternion atRest, Vector3 joint, Vector3 spot) =>
             bone.localPosition + bone.localRotation * Quaternion.Inverse(atRest) * (spot - joint);
 
@@ -114,7 +127,7 @@ namespace Game.Player
             var thigh = (knee - side.Thigh.localPosition).normalized;
             var calf = (Vector3.Lerp(knee, transform.InverseTransformPoint(side.Foot.position), BelowKnee) - side.Thigh.localPosition).normalized;
             var (above, below) = (Aside(thigh) * side.Outward, Aside(calf) * side.Outward);
-            return (Mathf.Max(0f, Swing(thigh)), Mathf.Min(0f, Swing(thigh), Swing(calf)), Mathf.Max(0f, above, below), Mathf.Max(0f, -above, -below));
+            return (Mathf.Max(0f, Swing(thigh)), Mathf.Min(0f, Mathf.Min(Swing(thigh), Swing(calf))), Mathf.Max(0f, Mathf.Max(above, below)), Mathf.Max(0f, Mathf.Max(-above, -below)));
         }
 
         float Aside(Vector3 way) => Mathf.Asin(Mathf.Clamp(Vector3.Dot(way, right), -1f, 1f)) * Mathf.Rad2Deg;

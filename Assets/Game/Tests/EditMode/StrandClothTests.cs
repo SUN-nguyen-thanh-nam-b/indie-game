@@ -120,7 +120,12 @@ namespace Game.Tests.EditMode
             }
         }
 
-        Vector3[] Spots() => Skirt.Bones.Select(bone => bone.position).ToArray();
+        Vector3[] Spots()
+        {
+            var spots = Skirt.Bones.Select(bone => bone.position).ToArray();
+            Assert.That(spots.All(spot => float.IsFinite(spot.sqrMagnitude)), Is.True, "every bone is somewhere");
+            return spots;
+        }
 
         static float Farthest(Vector3[] a, Vector3[] b) => a.Zip(b, Vector3.Distance).Max();
     }

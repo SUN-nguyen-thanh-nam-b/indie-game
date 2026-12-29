@@ -159,10 +159,12 @@ class Top:
             face.material_index = 1
 
     def line(self, material, height):
-        """The inside of the cloth from the hem up to this height, or the hem floats when someone looks up at it."""
+        """The inside of the cloth from the hem up to this height, closed there: or the hem floats when someone looks up at
+        it, and whoever looks along the legs of somebody who fell sees the floor through the coat."""
         inside = [f for f in self.edit.faces if f.material_index == 0 and self.hem - 0.01 < f.calc_center_median().z < height
-                  and yoke_seams.sleeve(self.person, f.calc_center_median()) is None]
-        gm.line(self.edit, inside, material, LINING)
+                  and not self.frames.owner(f.verts).startswith(ARM)]
+        lining = gm.line(self.edit, inside, material, LINING)
+        gm.lid(self.edit, lining, material, self.person.basemesh.vertex_groups["pelvis"].index)
 
     def strip(self, xs, zs, height, material, front=True, close=(True, False), stiff=False):
         """A patch laid on the front between these x and z lines."""

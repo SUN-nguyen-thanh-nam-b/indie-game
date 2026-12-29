@@ -75,18 +75,32 @@ namespace Game.Tests.EditMode
             Assert.That(spots.Where(spot => spot.y < chest - 0.007f).Select(spot => $"{(chest - spot.y) * 1000f:0} mm too low at {spot:F3}"), Is.Empty);
         }
 
-        static IEnumerable<string> Skirts => Wardrobe.Bottoms.Where(name => name.StartsWith("bottom_skirt_"));
+        static IEnumerable<string> HangsLoose => Wardrobe.Bottoms.Where(name => name.StartsWith("bottom_skirt_")).Concat(Wardrobe.Tops);
 
-        /// <summary>Somebody who lies on the floor shows the inside of the skirt.</summary>
-        [TestCaseSource(nameof(Skirts))]
-        public void Skirt_has_an_inside(string skirt)
+        /// <summary>Somebody who lies on the floor shows the inside of skirt and coat.</summary>
+        [TestCaseSource(nameof(HangsLoose))]
+        public void What_hangs_loose_has_an_inside(string item)
         {
-            var cloth = Wardrobe.Mesh(skirt, Near);
+            var cloth = Wardrobe.Mesh(item, Near);
             var points = cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).ToList();
-            var (hem, legs) = (points[cloth.sharedMesh.GetTriangles(0).OrderBy(index => points[index].y).First()].y, cloth.bones.First(bone => bone.name == "thigh_l").position);
-            using var solid = new SolidTrunk(points, cloth.sharedMesh.GetTriangles(0));
-            var holes = from height in new[] { 0.03f, 0.1f, 0.2f, 0.3f } from way in Enumerable.Range(0, 16)
+            var faces = item.StartsWith("top") ? cloth.sharedMesh.triangles : cloth.sharedMesh.GetTriangles(0);
+            var (hem, legs) = (faces.Min(index => points[index].y), cloth.bones.First(bone => bone.name == "thigh_l").position);
+            using var solid = new SolidTrunk(points, faces);
+            var holes = from height in new[] { 0.03f, 0.1f, 0.2f, 0.3f }.Where(height => hem + height < legs.y + 0.1f) from way in Enumerable.Range(0, 16)
                 where !solid.HasWallAt(new Vector3(0f, hem + height, legs.z), Quaternion.AngleAxis(way * 22.5f, Vector3.up) * Vector3.forward) select $"{height} m above the hem, {way * 22.5f} degrees";
+
+            Assert.That(holes, Is.Empty);
+        }
+
+        /// <summary>Whoever looks along the legs of somebody who lies on the floor sees cloth in the coat, not the floor behind it.</summary>
+        [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.Tops))]
+        public void Top_is_closed_above_the_waistband(string top)
+        {
+            var cloth = Wardrobe.Mesh(top, Near);
+            var hip = (cloth.bones.First(bone => bone.name == "thigh_l").position + cloth.bones.First(bone => bone.name == "thigh_r").position) / 2f;
+            using var solid = new SolidTrunk(cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).ToList(), cloth.sharedMesh.triangles);
+            var holes = from x in new[] { -0.1f, 0f, 0.1f } from z in new[] { -0.06f, 0f, 0.06f } from ahead in new[] { -30f, 0f, 30f }
+                where !solid.HasWallAt(hip + new Vector3(x, 0f, z), Quaternion.AngleAxis(ahead, Vector3.right) * Vector3.up) select $"{x} m aside, {z} m ahead, looking {ahead} degrees ahead";
 
             Assert.That(holes, Is.Empty);
         }

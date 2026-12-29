@@ -24,9 +24,11 @@ namespace Game.Player
         /// </summary>
         static readonly (int joint, float share, float ahead, float thick)[] Shape =
         {
-            (0, 0f, 0.005f, 0.118f), (0, 0.5f, 0.018f, 0.105f), (1, 0f, 0f, 0.086f), (1, 0.35f, -0.025f, 0.09f), (1, 1f, -0.01f, 0.065f),
+            (0, 0f, 0.005f, 0.118f), (0, 0.5f, 0.018f, 0.105f), (1, 0f, 0f, 0.086f), (1, 0.35f, -0.025f, 0.094f), (1, 1f, -0.01f, 0.065f),
         };
 
+        /// <summary>Metres by which a lifted thigh pushes the wool out right under the hem of the top.</summary>
+        const float Gives = 0.04f;
         /// <summary>Metres of the wool above the floor.</summary>
         const float Floor = 0.01f;
 
@@ -43,7 +45,7 @@ namespace Game.Player
 
         Vector3[] shape;
         Vector3[] looks;
-        StrandCloth.Limb[] limbs;
+        ClothLimb[] limbs;
 
         /// <summary>Gives the body the bones that a skirt brings along; other garments bring none. Dropping this object takes them away again.</summary>
         public static HangingSkirt AddTo(HangingHem hem, Transform figure, IEnumerable<Transform> garment)
@@ -101,12 +103,13 @@ namespace Game.Player
                 var size = ground.lossyScale.y;
                 Look(hips);
                 Reach(hips, size);
+                GiveWay(Gives * size);
                 cloth.Fall(seconds, hips.lossyScale.y, shape, Mathf.Lerp(KeepsLying, Keeps, hem.Upright), looks, limbs, ground.position.y + Floor * size);
             }
 
             for (var i = 0; i < bones.Length; i++)
             {
-                bones[i].SetPositionAndRotation(cloth[i], Lie(cloth.Spots, i, i % rows == 0 ? hem.Carry(rest[i] + hem.Up) : Vector3.zero) * turned[i]);
+                bones[i].SetPositionAndRotation(cloth.Shown[i], Lie(cloth.Shown, i, i % rows == 0 ? hem.Carry(rest[i] + hem.Up) : Vector3.zero) * turned[i]);
             }
         }
 
@@ -115,7 +118,7 @@ namespace Game.Player
         {
             if (shape == null)
             {
-                (shape, looks, limbs) = (new Vector3[rest.Length], new Vector3[rest.Length / rows], new StrandCloth.Limb[2 * (Shape.Length - 1)]);
+                (shape, looks, limbs) = (new Vector3[rest.Length], new Vector3[rest.Length / rows], new ClothLimb[2 * (Shape.Length - 1)]);
             }
         }
 
@@ -155,11 +158,25 @@ namespace Game.Player
                 var leg = i / (Shape.Length - 1) * 3;
                 var (from, to) = (Shape[part], Shape[part + 1]);
                 var outside = Quaternion.FromToRotation(down, joints[leg + from.joint + 1].position - joints[leg + from.joint].position);
-                limbs[i] = new StrandCloth.Limb
+                limbs[i] = new ClothLimb
                 {
                     From = Middle(leg, from) + outside * ahead * (from.ahead * size), To = Middle(leg, to) + outside * ahead * (to.ahead * size),
                     FromRadius = from.thick * size, ToRadius = to.thick * size, Outside = outside,
                 };
+            }
+        }
+
+        void GiveWay(float most)
+        {
+            for (var i = 0; i < shape.Length; i += rows)
+            {
+                var way = Vector3.zero;
+                foreach (var limb in limbs)
+                {
+                    way += limb.PushOut(shape[i] + way, looks[i / rows]);
+                }
+
+                shape[i] += Vector3.ClampMagnitude(way, most);
             }
         }
 
