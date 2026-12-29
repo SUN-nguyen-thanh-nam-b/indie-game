@@ -70,6 +70,23 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Light_can_come_out_of_the_torch_while_hits_are_still_counted_from_the_eyes()
+        {
+            var player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab"));
+            var torch = player.GetComponent<PlayerFlashlight>();
+            var light = player.transform.Find("Eyes/Flashlight");
+            var before = torch.Origin;
+            Assert.That(before, Is.EqualTo(light.position));
+
+            torch.ShineFrom(new Vector3(1f, 2f, 3f));
+            torch.ShineFrom(new Vector3(2f, 2f, 3f));
+
+            Assert.That(light.position, Is.EqualTo(new Vector3(2f, 2f, 3f)));
+            Assert.That(torch.Origin, Is.EqualTo(before));
+            Object.DestroyImmediate(player);
+        }
+
+        [Test]
         public void Pitch_is_sent_past_two_degrees()
         {
             Assert.That(FlashlightRules.ShouldSendPitch(0f, 1.9f), Is.False);

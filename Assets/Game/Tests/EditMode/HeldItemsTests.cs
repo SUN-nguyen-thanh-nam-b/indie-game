@@ -34,7 +34,7 @@ namespace Game.Tests.EditMode
         static bool HangsOn(Renderer item, string bone) => item.GetComponentsInParent<Transform>().Any(parent => parent.name == bone);
 
         [Test]
-        public void Torch_is_in_the_left_hand_and_points_out_of_the_thumb_side()
+        public void Torch_is_in_the_left_hand_and_points_out_past_the_little_finger()
         {
             held.Carry(true, false, false);
 
@@ -42,9 +42,21 @@ namespace Game.Tests.EditMode
             Assert.That(torch, Is.Not.Null);
             Assert.That(HangsOn(torch, "hand_l"), Is.True);
             var bones = body.GetComponentsInChildren<Transform>().ToLookup(bone => bone.name);
-            var thumbSide = bones["index_01_l"].First().position - bones["pinky_01_l"].First().position;
-            Assert.That(Vector3.Angle(torch.transform.forward, thumbSide), Is.LessThan(20f));
+            var littleFingerSide = bones["pinky_01_l"].First().position - bones["index_01_l"].First().position;
+            Assert.That(Vector3.Angle(torch.transform.forward, littleFingerSide), Is.LessThan(20f));
             Assert.That(Vector3.Distance(torch.transform.position, bones["middle_01_l"].First().position), Is.LessThan(0.08f));
+        }
+
+        [Test]
+        public void Light_comes_out_of_the_front_of_the_torch()
+        {
+            Assert.That(held.Lens, Is.Null);
+            held.Carry(true, false, false);
+
+            var torch = Item("Flashlight");
+            var front = Vector3.Dot(held.Lens.Value - torch.transform.position, torch.transform.forward);
+            var end = torch.GetComponent<MeshFilter>().sharedMesh.bounds.max.z * torch.transform.lossyScale.z;
+            Assert.That(front, Is.EqualTo(end).Within(0.01f));
         }
 
         [Test]

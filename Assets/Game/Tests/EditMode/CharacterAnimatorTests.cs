@@ -12,7 +12,7 @@ namespace Game.Tests.EditMode
 {
     public sealed class CharacterAnimatorTests : AnimatedFigure
     {
-        static readonly string[] Moving = { "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "Run" };
+        static readonly string[] Moving = { "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "Run", "TurnLeft", "TurnRight" };
         static readonly string[] Held = { "TorchUp", "TorchLevel", "TorchDown", "Radio" };
         static readonly string[] Once = { "Fall", "Hit", "Swing", "Cast", "Reach" };
 
@@ -38,6 +38,7 @@ namespace Game.Tests.EditMode
                 ["MoveX"] = AnimatorControllerParameterType.Float,
                 ["MoveY"] = AnimatorControllerParameterType.Float,
                 ["StepRate"] = AnimatorControllerParameterType.Float,
+                ["Turn"] = AnimatorControllerParameterType.Float,
                 ["LookPitch"] = AnimatorControllerParameterType.Float,
                 ["TorchUp"] = AnimatorControllerParameterType.Bool,
                 ["RadioUp"] = AnimatorControllerParameterType.Bool,

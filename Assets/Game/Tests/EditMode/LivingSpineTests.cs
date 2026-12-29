@@ -1,0 +1,96 @@
+using Game.Player;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Game.Tests.EditMode
+{
+    public sealed class LivingSpineTests : AnimatedFigure
+    {
+        LivingSpine spine;
+
+        [SetUp]
+        public void Stand()
+        {
+            spine = figure.AddComponent<LivingSpine>();
+            Rest();
+            Run(0.2f);
+        }
+
+        void Aim(float pitch, float twist)
+        {
+            spine.Aim(pitch, twist);
+            spine.Bend();
+        }
+
+        [TestCase(-50f)]
+        [TestCase(30f)]
+        [TestCase(60f)]
+        public void Head_looks_as_far_up_or_down_as_the_eyes(float pitch)
+        {
+            var before = Bone("head").rotation;
+            Aim(pitch, 0f);
+
+            var turned = Bone("head").rotation * Quaternion.Inverse(before);
+            Assert.That(Quaternion.Angle(turned, Quaternion.Euler(pitch, 0f, 0f)), Is.LessThan(1f));
+        }
+
+        [Test]
+        public void Back_stoops_a_little_and_the_hips_stay()
+        {
+            var chest = Bone("spine_03").rotation;
+            var hips = Bone("pelvis").rotation;
+            Aim(40f, 0f);
+
+            Assert.That(Quaternion.Angle(Bone("spine_03").rotation, chest), Is.EqualTo(14f).Within(0.5f));
+            Assert.That(Bone("pelvis").rotation, Is.EqualTo(hips));
+        }
+
+        [Test]
+        public void Chest_faces_ahead_while_the_feet_wait()
+        {
+            var chest = Bone("spine_03").rotation;
+            var foot = Bone("foot_l").rotation;
+            Aim(0f, 40f);
+
+            Assert.That(Quaternion.Angle(Bone("spine_03").rotation, Quaternion.Euler(0f, 40f, 0f) * chest), Is.LessThan(0.5f));
+            Assert.That(Quaternion.Angle(Bone("foot_l").rotation, foot), Is.LessThan(0.1f));
+        }
+
+        [Test]
+        public void Twisted_people_still_nod_along_their_own_look()
+        {
+            var before = Bone("head").rotation;
+            Aim(30f, 40f);
+
+            var turned = Bone("head").rotation * Quaternion.Inverse(before);
+            Assert.That(Quaternion.Angle(turned, Quaternion.Euler(30f, 40f, 0f)), Is.LessThan(1f));
+        }
+
+        [Test]
+        public void A_bend_is_not_added_twice_when_the_animator_rests()
+        {
+            Aim(40f, 20f);
+            var once = Bone("head").rotation;
+            for (var i = 0; i < 10; i++)
+            {
+                spine.Straighten();
+                spine.Bend();
+            }
+
+            Assert.That(Quaternion.Angle(Bone("head").rotation, once), Is.LessThan(0.1f));
+        }
+
+        [Test]
+        public void Another_skeleton_starts_straight()
+        {
+            Aim(40f, 0f);
+            foreach (var name in new[] { "spine_01", "spine_02", "spine_03", "neck_01", "head" })
+            {
+                Assert.That(Bone(name), Is.Not.Null);
+            }
+
+            Object.DestroyImmediate(Bone("head").gameObject);
+            Assert.DoesNotThrow(() => spine.Straighten());
+        }
+    }
+}

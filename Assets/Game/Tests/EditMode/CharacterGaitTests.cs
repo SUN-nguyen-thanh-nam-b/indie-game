@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Game.Core;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -31,6 +32,26 @@ namespace Game.Tests.EditMode
 
             Assert.That(Slip(frames.Select(frame => frame.left).ToList()), Is.LessThanOrEqualTo(MaxSlip), "left");
             Assert.That(Slip(frames.Select(frame => frame.right).ToList()), Is.LessThanOrEqualTo(MaxSlip), "right");
+        }
+
+        [TestCase(1f)]
+        [TestCase(-1f)]
+        public void Feet_step_round_without_sliding(float side)
+        {
+            Rest();
+            animator.SetFloat("Turn", side);
+            Run(1f);
+            var frames = new List<(Vector3 left, Vector3 right)>();
+            for (var i = 0; i < 150; i++)
+            {
+                animator.Update(Frame);
+                var turned = Quaternion.Euler(0f, side * SurvivorPose.TurnSpeed * Frame * i, 0f);
+                frames.Add((turned * Bone("ball_l").position, turned * Bone("ball_r").position));
+            }
+
+            Assert.That(Slip(frames.Select(frame => frame.left).ToList()), Is.LessThanOrEqualTo(MaxSlip), "left");
+            Assert.That(Slip(frames.Select(frame => frame.right).ToList()), Is.LessThanOrEqualTo(MaxSlip), "right");
+            Assert.That(frames.Max(frame => frame.left.y) - frames.Min(frame => frame.left.y), Is.GreaterThan(0.03f), "the foot is lifted");
         }
 
         /// <summary>The furthest a foot gets from where it came down, over every time it stands.</summary>

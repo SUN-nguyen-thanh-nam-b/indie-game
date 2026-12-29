@@ -12,7 +12,7 @@ namespace Game.Editor
     /// The animator of every character: steps for the whole body, one layer per arm so that people can walk, shine and
     /// talk at once, and a jolt of the chest on top when they are hit.
     /// </summary>
-    public static class CharacterAnimator
+    public static partial class CharacterAnimator
     {
         const string Path = "Assets/Game/Art/Animation/Survivor.controller";
         const string Spine = "Armature/Root/pelvis/spine_01";
@@ -20,15 +20,14 @@ namespace Game.Editor
         const float ArmBlend = 0.2f;
         const float GestureIn = 0.06f;
         const float JoltIn = 0.03f;
-        const float LookRange = 40f;
-        const float FallSpeed = 1.4f;
+        const float LookRange = 60f;
 
         static readonly string[] Gestures = { "Swing", "Cast", "Reach" };
 
         public static AnimatorController Build()
         {
             var controller = Emptied();
-            foreach (var number in new[] { "MoveX", "MoveY", "LookPitch" })
+            foreach (var number in new[] { "MoveX", "MoveY", "Turn", "LookPitch" })
             {
                 controller.AddParameter(number, AnimatorControllerParameterType.Float);
             }
@@ -96,31 +95,6 @@ namespace Game.Editor
             }
 
             return mask;
-        }
-
-        static void Steps(AnimatorController controller)
-        {
-            var steps = Tree(controller, "Steps", BlendTreeType.FreeformDirectional2D, "MoveX");
-            steps.blendParameterY = "MoveY";
-            const float walk = SurvivorPose.WalkSpeed;
-            var slant = walk / Mathf.Sqrt(2f);
-            steps.AddChild(Clip("Idle"), Vector2.zero);
-            steps.AddChild(Clip("WalkForward"), new Vector2(0f, walk));
-            steps.AddChild(Clip("Run"), new Vector2(0f, SurvivorPose.RunSpeed));
-            steps.AddChild(Clip("WalkLeft"), new Vector2(-walk, 0f));
-            steps.AddChild(Clip("WalkRight"), new Vector2(walk, 0f));
-            steps.AddChild(Clip("WalkBack"), new Vector2(0f, -walk));
-            steps.AddChild(Clip("WalkBackLeft"), new Vector2(-slant, -slant));
-            steps.AddChild(Clip("WalkBackRight"), new Vector2(slant, -slant));
-
-            var body = Layer(controller, "Steps", null);
-            var state = body.AddState("Steps");
-            state.motion = steps;
-            state.speedParameterActive = true;
-            state.speedParameter = "StepRate";
-            var fall = body.AddState("Fall");
-            fall.motion = Clip("Fall");
-            fall.speed = FallSpeed;
         }
 
         static void LeftArm(AnimatorStateMachine arm, AnimatorController controller)

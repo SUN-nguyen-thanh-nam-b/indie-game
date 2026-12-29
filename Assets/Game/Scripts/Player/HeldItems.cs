@@ -7,9 +7,11 @@ namespace Game.Player
     {
         const float HipWidth = 0.2f;
         const float HipHeight = 0.12f;
+        const float TorchFront = 0.127f;
 
-        static readonly (float slant, float ahead, float depth) TorchGrip = (20f, 0f, 0.033f);
-        static readonly (float slant, float ahead, float depth) WalkieGrip = (15f, -0.014f, 0.029f);
+        /// <summary>The front of the torch is on the side of the little finger, the aerial of the walkie on that of the thumb.</summary>
+        static readonly (float slant, float ahead, float depth, float front) TorchGrip = (20f, 0f, 0.033f, -1f);
+        static readonly (float slant, float ahead, float depth, float front) WalkieGrip = (15f, -0.014f, 0.029f, 1f);
 
         [SerializeField] CharacterBody body;
         [SerializeField] Renderer flashlight;
@@ -18,6 +20,9 @@ namespace Game.Player
         Renderer torchHeld;
         Renderer walkieHeld;
         bool atMouth;
+
+        /// <summary>Where the light leaves the torch, if there is one in the hand.</summary>
+        public Vector3? Lens => torchHeld == null ? null : torchHeld.transform.TransformPoint(Vector3.forward * TorchFront);
 
         /// <param name="torch">In the hand, shining or not.</param>
         public void Carry(bool torch, bool radio, bool talking)
@@ -62,7 +67,7 @@ namespace Game.Player
         }
 
         /// <summary>Where tools/blender/characters/hand_poses.py closes the fingers: the same numbers there.</summary>
-        void PutInHand(Transform item, string side, (float slant, float ahead, float depth) grip)
+        void PutInHand(Transform item, string side, (float slant, float ahead, float depth, float front) grip)
         {
             var hand = body.Bone("hand" + side);
             var knuckle = body.Bone("middle_01" + side).position;
@@ -70,7 +75,7 @@ namespace Game.Player
             var across = Vector3.ProjectOnPlane(body.Bone("index_01" + side).position - body.Bone("pinky_01" + side).position, fingers);
             var palm = Vector3.Cross(fingers, across).normalized * (side == "_l" ? -1f : 1f);
             var stick = Vector3.RotateTowards(across.normalized, fingers.normalized, grip.slant * Mathf.Deg2Rad, 0f);
-            Put(item, hand, knuckle + fingers.normalized * grip.ahead + palm * grip.depth, Quaternion.LookRotation(stick, palm));
+            Put(item, hand, knuckle + fingers.normalized * grip.ahead + palm * grip.depth, Quaternion.LookRotation(stick * grip.front, palm));
         }
 
         void PutAtHip(Transform item)

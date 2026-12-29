@@ -61,7 +61,9 @@ namespace Game.Player
         {
             "Blink" => shut ? 1f : motion.Blink,
             _ when shut => 0f,
-            "Talk" => motion.Mouth,
+            "Open" => motion.Open,
+            "Wide" => motion.Wide,
+            "Round" => motion.Round,
             "LookLeft" => Mathf.Max(0f, -motion.LookX),
             "LookRight" => Mathf.Max(0f, motion.LookX),
             "LookUp" => Mathf.Max(0f, motion.LookY),

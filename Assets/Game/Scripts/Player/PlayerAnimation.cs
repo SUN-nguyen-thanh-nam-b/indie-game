@@ -10,10 +10,12 @@ namespace Game.Player
     {
         const float Smoothing = 10f;
         const float MaxSpeed = 7f;
+        const float Standing = 0.4f;
 
         static readonly int MoveX = Animator.StringToHash("MoveX");
         static readonly int MoveY = Animator.StringToHash("MoveY");
         static readonly int StepRate = Animator.StringToHash("StepRate");
+        static readonly int Turn = Animator.StringToHash("Turn");
         static readonly int LookPitch = Animator.StringToHash("LookPitch");
         static readonly int TorchUp = Animator.StringToHash("TorchUp");
         static readonly int RadioUp = Animator.StringToHash("RadioUp");
@@ -28,6 +30,8 @@ namespace Game.Player
         PlayerLookSync look;
         PlayerNoise noise;
         LivingFace face;
+        LivingSpine spine;
+        readonly FeetTurn feet = new();
         Vector3 last;
         Vector2 move;
         bool dressed;
@@ -42,6 +46,7 @@ namespace Game.Player
             look = GetComponent<PlayerLookSync>();
             noise = GetComponent<PlayerNoise>();
             face = body.GetComponent<LivingFace>();
+            spine = body.GetComponent<LivingSpine>();
             body.Dressed += OnDressed;
             gestures.Played += OnGesture;
         }
@@ -56,6 +61,7 @@ namespace Game.Player
         {
             last = transform.position;
             move = Vector2.zero;
+            feet.Reset();
         }
 
         void Update()
@@ -78,21 +84,37 @@ namespace Game.Player
             var animator = body.Animator;
             animator.enabled = true;
             Step(animator);
+            spine.Aim(look.Pitch.Value, feet.Twist);
             animator.SetFloat(LookPitch, look.Pitch.Value);
             animator.SetBool(TorchUp, SurvivorPose.TorchUp(torch.IsOn.Value, false));
             animator.SetBool(RadioUp, talks);
         }
 
+        /// <summary>Owners keep the light at their eyes; for the others it leaves the torch, ahead of a bent head.</summary>
+        void LateUpdate()
+        {
+            if (dressed && life.IsAlive && !torch.IsOwner && held.Lens is { } lens)
+            {
+                torch.ShineFrom(lens);
+            }
+        }
+
+        /// <summary>The figure stands the way its feet do; the back turns the chest to where the player looks.</summary>
         void Step(Animator animator)
         {
+            var yaw = transform.eulerAngles.y;
+            feet.Step(Time.deltaTime, yaw, move.magnitude > Standing);
+            body.transform.localRotation = Quaternion.Euler(0f, -feet.Twist, 0f);
+
             var position = transform.position;
             var size = body.transform.lossyScale.y;
-            var measured = StepDirection.Local(last, position, transform.eulerAngles.y, Time.deltaTime) / size;
+            var measured = StepDirection.Local(last, position, yaw - feet.Twist, Time.deltaTime) / size;
             last = position;
             move = Vector2.Lerp(move, Vector2.ClampMagnitude(measured, MaxSpeed), 1f - Mathf.Exp(-Smoothing * Time.deltaTime));
             animator.SetFloat(MoveX, move.x);
             animator.SetFloat(MoveY, move.y);
-            animator.SetFloat(StepRate, SurvivorPose.StepRate(move));
+            animator.SetFloat(Turn, Mathf.Clamp(feet.Speed, -1f, 1f));
+            animator.SetFloat(StepRate, feet.Speed == 0f ? SurvivorPose.StepRate(move) : Mathf.Abs(feet.Speed) / SurvivorPose.TurnSpeed);
         }
 
         void OnDressed()
@@ -117,6 +139,10 @@ namespace Game.Player
                 return;
             }
 
+            feet.Reset();
+            spine.Aim(0f, 0f);
+            spine.Straighten();
+            body.transform.localRotation = Quaternion.identity;
             animator.Rebind();
             animator.Update(0f);
             animator.enabled = false;

@@ -12,8 +12,13 @@ namespace Game.Core
         const float LongestGlance = 3f;
         const float GlanceSpeed = 22f;
         const float SyllablesPerSecond = 4.5f;
-        const float MouthSpeed = 18f;
+        const float MouthSpeed = 22f;
         const float Closed = 0.01f;
+
+        static readonly (float open, float wide, float round)[] Sounds =
+        {
+            (1f, 0f, 0f), (0.1f, 0.9f, 0f), (0f, 0f, 1f), (0.4f, 0.6f, 0f), (0.3f, 0f, 0.7f),
+        };
 
         readonly Random random;
         float blinkIn;
@@ -22,6 +27,7 @@ namespace Game.Core
         float wantedY;
         float syllable;
         float loudness;
+        int sound;
 
         public FaceMotion(int seed)
         {
@@ -38,8 +44,12 @@ namespace Game.Core
         /// <summary>-1 is down, 1 up.</summary>
         public float LookY { get; private set; }
 
-        /// <summary>1 is wide open.</summary>
-        public float Mouth { get; private set; }
+        /// <summary>The shapes of the mouth, as in "ah", "ee" and "oh"; together at most 1.</summary>
+        public float Open { get; private set; }
+
+        public float Wide { get; private set; }
+
+        public float Round { get; private set; }
 
         public void Step(float deltaTime, bool talking)
         {
@@ -76,25 +86,32 @@ namespace Game.Core
 
         void StepMouth(float deltaTime, bool talking)
         {
-            var wanted = 0f;
+            var strength = 0f;
             if (talking)
             {
                 var before = (int)syllable;
                 syllable += SyllablesPerSecond * deltaTime;
                 if ((int)syllable != before || loudness <= 0f)
                 {
-                    loudness = Between(0.45f, 1f);
+                    loudness = Between(0.55f, 1f);
+                    sound = (sound + 1 + random.Next(Sounds.Length - 1)) % Sounds.Length;
                 }
 
                 var wave = Math.Sin(Math.PI * (syllable - Math.Floor(syllable)));
-                wanted = loudness * (float)(wave * wave);
+                strength = loudness * (float)(wave * wave);
             }
 
-            Mouth += (wanted - Mouth) * Share(MouthSpeed, deltaTime);
-            if (!talking && Mouth < Closed)
-            {
-                Mouth = 0f;
-            }
+            var share = Share(MouthSpeed, deltaTime);
+            var (open, wide, round) = Sounds[sound];
+            Open = Nearer(Open, open * strength, share, talking);
+            Wide = Nearer(Wide, wide * strength, share, talking);
+            Round = Nearer(Round, round * strength, share, talking);
+        }
+
+        static float Nearer(float now, float wanted, float share, bool talking)
+        {
+            var next = now + (wanted - now) * share;
+            return !talking && next < Closed ? 0f : next;
         }
 
         static float Share(float speed, float deltaTime) => 1f - (float)Math.Exp(-speed * deltaTime);

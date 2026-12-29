@@ -11,19 +11,22 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
 
 import mpfb_api
-from face_textures import MOUTH
+from face_textures import MOUTH, TEETH
 
 # shape: MPFB's expression units and how much of each
 SKIN_SHAPES = {
     "Blink": (("eye-left-closure", 1.0), ("eye-right-closure", 1.0)),
-    "Talk": (("mouth-open", 0.32), ("mouth-part-later", 0.2)),
+    "Open": (("mouth-open", 0.42), ("mouth-part-later", 0.25)),
+    "Wide": (("mouth-open", 0.16), ("mouth-part-later", 0.45), ("mouth-retraction", 0.55)),
+    "Round": (("mouth-open", 0.24), ("mouth-pursing", 0.5), ("mouth-protusion", 0.35)),
 }
-FOLLOWS = {"Skin": ("Blink", "Talk"), "Eyelashes": ("Blink",)}
+FOLLOWS = {"Skin": tuple(SKIN_SHAPES), "Eyelashes": ("Blink",)}
 # degrees about the up axis and the axis to the side
 LOOKS = {"LookLeft": (18, 0), "LookRight": (-18, 0), "LookUp": (0, 10), "LookDown": (0, -12)}
 STILL = 0.00005
 ON_SKIN = 0.002
 BEHIND_LIPS = 0.004
+TEETH_HEIGHTS, BEFORE_CURTAIN = (0.008, -0.0015), 0.002
 
 
 def offsets(person, race, shape):
@@ -78,26 +81,33 @@ def turn_eyes(eyes):
 
 
 def back_of_mouth(person, head):
-    """MPFB's lips open onto nothing: a dark curtain behind them, bent like the lips."""
+    """MPFB's lips open onto nothing: a dark curtain behind them, bent like the lips, and the edge of the upper teeth."""
     group = person.basemesh.vertex_groups["lips"].index
     lips = [v.co for v in person.basemesh.data.vertices if any(g.group == group for g in v.groups)]
     centre, half = middle(lips), max(v.x for v in lips)
     inner = max(v.y for v in lips if abs(v.x) < half * 0.2) + BEHIND_LIPS
     corner = max(v.y for v in lips) + BEHIND_LIPS
+
+    def curtain(across, heights, forward, paint):
+        rows = [[(x * half, inner + (corner - inner) * x * x - forward, centre.z + z) for x in across] for z in heights]
+        hang(person, head, rows, paint)
+    curtain((-1.5, -1.1, -0.6, 0, 0.6, 1.1, 1.5), (0.008, -0.006, -0.022), 0, MOUTH)
+    curtain((-0.7, -0.35, 0, 0.35, 0.7), TEETH_HEIGHTS, BEFORE_CURTAIN, TEETH)
+    return head
+
+
+def hang(person, head, rows, paint):
+    """A strip of faces that moves with the head bone, all in one colour of the skin map."""
     deform, layer = head.verts.layers.deform.active, head.loops.layers.uv.active
     bone = person.basemesh.vertex_groups["head"].index
-    across, down = (-1.2, -0.6, 0, 0.6, 1.2), (0.008, -0.006, -0.022)
-    rows = []
-    for z in down:
-        rows.append([head.verts.new((x * half, inner + (corner - inner) * x * x, centre.z + z)) for x in across])
-        for vertex in rows[-1]:
-            vertex[deform][bone] = 1.0
-    for top, bottom in zip(rows, rows[1:]):
-        for i in range(len(across) - 1):
+    made = [[head.verts.new(spot) for spot in row] for row in rows]
+    for vertex in (v for row in made for v in row):
+        vertex[deform][bone] = 1.0
+    for top, bottom in zip(made, made[1:]):
+        for i in range(len(top) - 1):
             face = head.faces.new((top[i], bottom[i], bottom[i + 1], top[i + 1]))
             for loop in face.loops:
-                loop[layer].uv = MOUTH
-    return head
+                loop[layer].uv = paint
 
 
 def middle(points):

@@ -117,7 +117,7 @@ Lấy từ [Poly Haven](https://polyhaven.com), giấy phép **CC0** (xác nhậ
 
 | Nguồn | Giấy phép | Dùng cho | Lấy lại |
 |---|---|---|---|
-| [MPFB 2.0.18](https://github.com/makehumancommunity/mpfb2) (lưới thân, bộ xương `game_engine`) | Code GPL, **không nằm trong repo**; hình xuất ra là CC0 | mặt, cổ, bàn tay, bộ xương; lưới phụ để cắt quần áo | `tools/blender/characters/mpfb_setup.sh <thư mục>` |
+| [MPFB 2.0.18](https://github.com/makehumancommunity/mpfb2) (lưới thân, bộ xương `game_engine`) | Code GPL, **không nằm trong repo**; hình xuất ra là CC0 | mặt, cổ, bàn tay, bộ xương; các hình biểu cảm (chớp mắt, miệng); lưới phụ để cắt quần áo | `tools/blender/characters/mpfb_setup.sh <thư mục>` |
 | [MakeHuman system assets](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip) | CC0 | da, mắt, lông mày, lông mi | như trên, có kiểm SHA-256 |
 | [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) bản miễn phí "Standard" | CC0 1.0 (theo `License.txt` trong gói) | động tác, chuyển sang bộ xương của game bằng `convert_clips.py` | tải tay trên itch.io; SHA-256 `cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724` |
 | [Universal Animation Library 2](https://quaternius.itch.io/universal-animation-library-2) bản miễn phí "Standard" | CC0 1.0 (theo `License.txt` trong gói) | như trên | tải tay trên itch.io; SHA-256 `4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68` |

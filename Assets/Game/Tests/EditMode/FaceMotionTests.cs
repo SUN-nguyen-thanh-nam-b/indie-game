@@ -53,23 +53,51 @@ namespace Game.Tests.EditMode
             Assert.That(right, Is.GreaterThan(0.2f));
         }
 
+        static float Widest(FaceMotion face) => Math.Max(face.Open, Math.Max(face.Wide, face.Round));
+
         [Test]
         public void Mouth_moves_only_while_talking()
         {
             var face = new FaceMotion(1);
-            Run(face, 5f, false, () => Assert.That(face.Mouth, Is.Zero));
+            Run(face, 5f, false, () => Assert.That(Widest(face), Is.Zero));
 
             float least = 1f, most = 0f;
             Run(face, 3f, true, () =>
             {
-                least = Math.Min(least, face.Mouth);
-                most = Math.Max(most, face.Mouth);
+                least = Math.Min(least, Widest(face));
+                most = Math.Max(most, Widest(face));
+                Assert.That(face.Open + face.Wide + face.Round, Is.InRange(0f, 1f));
             });
             Assert.That(most, Is.InRange(0.6f, 1f));
             Assert.That(least, Is.LessThan(0.2f));
 
             Run(face, 0.4f, false, () => { });
-            Assert.That(face.Mouth, Is.LessThan(0.02f));
+            Assert.That(Widest(face), Is.LessThan(0.02f));
+        }
+
+        [Test]
+        public void Talking_changes_the_shape_of_the_mouth()
+        {
+            var face = new FaceMotion(1);
+            int open = 0, wide = 0, round = 0, changes = 0, last = 0;
+            Run(face, 6f, true, () =>
+            {
+                var most = Widest(face);
+                if (most < 0.3f)
+                {
+                    return;
+                }
+
+                var now = most == face.Open ? 1 : most == face.Wide ? 2 : 3;
+                open += now == 1 ? 1 : 0;
+                wide += now == 2 ? 1 : 0;
+                round += now == 3 ? 1 : 0;
+                changes += now != last ? 1 : 0;
+                last = now;
+            });
+
+            Assert.That(new[] { open, wide, round }, Has.All.GreaterThan(15));
+            Assert.That(changes, Is.GreaterThan(10));
         }
 
         [Test]

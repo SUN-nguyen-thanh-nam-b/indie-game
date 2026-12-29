@@ -15,6 +15,16 @@ namespace Game.Player
 
         InputAction toggle;
         PlayerLife life;
+        Vector3? atEyes;
+
+        /// <summary>Hits are counted from beside the eyes, wherever the light is drawn from.</summary>
+        public Vector3 Origin => beam.transform.parent.TransformPoint(atEyes ?? beam.transform.localPosition);
+
+        public void ShineFrom(Vector3 lens)
+        {
+            atEyes ??= beam.transform.localPosition;
+            beam.transform.position = lens;
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -47,8 +57,8 @@ namespace Game.Player
         {
             var lamp = beam.transform;
             return FlashlightRules.CanShine(IsOn.Value, life.IsGhost.Value)
-                && LightBeam.Contains(lamp.position, lamp.forward, point, FlashlightRules.Range, FlashlightRules.OuterAngle)
-                && SightLine.Clear(lamp.position, point, transform, target);
+                && LightBeam.Contains(Origin, lamp.forward, point, FlashlightRules.Range, FlashlightRules.OuterAngle)
+                && SightLine.Clear(Origin, point, transform, target);
         }
 
         void OnToggle(InputAction.CallbackContext context)

@@ -65,17 +65,19 @@ namespace Game.Tests.EditMode
             Assert.That(lids, Is.GreaterThan(95f));
         }
 
-        [Test]
-        public void Mouth_opens_to_talk()
+        [TestCase("Open")]
+        [TestCase("Wide")]
+        [TestCase("Round")]
+        public void Mouth_takes_every_shape_while_talking(string shape)
         {
-            var open = 0f;
-            for (var time = 0f; time < 2f; time += Frame)
+            var most = 0f;
+            for (var time = 0f; time < 6f; time += Frame)
             {
                 face.Step(Frame, true);
-                open = Mathf.Max(open, Weight("Skin", "Talk"));
+                most = Mathf.Max(most, Weight("Skin", shape));
             }
 
-            Assert.That(open, Is.GreaterThan(60f));
+            Assert.That(most, Is.GreaterThan(40f));
         }
 
         [Test]
@@ -85,7 +87,10 @@ namespace Game.Tests.EditMode
             face.Step(Frame, true);
 
             Assert.That(Weight("Skin", "Blink"), Is.EqualTo(100f));
-            Assert.That(Weight("Skin", "Talk"), Is.Zero);
+            foreach (var shape in new[] { "Open", "Wide", "Round" })
+            {
+                Assert.That(Weight("Skin", shape), Is.Zero, shape);
+            }
         }
 
         [Test]

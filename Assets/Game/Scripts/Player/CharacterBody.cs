@@ -16,6 +16,8 @@ namespace Game.Player
         const string Hands = "Hands";
         const string Far = "Far";
         const string FarMesh = "far";
+        const string Hips = "pelvis";
+        const float Reach = 1.25f;
         const float FigureHeight = 1.8f;
         const float FarBelowScreenHeight = 0.5f;
 
@@ -113,6 +115,11 @@ namespace Game.Player
                 bones.TryAdd(bone.name, bone);
             }
 
+            foreach (var part in GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                Enclose(part);
+            }
+
             skin.AddRange(GetComponentsInChildren<Renderer>().Select(part => new BodyPart(part)));
             Animator.runtimeAnimatorController = catalog.Controller(profile.Build);
             Animator.Rebind();
@@ -149,9 +156,15 @@ namespace Game.Player
             part.sharedMesh = source.sharedMesh;
             part.sharedMaterials = source.sharedMaterials;
             part.bones = source.bones.Select(bone => bones[bone.name]).ToArray();
-            part.rootBone = bones[source.rootBone.name];
-            part.localBounds = source.localBounds;
+            Enclose(part);
             return part;
+        }
+
+        /// <summary>The model's own box fits its rest pose only; a raised hand outside it would not be drawn.</summary>
+        void Enclose(SkinnedMeshRenderer part)
+        {
+            part.rootBone = bones[Hips];
+            part.localBounds = new Bounds(Vector3.zero, Vector3.one * (2f * Reach / part.rootBone.lossyScale.y * transform.lossyScale.y));
         }
 
         void Refresh()

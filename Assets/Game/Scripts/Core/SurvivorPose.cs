@@ -9,6 +9,9 @@ namespace Game.Core
         public const float WalkSpeed = 3f;
         public const float RunSpeed = 5f;
 
+        /// <summary>Degrees per second of the clips that step around on the spot.</summary>
+        public const float TurnSpeed = 150f;
+
         public static bool TorchUp(bool isOn, bool isGhost) => isOn && !isGhost;
 
         public static bool RadioUp(bool hasWalkie, bool transmitting, bool isGhost) => hasWalkie && transmitting && !isGhost;

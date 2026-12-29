@@ -1,4 +1,4 @@
-"""Held poses for one arm: a torch ahead of the hip, a walkie-talkie at the mouth. Written as where the wrist is and where the
+"""Held poses for one arm: a torch beside the eyes, a walkie-talkie at the mouth. Written as where the wrist is and where the
 held stick points; the hand follows the forearm as far as the stick lets it."""
 from mathutils import Quaternion, Vector
 

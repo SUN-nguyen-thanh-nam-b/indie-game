@@ -124,12 +124,14 @@ Hai lớp: **cả người** (di chuyển) và **nửa trên** (tay), để vừ
 | Vung tay đánh | Nửa trên | Mỗi lần đánh hợp lệ, kể cả đánh hụt |
 | Tung đòn tâm linh | Nửa trên | Khi bắn đòn tâm linh **[Claude đề xuất thêm]** |
 | Cúi / với tay thao tác | Nửa trên | Mở chỗ chứa, nhặt đồ, gạt cần, bấm E với đồ vật |
-| Soi đèn pin | Nửa trên | Đèn pin đang bật; tay ngẩng cúi theo hướng nhìn |
+| Soi đèn pin | Nửa trên | Đèn pin đang bật: giơ cạnh mắt, tay, đầu và lưng ngẩng cúi theo hướng nhìn **[đã chốt 2026-12-29]** |
+| Xoay tại chỗ | Cả người | Đầu và vai quay trước, chân bước theo sau **[đã chốt 2026-12-29]** |
+| Chớp mắt, liếc, mấp máy miệng | Mặt | Luôn luôn; miệng chỉ khi đang nói **[đã chốt 2026-12-29]** |
 | Nói bộ đàm | Nửa trên | Đang phát qua bộ đàm |
 
 - **Nguồn:** thư viện CC0 của Quaternius, bản miễn phí, chuyển sang bộ xương của mình. Thiếu hoặc không hợp thì tự làm trong Blender. Không mua bản trả phí.
 - Bước chân khớp tốc độ thật để chân không trượt. Tốc độ đi và chạy của game giữ nguyên.
-- **Tay trái cầm đèn pin, tay phải** đánh, nói bộ đàm, thao tác **[Claude đề xuất]**. Chỉ model đèn nằm ở tay trái. Gốc luồng sáng **giữ nguyên chỗ cũ**, vì nhiều kịch bản (tranh, bóng ma, Ada) tính trúng sáng từ điểm đó.
+- **Tay trái cầm đèn pin, tay phải** đánh, nói bộ đàm, thao tác **[Claude đề xuất]**. Chỉ model đèn nằm ở tay trái. Điểm tính trúng sáng **giữ nguyên chỗ cũ** cạnh mắt (máy người khác vẽ ánh sáng từ đầu đèn trên tay), vì nhiều kịch bản (tranh, bóng ma, Ada) tính trúng sáng từ điểm đó.
 - **Bộ đàm** đeo ở hông, nói thì đưa lên miệng. Người không có bộ đàm thì không hiện.
 - **Chết [Claude đề xuất]:** thân ngã trong khoảng 1 giây rồi tan thành sương lạnh trong 1 giây. Không để lại xác, theo giọng "rùng mình chứ không ghê tởm". Người chết thành hồn ma ngay như hiện nay; cảnh ngã chỉ là hình trên máy người khác. Hồi sinh thì hiện lại bình thường. Người vào giữa ván cũng thành hồn ma nhưng **không** diễn cảnh ngã.
 - **Động tác chỉ là hình ảnh.** Không đổi thời gian hồi chiêu, tầm đánh, tốc độ hay luật nào.

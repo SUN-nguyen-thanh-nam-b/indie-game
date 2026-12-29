@@ -306,6 +306,16 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 | hall | 261–287 | 228–248 |
 | stairs_lower | 228–256 | 204–231 |
 
+**Sửa theo góp ý khi duyệt (2026-12-29):** tay cầm đồ trông sợ, mặt cứng; sau đó người dùng gửi video Invokyr để tham khảo cách cử động và đồng ý 4 điểm dưới đây. Chỉ học nguyên tắc, động tác tự làm.
+- **Tay:** ngón khép theo hình món đồ (`hand_poses.py`), cổ tay thẳng, tay không cầm gì thì buông lỏng.
+- **Đèn pin:** giơ cạnh mắt khi bật, đầu đèn phía ngón út, cẳng tay dựng đứng; tắt đèn thì hạ tay. Máy người khác vẽ ánh sáng từ đầu đèn trên tay; trúng sáng vẫn tính từ điểm cũ cạnh mắt (`PlayerFlashlight.Origin`).
+- **Đầu và lưng:** cúi, ngẩng theo hướng nhìn (`LookBend`, `LivingSpine`). Động tác tay cầm đèn chừa phần góc mà lưng đã cúi: sửa một bên thì phải sửa bên kia (`AIM_UP`, `AIM_DOWN` trong `clip_table.py`).
+- **Xoay người:** đầu và vai quay trước; lệch quá 45°, hoặc quá 12° trong 0,9 s, thì chân bước theo (`FeetTurn`, clip `TurnLeft` / `TurnRight`).
+- **Mặt:** chớp mắt, liếc, ba hình miệng Open / Wide / Round đổi qua lại khi nói, có răng trên. Chết thì nhắm mắt.
+- **Khung bao:** mỗi mảnh dùng khung rộng quanh hông (`CharacterBody.Enclose`), vì khung của model chỉ vừa tư thế gốc và tay giơ lên sẽ không được vẽ khi đứng sát.
+- FPS sau khi sửa, cùng cách chạy: hall không người 273–305, 5 Linh 245–255; stairs_lower không người 240–258, 5 Linh 215–232.
+- Lỗi nhỏ còn lại: đùi lộ qua vạt áo khoác ở đỉnh bước chạy.
+
 ### Task 7: Năm người còn lại
 
 **File:** thêm món trong các file `wardrobe_*.py`, model dáng m, `body_m.fbx`, dữ liệu `CharacterRoster`, `docs/art-credits.md`; sửa `CharacterCatalogTests.cs`.

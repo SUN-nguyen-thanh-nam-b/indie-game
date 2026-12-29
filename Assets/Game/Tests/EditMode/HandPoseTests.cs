@@ -20,6 +20,7 @@ namespace Game.Tests.EditMode
 
         GameObject player;
         CharacterBody body;
+        LivingSpine spine;
         HeldItems held;
 
         [SetUp]
@@ -29,6 +30,8 @@ namespace Game.Tests.EditMode
             player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab"));
             body = player.GetComponentInChildren<CharacterBody>();
             held = player.GetComponent<HeldItems>();
+            spine = body.GetComponent<LivingSpine>();
+            Assert.That(spine, Is.Not.Null, "the player prefab has a stiff back");
             body.Dress(linh, linh.Outfit);
             body.transform.localScale = Vector3.one;
             body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -47,10 +50,14 @@ namespace Game.Tests.EditMode
             body.Animator.SetBool("RadioUp", radioUp);
             body.Animator.SetFloat("LookPitch", pitch);
             body.Animator.SetFloat("MoveY", forward);
+            spine.Straighten();
             for (var time = 0f; time < 1f; time += Frame)
             {
                 body.Animator.Update(Frame);
             }
+
+            spine.Aim(pitch, 0f);
+            spine.Bend();
         }
 
         Vector3 At(string bone) => body.Bone(bone).position;
@@ -94,7 +101,8 @@ namespace Game.Tests.EditMode
         [TestCase(0f, 0f)]
         [TestCase(-40f, 40f)]
         [TestCase(40f, -40f)]
-        [TestCase(80f, -40f)]
+        [TestCase(-60f, 60f)]
+        [TestCase(60f, -60f)]
         public void Torch_points_where_the_eyes_look(float pitch, float elevation)
         {
             Pose(true, pitch, false);
@@ -102,6 +110,45 @@ namespace Game.Tests.EditMode
             var beam = Item("Flashlight").forward;
             Assert.That(Mathf.Asin(beam.y) * Mathf.Rad2Deg, Is.EqualTo(elevation).Within(12f));
             Assert.That(Vector3.Angle(new Vector3(beam.x, 0f, beam.z), Vector3.forward), Is.LessThan(15f));
+        }
+
+        [TestCase(-40f)]
+        [TestCase(0f)]
+        [TestCase(40f)]
+        public void Torch_shines_from_beside_the_eyes(float pitch)
+        {
+            Pose(true, pitch, false);
+
+            var torch = At("middle_01_l");
+            var head = At("head");
+            Assert.That(torch.y - head.y, Is.InRange(-0.08f, 0.22f), "as high as the face");
+            Assert.That(head.x - torch.x, Is.InRange(0.12f, 0.32f), "beside the cheek, not in it");
+            Assert.That(torch.z, Is.GreaterThan(At("upperarm_l").z), "ahead of the shoulder");
+        }
+
+        [TestCase(true, -60f, false, 0f)]
+        [TestCase(true, 60f, true, 0f)]
+        [TestCase(false, 0f, false, 5f)]
+        public void No_part_reaches_outside_the_box_it_is_culled_by(bool shining, float pitch, bool talking, float forward)
+        {
+            Pose(shining, pitch, talking, forward);
+
+            foreach (var part in body.Parts.OfType<SkinnedMeshRenderer>())
+            {
+                var baked = new Mesh();
+                part.BakeMesh(baked, true);
+                var outside = baked.vertices.Select(part.transform.TransformPoint).Count(point => part.bounds.SqrDistance(point) > 0.0001f);
+                Object.DestroyImmediate(baked);
+                Assert.That(outside, Is.Zero, part.name);
+            }
+        }
+
+        [Test]
+        public void Torch_hangs_down_when_it_is_off()
+        {
+            Pose(false, 0f, false);
+
+            Assert.That(At("hand_l").y, Is.LessThan(At("spine_01").y));
         }
 
         [Test]

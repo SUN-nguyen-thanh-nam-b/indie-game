@@ -61,6 +61,7 @@ namespace Game.Tests.EditMode
 
             Assert.That(skin.GetBlendShapeWeight(skin.sharedMesh.GetBlendShapeIndex("Blink")), Is.EqualTo(100f));
             Assert.That(fallen.GetComponentsInChildren<LivingFace>(), Is.Empty);
+            Assert.That(fallen.GetComponentsInChildren<LivingSpine>(), Is.Empty, "the dead look at nothing");
         }
 
         [Test]

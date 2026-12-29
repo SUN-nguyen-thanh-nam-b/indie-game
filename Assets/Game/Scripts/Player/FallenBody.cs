@@ -31,6 +31,7 @@ namespace Game.Player
             var face = copy.GetComponent<LivingFace>();
             face.Shut();
             Remove(face);
+            Remove(copy.GetComponent<LivingSpine>());
             Remove(copy.GetComponent<CharacterBody>());
             var animator = copy.GetComponent<Animator>();
             animator.enabled = true;

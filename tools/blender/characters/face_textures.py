@@ -25,8 +25,9 @@ LAYOUT = (
     (RIGHT_HAND, 1.15, (0.540, 0.010)),
     (LEFT_HAND, 1.15, (0.770, 0.010)),
 )
-# a dark patch of the map for the inside of the mouth: middle, half size, colour
-MOUTH, MOUTH_SIZE, MOUTH_COLOR = (0.65, 0.45), 0.05, (0.16, 0.045, 0.04)
+# plain patches of the map for the inside of the mouth: their middles, half size, colours
+MOUTH, TEETH, PATCH = (0.65, 0.45), (0.8, 0.45), 0.05
+MOUTH_COLOR, TEETH_COLOR = (0.16, 0.045, 0.04), (0.66, 0.6, 0.53)
 
 
 def move_uv(u, v):
@@ -90,7 +91,8 @@ def skin(character):
     for (left, bottom, right, top), scale, (x, y) in LAYOUT:
         inside = (u >= x) & (u <= x + (right - left) * scale) & (v >= y) & (v <= y + (top - bottom) * scale)
         made[inside] = sample(source, left + (u[inside] - x) / scale, bottom + (v[inside] - y) / scale)
-    made[(abs(u - MOUTH[0]) < MOUTH_SIZE) & (abs(v - MOUTH[1]) < MOUTH_SIZE), :3] = MOUTH_COLOR
+    for (x, y), colour in ((MOUTH, MOUTH_COLOR), (TEETH, TEETH_COLOR)):
+        made[(abs(u - x) < PATCH) & (abs(v - y) < PATCH), :3] = colour
     made[..., 3] = 1
     save("skin_" + character, made)
 
