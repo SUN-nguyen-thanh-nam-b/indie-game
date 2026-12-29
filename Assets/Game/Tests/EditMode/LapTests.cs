@@ -13,7 +13,7 @@ namespace Game.Tests.EditMode
     {
         const float Slack = 0.01f;
         /// <summary>So many points may lie in a crease, on average over the movement.</summary>
-        const int Creased = 15;
+        const int Creased = 10;
         const int Skirt = 0;
 
         public LapTests() : base("linh")
@@ -94,7 +94,7 @@ namespace Game.Tests.EditMode
         {
             var baked = new Mesh();
             part.BakeMesh(baked, true);
-            var surface = (baked.vertices.Select(part.transform.TransformPoint).ToArray(), baked.normals.Select(part.transform.TransformDirection).ToArray());
+            var surface = (baked.vertices.Select(part.transform.TransformPoint).ToArray(), baked.normals.Select(normal => part.transform.TransformDirection(normal).normalized).ToArray());
             Object.DestroyImmediate(baked);
             return surface;
         }

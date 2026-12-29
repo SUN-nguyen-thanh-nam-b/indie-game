@@ -117,7 +117,7 @@ namespace Game.Tests.EditMode
         {
             var baked = new Mesh();
             part.BakeMesh(baked, true);
-            var surface = (baked.vertices.Select(part.transform.TransformPoint).ToArray(), baked.normals.Select(part.transform.TransformDirection).ToArray());
+            var surface = (baked.vertices.Select(part.transform.TransformPoint).ToArray(), baked.normals.Select(normal => part.transform.TransformDirection(normal).normalized).ToArray());
             Object.DestroyImmediate(baked);
             return surface;
         }

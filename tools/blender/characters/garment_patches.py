@@ -1,5 +1,6 @@
 """Pieces laid on a garment: pockets, bands, laces."""
 from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 
 
 def surface(edit):
@@ -19,9 +20,22 @@ def evened(grid, times):
     return grid
 
 
-def lay_on(edit, tree, rays, height, close=(False, False), even=0):
+def stiffen(edit, rows):
+    """Every column of a patch keeps its length: all of it is held the way it is held on average."""
+    deform = edit.verts.layers.deform.active
+    for column in zip(*rows):
+        held = [dict(vertex[deform].items()) for vertex in column]
+        mean = {bone: sum(weights.get(bone, 0) for weights in held) / len(held) for bone in set().union(*held)}
+        for vertex in column:
+            vertex[deform].clear()
+            for bone, weight in mean.items():
+                vertex[deform][bone] = weight
+
+
+def lay_on(edit, tree, rays, height, close=(False, False), even=0, stiff=False):
     """A raised patch: rays is a grid of (origin, direction) hitting the garment; its rim is folded down to the cloth.
-    It stands straight off the cloth along its rays, so its edges stay straight over folds. even: how often it is smoothed."""
+    It stands straight off the cloth along its rays, so its edges stay straight over folds. even: how often it is smoothed.
+    stiff: it does not crumple where the garment folds."""
     deform = edit.verts.layers.deform.active
     edit.faces.ensure_lookup_table()
     hits = [[tree.ray_cast(origin, direction) for origin, direction in line] for line in rays]
@@ -39,12 +53,14 @@ def lay_on(edit, tree, rays, height, close=(False, False), even=0):
             rim = (not close[0] and i in (0, len(rays) - 1)) or (not close[1] and j in (0, len(line) - 1))
             depth = depths[i][j] + 0.004 if rim else min(smooth[i][j], depths[i][j] + height / 2) - height
             vertex = edit.verts.new(origin + direction * depth)
-            near = [(1 / ((v.co - spot).length + 1e-5), v) for v in edit.faces[face].verts]
-            for share, corner in near:
+            corners = edit.faces[face].verts
+            for share, corner in zip(poly_3d_calc([v.co for v in corners], spot), corners):
                 for bone, weight in corner[deform].items():
-                    vertex[deform][bone] = vertex[deform].get(bone, 0) + weight * share / sum(s for s, _ in near)
+                    vertex[deform][bone] = vertex[deform].get(bone, 0) + weight * share
             row.append(vertex)
         rows.append(row)
+    if stiff:
+        stiffen(edit, rows)
     faces = []
     for upper, lower in zip(rows, rows[1:]):
         for j in range(len(upper) - 1):

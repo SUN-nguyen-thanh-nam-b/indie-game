@@ -34,7 +34,7 @@ def parka(person, body, yoke, trim):
     for sign in (1, -1):
         xs = steps(sign * 0.062, sign * 0.150, 5)
         top.strip(xs, steps(top.hip + 0.085, top.hip - 0.035, 5), 0.008, 0, close=(False, False))
-        top.strip(steps(sign * 0.058, sign * 0.154, 5), steps(top.hip + 0.108, top.hip + 0.068, 3), 0.014, top.yoke, close=(False, False))
+        top.strip(steps(sign * 0.058, sign * 0.154, 5), steps(top.hip + 0.108, top.hip + 0.068, 3), 0.017, top.yoke, close=(False, False), stiff=True)
     return top.done()
 
 

@@ -356,7 +356,8 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Tay phải** khi đi bộ đưa ra cạnh túi (`arm_aside`), không xuyên qua gấu áo đang nhấc.
 - **Bộ đàm** nghiêng theo lưng áo (`hipLean` trong danh mục), vòng ra ngoài 6,5 cm khi đổi tay, không xuyên áo.
 - **Thi phép:** tay gom trước vai rồi đẩy ra ngang mắt. **Trúng đòn:** đầu ngửa theo ngực, miệng không chìm vào khăn.
-- Test mới: `LayersInMotionTests`, `LapTests`, `GestureClearanceTests`, `GarmentShapeTests`. 1787 test EditMode xanh, build không lỗi, hai máy đúng. FPS với năm Linh: 173–208; nhà trống: 190–240.
+- **Nắp túi áo khoác** là miếng cứng (`stiffen`), không bị ép dẹp trong nếp gập khi đùi nhấc lên. Miếng vá lấy trọng số nội suy theo vị trí trên mặt vải.
+- Test mới: `LayersInMotionTests`, `LapTests`, `GestureClearanceTests`, `GarmentShapeTests`, `PatchTests`. 1815 test EditMode xanh, build không lỗi, hai máy đúng. FPS với năm Linh: 173–208; nhà trống: 190–240.
 - **Giới hạn được nới:** gấu áo cách chân tối đa 12 cm (trước là 11), vì vải giờ nằm trên đùi.
 - **Chưa xong, làm trước khi có thêm váy:** khi ngã, váy vẫn bung cứng cho tới lúc tan. Bốn xương gấu không làm vải võng giữa hai đầu gối được; ép rũ thêm thì chân xuyên vải. Cần hình váy riêng cho động tác ngã hoặc thêm xương.
 

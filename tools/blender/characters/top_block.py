@@ -164,12 +164,12 @@ class Top:
                   and yoke_seams.sleeve(self.person, f.calc_center_median()) is None]
         gm.line(self.edit, inside, material, LINING)
 
-    def strip(self, xs, zs, height, material, front=True, close=(True, False)):
+    def strip(self, xs, zs, height, material, front=True, close=(True, False), stiff=False):
         """A patch laid on the front between these x and z lines."""
         y = -1.0 if front else 1.0
         xs, zs = [xs[0], *xs, xs[-1]], zs if close[0] else [zs[0], *zs, zs[-1]]  # twice, for an upright rim
         rays = [[(Vector((x, y, z)), Vector((0, -y, 0))) for x in xs] for z in zs]
-        faces = garment_patches.lay_on(self.edit, garment_patches.surface(self.edit), rays, height, close, even=3)
+        faces = garment_patches.lay_on(self.edit, garment_patches.surface(self.edit), rays, height, close, even=3, stiff=stiff)
         for face in faces:
             face.material_index = material
         return faces
