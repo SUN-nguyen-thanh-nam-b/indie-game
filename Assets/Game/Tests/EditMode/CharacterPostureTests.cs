@@ -65,6 +65,31 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Who_stands_still_breathes()
+        {
+            Rest();
+            Run(Frame);
+            var chest = Bone("spine_03").rotation;
+            var eyes = Bone("head").rotation;
+            var moved = Each(3f, () => (chest: Quaternion.Angle(Bone("spine_03").rotation, chest), eyes: Quaternion.Angle(Bone("head").rotation, eyes)));
+
+            Assert.That(moved.Max(m => m.chest), Is.InRange(1.5f, 4f), "degrees the chest rises");
+            Assert.That(moved.Max(m => m.eyes), Is.LessThan(1.5f), "degrees the head goes along");
+        }
+
+        [Test]
+        public void Shoulder_blade_goes_along_with_an_arm_held_out()
+        {
+            Rest();
+            Run(Frame);
+            var before = Bone("spine_03").InverseTransformPoint(Bone("upperarm_r").position);
+            animator.SetTrigger("Cast");
+            var furthest = Each(0.8f, () => Vector3.Distance(Bone("spine_03").InverseTransformPoint(Bone("upperarm_r").position), before)).Max();
+
+            Assert.That(furthest * figure.transform.lossyScale.x, Is.InRange(0.02f, 0.06f), "metres the shoulder joint moves on the chest");
+        }
+
+        [Test]
         public void A_blow_comes_down_and_a_cast_reaches_up()
         {
             var blow = HandDuring("Swing");

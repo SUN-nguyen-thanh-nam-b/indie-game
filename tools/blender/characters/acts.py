@@ -59,7 +59,7 @@ def hit(still, seconds=0.8):
             frame.rotate(skeleton, bone, turn(UP, -10 * max(size, 0)) @ turn(RIGHT, 9 * size) @ turn(FORWARD, 4 * size))
         frame.rotate(skeleton, "neck_01", turn(RIGHT, -20 * late))
         frame.rotate(skeleton, "head", turn(UP, 16 * late) @ turn(RIGHT, -9 * late))
-        frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -34 * max(late, 0)) @ turn(RIGHT, 16 * late))
+        frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -34 * max(late, 0) - 22 * max(-late, 0)) @ turn(RIGHT, 16 * late))
         frame.rotate(skeleton, "lowerarm_r", turn(RIGHT, 46 * abs(late)))
         return frame
     return Motion(skeleton, [pose(i) for i in range(count + 1)], still.fps)

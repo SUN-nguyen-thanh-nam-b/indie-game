@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using System.Linq;
+using Game.Core;
+using Game.Player;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Game.Tests.EditMode
+{
+    /// <summary>What a top does when the back turns and the right arm works.</summary>
+    [TestFixtureSource(typeof(Wardrobe), nameof(Wardrobe.People))]
+    public sealed class ClothInMotionTests : AnimatedFigure
+    {
+        public ClothInMotionTests(string id) : base(id)
+        {
+        }
+
+        /// <summary>Turning the shoulders over still hips must not shear the cloth in one narrow band.</summary>
+        [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.Tops))]
+        public void Cloth_twists_over_the_whole_back(string file)
+        {
+            var body = figure.GetComponent<CharacterBody>();
+            body.Dress(Who, Who.Outfit.With(OutfitSlot.Top, Wardrobe.ItemOf(file)));
+            var coat = Part(Wardrobe.ItemOf(file));
+            var before = Points(coat);
+            foreach (var bone in new[] { "spine_01", "spine_02", "spine_03" })
+            {
+                Bone(bone).rotation = Quaternion.AngleAxis(10f, Vector3.up) * Bone(bone).rotation;
+            }
+
+            var after = Points(coat);
+            var hips = Bone("thigh_l").position.y;
+            var axis = Bone("spine_01").position;
+            float Turned(int i) => Vector3.SignedAngle(Vector3.ProjectOnPlane(before[i] - axis, Vector3.up), Vector3.ProjectOnPlane(after[i] - axis, Vector3.up), Vector3.up);
+            var rows = Enumerable.Range(0, 9).Select(row => hips + 0.1f + row * 0.05f).Select(height => Enumerable.Range(0, before.Count)
+                .Where(i => Mathf.Abs(before[i].y - height) < 0.025f && Mathf.Abs(before[i].x) < 0.12f && before[i].z > axis.z + 0.08f).Average(Turned)).ToArray();
+
+            Assert.That(rows.Zip(rows.Skip(1), (low, high) => high - low).Max(), Is.LessThan(8.5f), "degrees between two rows 5 cm apart: " + string.Join(" ", rows.Select(turn => turn.ToString("0"))));
+        }
+
+        [TestCase("Swing", 0.9f)]
+        [TestCase("Cast", 1.1f)]
+        [TestCase("Reach", 0.9f)]
+        [TestCase("Hit", 0.7f)]
+        public void Right_arm_never_goes_into_the_coat(string trigger, float seconds)
+        {
+            Rest();
+            Run(Frame);
+            animator.SetTrigger(trigger);
+            var coat = Part(Who.Outfit.Item(OutfitSlot.Top));
+            var arm = coat.bones.Select(bone => bone.IsChildOf(Bone("upperarm_r")) || bone.IsChildOf(Bone("upperarm_l"))).ToArray();
+            var weights = coat.sharedMesh.boneWeights;
+            var body = coat.sharedMesh.triangles.Select((index, corner) => (index, face: corner / 3)).GroupBy(corner => corner.face, corner => corner.index)
+                .Where(face => face.All(index => !arm[weights[index].boneIndex0])).SelectMany(face => face).ToArray();
+            var inside = new List<string>();
+            for (var time = 0f; time < seconds; time += 2 * Frame)
+            {
+                Run(2 * Frame);
+                using var trunk = new SolidTrunk(Points(coat), body);
+                var (elbow, wrist) = (Bone("lowerarm_r").position, Bone("hand_r").position);
+                var spots = new[] { ("elbow", elbow), ("forearm", (elbow + wrist) / 2f), ("wrist", wrist) };
+                inside.AddRange(spots.Where(spot => trunk.Hides(spot.Item2)).Select(spot => $"{spot.Item1} at {time:0.00} s"));
+            }
+
+            Assert.That(inside, Is.Empty);
+        }
+    }
+}

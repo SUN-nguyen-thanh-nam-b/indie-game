@@ -23,6 +23,14 @@ namespace Game.Tests.EditMode
             Assert.That(SurvivorPose.RadioUp(hasWalkie, transmitting, isGhost), Is.EqualTo(up));
         }
 
+        [TestCase(true, 0f, true)]
+        [TestCase(false, 0.1f, true)]
+        [TestCase(false, 0.3f, false)]
+        public void Walkie_stays_in_the_hand_until_the_arm_is_down(bool talks, float since, bool inHand)
+        {
+            Assert.That(SurvivorPose.WalkieInHand(talks, since), Is.EqualTo(inHand));
+        }
+
         [TestCase(0f, 0f, 1f)]
         [TestCase(0f, 3f, 1f)]
         [TestCase(0f, 5f, 1f)]

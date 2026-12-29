@@ -169,17 +169,5 @@ namespace Game.Tests.EditMode
         }
 
         static SkinnedMeshRenderer Near(string item) => Wardrobe.Model(Wardrobe.PathOf(item)).GetComponentsInChildren<SkinnedMeshRenderer>().First(part => part.name == "near");
-
-        SkinnedMeshRenderer Part(string item) => figure.GetComponent<CharacterBody>().Parts.OfType<SkinnedMeshRenderer>()
-            .First(part => part.sharedMaterials.Length > 0 && UnityEditor.AssetDatabase.GetAssetPath(part.sharedMesh).Contains(item) && !part.name.EndsWith("Far") && !part.name.EndsWith("far"));
-
-        static List<Vector3> Points(SkinnedMeshRenderer part)
-        {
-            var baked = new Mesh();
-            part.BakeMesh(baked, true);
-            var points = baked.vertices.Select(part.transform.TransformPoint).ToList();
-            UnityEngine.Object.DestroyImmediate(baked);
-            return points;
-        }
     }
 }

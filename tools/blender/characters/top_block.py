@@ -16,7 +16,8 @@ UP = Vector((0, 0, 1))
 BONES = ("spine", "clavicle", "upperarm", "lowerarm", "pelvis", "thigh", "neck")
 ARMPITS = 0.09  # above the chest joint; the sides hang from there
 HEM_STEP = 0.045  # between two points round the hem
-BELT = 0.18  # above the hip joints
+BELT = 0.15  # above the hip joints
+TWIST = 0.32  # above the belt: the cloth takes over the turn of the back little by little
 LINING = 0.011  # behind the cloth; closer and it pokes through when the hem swings
 FORK = 0.03  # above the hip joints: the cut stays above the fork of the legs, the skirt of the coat is added on
 
@@ -114,7 +115,7 @@ class Top:
         """The cloth under a belt goes with the hips, so what hangs there stays against it when the back bends."""
         deform, hips = self.edit.verts.layers.deform.active, self.person.basemesh.vertex_groups["pelvis"].index
         for vertex in self.edit.verts:
-            share = 1 - gm.ramp(vertex.co.z, self.hip + BELT, self.hip + BELT + 0.1)
+            share = min(1.0, 1 - (vertex.co.z - self.hip - BELT) / TWIST)
             if share > 0 and yoke_seams.sleeve(self.person, vertex.co) is None:
                 weights = vertex[deform]
                 for bone in weights.keys():

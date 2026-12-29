@@ -24,7 +24,7 @@ def stand_collar(top, height, material, flare=1.04):
 
 
 def parka(person, body, yoke, trim):
-    top = Top(person, Cut(straight=0.9), body, trim, yoke)
+    top = Top(person, Cut(straight=0.9, shoulders=0.014, hips=0.031), body, trim, yoke)
     top.finish_openings(stand_collar(top, 0.062, 2))
     top.line(1, top.hip + LINED)
     chest = person.joint("spine_03").z + YOKE

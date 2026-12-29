@@ -7,7 +7,7 @@ from arm_poses import held, pitched
 from falling import fall
 from gait import grounded, heading, nailed, round_seconds, straightened, upright
 from hand_poses import FIST, LOOSE, OPEN, TORCH, WALKIE, Hand, with_hands
-from motion import RIGHT, UP, Motion, turn
+from motion import FORWARD, RIGHT, UP, Motion, turn
 from mathutils import Quaternion, Vector
 
 WALK, RUN = 3.0, 5.0
@@ -17,6 +17,7 @@ WALK_IS_JOG, WALK_ROUND, WALK_STANDS = 0.25, 1.1, 0.38
 RUN_IS_JOG, RUN_ROUND, RUN_STRAIGHT = 1.0, 0.78, 0.35
 STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.095, 0.025, 8
 HIPS_BELOW_REST = 0.002
+CHEST_RISES, SHOULDERS_RISE = 2.2, 2.5  # degrees with every breath
 # stepping round on the spot: SurvivorPose.TurnSpeed, seconds for one step of each foot, how much of that a foot is up
 TURN_SPEED, TURN_ROUND, FOOT_UP, STEP_HEIGHT = 150, 0.5, 0.4, 0.05
 # where the arm aims, up is positive; LookBend.cs bends the back by the rest of the 60 degrees
@@ -68,7 +69,18 @@ def standing(pack):
             wrist, elbow = Vector((out * 0.13, 0.05, -0.47)), Vector((out * 0.3, -0.2, -0.25))
             frame.reach(skeleton, f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}", shoulder + wrist, shoulder + elbow)
             loosen_wrist(frame, skeleton, side)
-    return straightened(source).each(change)
+    still = straightened(source).each(change)
+    for number, frame in enumerate(still.frames):
+        breathe(frame, skeleton, math.sin(math.pi * number / (len(still.frames) - 1)) ** 2)
+    return still
+
+
+def breathe(frame, skeleton, full):
+    """full: 0 breathed out, 1 breathed in. The chest rises, the shoulders with it, the head stays level."""
+    frame.rotate(skeleton, "spine_02", turn(RIGHT, CHEST_RISES * full))
+    frame.rotate(skeleton, "neck_01", turn(RIGHT, -CHEST_RISES * full))
+    for side, out in (("l", -1), ("r", 1)):
+        frame.rotate(skeleton, f"clavicle_{side}", turn(FORWARD, -out * SHOULDERS_RISE * full))
 
 
 def turning(pack):
@@ -104,14 +116,15 @@ def radio(pack):
 
 
 def swing(pack):
-    """A blow from above: the fist goes up behind the ear, comes down across the body, and the weight with it."""
+    """A blow from above: the fist goes up behind the ear, comes down ahead of the shoulder, and the weight with it."""
     still = standing(pack)
     arm = keyed({
         "down": still,
-        "raised": held(still, "r", (0.08, -0.12, 0.20), (0.35, -0.10, 0.02), (0, -0.7, 1), (-1, 0, 0.2), 0),
-        "landed": held(still, "r", (-0.20, 0.40, -0.14), (0.25, 0.15, -0.25), (-0.2, 0.4, 1), (-1, 0, 0), 0),
-        "through": held(still, "r", (-0.28, 0.24, -0.34), (0.25, 0.10, -0.30), (-0.2, 0.9, 0.5), (-1, -0.2, 0), 0),
-    }, [(0, "down"), (0.17, "raised"), (0.21, "raised"), (0.31, "landed"), (0.42, "through"), (0.52, "through"), (0.95, "down")])
+        "raised": held(still, "r", (0.08, -0.12, 0.20), (0.35, -0.10, 0.02), (0, -0.7, 1), (-1, 0, 0.2), 0, (-6, 14)),
+        "landed": held(still, "r", (0.05, 0.46, -0.08), (0.35, 0.15, -0.20), (-0.1, 0.4, 1), (-1, 0, 0), 0, (14, 4)),
+        "through": held(still, "r", (0.05, 0.36, -0.32), (0.35, 0.05, -0.25), (-0.1, 0.9, 0.5), (-1, -0.2, 0), 0, (10, 0)),
+        "aside": held(still, "r", (0.20, 0.16, -0.42), (0.40, -0.10, -0.25), (-0.1, 0.9, 0.2), (-1, 0, 0), 0),
+    }, [(0, "down"), (0.17, "raised"), (0.21, "raised"), (0.31, "landed"), (0.42, "through"), (0.52, "through"), (0.72, "aside"), (0.95, "down")])
     return gesture(still, arm, [(0, 0), (0.2, -26), (0.34, 34), (0.55, 30), (1, 0)], [(0, 0), (0.2, -9), (0.34, 20), (0.55, 18), (1, 0)],
                    [(0, 0), (0.2, 0), (0.36, 0.06), (0.55, 0.05), (1, 0)])
 
@@ -122,10 +135,11 @@ def cast(pack):
     still = standing(pack)
     arm = keyed({
         "down": still,
-        "gathered": held(still, "r", (-0.02, 0.14, 0.17), (0.30, 0.05, -0.15), (0, -1, 0.4), (-1, 0, 0), 0),
-        "out": held(still, "r", (-0.08, 0.43, 0.17), (0.25, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0),
-        "still_out": held(still, "r", (-0.07, 0.445, 0.185), (0.25, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0),
-    }, [(0, "down"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.95, "still_out"), (1.1, "still_out")])
+        "gathered": held(still, "r", (-0.02, 0.14, 0.17), (0.30, 0.05, -0.15), (0, -1, 0.4), (-1, 0, 0), 0, (4, 12)),
+        "out": held(still, "r", (-0.02, 0.46, 0.17), (0.30, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (14, 12)),
+        "still_out": held(still, "r", (-0.01, 0.475, 0.185), (0.30, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (14, 12)),
+        "ahead": held(still, "r", (0.13, 0.27, -0.27), (0.40, 0.05, -0.20), (-0.3, -0.6, 0.6), (-1, 0, 0), 0, (2, 4)),
+    }, [(0, "down"), (0.09, "ahead"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.95, "still_out"), (1.1, "still_out")])
     return gesture(still, arm, [(0, 0), (0.2, -16), (0.34, 14), (0.8, 13), (1, 0)], [(0, 0), (0.2, -8), (0.34, 5), (0.8, 4), (1, 0)])
 
 

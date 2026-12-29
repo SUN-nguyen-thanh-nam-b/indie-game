@@ -81,6 +81,7 @@ Shader "Game/Ghost"
 
             // Thin where one looks straight at it, denser and with a cold light of its own along the outline.
             static const half2 Density = half2(0.12, 0.6);
+            static const half Strands = 0.55;
             static const half3 Outline = half3(0.10, 0.16, 0.26);
 
             half4 Frag(Varyings input) : SV_Target
@@ -89,6 +90,9 @@ Shader "Game/Ghost"
                 LitPassFragmentSimple(input, color);
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half edge = pow(1 - saturate(abs(dot(normalize(input.normalWS), view))), 2.5);
+                #if _ALPHATEST_ON
+                edge = Strands; // a flat strand has no outline of its own
+                #endif
                 half alpha = lerp(Density.x, Density.y, edge);
                 return half4(color.rgb * alpha / _BaseColor.a + Outline * edge, alpha);
             }

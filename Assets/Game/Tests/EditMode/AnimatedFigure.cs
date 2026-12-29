@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Game.Core;
 using Game.Editor;
@@ -58,5 +59,18 @@ namespace Game.Tests.EditMode
         }
 
         protected Transform Bone(string name) => figure.GetComponentsInChildren<Transform>().First(bone => bone.name == name);
+
+        /// <summary>The near mesh of something worn.</summary>
+        protected SkinnedMeshRenderer Part(string item) => figure.GetComponent<CharacterBody>().Parts.OfType<SkinnedMeshRenderer>()
+            .First(part => part.sharedMaterials.Length > 0 && AssetDatabase.GetAssetPath(part.sharedMesh).Contains(item) && !part.name.EndsWith("Far") && !part.name.EndsWith("far"));
+
+        protected static List<Vector3> Points(SkinnedMeshRenderer part)
+        {
+            var baked = new Mesh();
+            part.BakeMesh(baked, true);
+            var points = baked.vertices.Select(part.transform.TransformPoint).ToList();
+            Object.DestroyImmediate(baked);
+            return points;
+        }
     }
 }

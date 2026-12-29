@@ -17,7 +17,7 @@ namespace Game.Editor
         const string Path = "Assets/Game/Art/Animation/Survivor.controller";
         const string Hips = "Armature/Root/pelvis";
         const float StepBlend = 0.15f;
-        const float ArmBlend = 0.2f;
+        const float ArmBlend = SurvivorPose.ArmBlend;
         const float GestureIn = 0.06f;
         const float JoltIn = 0.03f;
         const float LookRange = 60f;
