@@ -29,6 +29,8 @@ namespace Game.Editor
 
         public static bool IsCharacterModel(string path) => path.StartsWith(Root + "/");
 
+        public static bool IsBody(string path) => path.StartsWith(BodyFolder + "/");
+
         public static bool IsClipFile(string path) => path == ClipsPath(BodyBuild.Female) || path == ClipsPath(BodyBuild.Male);
 
         public static bool Loops(string clip) => Loop.Contains(clip);

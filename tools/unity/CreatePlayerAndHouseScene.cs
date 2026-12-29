@@ -59,6 +59,7 @@ public static class CreatePlayerAndHouseScene
         figure.Animator.applyRootMotion = false;
         figure.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         Refer(figure, "catalog", catalog);
+        figure.gameObject.AddComponent<LivingFace>();
 
         var eyes = new GameObject("Eyes", typeof(Camera), typeof(AudioListener));
         eyes.transform.SetParent(root.transform, false);

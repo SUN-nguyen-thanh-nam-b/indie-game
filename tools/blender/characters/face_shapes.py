@@ -1,0 +1,119 @@
+"""Shape keys that let a face live (LivingFace.cs plays them): lids, mouth, and eyes that turn.
+
+Lids and mouth come from MPFB's expression targets (CC0), measured on the full basemesh and carried over to the lighter
+meshes that go into the game.
+"""
+import math
+import os
+
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
+
+import mpfb_api
+from face_textures import MOUTH
+
+# shape: MPFB's expression units and how much of each
+SKIN_SHAPES = {
+    "Blink": (("eye-left-closure", 1.0), ("eye-right-closure", 1.0)),
+    "Talk": (("mouth-open", 0.32), ("mouth-part-later", 0.2)),
+}
+FOLLOWS = {"Skin": ("Blink", "Talk"), "Eyelashes": ("Blink",)}
+# degrees about the up axis and the axis to the side
+LOOKS = {"LookLeft": (18, 0), "LookRight": (-18, 0), "LookUp": (0, 10), "LookDown": (0, -12)}
+STILL = 0.00005
+ON_SKIN = 0.002
+BEHIND_LIPS = 0.004
+
+
+def offsets(person, race, shape):
+    """How far every vertex of the basemesh moves."""
+    mesh, target = person.basemesh, mpfb_api.service("targetservice", "TargetService")
+    root = mpfb_api.service("locationservice", "LocationService").get_mpfb_data("targets")
+    total = [Vector() for _ in mesh.data.vertices]
+    for name, weight in SKIN_SHAPES[shape]:
+        key = target.load_target(mesh, os.path.join(root, "expression", "units", race, name + ".target.gz"), weight=0.0)
+        for index, point in enumerate(key.data):
+            total[index] += (point.co - mesh.data.vertices[index].co) * weight
+        mesh.shape_key_clear()
+    return total
+
+
+def carry(person, made, moves, shape):
+    """The same movement on another mesh that lies on the skin."""
+    source = person.basemesh
+    body = source.vertex_groups["body"].index
+    skin = {v.index for v in source.data.vertices if any(g.group == body for g in v.groups)}
+    faces = [tuple(t.vertices) for t in triangles(source.data) if skin.issuperset(t.vertices)]
+    tree = BVHTree.FromPolygons([v.co for v in source.data.vertices], faces)
+    key = made.shape_key_add(name=shape, from_mix=False)
+    key.value = 0.0
+    for vertex in made.data.vertices:
+        spot, _, face, away = tree.find_nearest(vertex.co)
+        if made.name == "Skin" and away > ON_SKIN:
+            continue
+        a, b, c = faces[face]
+        corners = [source.data.vertices[i].co for i in (a, b, c)]
+        move = barycentric_transform(spot, *corners, moves[a], moves[b], moves[c])
+        if move.length > STILL:
+            key.data[vertex.index].co = vertex.co + move
+
+
+def triangles(data):
+    data.calc_loop_triangles()
+    return data.loop_triangles
+
+
+def turn_eyes(eyes):
+    """Each eyeball turns about its own middle. People face -Y here, so their left is +X."""
+    halves = {side: [v.index for v in eyes.data.vertices if v.co.x * side > 0] for side in (1, -1)}
+    middles = {side: middle([eyes.data.vertices[i].co for i in spots]) for side, spots in halves.items()}
+    for shape, (yaw, pitch) in LOOKS.items():
+        key = eyes.shape_key_add(name=shape, from_mix=False)
+        key.value = 0.0
+        turned = Matrix.Rotation(math.radians(yaw), 3, "Z") @ Matrix.Rotation(math.radians(-pitch), 3, "X")
+        for side, spots in halves.items():
+            for index in spots:
+                key.data[index].co = middles[side] + turned @ (eyes.data.vertices[index].co - middles[side])
+
+
+def back_of_mouth(person, head):
+    """MPFB's lips open onto nothing: a dark curtain behind them, bent like the lips."""
+    group = person.basemesh.vertex_groups["lips"].index
+    lips = [v.co for v in person.basemesh.data.vertices if any(g.group == group for g in v.groups)]
+    centre, half = middle(lips), max(v.x for v in lips)
+    inner = max(v.y for v in lips if abs(v.x) < half * 0.2) + BEHIND_LIPS
+    corner = max(v.y for v in lips) + BEHIND_LIPS
+    deform, layer = head.verts.layers.deform.active, head.loops.layers.uv.active
+    bone = person.basemesh.vertex_groups["head"].index
+    across, down = (-1.2, -0.6, 0, 0.6, 1.2), (0.008, -0.006, -0.022)
+    rows = []
+    for z in down:
+        rows.append([head.verts.new((x * half, inner + (corner - inner) * x * x, centre.z + z)) for x in across])
+        for vertex in rows[-1]:
+            vertex[deform][bone] = 1.0
+    for top, bottom in zip(rows, rows[1:]):
+        for i in range(len(across) - 1):
+            face = head.faces.new((top[i], bottom[i], bottom[i + 1], top[i + 1]))
+            for loop in face.loops:
+                loop[layer].uv = MOUTH
+    return head
+
+
+def middle(points):
+    low, high = (Vector(f(p[i] for p in points) for i in range(3)) for f in (min, max))
+    return (low + high) / 2
+
+
+def add(person, face, meshes):
+    race = max(face["race"], key=face["race"].get)
+    by_name = {mesh.name: mesh for mesh in meshes}
+    for mesh in meshes:
+        if mesh.name in (*FOLLOWS, "Eyes"):
+            mesh.shape_key_add(name="Basis", from_mix=False)
+    for shape in SKIN_SHAPES:
+        moves = offsets(person, race, shape)
+        for name, shapes in FOLLOWS.items():
+            if shape in shapes:
+                carry(person, by_name[name], moves, shape)
+    turn_eyes(by_name["Eyes"])

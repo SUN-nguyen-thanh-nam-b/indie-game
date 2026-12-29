@@ -25,6 +25,8 @@ LAYOUT = (
     (RIGHT_HAND, 1.15, (0.540, 0.010)),
     (LEFT_HAND, 1.15, (0.770, 0.010)),
 )
+# a dark patch of the map for the inside of the mouth: middle, half size, colour
+MOUTH, MOUTH_SIZE, MOUTH_COLOR = (0.65, 0.45), 0.05, (0.16, 0.045, 0.04)
 
 
 def move_uv(u, v):
@@ -88,6 +90,7 @@ def skin(character):
     for (left, bottom, right, top), scale, (x, y) in LAYOUT:
         inside = (u >= x) & (u <= x + (right - left) * scale) & (v >= y) & (v <= y + (top - bottom) * scale)
         made[inside] = sample(source, left + (u[inside] - x) / scale, bottom + (v[inside] - y) / scale)
+    made[(abs(u - MOUTH[0]) < MOUTH_SIZE) & (abs(v - MOUTH[1]) < MOUTH_SIZE), :3] = MOUTH_COLOR
     made[..., 3] = 1
     save("skin_" + character, made)
 
@@ -103,6 +106,15 @@ def tintable(name, path):
     save(name, np.dstack([grey, grey, grey, pixels[..., 3]]))
 
 
+def calm(pixels):
+    """MPFB's brown is a glowing red; people's is dark and nearly grey."""
+    colour = pixels[..., :3]
+    grey = colour.mean(axis=2, keepdims=True)
+    vivid = np.clip((colour.max(axis=2, keepdims=True) - colour.min(axis=2, keepdims=True)) / 0.3, 0, 1)
+    pixels[..., :3] = colour * (1 - vivid) + grey * np.array((1.15, 0.8, 0.58)) * vivid
+    return pixels
+
+
 def picture(folder):
     return next(os.path.join(folder, f) for f in sorted(os.listdir(folder)) if f.endswith("_diffuse.png") or f == os.path.basename(folder) + ".png")
 
@@ -115,6 +127,6 @@ if __name__ == "__main__":
         tintable(brows, picture(mpfb_api.asset("eyebrows", brows)))
     tintable("eyelashes01", picture(mpfb_api.asset("eyelashes", "eyelashes01")))
     for eyes in sorted({face["eyes"] for face in FACES.values()}):
-        save("eye_" + eyes, shrink(load(mpfb_api.asset("eyes", "materials", eyes + "_eye.png")), 512))
+        save("eye_" + eyes, calm(shrink(load(mpfb_api.asset("eyes", "materials", eyes + "_eye.png")), 512)))
     for style in HAIR:
         tintable("hair_" + style, picture(mpfb_api.asset("hair", style)))

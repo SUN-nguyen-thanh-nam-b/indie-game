@@ -5,6 +5,7 @@ namespace Game.Player
 {
     /// <summary>Moves the body the way its player moves, looks, shines, talks and acts.</summary>
     [RequireComponent(typeof(PlayerLife), typeof(PlayerGestures), typeof(HeldItems))]
+    [RequireComponent(typeof(PlayerNoise))]
     public sealed class PlayerAnimation : MonoBehaviour
     {
         const float Smoothing = 10f;
@@ -25,6 +26,8 @@ namespace Game.Player
         PlayerFlashlight torch;
         PlayerWalkie walkie;
         PlayerLookSync look;
+        PlayerNoise noise;
+        LivingFace face;
         Vector3 last;
         Vector2 move;
         bool dressed;
@@ -37,6 +40,8 @@ namespace Game.Player
             torch = GetComponent<PlayerFlashlight>();
             walkie = GetComponent<PlayerWalkie>();
             look = GetComponent<PlayerLookSync>();
+            noise = GetComponent<PlayerNoise>();
+            face = body.GetComponent<LivingFace>();
             body.Dressed += OnDressed;
             gestures.Played += OnGesture;
         }
@@ -61,6 +66,7 @@ namespace Game.Player
             }
 
             var alive = life.IsAlive;
+            face.Talking = noise.IsSpeaking.Value;
             var talks = SurvivorPose.RadioUp(walkie.HasWalkie.Value, walkie.IsTransmitting.Value, !alive);
             held.Carry(alive, alive && walkie.HasWalkie.Value, talks);
             if (!alive)

@@ -5,7 +5,7 @@ namespace Game.Editor
 {
     public sealed class CharacterModelImporter : AssetPostprocessor
     {
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         void OnPreprocessModel()
         {
@@ -22,7 +22,12 @@ namespace Game.Editor
             importer.materialImportMode = clips ? ModelImporterMaterialImportMode.None : ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             importer.importCameras = false;
             importer.importLights = false;
-            importer.importBlendShapes = false;
+            importer.importBlendShapes = CharacterModels.IsBody(assetPath);
+            if (importer.importBlendShapes)
+            {
+                importer.importBlendShapeNormals = ModelImporterNormals.None;
+            }
+
             importer.preserveHierarchy = true;
             importer.importAnimation = clips;
         }

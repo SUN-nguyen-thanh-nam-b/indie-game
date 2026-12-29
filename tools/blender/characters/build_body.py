@@ -11,22 +11,27 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import character_export as ce  # noqa: E402
+import face_shapes  # noqa: E402
 import garment_mesh as gm  # noqa: E402
 import mpfb_api  # noqa: E402
 from character_builds import FACES  # noqa: E402
-from face_textures import move_uv  # noqa: E402
+from face_textures import MOUTH, move_uv  # noqa: E402
 from outfit_materials import material  # noqa: E402
 
+MOUTH_REACH = 0.045
 SKIN_BONES = ("head", "neck", "hand", "thumb", "index", "middle", "ring", "pinky")
 HEAD_TRIANGLES, HAND_TRIANGLES, FAR = 4600, 1500, 0.3
 
 
 def visible_skin(person):
-    """(head, hands) as edits: the basemesh without helpers, hidden skin, mouth and sockets, on our own skin layout."""
+    """(head, hands) as edits: the basemesh without helpers, hidden skin and sockets, on our own skin layout."""
     mesh = person.basemesh
     owners = person.owners(mesh)
     body = mesh.vertex_groups["body"].index
     neck = person.joint("neck_01").z
+    joint = mesh.vertex_groups["joint-mouth"].index
+    around = [v.co for v in mesh.data.vertices if any(g.group == joint for g in v.groups)]
+    mouth = sum(around, around[0] * 0) / len(around)
     head, hands = bmesh.new(), bmesh.new()
     for edit in (head, hands):
         edit.from_mesh(mesh.data)
@@ -41,17 +46,21 @@ def visible_skin(person):
             if not (skin and shows):
                 drop.append(vertex)
         bmesh.ops.delete(edit, geom=drop, context="VERTS")
-        repaint(edit)
-    return gm.lighten(head, HEAD_TRIANGLES), gm.lighten(hands, HAND_TRIANGLES)
+        repaint(edit, mouth)
+    return face_shapes.back_of_mouth(person, gm.unfold(gm.lighten(head, HEAD_TRIANGLES))), gm.lighten(hands, HAND_TRIANGLES)
 
 
-def repaint(edit):
+def repaint(edit, mouth):
     layer = edit.loops.layers.uv.active
     drop = []
     for face in edit.faces:
         middle = sum((loop[layer].uv for loop in face.loops), face.loops[0][layer].uv * 0) / len(face.loops)
         if move_uv(*middle) is None:
-            drop.append(face)
+            if (face.calc_center_median() - mouth).length < MOUTH_REACH:
+                for loop in face.loops:
+                    loop[layer].uv = MOUTH
+            else:
+                drop.append(face)
             continue
         for loop in face.loops:
             loop[layer].uv = move_uv(*loop[layer].uv) or move_uv(*middle)
@@ -101,6 +110,7 @@ def dressed_body(person, character):
         edit = bmesh.new()
         edit.from_mesh(extra.data)
         meshes.append(as_object(person, kind, edit, [looks[kind]], extra.vertex_groups))
+    face_shapes.add(person, face, meshes)
     return meshes
 
 

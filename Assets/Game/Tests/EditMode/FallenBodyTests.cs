@@ -55,6 +55,15 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void The_eyes_are_shut_for_good()
+        {
+            var skin = (SkinnedMeshRenderer)Copies.First(part => part.name == "Skin");
+
+            Assert.That(skin.GetBlendShapeWeight(skin.sharedMesh.GetBlendShapeIndex("Blink")), Is.EqualTo(100f));
+            Assert.That(fallen.GetComponentsInChildren<LivingFace>(), Is.Empty);
+        }
+
+        [Test]
         public void It_keeps_its_clothes_until_it_starts_to_melt()
         {
             fallen.Melt(0.9f);

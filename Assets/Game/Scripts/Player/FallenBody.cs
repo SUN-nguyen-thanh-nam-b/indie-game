@@ -28,6 +28,9 @@ namespace Game.Player
             var from = body.transform;
             transform.SetPositionAndRotation(from.position, from.rotation);
             var copy = Instantiate(body.gameObject, from.position, from.rotation, transform);
+            var face = copy.GetComponent<LivingFace>();
+            face.Shut();
+            Remove(face);
             Remove(copy.GetComponent<CharacterBody>());
             var animator = copy.GetComponent<Animator>();
             animator.enabled = true;

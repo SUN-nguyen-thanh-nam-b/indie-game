@@ -88,6 +88,19 @@ def lighten(edit, triangles):
     return edit
 
 
+def unfold(edit):
+    """Collapsing can flip a small face over, which shows as a dark speck; close each of those up."""
+    for _ in range(4):
+        edit.normal_update()
+        flipped = [f for f in edit.faces if (around := [o for e in f.edges for o in e.link_faces if o is not f])
+                   and all(f.normal.dot(o.normal) < 0 for o in around)]
+        if not flipped:
+            break
+        edges = {min(f.edges, key=lambda e: e.calc_length()) for f in flipped}
+        bmesh.ops.collapse(edit, edges=list(edges), uvs=False)
+    return edit
+
+
 def openings(edit):
     """Every open edge loop, as (centre, edges)."""
     todo = {e for e in edit.edges if e.is_boundary}

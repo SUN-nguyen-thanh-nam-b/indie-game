@@ -12,7 +12,7 @@ FPS = 30
 def face_unity(rig, meshes=()):
     rig.data.transform(TURN)
     for mesh in meshes:
-        mesh.data.transform(TURN)
+        mesh.data.transform(TURN, shape_keys=True)
 
 
 def keep_only(objects):
