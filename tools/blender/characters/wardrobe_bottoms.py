@@ -14,22 +14,25 @@ UP = Vector((0, 0, 1))
 WAIST = 0.03  # above the hip joints; tops hang to about 0.12 below them
 LEGS = ("pelvis", "thigh", "calf", "spine")
 LOW_BOOT, HIGH_BOOT = 0.13, 0.26  # shaft height above the ankle
+BLOUSED = 0.029  # how far trousers tucked into boots stand off the leg just above them
 
 
 def trousers(person, cloth, tucked, thigh=0.013, ankle=0.030, folds=0.011):
     hip, knee, foot = (person.joint(b).z for b in ("thigh_l", "calf_l", "foot_l"))
-    bottom = foot + (HIGH_BOOT - 0.07 if tucked else 0.035)
+    boot = foot + HIGH_BOOT
+    bottom = boot - 0.07 if tucked else foot + 0.035
 
     def ease(co):
         if tucked:
-            return thigh - (thigh - 0.005) * gm.ramp(knee - co.z, -0.06, 0.06)
+            loose = thigh + (BLOUSED - thigh) * gm.ramp(hip - co.z, 0.18, 0.34)
+            return 0.005 + (loose - 0.005) * gm.ramp(co.z, boot, boot + 0.05)
         return thigh + (ankle - thigh) * gm.ramp(knee - co.z, -0.1, knee - foot)
 
     def crumple(region, along, co):
-        if co.z > hip - 0.05 or (tucked and co.z < knee - 0.08):
+        if co.z > hip - 0.05 or (tucked and co.z < boot):
             return 0 if co.z > hip - 0.05 else 0.002
         near_knee = math.exp(-(((co.z - knee) / 0.07) ** 2))
-        stack = 0 if tucked else math.exp(-(((co.z - foot - 0.09) / 0.07) ** 2))
+        stack = math.exp(-(((co.z - (boot + 0.05 if tucked else foot + 0.09)) / 0.07) ** 2))
         return folds * (0.3 + 0.7 * near_knee + 0.9 * stack)
 
     frames = LimbFrames(person)

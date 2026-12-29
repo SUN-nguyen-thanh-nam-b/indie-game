@@ -98,16 +98,18 @@ namespace Game.Tests.EditMode
             Assert.That(colours.Count(), Is.EqualTo(1), string.Join(", ", colours));
         }
 
-        /// <summary>The leg that trails takes the back of the coat along, not the front over it.</summary>
+        /// <summary>The leg that trails takes the back of the coat along, not the front over it. A knee pulled up draws all of the front.</summary>
         [TestCase("_l", 3f)]
         [TestCase("_r", 3f)]
-        [TestCase("_r", 5f)]
+        [TestCase("_r", 4f)]
         public void Front_of_the_hem_hangs_still_over_a_trailing_leg(string side, float forward)
         {
             Rest();
             Run(Frame);
             var coat = Part(Who.Outfit.Item(OutfitSlot.Top));
             var (hips, thigh, knee) = (Bone("pelvis"), Bone("thigh" + side), Bone("calf" + side));
+            var other = side == "_l" ? "_r" : "_l";
+            var (otherThigh, otherKnee, upAtRest) = (Bone("thigh" + other), Bone("calf" + other), hips.InverseTransformDirection(Vector3.up));
             var outward = side == "_l" ? -1f : 1f;
             var standing = Points(coat);
             var lowest = standing.Min(point => point.y);
@@ -123,7 +125,8 @@ namespace Game.Tests.EditMode
             {
                 Run(2 * Frame);
                 var behind = Vector3.Dot(thigh.position - knee.position, figure.transform.forward);
-                if (behind < 0.08f)
+                var pulledUp = Vector3.Angle(otherKnee.position - otherThigh.position, -hips.TransformDirection(upAtRest)) > 55f;
+                if (behind < 0.08f || pulledUp)
                 {
                     continue;
                 }

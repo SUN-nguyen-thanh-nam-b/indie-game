@@ -9,6 +9,9 @@ LIMBS = {
 }
 
 
+ARM = ("upperarm", "lowerarm", "hand")
+
+
 class LimbFrames:
     """torso_bones: bones whose cloth hangs from the torso instead of wrapping a limb (a jacket over the hips)."""
 
@@ -67,12 +70,17 @@ class LimbFrames:
 GIRTH = {"torso": 1.0, "arm": 0.42, "leg": 0.50}
 
 
-def lay_fabric(edit, frames, tile_of):
-    """UVs in fabric tiles: the weave runs along each limb and closes round it. tile_of(material index) in metres."""
+def lay_fabric(edit, frames, tile_of, sleeve_of=None):
+    """UVs in fabric tiles: the weave runs along each limb and closes round it. tile_of(material index) in metres.
+    sleeve_of(co): "l", "r" or None, where a seam and not the body tells what belongs to a sleeve."""
     layer = edit.loops.layers.uv.active or edit.loops.layers.uv.new("UVMap")
     for face in edit.faces:
         tile = tile_of(face.material_index)
         bone = frames.owner(face.verts)
+        if sleeve_of:
+            side = sleeve_of(face.calc_center_median())
+            if bool(side) != bone.startswith(ARM):
+                bone = f"upperarm_{side}" if side else "spine_03"
         base = None
         for loop in face.loops:
             region, along, around, _ = frames.place(bone, loop.vert.co)

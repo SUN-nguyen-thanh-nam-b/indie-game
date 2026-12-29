@@ -7,6 +7,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 import garment_drape
+import garment_lining
 import garment_mesh as gm
 from limb_frames import LimbFrames, lay_fabric
 from outfit_materials import tile
@@ -39,7 +40,7 @@ def skirt(person, cloth, tights, length=0.46, flare=0.2):
     gm.level(low, UP * hem, UP)
     surface = BVHTree.FromBMesh(edit)
     gm.roll(edit, low, [(0.995, UP * -0.010), (0.97, UP * 0.002), (0.90, UP * 0.05)])
-    gm.line(edit, [f for f in edit.faces if f.calc_center_median().z > hem + 0.01], 0, LINING)
+    garment_lining.line(edit, [f for f in edit.faces if f.calc_center_median().z > hem + 0.01], 0, LINING)
     hang_in_strands(edit, person, surface, Vector((0, axis, 0)), hip - ANCHOR, hem)
 
     knee = person.joint("calf_l").z

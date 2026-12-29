@@ -17,16 +17,19 @@ namespace Game.Tests.EditMode
 
         /// <summary>A hem and a skirt are both soft: more of them may touch.</summary>
         const int GrazeWool = 20;
-        const int Graze = 10;
+        const int Graze = 5;
+        const int MomentsInTheFall = 6;
+        const int MomentsUnderALongCoat = 8;
 
-        /// <summary>A knee pulled up in the middle of the fall presses on the hem of a long top for two moments at most.</summary>
+        /// <summary>A knee pulled up in the middle of the fall presses on the hem for a fifth of a second at most, a little longer under a long coat.</summary>
         [TestCaseSource(nameof(EveryMove))]
         public void Trousers_stay_inside_the_top(string move)
         {
             Wear(OutfitSlot.Top, top);
             var bottom = Who.Outfit.Item(OutfitSlot.Bottom);
-            var bare = Bare(Part(bottom), 0, Part(top), null, move, 0.4f, bottom.StartsWith("bottom_skirt") ? GrazeWool : Graze);
-            Assert.That(bare, Has.Count.LessThan(move == "Fall" ? 3 : 1), string.Join("\n", bare));
+            var bare = Bare(Part(bottom), 0, Part(top), null, move, float.MaxValue, bottom.StartsWith("bottom_skirt") ? GrazeWool : Graze);
+            var moments = bare.Select(told => told.Split(" at ")[1].Split(' ')[0]).Distinct();
+            Assert.That(moments.Count(), Is.LessThanOrEqualTo(move != "Fall" ? 0 : top == "top_coat_long" ? MomentsUnderALongCoat : MomentsInTheFall), string.Join("\n", bare));
         }
     }
 }

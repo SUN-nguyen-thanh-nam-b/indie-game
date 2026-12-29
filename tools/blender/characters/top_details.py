@@ -37,18 +37,21 @@ def lined_collar(height, cloth, lining):
 
 def flat_collar(material, under, middle, throat):
     """Laid down over the shoulders, open at the throat, where the knitted neck of what is worn under it shows."""
-    steps = [(0.92, UP * 0.012), (1.0, UP * 0.024), (1.08, UP * 0.006), (1.16, UP * -0.006), (1.22, UP * -0.026), (1.03, UP * -0.013), (0.93, UP * 0.002), (0.82, UP * 0.006), (0.90, UP * 0.022), (0.96, UP * 0.012), (0.94, UP * -0.004)]
+    knit = [(0.90, UP * 0.014), (0.98, UP * 0.022), (0.99, UP * 0.014), (0.95, UP * 0.003), (0.94, UP * -0.020)]
+    laid = [(1.0, UP * 0.012), (1.02, UP * 0.022), (1.08, UP * 0.006), (1.16, UP * -0.006), (1.22, UP * -0.026), (0.97, UP * -0.010), (0.86, UP * 0.004)]
 
     def shape(edit, ring):
-        made = gm.roll(edit, ring, steps)
-        for index, face in enumerate(made):
-            face.material_index = material if index < len(made) * 0.7 else under
-        for vertex in {v for f in edit.faces if f.material_index == material for v in f.verts}:
+        for face in gm.roll(edit, ring, knit):
+            face.material_index = under
+        made = gm.roll(edit, ring, laid)
+        for face in made:
+            face.material_index = material
+        for vertex in {v for f in made for v in f.verts} - {v for e in ring for v in e.verts}:
             ahead = middle.y - vertex.co.y
             if ahead > 0 and vertex.co.z > throat - 0.09:
                 near = 1 - gm.ramp(abs(vertex.co.x), 0.004, 0.050)
                 vertex.co.z -= near * 0.022
-                vertex.co.y += near * 0.012
+                vertex.co.y += near * 0.004
     return shape
 
 

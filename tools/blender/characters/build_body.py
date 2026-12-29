@@ -7,6 +7,7 @@ import sys
 
 import bmesh
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,11 +16,13 @@ import face_shapes  # noqa: E402
 import garment_mesh as gm  # noqa: E402
 import mpfb_api  # noqa: E402
 from character_builds import FACES  # noqa: E402
-from face_textures import MOUTH, move_uv  # noqa: E402
+from face_textures import MOUTH, move_uv, nearest_uv  # noqa: E402
 from outfit_materials import material  # noqa: E402
 
 MOUTH_REACH = 0.045
 SKIN_BONES = ("head", "neck", "hand", "thumb", "index", "middle", "ring", "pinky")
+NECK_ENDS, SLANT = 0.045, 0.35  # below the neck joint, inside every collar and as slanted
+ARM_ENDS = 0.055  # above the wrist, inside every sleeve
 HEAD_TRIANGLES, HAND_TRIANGLES, FAR = 4600, 1500, 0.3
 
 
@@ -28,7 +31,8 @@ def visible_skin(person):
     mesh = person.basemesh
     owners = person.owners(mesh)
     body = mesh.vertex_groups["body"].index
-    neck = person.joint("neck_01").z
+    neck = person.joint("neck_01")
+    wrists = {side: (person.joint(f"hand_{side}"), (person.joint(f"lowerarm_{side}") - person.joint(f"hand_{side}")).normalized()) for side in "lr"}
     joint = mesh.vertex_groups["joint-mouth"].index
     around = [v.co for v in mesh.data.vertices if any(g.group == joint for g in v.groups)]
     mouth = sum(around, around[0] * 0) / len(around)
@@ -40,17 +44,24 @@ def visible_skin(person):
             skin = any(g.group == body for g in source.groups)
             name = owner or "head"
             if edit is hands:
-                shows = name.startswith(SKIN_BONES[2:])
+                wrist, inward = wrists["l" if source.co.x > 0 else "r"]
+                shows = name.startswith(SKIN_BONES[2:]) or (name.startswith("lowerarm") and (source.co - wrist).dot(inward) < 2 * ARM_ENDS)
             else:
-                shows = name == "head" or (source.co.z > neck - 0.01 and abs(source.co.x) < 0.075)
+                shows = name == "head" or (source.co.z > neck.z - 3 * NECK_ENDS and abs(source.co.x) < 0.085)
             if not (skin and shows):
                 drop.append(vertex)
         bmesh.ops.delete(edit, geom=drop, context="VERTS")
-        repaint(edit, mouth)
+        if edit is head:
+            gm.clip(edit, neck - gm.UP * NECK_ENDS, Vector((0, -SLANT, 1)), clear=True)
+        else:
+            for sign, (wrist, inward) in zip((1, -1), wrists.values()):
+                gm.cut_off(edit, wrist + inward * ARM_ENDS, -inward, [f for f in edit.faces if f.calc_center_median().x * sign > 0])
+        repaint(edit, mouth, lambda co: edit is hands or co.z < neck.z + 0.02)
     return face_shapes.back_of_mouth(person, gm.unfold(gm.lighten(head, HEAD_TRIANGLES))), gm.lighten(hands, HAND_TRIANGLES)
 
 
-def repaint(edit, mouth):
+def repaint(edit, mouth, is_seam):
+    """is_seam(co): skin that goes on inside the clothes; it takes the paint of the nearest skin that has some."""
     layer = edit.loops.layers.uv.active
     drop = []
     for face in edit.faces:
@@ -59,6 +70,9 @@ def repaint(edit, mouth):
             if (face.calc_center_median() - mouth).length < MOUTH_REACH:
                 for loop in face.loops:
                     loop[layer].uv = MOUTH
+            elif is_seam(face.calc_center_median()):
+                for loop in face.loops:
+                    loop[layer].uv = move_uv(*nearest_uv(*loop[layer].uv))
             else:
                 drop.append(face)
             continue

@@ -12,6 +12,7 @@ from outfit_materials import tile
 
 UP = Vector((0, 0, 1))
 HAND = ("hand", "thumb", "index", "middle", "ring", "pinky", "lowerarm")
+SLEEVED, RIBBED = 0.070, 0.018  # how far a glove goes up the arm, and where on the hand its rib begins
 
 
 def new_edit(person):
@@ -167,24 +168,20 @@ def beanie(person, wool, pom=None, around=36, band=POM_BAND, crown=POM_CROWN):
 
 
 def gloves(person, wool, rib):
-    planes = []
-    for side in "lr":
-        hand, elbow = person.joint(f"hand_{side}"), person.joint(f"lowerarm_{side}")
-        planes.append((hand + (elbow - hand).normalized() * 0.045, (hand - elbow).normalized()))
+    """Up into the sleeve; the rib begins in a straight line round the wrist."""
     edit = gm.cut(person, "body", HAND, [], lambda co: 0.0035, smooth=1)
-    deform = edit.verts.layers.deform.active
-    for (point, outward), sign in zip(planes, (1, -1)):
-        drop = [v for v in edit.verts if v.co.x * sign > 0 and (v.co - point).dot(outward) < 0]
-        bmesh.ops.delete(edit, geom=drop, context="VERTS")
     edit = gm.lighten(edit, 2400)
-    deform = edit.verts.layers.deform.active
-    wrists = {sign: person.joint(f"hand_{side}") for side, sign in (("l", 1), ("r", -1))}
+    ribbed = {}
+    for side, sign in (("l", 1), ("r", -1)):
+        hand, elbow = person.joint(f"hand_{side}"), person.joint(f"lowerarm_{side}")
+        outward = (hand - elbow).normalized()
+        own = lambda: [f for f in edit.faces if f.calc_center_median().x * sign > 0]
+        gm.cut_off(edit, hand - outward * SLEEVED, outward, own())
+        gm.clip(edit, hand + outward * RIBBED, outward, faces=own())
+        ribbed[sign] = lambda co, hand=hand, outward=outward: (co - hand).dot(outward) < RIBBED
     for face in edit.faces:
         centre = face.calc_center_median()
-        sign = 1 if centre.x > 0 else -1
-        side = "l" if sign > 0 else "r"
-        outward = (wrists[sign] - person.joint(f"lowerarm_{side}")).normalized()
-        face.material_index = 1 if (centre - wrists[sign]).dot(outward) < 0.018 else 0
+        face.material_index = int(ribbed[1 if centre.x > 0 else -1](centre))
     materials = [wool, rib]
     lay_box(edit, edit.faces[:], lambda index: tile(materials[index]))
     return edit, materials

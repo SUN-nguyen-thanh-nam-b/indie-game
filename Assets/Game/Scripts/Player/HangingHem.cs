@@ -23,6 +23,10 @@ namespace Game.Player
         /// <summary>Degrees inwards between which a leg comes to stand where the other one belongs.</summary>
         const float Straight = 5f;
         const float Crossed = 17f;
+        /// <summary>The share of the way of a knee pulled up that the front over the other leg is drawn along, and the degrees ahead between which that begins.</summary>
+        const float Drawn = 0.5f;
+        const float DrawnFrom = 55f;
+        const float DrawnFully = 70f;
 
         /// <summary>Metres ahead of and above the hip joint: the crease round which the front folds.</summary>
         static readonly Vector2 Groin = new(0.08f, 0.17f);
@@ -98,7 +102,7 @@ namespace Game.Player
             var turn = side.Back.localRotation * Quaternion.Inverse(side.BackAtRest);
             var trails = Mathf.Max(0f, Vector3.Dot(turn * up, ahead));
             var room = -ahead * (trails * trails * Room * metre);
-            return (Vector3.Lerp(position, side.Back.localPosition + turn * (position - side.Joint), share) + room, Quaternion.Slerp(Quaternion.identity, turn, share * 0.75f) * rotation);
+            return (Vector3.Lerp(position, side.Back.localPosition + turn * (position - side.Joint), share) + room, Quaternion.Slerp(Quaternion.identity, turn, share * 0.68f) * rotation);
         }
 
         static Vector3 Moved(Transform bone, Quaternion atRest, Vector3 joint, Vector3 spot) =>
@@ -139,7 +143,7 @@ namespace Game.Player
         void Hang(Side side, (float ahead, float back, float outward, float inward) own, (float ahead, float back, float outward, float inward) other)
         {
             var crossed = Mathf.InverseLerp(Straight, Crossed, other.inward);
-            var front = Mathf.Max(own.ahead, other.ahead * crossed);
+            var front = Mathf.Max(own.ahead, other.ahead * Mathf.Max(crossed, Drawn * Upright * Mathf.InverseLerp(DrawnFrom, DrawnFully, other.ahead)));
             var back = Mathf.Min(own.back, other.back * crossed);
             var spread = Mathf.Max(own.outward, other.inward - Crossed);
             var aside = Quaternion.AngleAxis(spread * side.Outward, ahead);

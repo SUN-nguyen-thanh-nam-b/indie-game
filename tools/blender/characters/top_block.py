@@ -1,17 +1,18 @@
 """The block every jacket and sweater is cut from: MPFB's tights, padded, hung from the chest and carried on past the hips."""
 import math
-from dataclasses import dataclass
 
 import bmesh
 from mathutils import Vector
 
 import garment_creases
 import garment_drape
+import garment_lining
 import garment_mesh as gm
 import garment_patches
 import yoke_seams
-from limb_frames import LimbFrames, lay_fabric
+from limb_frames import ARM, LimbFrames, lay_fabric
 from outfit_materials import tile
+from top_cut import Cut
 
 UP = Vector((0, 0, 1))
 BONES = ("spine", "clavicle", "upperarm", "lowerarm", "pelvis", "thigh", "neck")
@@ -20,27 +21,15 @@ NECKLINE = {"f": 0.0, "m": -0.015}  # against the neck joint: men have a shorter
 HEM_STEP = 0.045  # between two points round the hem
 BELT = 0.12  # above the hip joints
 TWIST = 0.24  # above the belt: the cloth takes over the turn of the back little by little, all of it at the armpits
-ARM = ("upperarm", "lowerarm", "hand")
 PIT_EASE, PIT_WIDE = 0.026, 0.075  # under the arm even a padded jacket lies close, or its two walls run into each other
 UNDER_ARM, PIT_SIZE, PIT_SOFT = 0.08, 0.13, 12  # metres below the shoulder joint, metres round it, how often the hold is shared
 FOLDED = 1.7  # radians between two faces under the arm: more looks like a tear
 MIDDLE, GENTLE = 0.12, 0.10  # a coat lies in a wide soft fold over a leg, wider than a skirt: bands and pockets stay whole
 LINING = 0.011  # behind the cloth; closer and it pokes through when the hem swings
+ARMHOLE = 0.20  # below the shoulder joints
+LINED = 0.16  # above the hip joints: as far up the cloth has an inside
+COVERED = 0.005  # below the neckline: cloth that shuts the collar round the neck
 FORK = 0.03  # above the hip joints: the cut stays above the fork of the legs, the skirt of the coat is added on
-
-
-@dataclass(frozen=True)
-class Cut:
-    """What makes the outline of one top differ from another, in metres."""
-
-    ease: float = 0.024  # how far the cloth stands off the body
-    hips: float = 0.034  # the same round the hips; less than this and trousers show through
-    hem: float = -0.075  # from the hip joints; higher than this and waistbands show
-    shoulders: float = 0.0  # padding on top of the shoulders
-    straight: float = 0.6  # 1: the sides fall in a line from chest to hem, 0: they follow the waist
-    grip: float = 0.96  # how much the hem pulls in
-    folds: float = 0.012
-    triangles: int = 2500
 
 
 def bump(value, centre, width):
@@ -56,6 +45,7 @@ class Top:
         self.yoke = self.materials.index(yoke) if yoke else 0
         self.hip = person.joint("thigh_l").z
         self.hem = self.hip + cut.hem
+        self.sleeve_of = None
         self.neck = person.joint("neck_01") + UP * NECKLINE[person.build]
         self.frames = LimbFrames(person, torso_bones=("thigh",))
         self.edit = gm.cut(person, "helper-tights", BONES, self._planes(), self._ease, smooth=6)
@@ -160,6 +150,7 @@ class Top:
                 gm.level(ring, Vector((0, 0, self.hem)), UP)
                 trim += gm.roll(self.edit, ring, [(self.cut.grip, UP * -0.004), (1.0, UP * -0.022), (0.995, UP * -0.022), (0.95, UP * 0.002), (1.0, UP * 0.05)])
             else:
+                garment_lining.cover(self.edit, ring, 1, COVERED)
                 collar(self.edit, ring)
         self._still_at_the_hips()
         for face in trim:
@@ -170,8 +161,15 @@ class Top:
         it, and whoever looks along the legs of somebody who fell sees the floor through the coat."""
         inside = [f for f in self.edit.faces if f.material_index == 0 and self.hem - 0.01 < f.calc_center_median().z < height
                   and not self.frames.owner(f.verts).startswith(ARM)]
-        lining = gm.line(self.edit, inside, material, LINING)
-        gm.lid(self.edit, lining, material, self.person.basemesh.vertex_groups["pelvis"].index)
+        lining = garment_lining.line(self.edit, inside, material, LINING)
+        garment_lining.lid(self.edit, lining, material, self.person.basemesh.vertex_groups["pelvis"].index)
+
+    def refine(self, half, zs):
+        """Cut the front finely here, so that a long strip on it bends the way the cloth does."""
+        near = lambda: [f for f in self.edit.faces if abs((c := f.calc_center_median()).x) < 2.5 * half and c.y < self.frames.torso.y and zs[-1] - 0.02 < c.z < zs[0] + 0.02]
+        for z in zs:
+            gm.clip(self.edit, UP * z, UP, faces=near())
+        bmesh.ops.remove_doubles(self.edit, verts=list({v for f in near() for v in f.verts}), dist=0.004)
 
     def strip(self, xs, zs, height, material, front=True, close=(True, False), stiff=False):
         """A patch laid on the front between these x and z lines."""
@@ -183,6 +181,10 @@ class Top:
             face.material_index = material
         return faces
 
+    def set_in_sleeves(self):
+        yoke_seams.set_in(self.edit, self.person, ARMHOLE)
+        self.sleeve_of = lambda co: yoke_seams.sleeve(self.person, co, co.z < self.hip + LINED)
+
     def _armpit(self, side):
         out = 1 if side == "l" else -1
         return self.person.joint(f"upperarm_{side}") + Vector((out * yoke_seams.ARMPIT, 0, -UNDER_ARM))
@@ -192,7 +194,7 @@ class Top:
         away = lambda co: min((co - pit).length for pit in pits)
         garment_creases.iron(self.edit, FOLDED, 8, {v for v in self.edit.verts if away(v.co) < PIT_SIZE})
         size = lambda index: tile(self.materials[index])
-        lay_fabric(self.edit, self.frames, size)
+        lay_fabric(self.edit, self.frames, size, self.sleeve_of)
         bmesh.ops.triangulate(self.edit, faces=self.edit.faces[:])  # Unity would fold the uneven faces along a seam its own way
         garment_creases.flatten(self.edit, 1.2 * FOLDED, lambda co: away(co) < 1.6 * PIT_SIZE)
         return self.edit, self.materials

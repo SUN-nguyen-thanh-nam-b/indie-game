@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Game.Core;
@@ -16,7 +15,6 @@ namespace Game.Editor
     public static partial class CharacterAnimator
     {
         const string Path = "Assets/Game/Art/Animation/Survivor.controller";
-        const string MenPath = "Assets/Game/Art/Animation/SurvivorMen.overrideController";
         const string Hips = "Armature/Root/pelvis";
         const float StepBlend = 0.15f;
         const float ArmBlend = SurvivorPose.ArmBlend;
@@ -53,22 +51,6 @@ namespace Game.Editor
             Jolt(Layer(controller, "Jolt", bone => bone.StartsWith(Hips) && !bone.Contains("/clavicle_l"), AnimatorLayerBlendingMode.Additive));
             EditorUtility.SetDirty(controller);
             return controller;
-        }
-
-        /// <summary>The same animator with the clips made for men.</summary>
-        public static AnimatorOverrideController ForMen(AnimatorController women)
-        {
-            var men = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(MenPath);
-            if (men == null)
-            {
-                men = new AnimatorOverrideController();
-                AssetDatabase.CreateAsset(men, MenPath);
-            }
-
-            men.runtimeAnimatorController = women;
-            men.ApplyOverrides(women.animationClips.Distinct().Select(clip => new KeyValuePair<AnimationClip, AnimationClip>(clip, Clip(clip.name, BodyBuild.Male))).ToList());
-            EditorUtility.SetDirty(men);
-            return men;
         }
 
         /// <summary>The same asset without anything in it, so that whoever points at it still does.</summary>

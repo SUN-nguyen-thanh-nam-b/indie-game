@@ -4,10 +4,10 @@ from mathutils import Vector
 import garment_mesh as gm
 import top_details
 import yoke_seams
-from top_block import Cut, Top
+from top_block import LINED, Top
+from top_cut import Cut
 
 UP = Vector((0, 0, 1))
-LINED = 0.16  # above the hip joints
 YOKE = 0.078  # below the shoulder joints: level with the armpits
 
 
@@ -25,7 +25,10 @@ def pocket(top, x, z, wide, tall, flap, edge=None):
     top.strip(lid, steps(z + 0.023, z - 0.017, 3), 0.017, flap, close=(False, False), stiff=True)
 
 
-def zipper(top, throat, half=0.019, height=0.007, material=1):
+def zipper(top, throat, half=0.019, height=0.007, material=1, fine=False):
+    """fine: cuts the cloth below as finely as the zip, where it is too coarse to bend alike."""
+    if fine:
+        top.refine(half, steps(throat, top.hem, 24))
     top.strip(steps(-half, half, 4), steps(throat, top.hem - 0.04, 34), height, material)
 
 
@@ -46,7 +49,7 @@ def boxy_jacket(person, body, collar, trim):
     top.finish_openings(top_details.flat_collar(2, 1, top.neck, top.neck.z))
     top.line(1, top.hip + LINED)
     top_details.elbow_patches(top, 1)
-    zipper(top, top.neck.z - 0.072, half=0.013)
+    zipper(top, top.neck.z - 0.058, half=0.013, fine=True)
     for sign in (1, -1):
         pocket(top, sign * 0.092, person.joint("upperarm_l").z - 0.105, 0.092, 0.100, 0, edge=2)
     return top.done()
@@ -58,7 +61,7 @@ def puffer(person, shell, lining, trim):
     top.finish_openings(top_details.lined_collar(0.066, 0, 2))
     top.line(1, top.hip + LINED)
     top_details.quilt(top, every=0.070, puff=0.014, sunk=0.005)
-    zipper(top, top.neck.z + 0.004, half=0.012, height=0.010)
+    zipper(top, top.neck.z + 0.040, half=0.012, height=0.010)
     return top.done()
 
 
@@ -79,18 +82,20 @@ def long_coat(person, wool, turned, buttons):
 
 
 def cable_sweater(person, wool, rib):
-    top = Top(person, Cut(ease=0.018, folds=0.009, triangles=3300, grip=0.97), wool, rib)
-    rise = [(0.90, UP * 0.012), (0.93, UP * 0.045), (1.08, UP * 0.006), (1.12, UP * -0.030), (1.02, UP * -0.004), (0.92, UP * 0.02)]
+    top = Top(person, Cut(ease=0.018, folds=0.009, triangles=3200, grip=0.97), wool, rib)
+    rise = [(0.90, UP * 0.012), (0.93, UP * 0.045), (1.08, UP * 0.006), (1.12, UP * -0.030), (1.0, UP * -0.004), (0.96, UP * -0.008)]
     top.finish_openings(top_details.rolled(rise, [1] * len(rise)))
+    top.set_in_sleeves()
     top.line(1, top.hip + LINED)
     return top.done()
 
 
 def heavy_sweater(person, wool, rib, patches):
-    """Long and slack, with a low roll neck and patches where a rucksack and a workbench wear it through."""
-    top = Top(person, Cut(ease=0.034, shoulders=0.012, hips=0.036, hem=-0.115, straight=0.8, grip=0.97, folds=0.014, triangles=2600), wool, rib, patches)
-    rise = [(0.93, UP * 0.010), (0.95, UP * 0.028), (1.07, UP * 0.005), (1.10, UP * -0.022), (1.01, UP * -0.003), (0.92, UP * 0.015)]
+    """Slack over a tight band at the hips, with a low roll neck and patches where a rucksack and a workbench wear it through."""
+    top = Top(person, Cut(ease=0.034, shoulders=0.012, hips=0.042, hem=-0.050, straight=1.0, grip=0.90, folds=0.014, triangles=2600), wool, rib, patches)
+    rise = [(0.93, UP * 0.010), (0.95, UP * 0.028), (1.07, UP * 0.005), (1.10, UP * -0.022), (1.0, UP * -0.003), (0.96, UP * -0.008)]
     top.finish_openings(top_details.rolled(rise, [1] * len(rise)))
+    top.set_in_sleeves()
     top.line(1, top.hip + LINED)
     top_details.elbow_patches(top, 2)
     top_details.shoulder_patches(top, 2)

@@ -40,6 +40,14 @@ def clip(edit, point, normal, clear=False, faces=None):
         bmesh.ops.delete(edit, geom=[v for v in edit.verts if not v.link_faces], context="VERTS")
 
 
+def cut_off(edit, point, normal, faces):
+    """Slice only these faces along a plane and drop what lies on the side the normal points away from."""
+    parts = {v for f in faces for v in f.verts}
+    kept = bmesh.ops.bisect_plane(edit, geom=list(parts) + list({e for f in faces for e in f.edges}) + faces, plane_co=point, plane_no=normal)["geom_cut"]
+    parts |= {g for g in kept if isinstance(g, bmesh.types.BMVert)}
+    bmesh.ops.delete(edit, geom=[v for v in parts if (v.co - point).dot(normal) < -1e-5], context="VERTS")
+
+
 def push(edit, distance):
     """Move every vertex along its normal by distance(vertex)."""
     edit.normal_update()
@@ -160,31 +168,3 @@ def roll(edit, ring, steps):
         faces += [g for g in made if isinstance(g, bmesh.types.BMFace)]
         ring = [g for g in made if isinstance(g, bmesh.types.BMEdge) and g.is_boundary]
     return faces
-
-
-def line(edit, faces, material, depth):
-    """The inside of the cloth: these faces once more, turned round and a little deeper."""
-    made = bmesh.ops.duplicate(edit, geom=faces)["geom"]
-    faces = [g for g in made if isinstance(g, bmesh.types.BMFace)]
-    bmesh.ops.reverse_faces(edit, faces=faces)
-    for face in faces:
-        face.material_index = material
-    inner = list({v for f in faces for v in f.verts})
-    bmesh.ops.smooth_vert(edit, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True)
-    edit.normal_update()
-    for vertex in inner:
-        vertex.co += vertex.normal * depth
-    return faces
-
-
-def lid(edit, faces, material, holder):
-    """Close the upper end of a lining with a fan that looks down. holder: the vertex group its middle hangs on."""
-    ends = sorted(openings(edit, faces), key=lambda opening: len(opening[1]))[-2:]
-    centre, ring = max(ends, key=lambda opening: opening[0].z)
-    middle = edit.verts.new(centre)
-    middle[edit.verts.layers.deform.active][holder] = 1.0
-    made = [edit.faces.new((*e.verts, middle)) for e in ring]
-    edit.normal_update()
-    bmesh.ops.reverse_faces(edit, faces=[f for f in made if f.normal.z > 0])
-    for face in made:
-        face.material_index = material

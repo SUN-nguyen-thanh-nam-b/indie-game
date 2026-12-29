@@ -2,6 +2,7 @@
 
 blender -b -P tools/blender/characters/face_textures.py
 """
+import math
 import os
 import sys
 
@@ -44,6 +45,12 @@ def move_uv(u, v):
         if left <= u <= right and bottom <= v <= top:
             return x + (u - left) * scale, y + (v - bottom) * scale
     return None
+
+
+def nearest_uv(u, v):
+    """The painted spot of MPFB's skin layout next to this one."""
+    spots = [(min(max(u, left), right), min(max(v, bottom), top)) for (left, bottom, right, top), _, _ in LAYOUT]
+    return min(spots, key=lambda spot: math.dist(spot, (u, v)))
 
 
 def load(path):

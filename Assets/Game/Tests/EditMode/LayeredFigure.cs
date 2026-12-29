@@ -13,6 +13,8 @@ namespace Game.Tests.EditMode
     {
         const float Slack = 0.004f;
         const float Edge = 0.02f;
+        /// <summary>Metres below the hem from which a leg that is lifted can come up through the cloth.</summary>
+        const float FromBelow = 0.2f;
         /// <summary>So many points of a mesh may touch for a moment: nobody sees it.</summary>
         const int Graze = 10;
         /// <summary>Metres below the hip joints down to which every top hides the waistband.</summary>
@@ -44,7 +46,7 @@ namespace Game.Tests.EditMode
             hips = (Bone("thigh_l").position, Bone("thigh_r").position, Bone("pelvis").rotation);
             using var hanging = new SolidTrunk(laid, faces);
             var spots = below.sharedMesh.GetTriangles(belowPart).Distinct()
-                .Where(index => atRest[index].y > edge && !hanging.IsPiercedAt(atRest[index], facing[index], 0f)).ToArray();
+                .Where(index => atRest[index].y > edge - FromBelow && !hanging.IsPiercedAt(atRest[index], facing[index], 0f)).ToArray();
             Assert.That(spots, Is.Not.Empty);
             var legs = below.sharedMesh.GetTriangles(belowPart);
             var (laidOver, overFacing) = Surface(over);
