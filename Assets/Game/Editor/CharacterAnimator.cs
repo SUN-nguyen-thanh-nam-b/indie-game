@@ -10,12 +10,12 @@ namespace Game.Editor
 {
     /// <summary>
     /// The animator of every character: steps for the whole body, one layer per arm so that people can walk, shine and
-    /// talk at once, and on top what a gesture or a hit does to the back.
+    /// talk at once, and on top what a gesture or a hit does to the back and the knees.
     /// </summary>
     public static partial class CharacterAnimator
     {
         const string Path = "Assets/Game/Art/Animation/Survivor.controller";
-        const string Spine = "Armature/Root/pelvis/spine_01";
+        const string Hips = "Armature/Root/pelvis";
         const float StepBlend = 0.15f;
         const float ArmBlend = 0.2f;
         const float GestureIn = 0.06f;
@@ -46,7 +46,7 @@ namespace Game.Editor
             Steps(controller);
             LeftArm(Layer(controller, "Left arm", bone => bone.Contains("/clavicle_l")), controller);
             RightArm(Layer(controller, "Right arm", bone => bone.Contains("/clavicle_r")));
-            Jolt(Layer(controller, "Jolt", bone => bone.StartsWith(Spine) && !bone.Contains("/clavicle_l"), AnimatorLayerBlendingMode.Additive));
+            Jolt(Layer(controller, "Jolt", bone => bone.StartsWith(Hips) && !bone.Contains("/clavicle_l"), AnimatorLayerBlendingMode.Additive));
             EditorUtility.SetDirty(controller);
             return controller;
         }

@@ -26,8 +26,10 @@ FOLLOWS = {"Skin": tuple(SKIN_SHAPES), "Eyelashes": ("Blink",), "Eyebrows": ("Br
 LOOKS = {"LookLeft": (18, 0), "LookRight": (-18, 0), "LookUp": (0, 10), "LookDown": (0, -12)}
 STILL = 0.00005
 ON_SKIN = 0.002
+CORNER = 0.0005
+AWAY = 0.35  # a face of the lips that hardly looks ahead belongs to the mouth
 BEHIND_LIPS = 0.004
-TEETH_HEIGHTS, BEFORE_CURTAIN = (0.008, -0.0015), 0.002
+TEETH_HEIGHTS, BEFORE_CURTAIN = (0.008, 0.001), 0.002
 CHEEK, UNDER_CHEEK = 1.2, 0.0008  # half mouths from the middle; how deep under the skin, close enough to move with it
 
 
@@ -97,6 +99,7 @@ def back_of_mouth(person, head):
     corner = max(v.y for v in lips) + BEHIND_LIPS
 
     skin = skin_tree(person)[0]
+    shade_lip_edge(head, lips)
 
     def spot(x, z, forward):
         if abs(x) < CHEEK:
@@ -109,6 +112,20 @@ def back_of_mouth(person, head):
     curtain((-CHEEK, -1.1, -0.6, 0, 0.6, 1.1, CHEEK), (0.008, -0.006, -0.022), 0, MOUTH)
     curtain((-0.7, -0.35, 0, 0.35, 0.7), TEETH_HEIGHTS, BEFORE_CURTAIN, TEETH)
     return head
+
+
+def shade_lip_edge(head, lips):
+    """The lips' inner edge takes the colour of the mouth: shadows are too coarse to keep a torch from lighting it."""
+    layer = head.loops.layers.uv.active
+    low, high = (Vector(f(p[i] for p in lips) for i in range(3)) for f in (min, max))
+    edge = {v for e in head.edges if e.is_boundary for v in e.verts if all(low[i] <= v.co[i] <= high[i] for i in range(3))}
+    corner_of_mouth = max(abs(v.co.x) for v in edge)
+    head.normal_update()
+    edge |= {v for corner in edge for face in corner.link_faces for v in face.verts}
+    for face in {face for corner in edge for face in corner.link_faces}:
+        if -face.normal.y < AWAY or abs(face.calc_center_median().x) > corner_of_mouth - CORNER:
+            for loop in face.loops:
+                loop[layer].uv = MOUTH
 
 
 def hang(person, head, rows, paint):

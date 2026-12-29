@@ -29,7 +29,11 @@ AXES = {"x": Vector((1, 0, 0)), "y": Vector((0, 1, 0)), "z": Vector((0, 0, 1))}
 def pose(rig, name):
     for bone in rig.pose.bones:
         bone.matrix_basis = Matrix.Identity(4)
+    turns = dict(POSES[name])
     for bone, (axis, degrees) in POSES[name].items():
+        if bone.startswith("thigh_"):  # the same rule as HangingHem in the game
+            turns["hem_front" + bone[-2:]], turns["hem_back" + bone[-2:]] = (axis, min(degrees, 0)), (axis, max(degrees, 0))
+    for bone, (axis, degrees) in turns.items():
         target = rig.pose.bones[bone]
         local = target.bone.matrix_local.to_3x3().inverted() @ AXES[axis]
         target.rotation_mode = "QUATERNION"

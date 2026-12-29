@@ -16,4 +16,3 @@ FACES = {
         ("chin/chin-width-decr", 0.5), ("chin/chin-height-decr", 0.3), ("head/head-oval", 0.4), ("nose/nose-scale-horiz-decr", 0.3), ("nose/nose-point-up", 0.2), *AT_EASE],
              "skin": "young_asian_female", "eyes": "brown", "brows": "eyebrow001", "brow_material": "chr_brow_black"},
 }
-HAIR = ("ponytail01",)

@@ -7,6 +7,7 @@ from mathutils import Vector
 
 import garment_drape
 import garment_mesh as gm
+import garment_patches
 from limb_frames import LimbFrames, lay_box, lay_fabric
 from outfit_materials import tile
 
@@ -65,7 +66,7 @@ def skirt(person, cloth, tights, length=0.46):
     edit = gm.lighten(edit, 2200)
     low = min(gm.openings(edit), key=lambda opening: opening[0].z)[1]
     gm.level(low, UP * hem, UP)
-    gm.roll(edit, low, [(0.995, UP * -0.010), (0.97, UP * 0.002), (0.98, UP * 0.05)])
+    gm.roll(edit, low, [(0.995, UP * -0.010), (0.97, UP * 0.002), (0.90, UP * 0.05)])
 
     legs = gm.cut(person, "helper-tights", LEGS, [(UP * (hem + 0.16), -UP), (UP * (foot + 0.02), UP)], lambda co: 0.004, smooth=1)
     legs = gm.lighten(legs, 1200)
@@ -159,7 +160,7 @@ def boots(person, upper, rubber, shaft, triangles, laces):
 
 def tie(edit, person, rows):
     """Laces: short bars across the front of the ankle."""
-    tree = gm.surface(edit)
+    tree = garment_patches.surface(edit)
     ankle, ball = person.joint("foot_l"), person.joint("ball_l")
     for side in (1, -1):
         for i in range(rows):
@@ -167,7 +168,7 @@ def tie(edit, person, rows):
             spot = Vector((side * abs(ball.x + (ankle.x - ball.x) * t), ball.y + 0.02 + (ankle.y - ball.y - 0.03) * t, 0.10 + 0.09 * t))
             way = Vector((0, 0.5 + 0.5 * t, -1)).normalized()
             rays = [[(spot + Vector((x, 0, 0)) + Vector((0, d * way.z, -d * way.y)) * -1 - way * 0.2, way) for x in (-0.020, -0.010, 0, 0.010, 0.020)] for d in (-0.005, 0, 0.005)]
-            for face in gm.lay_on(edit, tree, rays, 0.005):
+            for face in garment_patches.lay_on(edit, tree, rays, 0.005):
                 face.material_index = 1
 
 

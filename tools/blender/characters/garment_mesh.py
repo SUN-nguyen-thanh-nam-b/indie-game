@@ -1,8 +1,7 @@
-"""Mesh steps shared by every garment: cut from the helper mesh, fold, lighten, roll the hems, lay on pieces."""
+"""Mesh steps shared by every garment: cut from the helper mesh, fold, lighten, roll the hems."""
 import bmesh
 import bpy
 from mathutils import Vector, noise
-from mathutils.bvhtree import BVHTree
 
 UP = Vector((0, 0, 1))
 
@@ -130,6 +129,25 @@ def level(ring, point, normal):
         vertex.co -= normal * (vertex.co - point).dot(normal)
 
 
+def closer(edit, ring, step):
+    """Halve the edges of an opening until none is longer than step."""
+    while long := [e for e in ring if e.calc_length() > step]:
+        bmesh.ops.subdivide_edges(edit, edges=long, cuts=1)
+        ring = min(openings(edit), key=lambda opening: abs(opening[0].z - long[0].verts[0].co.z))[1]
+    return ring
+
+
+def even_ring(ring, times):
+    """Take the ripples out of an opening, along its plane."""
+    beside = {}
+    for a, b in (e.verts for e in ring):
+        beside.setdefault(a, []).append(b)
+        beside.setdefault(b, []).append(a)
+    for _ in range(times):
+        for vertex, spot in [(v, sum((n.co for n in near), v.co * 2) / (2 + len(near))) for v, near in beside.items()]:
+            vertex.co = spot
+
+
 def roll(edit, ring, steps):
     """Extrude an opening step by step; each step is (scale about its centre, offset). Returns the new faces."""
     faces = []
@@ -141,42 +159,4 @@ def roll(edit, ring, steps):
             vertex.co = centre + (vertex.co - centre) * scale + offset
         faces += [g for g in made if isinstance(g, bmesh.types.BMFace)]
         ring = [g for g in made if isinstance(g, bmesh.types.BMEdge) and g.is_boundary]
-    return faces
-
-
-def surface(edit):
-    edit.normal_update()
-    edit.verts.ensure_lookup_table()
-    edit.faces.ensure_lookup_table()
-    return BVHTree.FromBMesh(edit)
-
-
-def lay_on(edit, tree, rays, height, close=(False, False)):
-    """A raised patch: rays is a grid of (origin, direction) hitting the garment; its rim is folded down to the cloth."""
-    deform = edit.verts.layers.deform.active
-    edit.faces.ensure_lookup_table()
-    rows = []
-    for i, line in enumerate(rays):
-        row = []
-        for j, (origin, direction) in enumerate(line):
-            spot, normal, face, _ = tree.ray_cast(origin, direction)
-            if spot is None:
-                raise ValueError(f"patch misses the garment at {tuple(round(c, 3) for c in origin)}")
-            rim = (not close[0] and i in (0, len(rays) - 1)) or (not close[1] and j in (0, len(line) - 1))
-            lift = -0.004 if rim else height
-            vertex = edit.verts.new(spot + normal * lift)
-            nearest = min(edit.faces[face].verts, key=lambda v: (v.co - spot).length)
-            for bone, weight in nearest[deform].items():
-                vertex[deform][bone] = weight
-            row.append(vertex)
-        rows.append(row)
-    faces = []
-    for upper, lower in zip(rows, rows[1:]):
-        for j in range(len(upper) - 1):
-            faces.append(edit.faces.new((upper[j], upper[j + 1], lower[j + 1], lower[j])))
-    centre = rays[len(rays) // 2][len(rays[0]) // 2]
-    faces[0].normal_update()
-    if faces[0].normal.dot(centre[1]) > 0:
-        for face in faces:
-            face.normal_flip()
     return faces

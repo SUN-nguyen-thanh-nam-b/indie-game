@@ -23,6 +23,7 @@ namespace Game.Player
             public BodyBuild build;
             public string variant;
             public GameObject model;
+            public float hipWidth;
         }
 
         [Serializable]
@@ -60,10 +61,15 @@ namespace Game.Player
 
         public GameObject Body(string character) => bodies.FirstOrDefault(entry => entry.character == character).model;
 
-        public GameObject Item(string item, BodyBuild build, string variant)
+        public GameObject Item(string item, BodyBuild build, string variant) => Entry(item, build, variant).model;
+
+        /// <summary>Metres from the middle of the body to the outside of this top where things hang at the hip.</summary>
+        public float HipWidth(string top, BodyBuild build) => Entry(top, build, null).hipWidth;
+
+        ItemEntry Entry(string item, BodyBuild build, string variant)
         {
             var shape = recolours.FirstOrDefault(entry => entry.item == item).shape ?? item;
-            return items.FirstOrDefault(entry => entry.item == shape && entry.build == build && entry.variant == (variant ?? "")).model;
+            return items.FirstOrDefault(entry => entry.item == shape && entry.build == build && entry.variant == (variant ?? ""));
         }
 
         /// <summary>What the materials of an item's model become when this character puts it on.</summary>

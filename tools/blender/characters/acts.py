@@ -1,4 +1,4 @@
-"""One-off acts: falling, being hit, and what the right arm does together with the back.
+"""One-off acts: being hit, and what the right arm does together with the back and the knees.
 
 A gesture is two clips: the arm, and its "Body" half that turns the back. The game adds the second one to any steps, so
 the arm is written as it would be without that turn.
@@ -11,7 +11,6 @@ from motion import FORWARD, RIGHT, UP, Motion, blend, turn
 
 BACK = ("spine_01", "spine_02", "spine_03")
 BODY = "Body"
-SITTING, DROP = 0.92, 0.36  # where theirs has the hips near the floor, and how long ours takes to get there
 
 
 def eased(value):
@@ -38,56 +37,30 @@ def timed(motion, points):
     return Motion(motion.skeleton, [motion.at(source(i / motion.fps) / length, False) for i in range(count + 1)], motion.fps)
 
 
-def fall(still, source):
-    """Theirs squats down with both feet first. Ours drops: straight from standing into the part where they go over
-    backwards, the right knee a moment ahead of the left, so that shoulder and hip go first."""
-    skeleton, base, fps = still.skeleton, still.frames[0], still.fps
-    sole = skeleton.head["foot_r"].z
-    landing = timed(source, [(0, SITTING), (0.4, 1.3), (0.75, 1.65)])
-    drop = round(DROP * fps)
-    frames = []
-    for number in range(drop + len(landing.frames)):
-        time = number / fps
-        if number < drop:
-            share = number / drop
-            frame = blend(base, landing.frames[0], eased(share))
-            frame.hips = base.hips.lerp(landing.frames[0].hips, share * share)
-            early = blend(base, landing.frames[0], eased(share * 1.5))
-            for bone in skeleton.below("thigh_r"):
-                frame.turns[bone] = early.turns[bone]
-        else:
-            frame = landing.frames[number - drop].copy()
-        side = through([(0, 0), (DROP * 0.8, 24), (DROP + 0.2, 12), (DROP + 0.5, 4)], time)
-        for bone in skeleton.below("spine_01"):
-            frame.turns[bone] = turn(FORWARD, side) @ frame.turns[bone]
-        frame.turns["pelvis"] = turn(FORWARD, side * 0.6) @ frame.turns["pelvis"]
-        frame.hips.x += side * 0.006
-        frame.rotate(skeleton, "spine_02", turn(UP, through([(0, 0), (DROP * 0.8, -25), (DROP + 0.4, 0)], time)))
-        frame.rotate(skeleton, "head", turn(FORWARD, through([(DROP, 0), (DROP + 0.45, 28), (DROP + 0.55, 21), (DROP + 0.7, 24)], time)))
-        for foot in "lr":
-            ankle = frame.joints(skeleton)[f"foot_{foot}"]
-            if ankle.z < sole or number < drop:
-                ankle.z = max(ankle.z, sole) if number >= drop else sole
-                frame.reach(skeleton, f"thigh_{foot}", f"calf_{foot}", f"foot_{foot}", ankle)
-        frames.append(frame)
-    return Motion(skeleton, frames, fps)
+def sunk(frame, skeleton, depth):
+    """The hips lower by this much over feet that stay where they are."""
+    ankles = {side: frame.joints(skeleton)[f"foot_{side}"] for side in "lr"}
+    frame.hips.z -= depth
+    for side, ankle in ankles.items():
+        frame.reach(skeleton, f"thigh_{side}", f"calf_{side}", f"foot_{side}", ankle)
 
 
-def hit(still, seconds=0.6):
-    """Thrown back at the right shoulder, the free arm flies out. Fast in, slow out."""
+def hit(still, seconds=0.8):
+    """Thrown back at the right shoulder, the free arm flies out, the knees give; then folds over it and comes up slowly."""
     skeleton, count = still.skeleton, round(seconds * still.fps)
-    blow = [(0, 0), (0.09, 1), (0.17, 0.85), (0.36, -0.12), (seconds, 0)]
+    blow = [(0, 0), (0.08, 1), (0.16, 0.9), (0.40, -0.45), (0.52, -0.4), (seconds, 0)]
+    knees = [(0, 0), (0.07, 0.01), (0.22, 0.075), (0.40, 0.06), (seconds, 0)]
 
     def pose(number):
-        frame = still.frames[0].copy()
-        size = through(blow, number / still.fps)
-        late = through(blow, max(0, number / still.fps - 0.04))
+        frame, time = still.frames[0].copy(), number / still.fps
+        size, late = through(blow, time), through(blow, max(0, time - 0.04))
+        sunk(frame, skeleton, through(knees, time))
         for bone in BACK:
-            frame.rotate(skeleton, bone, turn(UP, -8 * size) @ turn(RIGHT, 7 * size) @ turn(FORWARD, 2 * size))
-        frame.rotate(skeleton, "neck_01", turn(RIGHT, -16 * late))
-        frame.rotate(skeleton, "head", turn(UP, 14 * late) @ turn(RIGHT, -8 * late))
-        frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -30 * late) @ turn(RIGHT, 14 * late))
-        frame.rotate(skeleton, "lowerarm_r", turn(RIGHT, 42 * late))
+            frame.rotate(skeleton, bone, turn(UP, -10 * max(size, 0)) @ turn(RIGHT, 9 * size) @ turn(FORWARD, 4 * size))
+        frame.rotate(skeleton, "neck_01", turn(RIGHT, -20 * late))
+        frame.rotate(skeleton, "head", turn(UP, 16 * late) @ turn(RIGHT, -9 * late))
+        frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -34 * max(late, 0)) @ turn(RIGHT, 16 * late))
+        frame.rotate(skeleton, "lowerarm_r", turn(RIGHT, 46 * abs(late)))
         return frame
     return Motion(skeleton, [pose(i) for i in range(count + 1)], still.fps)
 
@@ -102,13 +75,25 @@ def leant(still, frames, yaw, pitch):
     return result
 
 
-def gesture(still, source, yaw, pitch):
-    """(arm, body) from the right arm of a clip and a turn of the back."""
+def keyed(poses, times):
+    """An arm from pose to pose: times is a list of (seconds, name of the pose), eased in and out between them."""
+    def pose(time):
+        for (a, low), (b, high) in zip(times, times[1:]):
+            if time <= b:
+                return blend(poses[low].frames[0], poses[high].frames[0], eased((time - a) / (b - a)))
+        return poses[times[-1][1]].frames[0].copy()
+    motion = poses[times[0][1]]
+    return Motion(motion.skeleton, [pose(i / motion.fps) for i in range(round(times[-1][0] * motion.fps) + 1)], motion.fps)
+
+
+def gesture(still, source, yaw, pitch, knees=((0, 0), (1, 0))):
+    """(arm, body) from the right arm of a clip, a turn of the back and how deep the knees give."""
     skeleton, base = still.skeleton, still.frames[0]
     arm_bones = list(skeleton.below("clavicle_r"))
     arms, bodies = [], []
-    for theirs, (body, twist, nod) in zip(source.frames, leant(base, len(source.frames), yaw, pitch)):
+    for number, (theirs, (body, twist, nod)) in enumerate(zip(source.frames, leant(base, len(source.frames), yaw, pitch))):
         turned = Quaternion()
+        sunk(body, skeleton, through(knees, number / (len(source.frames) - 1)))
         for bone in BACK:
             by = turn(UP, twist) @ turn(RIGHT, -nod)
             body.rotate(skeleton, bone, by)
@@ -121,18 +106,3 @@ def gesture(still, source, yaw, pitch):
         arms.append(arm)
         bodies.append(body)
     return Motion(skeleton, arms, source.fps), Motion(skeleton, bodies, source.fps)
-
-
-def joined(*motions):
-    """One clip after the other."""
-    frames = [f.copy() for f in motions[0].frames]
-    skeleton, fps = motions[0].skeleton, motions[0].fps
-    for following in motions[1:]:
-        frames += [f.copy() for f in following.frames[1:]]
-    return Motion(skeleton, frames, fps)
-
-
-def held_at(motion, seconds):
-    """Its last pose for a while."""
-    return Motion(motion.skeleton, [motion.frames[-1].copy() for _ in range(round(seconds * motion.fps) + 1)], motion.fps)
-

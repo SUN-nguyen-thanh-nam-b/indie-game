@@ -1,4 +1,4 @@
-"""Skin, eye, brow and hair maps from MPFB's CC0 pictures. The skin map keeps only the head and hands.
+"""Skin, eye, brow and lash maps from MPFB's CC0 pictures. The skin map keeps only the head and hands.
 
 blender -b -P tools/blender/characters/face_textures.py
 """
@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mpfb_api  # noqa: E402
-from character_builds import FACES, HAIR  # noqa: E402
+from character_builds import FACES  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../Assets/Game/Art/Textures/characters"))
 SIZE = 1024
@@ -132,5 +132,3 @@ if __name__ == "__main__":
     tintable("eyelashes01", picture(mpfb_api.asset("eyelashes", "eyelashes01")), UPPER_LASHES)
     for eyes in sorted({face["eyes"] for face in FACES.values()}):
         save("eye_" + eyes, calm(shrink(load(mpfb_api.asset("eyes", "materials", eyes + "_eye.png")), 512)))
-    for style in HAIR:
-        tintable("hair_" + style, picture(mpfb_api.asset("hair", style)))

@@ -1,4 +1,3 @@
-using System.Linq;
 using Game.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,7 +19,7 @@ namespace Game.Player
 
         public Renderer Renderer { get; }
 
-        /// <param name="material">Worn instead of every own material, or null to keep them.</param>
+        /// <param name="material">The material of the look, or null to keep every own one.</param>
         public void Show(BodyMode mode, BodyLook look, Material material)
         {
             if (Renderer == null)
@@ -32,7 +31,7 @@ namespace Game.Player
             Renderer.shadowCastingMode = mode == BodyMode.ShadowsOnly ? ShadowCastingMode.ShadowsOnly
                 : look == BodyLook.Ghost ? ShadowCastingMode.Off : ShadowCastingMode.On;
             Renderer.renderingLayerMask = mode == BodyMode.ShadowsOnly ? OwnBodyLight.Layer : ownLayers;
-            Renderer.sharedMaterials = material == null ? own : Enumerable.Repeat(material, own.Length).ToArray();
+            Renderer.sharedMaterials = BodyLooks.For(look, material, own);
         }
     }
 }

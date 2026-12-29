@@ -14,12 +14,9 @@ namespace Game.Player
     public sealed class CharacterBody : MonoBehaviour
     {
         const string Hands = "Hands";
-        const string Far = "Far";
         const string FarMesh = "far";
         const string Hips = "pelvis";
         const float Reach = 1.25f;
-        const float FigureHeight = 1.8f;
-        const float FarBelowScreenHeight = 0.5f;
 
         static readonly OutfitSlot[] Slots = (OutfitSlot[])Enum.GetValues(typeof(OutfitSlot));
 
@@ -62,20 +59,20 @@ namespace Game.Player
                 hand.Renderer.gameObject.SetActive(outfit.Item(OutfitSlot.Gloves) == null);
             }
 
+            HipWidth = catalog.HipWidth(outfit.Item(OutfitSlot.Top), profile.Build);
             Refresh();
             Dressed?.Invoke();
         }
 
+        /// <summary>Metres from the middle of the body to the outside of what it wears where the walkie hangs, for a body of height 1.</summary>
+        public float HipWidth { get; private set; }
+
         public Transform Bone(string name) => bones[name];
 
         /// <summary>Gives something that hangs on a bone the look of the body; twice is as good as once.</summary>
-        public void AddHeld(Renderer part)
+        public void AddHeld(params Renderer[] things)
         {
-            if (held.All(known => known.Renderer != part))
-            {
-                held.Add(new BodyPart(part));
-            }
-
+            held.AddRange(things.Where(thing => held.All(known => known.Renderer != thing)).Select(thing => new BodyPart(thing)).ToList());
             Refresh();
         }
 
@@ -120,6 +117,7 @@ namespace Game.Player
                 Enclose(part);
             }
 
+            HangingHem.AddTo(bones[Hips], transform);
             skin.AddRange(GetComponentsInChildren<Renderer>().Select(part => new BodyPart(part)));
             Animator.runtimeAnimatorController = catalog.Controller(profile.Build);
             Animator.Rebind();
@@ -145,7 +143,7 @@ namespace Game.Player
             }
 
             worn[slot] = (key, catalog.Item(item, profile.Build, variant).GetComponentsInChildren<SkinnedMeshRenderer>()
-                .Select(source => new BodyPart(Hang(source, source.name == FarMesh ? key + Far : key,
+                .Select(source => new BodyPart(Hang(source, source.name == FarMesh ? key + BodyDistance.Far : key,
                     catalog.Materials(item, profile.Id, source.sharedMaterials)))).ToList());
         }
 
@@ -174,13 +172,7 @@ namespace Game.Player
             parts.Clear();
             parts.AddRange(Shown.Select(part => part.Renderer));
 
-            var names = parts.Select(part => part.name).ToHashSet();
-            var near = parts.Where(part => !part.name.EndsWith(Far)).ToArray();
-            var far = parts.Where(part => !names.Contains(part.name + Far)).ToArray();
-            var levels = GetComponent<LODGroup>();
-            levels.localReferencePoint = Vector3.up * (FigureHeight / 2f);
-            levels.size = FigureHeight;
-            levels.SetLODs(new[] { new LOD(FarBelowScreenHeight, near), new LOD(0f, far) });
+            BodyDistance.Set(GetComponent<LODGroup>(), parts);
         }
 
         static void Drop(GameObject piece)

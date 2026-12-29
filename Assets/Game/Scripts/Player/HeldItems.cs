@@ -4,11 +4,14 @@ using UnityEngine;
 
 namespace Game.Player
 {
-    /// <summary>The torch in the left hand, and the walkie-talkie at the right hip or in the right hand.</summary>
+    /// <summary>The torch in the left hand, and the walkie-talkie behind the right hip or in the right hand.</summary>
     public sealed class HeldItems : MonoBehaviour
     {
-        const float HipWidth = 0.2f;
-        const float HipHeight = 0.12f;
+        /// <summary>Above the hip joints, where the cloth goes with the hips: BELT in tools/blender/characters/top_block.py.</summary>
+        public const float HipHeight = 0.12f;
+        /// <summary>Degrees from the right side towards the back, where the arm never swings.</summary>
+        public const float HipTurn = 65f;
+        const float BackToMiddle = 0.022f;
         const float TorchFront = 0.127f;
 
         /// <summary>The front of the torch is on the side of the little finger, the aerial of the walkie on that of the thumb.</summary>
@@ -22,6 +25,7 @@ namespace Game.Player
         Renderer torchHeld;
         Renderer walkieHeld;
         bool atMouth;
+        float hungAt;
 
         /// <summary>Where the light leaves the torch, if there is one in the hand.</summary>
         public Vector3? Lens => torchHeld == null ? null : torchHeld.transform.TransformPoint(Vector3.forward * TorchFront);
@@ -34,9 +38,10 @@ namespace Game.Player
                 PutInHand(torchHeld.transform, "_l", TorchGrip);
             }
 
-            if (Show(ref walkieHeld, walkie, radio) || (radio && talking != atMouth))
+            if (Show(ref walkieHeld, walkie, radio) || (radio && (talking != atMouth || hungAt != body.HipWidth)))
             {
                 atMouth = talking;
+                hungAt = body.HipWidth;
                 if (talking)
                 {
                     PutInHand(walkieHeld.transform, "_r", WalkieGrip);
@@ -56,7 +61,11 @@ namespace Game.Player
             {
                 held = Instantiate(prefab);
                 held.name = prefab.name;
-                held.gameObject.layer = body.gameObject.layer;
+                foreach (var part in held.GetComponentsInChildren<Transform>())
+                {
+                    part.gameObject.layer = body.gameObject.layer;
+                }
+
                 held.transform.localScale = body.transform.lossyScale;
             }
 
@@ -84,10 +93,12 @@ namespace Game.Player
         {
             var left = body.Bone("thigh_l").position;
             var right = body.Bone("thigh_r").position;
-            var outward = (right - left).normalized;
+            var aside = (right - left).normalized;
             var pelvis = body.Bone("pelvis");
-            var up = Vector3.ProjectOnPlane(UpAtRest(pelvis), outward).normalized;
-            Put(item, pelvis, (left + right) / 2f + outward * HipWidth + up * HipHeight, Quaternion.LookRotation(up, outward));
+            var up = Vector3.ProjectOnPlane(UpAtRest(pelvis), aside).normalized;
+            var outward = Quaternion.AngleAxis(HipTurn, up) * aside;
+            var scale = body.transform.lossyScale.y;
+            Put(item, pelvis, (left + right) / 2f + outward * (body.HipWidth * scale + BackToMiddle) + up * HipHeight * scale, Quaternion.LookRotation(up, outward));
         }
 
         /// <summary>What was up for a bone when the clothes were laid on it, wherever it is turned to now.</summary>
@@ -102,7 +113,7 @@ namespace Game.Player
         {
             item.SetPositionAndRotation(position, rotation);
             item.SetParent(bone, true);
-            body.AddHeld(item.GetComponent<Renderer>());
+            body.AddHeld(item.GetComponentsInChildren<Renderer>());
         }
     }
 }

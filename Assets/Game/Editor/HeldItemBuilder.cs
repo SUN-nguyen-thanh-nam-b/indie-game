@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using Game.Player;
@@ -6,7 +7,7 @@ using UnityEngine;
 
 namespace Game.Editor
 {
-    /// <summary>What players carry, as one renderer each, from tools/blender/characters/build_held_items.py.</summary>
+    /// <summary>What players carry, near and far, from tools/blender/characters/build_held_items.py.</summary>
     public static class HeldItemBuilder
     {
         const string PrefabFolder = "Assets/Game/Prefabs/Held";
@@ -24,15 +25,21 @@ namespace Game.Editor
         {
             Directory.CreateDirectory(PrefabFolder);
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{CharacterModels.HeldFolder}/{name.ToLowerInvariant()}.fbx");
-            var source = model.GetComponentInChildren<MeshRenderer>();
-            var item = new GameObject(name);
-            item.AddComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
-            var renderer = item.AddComponent<MeshRenderer>();
-            renderer.sharedMaterials = source.sharedMaterials.ToArray();
+            var item = Part(model, name);
+            Part(model, name + "Far").transform.SetParent(item.transform, false);
             ArtMaterials.Remap(item);
             var prefab = PrefabUtility.SaveAsPrefabAsset(item, $"{PrefabFolder}/{name}.prefab");
-            Object.DestroyImmediate(item);
+            UnityEngine.Object.DestroyImmediate(item);
             return prefab.GetComponent<Renderer>();
+        }
+
+        static GameObject Part(GameObject model, string name)
+        {
+            var source = model.GetComponentsInChildren<MeshRenderer>().First(part => string.Equals(part.name, name, StringComparison.OrdinalIgnoreCase));
+            var item = new GameObject(name);
+            item.AddComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+            item.AddComponent<MeshRenderer>().sharedMaterials = source.sharedMaterials;
+            return item;
         }
     }
 }

@@ -14,6 +14,8 @@ namespace Game.Editor
         public const string CatalogPath = "Assets/Game/Art/CharacterCatalog.asset";
         const string TraitorPath = "Assets/Game/Materials/TraitorBody.mat";
         const string GhostPath = "Assets/Game/Materials/GhostBody.mat";
+        const float SleeveAway = 0.06f;
+        static readonly Vector2 HipPatch = new(0.04f, 0.05f);
         const float GhostAlpha = 0.35f;
 
         static readonly Regex ItemFile = new($"^(?<item>.+)_(?<build>[fm])(_(?<variant>{Outfit.UnderHat}|{Outfit.Tucked}))?$");
@@ -36,6 +38,7 @@ namespace Game.Editor
                 entry.FindPropertyRelative("item").stringValue = parts["item"].Value;
                 entry.FindPropertyRelative("build").enumValueIndex = (int)(parts["build"].Value == "f" ? BodyBuild.Female : BodyBuild.Male);
                 entry.FindPropertyRelative("variant").stringValue = parts["variant"].Value;
+                entry.FindPropertyRelative("hipWidth").floatValue = name.StartsWith("top_") ? HipWidth((GameObject)entry.FindPropertyRelative("model").objectReferenceValue) : 0f;
             });
             var palette = CharacterPalette.Load();
             Fill(serialized.FindProperty("recolours"), palette.recolours, (entry, recolour) =>
@@ -62,9 +65,24 @@ namespace Game.Editor
             var paths = AssetDatabase.FindAssets("t:Model", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path).ToList();
             Fill(entries, paths, (entry, path) =>
             {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                entry.FindPropertyRelative("model").objectReferenceValue = model;
                 describe(entry, Path.GetFileNameWithoutExtension(path));
-                entry.FindPropertyRelative("model").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             });
+        }
+
+        /// <summary>Measured on the model as it was laid on the resting body.</summary>
+        static float HipWidth(GameObject top)
+        {
+            var cloth = top.GetComponentsInChildren<SkinnedMeshRenderer>().First(part => part.name == "near");
+            var bones = top.GetComponentsInChildren<Transform>();
+            Vector3 Place(string name) => bones.First(bone => bone.name == name).position;
+            var middle = (Place("thigh_l") + Place("thigh_r")) / 2f + Vector3.up * HeldItems.HipHeight;
+            var shoulder = Place("upperarm_r").x;
+            var turn = Quaternion.AngleAxis(-HeldItems.HipTurn, Vector3.up);
+            return cloth.sharedMesh.vertices.Select(cloth.transform.TransformPoint).Where(point => point.x < shoulder + SleeveAway)
+                .Select(point => turn * (point - middle)).Where(point => Mathf.Abs(point.y) < HipPatch.y && Mathf.Abs(point.z) < HipPatch.x)
+                .Max(point => point.x);
         }
 
         static void Fill<T>(SerializedProperty entries, IReadOnlyList<T> sources, System.Action<SerializedProperty, T> describe)
@@ -90,11 +108,17 @@ namespace Game.Editor
             return cloth != null ? cloth : throw new FileNotFoundException($"{path}: run CreateCharacterMaterials");
         }
 
-        static Material Traitor() => Material(TraitorPath, new Color(0.03f, 0.03f, 0.035f));
+        static Material Traitor()
+        {
+            var traitor = Material(TraitorPath, new Color(0.02f, 0.023f, 0.035f));
+            traitor.SetFloat("_Smoothness", 0.28f);
+            return traitor;
+        }
+
 
         static Material Ghost()
         {
-            var ghost = Material(GhostPath, new Color(0.92f, 0.94f, 0.97f, GhostAlpha));
+            var ghost = Material(GhostPath, new Color(0.50f, 0.58f, 0.70f, GhostAlpha));
             ghost.shader = Shader.Find("Game/Ghost");
             ghost.shaderKeywords = System.Array.Empty<string>();
             ghost.renderQueue = -1;

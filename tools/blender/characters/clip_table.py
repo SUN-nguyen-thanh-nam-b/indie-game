@@ -2,8 +2,9 @@
 import functools
 import math
 
-from acts import BODY, fall, gesture, held_at, hit, joined, timed
+from acts import BODY, gesture, hit, keyed
 from arm_poses import held, pitched
+from falling import fall
 from gait import grounded, heading, nailed, round_seconds, straightened, upright
 from hand_poses import FIST, LOOSE, OPEN, TORCH, WALKIE, Hand, with_hands
 from motion import RIGHT, UP, Motion, turn
@@ -103,17 +104,29 @@ def radio(pack):
 
 
 def swing(pack):
-    """Draws the fist back, throws it out as far as the shoulder goes and leaves it there for a moment."""
-    punch = timed(pack("Punch_Cross"), [(0, 0.1), (0.14, 0.19), (0.24, 0.34), (0.42, 0.42), (0.7, 0.75)])
-    return gesture(standing(pack), punch, [(0, 0), (0.2, -20), (0.36, 34), (0.6, 28), (1, 0)], [(0, 0), (0.2, -3), (0.36, 10), (0.6, 8), (1, 0)])
+    """A blow from above: the fist goes up behind the ear, comes down across the body, and the weight with it."""
+    still = standing(pack)
+    arm = keyed({
+        "down": still,
+        "raised": held(still, "r", (0.08, -0.12, 0.20), (0.35, -0.10, 0.02), (0, -0.7, 1), (-1, 0, 0.2), 0),
+        "landed": held(still, "r", (-0.20, 0.40, -0.14), (0.25, 0.15, -0.25), (-0.2, 0.4, 1), (-1, 0, 0), 0),
+        "through": held(still, "r", (-0.28, 0.24, -0.34), (0.25, 0.10, -0.30), (-0.2, 0.9, 0.5), (-1, -0.2, 0), 0),
+    }, [(0, "down"), (0.17, "raised"), (0.21, "raised"), (0.31, "landed"), (0.42, "through"), (0.52, "through"), (0.95, "down")])
+    return gesture(still, arm, [(0, 0), (0.2, -26), (0.34, 34), (0.55, 30), (1, 0)], [(0, 0), (0.2, -9), (0.34, 20), (0.55, 18), (1, 0)],
+                   [(0, 0), (0.2, 0), (0.36, 0.06), (0.55, 0.05), (1, 0)])
 
 
 def cast(pack):
-    """The open hand goes out from the chest and stays there while the mind does the work."""
-    out = timed(pack("Spell_Simple_Enter").mirrored(), [(0, 0.1), (0.26, 0.53)])
-    push = pack("Spell_Simple_Shoot").mirrored()
-    return gesture(standing(pack), joined(out, push, held_at(push, 0.15)), [(0, 0), (0.12, -10), (0.35, 24), (0.75, 22), (1, 0)],
-                   [(0, 0), (0.12, -6), (0.35, 6), (0.75, 5), (1, 0)])
+    """The hand gathers something at the temple, then holds it out at the height of the eyes, palm ahead, for as long as
+    the mind needs. The back goes along with it."""
+    still = standing(pack)
+    arm = keyed({
+        "down": still,
+        "gathered": held(still, "r", (-0.02, 0.14, 0.17), (0.30, 0.05, -0.15), (0, -1, 0.4), (-1, 0, 0), 0),
+        "out": held(still, "r", (-0.08, 0.43, 0.17), (0.25, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0),
+        "still_out": held(still, "r", (-0.07, 0.445, 0.185), (0.25, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0),
+    }, [(0, "down"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.95, "still_out"), (1.1, "still_out")])
+    return gesture(still, arm, [(0, 0), (0.2, -16), (0.34, 14), (0.8, 13), (1, 0)], [(0, 0), (0.2, -8), (0.34, 5), (0.8, 4), (1, 0)])
 
 
 def reach(pack):
@@ -146,7 +159,7 @@ CLIPS = {
     "Radio": radio,
 }
 
-RIGHT_FINGERS = {"Swing": FIST, "Reach": OPEN}
+RIGHT_FINGERS = {"Swing": FIST, "Reach": OPEN, "Cast": OPEN}
 
 
 @functools.lru_cache(maxsize=None)
@@ -158,4 +171,4 @@ def in_hands(name, motion):
     """The left hand always holds the torch; the right one hangs loose unless the clip needs it."""
     left, right = hand(motion.skeleton, "l"), hand(motion.skeleton, "r")
     fingers = right.closed(WALKIE) if name == "Radio" else right.posed(RIGHT_FINGERS.get(name, LOOSE))
-    return with_hands(motion, left.closed(TORCH), None if name == "Cast" else fingers)
+    return with_hands(motion, left.closed(TORCH), fingers)

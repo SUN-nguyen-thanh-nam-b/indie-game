@@ -6,6 +6,7 @@ from mathutils import Matrix, Vector, noise
 
 import garment_drape
 import garment_mesh as gm
+import garment_patches
 import hair_styles
 from limb_frames import LimbFrames, lay_box
 from outfit_materials import tile
@@ -69,7 +70,7 @@ def scarf(person, wool):
 
     padded = gm.cut(person, "helper-tights", ("spine", "clavicle", "pelvis", "neck"), [], lambda co: 0.052, smooth=6)
     garment_drape.flatten_front(padded, person)
-    tree, padded_deform = gm.surface(padded), padded.verts.layers.deform.active
+    tree, padded_deform = garment_patches.surface(padded), padded.verts.layers.deform.active
     def weigh(co):
         _, _, face, _ = tree.find_nearest(co)
         return dict(min(padded.faces[face].verts, key=lambda v: (v.co - co).length)[padded_deform].items())

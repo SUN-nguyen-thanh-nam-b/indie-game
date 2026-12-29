@@ -9,6 +9,7 @@ Shader "Game/Ghost"
         [HideInInspector] _SpecColor("Specular", Color) = (0, 0, 0, 0)
         [HideInInspector] _EmissionColor("Emission", Color) = (0, 0, 0, 0)
         [HideInInspector] _Cutoff("Cutoff", Float) = 0
+        [HideInInspector] _Cull("Cull", Float) = 2
         [HideInInspector] _Blend("Blend", Float) = 0
     }
 
@@ -22,20 +23,31 @@ Shader "Game/Ghost"
             Tags { "LightMode" = "GhostDepth" }
             ZWrite On
             ColorMask 0
-            Cull Back
+            Cull [_Cull]
 
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ _ALPHATEST_ON
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
 
-            float4 Vert(float4 positionOS : POSITION) : SV_POSITION
+            struct Corner
             {
-                return TransformObjectToHClip(positionOS.xyz);
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            Corner Vert(float4 positionOS : POSITION, float2 uv : TEXCOORD0)
+            {
+                Corner corner;
+                corner.positionCS = TransformObjectToHClip(positionOS.xyz);
+                corner.uv = TRANSFORM_TEX(uv, _BaseMap);
+                return corner;
             }
 
-            half4 Frag() : SV_Target
+            half4 Frag(Corner corner) : SV_Target
             {
+                AlphaDiscard(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, corner.uv).a * _BaseColor.a, _Cutoff);
                 return 0;
             }
             ENDHLSL
@@ -47,12 +59,13 @@ Shader "Game/Ghost"
             Tags { "LightMode" = "UniversalForward" }
             ZWrite Off
             ZTest LEqual
-            Cull Back
+            Cull [_Cull]
             Blend One OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex LitPassVertexSimple
-            #pragma fragment LitPassFragmentSimple
+            #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ _ALPHATEST_ON
             #define _SURFACE_TYPE_TRANSPARENT 1
             #define _ALPHAPREMULTIPLY_ON 1
             #define _TRANSPARENT_RECEIVE_FOG 1
@@ -65,6 +78,20 @@ Shader "Game/Ghost"
             #define BUMP_SCALE_NOT_SUPPORTED 1
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitForwardPass.hlsl"
+
+            // Thin where one looks straight at it, denser and with a cold light of its own along the outline.
+            static const half2 Density = half2(0.12, 0.6);
+            static const half3 Outline = half3(0.10, 0.16, 0.26);
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                half4 color;
+                LitPassFragmentSimple(input, color);
+                half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                half edge = pow(1 - saturate(abs(dot(normalize(input.normalWS), view))), 2.5);
+                half alpha = lerp(Density.x, Density.y, edge);
+                return half4(color.rgb * alpha / _BaseColor.a + Outline * edge, alpha);
+            }
             ENDHLSL
         }
     }

@@ -8,11 +8,13 @@ import sys
 
 import addon_utils
 import bpy
+from mathutils import Vector
 
 from character_builds import BUILDS, FACES, NEUTRAL_RACE
 
 RIG = "game_engine"
 HEAD_SIZE = 1.07
+HEM_BONES = ("hem_front_l", "hem_front_r", "hem_back_l", "hem_back_r")
 
 
 def enable():
@@ -72,6 +74,7 @@ class Person:
         human = service("humanservice", "HumanService")
         self.rig = human.add_builtin_rig(self.basemesh, RIG)
         self.rig.name = self.rig.data.name = "Armature"
+        self._add_hem_bones()
         self.bones = {bone.name for bone in self.rig.data.bones}
         self.extras = {}
         if face_id:
@@ -79,6 +82,22 @@ class Person:
 
     def joint(self, bone):
         return self.rig.data.bones[bone].head_local.copy()
+
+    def _add_hem_bones(self):
+        """Cloth round both legs hangs on these: the front goes along with a leg that swings ahead, the back with one that
+        trails. The game turns them (HangingHem.cs)."""
+        hips = {side: self.joint(f"thigh_{side}") for side in "lr"}
+        bpy.context.view_layer.objects.active = self.rig
+        bpy.ops.object.mode_set(mode="EDIT")
+        bones = self.rig.data.edit_bones
+        for name in HEM_BONES:
+            bone = bones.new(name)
+            bone.head = hips[name[-1]]
+            bone.tail = bone.head - Vector((0, 0, 0.1))
+            bone.parent = bones["pelvis"]
+        bpy.ops.object.mode_set(mode="OBJECT")
+        for name in HEM_BONES:
+            self.basemesh.vertex_groups.new(name=name)
 
     def _wear_face(self, face):
         """Blend the face in from the middle of the neck up; below it stays the build's own shape."""
