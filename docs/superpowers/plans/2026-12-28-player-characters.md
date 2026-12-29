@@ -388,16 +388,30 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 
 **Soát trước khi dựng (2026-12-29):** ba báo cáo `next-five-review-*.md` trong sổ theo dõi. Người dùng đồng ý bảng 4.1 mới. Thứ tự dưới đây thay cho thứ tự cũ, phần rủi ro nhất làm trước.
 
-- [ ] **Bước 1: Váy nhẹ lại.** Test ngân sách cho Marta (25 000 tam giác) đỏ trước; lưới gần của váy còn tối đa 5 000.
-- [ ] **Bước 2: Đường cho nam, vẫn chạy trên Linh.** `clips_m.fbx` và bộ điều khiển nam; test chạy cho mọi dáng, không bám vào Linh, mũ hay khăn; tư thế tay tính từ đầu, hông và độ dài tay thay vì số mét từ vai; đường may và dáng lưng theo từng dáng. Động tác của Linh lệch không quá 1 mm, trừ lúc đứng.
-- [ ] **Bước 3: Tomás làm mẫu cho nam.** Thân, động tác, áo khoác, quần, bốt trong cùng một commit; đi, chạy, đèn, bộ đàm, thi phép, ngã. Sau đó hoàn thiện áo ngắn, tóc rẽ ngôi.
-- [ ] **Bước 4: Hai bản thử không màu:** áo phao của Kofi (tay không chìm vào áo khi đi) và áo dài của Amara (rủ đúng khi ngã).
-- [ ] **Bước 5: Kofi, rồi Henrik, rồi Marta, rồi Amara.** Sau mỗi người: ảnh cả nhóm tô đen đặt cạnh nhau (trước, bên, sau), dừng lại sửa nếu hai người dễ nhầm.
-- [ ] **Bước 6:** Bỏ ngoại lệ "tạm dùng hình Linh". Test danh mục PASS, ngân sách tam giác kiểm cho cả 6 người.
-- [ ] **Bước 7:** `render_combos.py` cho cả 2 dáng, đối chiếu danh sách cấm ở mục 2 của thiết kế, đo FPS với 5 người khác nhau.
-- [ ] **Bước 8:** Commit `feat: five more characters`. **DỪNG**, gửi ảnh cả nhóm cho người dùng duyệt.
+- [x] **Bước 1: Váy nhẹ lại.** Test ngân sách cho Marta (25 000 tam giác) đỏ trước; lưới gần của váy còn tối đa 5 000.
+- [x] **Bước 2: Đường cho nam, vẫn chạy trên Linh.** `clips_m.fbx` và bộ điều khiển nam; test chạy cho mọi dáng, không bám vào Linh, mũ hay khăn; tư thế tay tính từ đầu, hông và độ dài tay thay vì số mét từ vai; đường may và dáng lưng theo từng dáng. Động tác của Linh lệch không quá 1 mm, trừ lúc đứng.
+- [x] **Bước 3: Tomás làm mẫu cho nam.** Thân, động tác, áo khoác, quần, bốt trong cùng một commit; đi, chạy, đèn, bộ đàm, thi phép, ngã. Sau đó hoàn thiện áo ngắn, tóc rẽ ngôi.
+- [x] **Bước 4: Hai bản thử không màu:** áo phao của Kofi (tay không chìm vào áo khi đi) và áo dài của Amara (rủ đúng khi ngã).
+- [x] **Bước 5: Kofi, rồi Henrik, rồi Marta, rồi Amara.** Sau mỗi người: ảnh cả nhóm tô đen đặt cạnh nhau (trước, bên, sau), dừng lại sửa nếu hai người dễ nhầm.
+- [x] **Bước 6:** Bỏ ngoại lệ "tạm dùng hình Linh". Test danh mục PASS, ngân sách tam giác kiểm cho cả 6 người.
+- [x] **Bước 7:** `render_combos.py` cho cả 2 dáng, đối chiếu danh sách cấm ở mục 2 của thiết kế, đo FPS với 5 người khác nhau.
+- [x] **Bước 8:** Commit `feat: five more characters`. **DỪNG**, gửi ảnh cả nhóm cho người dùng duyệt.
 
 **Claude chọn:** không làm váy cỡ nam và tóc chỉ có cỡ của chủ nhân (49 thay vì 62 file); màn hình thay đồ sau này chỉ hiện món có cỡ của người đó. Mức 25 000 áp cho bộ mặc định.
+
+**Ghi chú khi làm (2026-12-29, 2026-12-30):** người dùng duyệt Linh và giao làm hết năm người trong đêm, nên bước "DỪNG" ở Bước 8 được thay bằng báo cáo tổng hợp buổi sáng.
+- **Kho đồ:** 6 thân, 51 file món đồ, 2 dáng. Tóc chỉ có cỡ của chủ nhân, váy chỉ có cỡ nữ.
+- **Soát hai lượt** bằng `art-director`, Sonnet và `unity-specialist`. Lỗi đã sửa, mỗi lỗi có test đỏ trước:
+  - cổ áo, cổ tay nhìn xuyên thấy tường: da kéo sâu vào trong áo, vải bịt kín, cổ len có hai lớp (`ClosedOpeningsTests`, `LookingIntoClothesTests`);
+  - cổ bẻ của áo khoác và áo dài lơ lửng trên vai (`LaidCollarTests`);
+  - gối Amara xuyên áo dài khi chạy; khoá kéo và cổ áo Tomás; áo len và quần Henrik; gân len rách ở vai;
+  - váy bị bỏ lại phía sau khi xoay người nhanh (`SkirtTurnTests`); vết sọc ở lòng bàn tay Linh (`HandSkinTests`).
+- **Linh khác bản đã duyệt ở vài chi tiết:** bàn tay, cổ, cổ tay áo, cổ parka cao hơn 1–2 cm, vân vải và đường may. Dáng và màu giữ nguyên.
+- **Phân biệt sáu người:** bóng dáng trùng nhau nhiều nhất 0,89 (Tomás–Henrik); màu, mũ, cổ áo, bốt vẫn khác rõ ở 6 m.
+- **Không ghép:** áo dài và áo len dày không mặc với váy (len xuyên ra khi chạy). Màn hình thay đồ sau này phải chặn cặp này.
+- **Ảnh phối đồ:** 53 tổ hợp cho hai dáng, không thấy chỗ hở.
+- **FPS** 1920×1080, năm người khác nhau: hall 219–238 (nhà trống 242–280), stairs_lower 195–214 (nhà trống 213–235), khung chậm nhất 11 ms.
+- **Để lại:** vệt tóc bạc của Marta còn phẳng và mặt trông trẻ; tóc Tomás hơi đặc; viền tóc Kofi cứng; ăng-ten bộ đàm sát mũi hai người nam; túi áo Tomás phồng khi cúi; gối ló qua áo dài khoảng 1/4 giây lúc ngã; mũ len có quả bông hở khe sau đầu Amara; bím tóc cắt vào khăn khi ngẩng 40°.
 
 ### Task 8: Chọn nhân vật ở màn hình chính
 
@@ -408,16 +422,34 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 
 **Interface:** dùng `CharacterChoice`, `CharacterRoster`. `CharacterPicker(VisualElement root, Func<string> load, Action<string> save)`.
 
-- [ ] **Bước 1:** Test thất bại: đủ 6 ảnh chân dung 512 px; bấm phải ở Henrik thì hiện Linh và lưu `linh`; mở lần đầu thì lưu ngay một id hợp lệ; id lạ hiện Linh.
-- [ ] **Bước 2:** Cài đặt: hàng chọn nằm trên nút "Tạo phòng"; chữ mới `menu.character` = "Nhân vật" / "Character"; nút trái, phải dùng được bằng bàn phím. Khoá hàng chọn khi đang kết nối (`SetBusy`).
-- [ ] **Bước 3:** Cả bộ EditMode xanh. Chụp màn hình chính ở tiếng Việt và tiếng Anh.
-- [ ] **Bước 4:** Hai máy: chọn khác nhau, chọn trùng nhau, một người vào giữa ván, thoát ra đổi người rồi vào lại.
-- [ ] **Bước 5:** Commit `feat: pick a character on the main menu`.
+- [x] **Bước 1:** Test thất bại: đủ 6 ảnh chân dung 512 px; bấm phải ở Henrik thì hiện Linh và lưu `linh`; mở lần đầu thì lưu ngay một id hợp lệ; id lạ hiện Linh.
+- [x] **Bước 2:** Cài đặt: hàng chọn nằm trên nút "Tạo phòng"; chữ mới `menu.character` = "Nhân vật" / "Character"; nút trái, phải dùng được bằng bàn phím. Khoá hàng chọn khi đang kết nối (`SetBusy`).
+- [x] **Bước 3:** Cả bộ EditMode xanh. Chụp màn hình chính ở tiếng Việt và tiếng Anh.
+- [x] **Bước 4:** Hai máy: chọn khác nhau, chọn trùng nhau, một người vào giữa ván, thoát ra đổi người rồi vào lại.
+- [x] **Bước 5:** Commit `feat: pick a character on the main menu`.
+
+**Ghi chú khi làm (2026-12-30):**
+- Ảnh chân dung chụp từ model trong game (`CreateCharacterPortraits.cs`); đổi quần áo thì chạy lại.
+- `CharacterPickerTests` 20 test. Lỗi chỉ thấy ở bản build: ảnh không hiện vì file kiểu được nạp trước ảnh. Đường dẫn ảnh giờ có guid, có test riêng.
+- Bản build: bấm hết vòng sáu người, bàn phím, lưu lựa chọn, tiếng Việt và tiếng Anh đều đúng.
+- Hai máy qua Relay thật: khác nhau, trùng nhau, thoát ra đổi người rồi vào lại, vào giữa ván đều đúng.
 
 ### Task 9: Kiểm tổng
 
-- [ ] **Bước 1:** Cả bộ EditMode xanh, build Development không lỗi.
-- [ ] **Bước 2:** Hai máy qua Relay thật: một trận đầy đủ có Haunt. Chạy lại các kịch bản dùng luồng sáng hoặc hình người: `portrait_gaze`, `caught_in_the_beam`, `shepherd_of_shades`, `the_sleepwalker`, `count_in_the_dark`, `nannys_lullaby`.
-- [ ] **Bước 3:** Đo FPS: 5 nhân vật khác nhau ở khu nặng nhất ≥ 60; nhà không có người ≥ 90.
-- [ ] **Bước 4:** Kiểm repo: không có mã MPFB, ảnh tham khảo hay file Mixamo; mọi model và texture mới có dòng trong `docs/art-credits.md`.
-- [ ] **Bước 5:** Cập nhật lộ trình, ghi "Chọn khi làm" vào cuối tài liệu thiết kế. Commit `docs: finish player characters`.
+- [x] **Bước 1:** Cả bộ EditMode xanh, build Development không lỗi.
+- [x] **Bước 2:** Hai máy qua Relay thật: một trận đầy đủ có Haunt. Chạy lại các kịch bản dùng luồng sáng hoặc hình người: `portrait_gaze`, `caught_in_the_beam`, `shepherd_of_shades`, `the_sleepwalker`, `count_in_the_dark`, `nannys_lullaby`.
+- [x] **Bước 3:** Đo FPS: 5 nhân vật khác nhau ở khu nặng nhất ≥ 60; nhà không có người ≥ 90.
+- [x] **Bước 4:** Kiểm repo: không có mã MPFB, ảnh tham khảo hay file Mixamo; mọi model và texture mới có dòng trong `docs/art-credits.md`.
+- [x] **Bước 5:** Cập nhật lộ trình, ghi "Chọn khi làm" vào cuối tài liệu thiết kế. Commit `docs: finish player characters`.
+
+**Ghi chú khi làm (2026-12-30):**
+- **Trận đầy đủ qua Relay:** máy khách mở cửa, lục đồ, nhặt điềm; Haunt tự nổ ra (`portrait_gaze`), hai người gục, quái thắng. Hai máy khớp nhau từ đầu đến cuối.
+- **Sáu kịch bản qua Relay**, mỗi kịch bản một cặp nhân vật khác nhau:
+  - `portrait_gaze`: soi đèn thì Boss đứng yên, sau 5 giây thì thoát ra;
+  - `caught_in_the_beam`: bóng ma chỉ hiện khi bị soi, người soi không đánh được, người kia đánh được;
+  - `shepherd_of_shades`: kẻ phản bội soi vào ai thì bầy bóng ma đuổi người đó;
+  - `the_sleepwalker`: dắt được Ada, soi vào thì Ada đứng lại, tắt đèn thì đi tiếp, tới nơi là thắng;
+  - `count_in_the_dark`: kẻ phản bội chết thì biến mất, chuông điểm thì sống lại đủ quần áo;
+  - `nannys_lullaby`: ru đủ ba nôi thì thắng, trúng đòn thì mất tiến độ.
+- **Đầu ngón tay đen trong phim chạy** là do đèn quay phim chiếu một phía. Soi từ mắt người xem như trong game thì sáng bình thường.
+- **Repo:** không có mã MPFB, ảnh tham khảo hay file Mixamo; mọi model và texture mới có dòng trong `docs/art-credits.md`.

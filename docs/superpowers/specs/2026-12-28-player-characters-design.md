@@ -199,3 +199,13 @@ Không đổi: khối va chạm cao 1,8 m, bán kính 0,35 m, mắt ở 1,6 m ch
 - Cách nối xương, gộp mảnh, tổ chức dữ liệu danh mục.
 - Thời gian chuyển động tác và các con số nhỏ của từng động tác.
 - Bố cục hàng chọn và cách tạo ảnh chân dung, theo phong cách màn hình chính hiện có.
+
+## 10. Chọn khi làm
+- **File:** mỗi món đồ một FBX cho mỗi dáng, có lưới gần và lưới xa. Mỗi người một FBX thân (mặt, cổ, bàn tay). Danh mục là `CharacterCatalog`, dựng bằng `CreateCharacterCatalog.cs`.
+- **Động tác** chuyển sẵn sang bộ xương `game_engine` trong Blender, không dùng Humanoid; nam và nữ có clip riêng.
+- **Nối xương** theo tên lúc mặc đồ; không gộp mảnh vì FPS vẫn trên 190 với năm người.
+- **Gấu áo** gắn vào 4 xương thêm (`HangingHem`); váy là vải tính theo dải (`StrandCloth`).
+- **Không phối được:** áo dài và áo len dày với váy. Màn hình thay đồ sau này phải chặn, và chỉ hiện món có cỡ của người đó (tóc chỉ có cỡ của chủ nhân, váy chỉ có cỡ nữ).
+- **Khớp cổ:** da kéo sâu dưới cổ áo, mọi cổ áo và cổ tay được bịt kín bằng vải, để không ai nhìn xuyên qua áo.
+- **Hàng chọn nhân vật** nằm trên nút "Tạo phòng": ảnh chân dung, tên, nút trái và phải. Ảnh chụp từ model trong game.
+- **Ngân sách tam giác** (25.000 gần, 12.500 xa) tính cho bộ đồ mặc định kèm đèn pin và bộ đàm.
