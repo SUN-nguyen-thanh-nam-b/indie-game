@@ -13,6 +13,7 @@ namespace Game.Player
         public const float HipTurn = 65f;
         const float BackToMiddle = 0.022f;
         const float TorchFront = 0.127f;
+        const float ChangesHands = 0.12f;
 
         /// <summary>The front of the torch is on the side of the little finger, the aerial of the walkie on that of the thumb.</summary>
         static readonly (float slant, float ahead, float depth, float front) TorchGrip = (20f, 0f, 0.033f, -1f);
@@ -26,6 +27,9 @@ namespace Game.Player
         Renderer walkieHeld;
         bool atMouth;
         float hungAt;
+        (Vector3 position, Quaternion rotation) from;
+        (Vector3 position, Quaternion rotation) to;
+        float settled = ChangesHands;
 
         /// <summary>Where the light leaves the torch, if there is one in the hand.</summary>
         public Vector3? Lens => torchHeld == null ? null : torchHeld.transform.TransformPoint(Vector3.forward * TorchFront);
@@ -38,20 +42,44 @@ namespace Game.Player
                 PutInHand(torchHeld.transform, "_l", TorchGrip);
             }
 
-            if (Show(ref walkieHeld, walkie, radio) || (radio && (talking != atMouth || hungAt != body.HipWidth)))
+            var isNew = Show(ref walkieHeld, walkie, radio);
+            if (isNew || (radio && (talking != atMouth || hungAt != body.HipWidth)))
             {
+                var changesHands = !isNew && talking != atMouth;
+                var item = walkieHeld.transform;
+                var (position, rotation) = (item.position, item.rotation);
                 atMouth = talking;
                 hungAt = body.HipWidth;
                 if (talking)
                 {
-                    PutInHand(walkieHeld.transform, "_r", WalkieGrip);
+                    PutInHand(item, "_r", WalkieGrip);
                 }
                 else
                 {
-                    PutAtHip(walkieHeld.transform);
+                    PutAtHip(item);
                 }
+
+                settled = changesHands ? 0f : ChangesHands;
+                to = (item.localPosition, item.localRotation);
+                from = (item.parent.InverseTransformPoint(position), Quaternion.Inverse(item.parent.rotation) * rotation);
+                Settle(0f);
             }
         }
+
+        /// <summary>From the hip into the hand and back the walkie turns over quickly, but never jumps.</summary>
+        public void Settle(float deltaTime)
+        {
+            if (walkieHeld == null || settled >= ChangesHands)
+            {
+                return;
+            }
+
+            settled += deltaTime;
+            var share = Mathf.SmoothStep(0f, 1f, settled / ChangesHands);
+            walkieHeld.transform.SetLocalPositionAndRotation(Vector3.Lerp(from.position, to.position, share), Quaternion.Slerp(from.rotation, to.rotation, share));
+        }
+
+        void LateUpdate() => Settle(Time.deltaTime);
 
         /// <summary>True when the thing is new: the first time, and after another character dropped it with its skeleton.</summary>
         bool Show(ref Renderer held, Renderer prefab, bool shown)

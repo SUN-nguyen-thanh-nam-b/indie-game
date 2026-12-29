@@ -7,9 +7,11 @@ using UnityEngine.Rendering;
 namespace Game.Player
 {
     /// <summary>A picture of someone who just died: falls, melts into cold mist and is gone. Nobody can touch it.</summary>
+    [DefaultExecutionOrder(-10)]
     public sealed class FallenBody : MonoBehaviour
     {
         const float MistHeight = 0.5f;
+        const float LetsGo = 0.3f;
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
@@ -20,6 +22,7 @@ namespace Game.Player
         [SerializeField] GameObject mist;
 
         readonly Dictionary<Material, Material> melted = new();
+        LeftPose left;
         float age;
 
         /// <summary>Takes over the pose and the looks the body has right now.</summary>
@@ -28,6 +31,7 @@ namespace Game.Player
             var from = body.transform;
             transform.SetPositionAndRotation(from.position, from.rotation);
             var copy = Instantiate(body.gameObject, from.position, from.rotation, transform);
+            left = new LeftPose(copy.transform);
             var face = copy.GetComponent<LivingFace>();
             face.Shut();
             Remove(face);
@@ -38,15 +42,24 @@ namespace Game.Player
             animator.Play("Fall", 0, 0f);
         }
 
+        /// <summary>The held torch and the bent back give way to the fall little by little.</summary>
+        public void Follow(float seconds)
+        {
+            if (seconds < LetsGo)
+            {
+                left.Keep(1f - Mathf.SmoothStep(0f, 1f, seconds / LetsGo));
+            }
+        }
+
         public void Melt(float seconds)
         {
-            var left = FallRules.Alpha(seconds);
-            if (left >= 1f)
+            var remains = FallRules.Alpha(seconds);
+            if (remains >= 1f)
             {
                 return;
             }
 
-            if (left <= 0f)
+            if (remains <= 0f)
             {
                 Remove(gameObject);
                 return;
@@ -59,7 +72,7 @@ namespace Game.Player
 
             foreach (var material in melted.Values)
             {
-                material.SetFloat(Left, left);
+                material.SetFloat(Left, remains);
             }
         }
 
@@ -68,6 +81,8 @@ namespace Game.Player
             age += Time.deltaTime;
             Melt(age);
         }
+
+        void LateUpdate() => Follow(age);
 
         void OnDestroy()
         {

@@ -18,7 +18,7 @@ namespace Game.Tests.EditMode
         }
 
         static readonly string[] Moving = { "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "Run", "TurnLeft", "TurnRight" };
-        static readonly string[] Held = { "TorchUp", "TorchLevel", "TorchDown", "Radio" };
+        static readonly string[] Held = { "TorchUp", "TorchLevel", "TorchDown", "Radio", "RadioHip", "RadioAside" };
         static readonly string[] Once = { "Fall", "Hit", "Swing", "Cast", "Reach", "SwingBody", "CastBody", "ReachBody" };
 
         [Test]
@@ -47,6 +47,7 @@ namespace Game.Tests.EditMode
                 ["LookPitch"] = AnimatorControllerParameterType.Float,
                 ["TorchUp"] = AnimatorControllerParameterType.Bool,
                 ["RadioUp"] = AnimatorControllerParameterType.Bool,
+                ["WalkieInHand"] = AnimatorControllerParameterType.Bool,
                 ["Swing"] = AnimatorControllerParameterType.Trigger,
                 ["Cast"] = AnimatorControllerParameterType.Trigger,
                 ["Reach"] = AnimatorControllerParameterType.Trigger,

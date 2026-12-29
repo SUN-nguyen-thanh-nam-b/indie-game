@@ -47,6 +47,23 @@ namespace Game.Tests.EditMode
             Rest();
             Run(Frame);
             animator.SetTrigger(trigger);
+            Assert.That(InTheCoat(seconds), Is.Empty);
+        }
+
+        /// <summary>To the hip for the walkie, up to the mouth and all the way back.</summary>
+        [Test]
+        public void Right_arm_fetches_the_walkie_round_the_coat()
+        {
+            Rest();
+            Run(Frame);
+            animator.SetBool("RadioUp", true);
+            var up = InTheCoat(0.8f);
+            animator.SetBool("RadioUp", false);
+            Assert.That(up.Concat(InTheCoat(0.8f)), Is.Empty);
+        }
+
+        List<string> InTheCoat(float seconds)
+        {
             var coat = Part(Who.Outfit.Item(OutfitSlot.Top));
             var arm = coat.bones.Select(bone => bone.IsChildOf(Bone("upperarm_r")) || bone.IsChildOf(Bone("upperarm_l"))).ToArray();
             var weights = coat.sharedMesh.boneWeights;
@@ -62,7 +79,7 @@ namespace Game.Tests.EditMode
                 inside.AddRange(spots.Where(spot => trunk.Hides(spot.Item2)).Select(spot => $"{spot.Item1} at {time:0.00} s"));
             }
 
-            Assert.That(inside, Is.Empty);
+            return inside;
         }
     }
 }

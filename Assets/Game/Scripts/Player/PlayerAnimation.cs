@@ -35,7 +35,7 @@ namespace Game.Player
         Vector3 last;
         Vector2 move;
         bool dressed;
-        float talked = float.NegativeInfinity;
+        readonly WalkieArm arm = new();
 
         void Awake()
         {
@@ -75,8 +75,8 @@ namespace Game.Player
             var alive = life.IsAlive;
             face.Talking = noise.IsSpeaking.Value;
             var talks = SurvivorPose.RadioUp(walkie.HasWalkie.Value, walkie.IsTransmitting.Value, !alive);
-            talked = talks ? Time.time : talked;
-            held.Carry(alive, alive && walkie.HasWalkie.Value, SurvivorPose.WalkieInHand(talks, Time.time - talked));
+            arm.Follow(body.Animator);
+            held.Carry(alive, alive && walkie.HasWalkie.Value, arm.Holds);
             if (!alive)
             {
                 StopForGhost();

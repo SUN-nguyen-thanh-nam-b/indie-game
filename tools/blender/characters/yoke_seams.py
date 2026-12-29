@@ -1,10 +1,12 @@
 """The seams between the two colours of a jacket: straight round the chest and straight across each sleeve."""
+import bmesh
 from mathutils import Vector
 
 import garment_mesh as gm
 
 SLEEVE_CAP, ARMPIT = 0.10, 0.035  # from the shoulder joint, down the arm and outwards
 SEAM, SUNK = 0.004, 0.003
+SLIVER = 0.002  # points closer than this at a seam become one; the thin faces between them have no direction to sink in
 
 
 def sleeve(person, co):
@@ -25,6 +27,8 @@ def split(edit, person, height, yoke):
         for offset in (SEAM, 0.0, -SEAM):
             near = [f for f in edit.faces if sleeve(person, f.calc_center_median()) == side]
             gm.clip(edit, point + normal * offset, normal, faces=near)
+    beside = lambda co: any(abs((co - point).dot(normal)) < 2 * SEAM for point, normal in cuts.values())
+    bmesh.ops.remove_doubles(edit, verts=[v for v in edit.verts if beside(v.co)], dist=SLIVER)
     for face in edit.faces:
         centre = face.calc_center_median()
         point, normal = cuts[sleeve(person, centre)]

@@ -9,6 +9,8 @@ namespace Game.Tests.EditMode
 {
     public sealed class FallenBodyTests
     {
+        const float Frame = 1f / 30f;
+
         GameObject player;
         CharacterBody body;
         FallenBody fallen;
@@ -84,6 +86,39 @@ namespace Game.Tests.EditMode
             Assert.That(melting.Select(material => material.color.ToString("F2")), Is.EquivalentTo(colours));
             Assert.That(melting.Select(material => material.GetFloat("_Left")), Is.All.EqualTo(0.5f).Within(0.01f));
             Assert.That(body.Parts.SelectMany(part => part.sharedMaterials).Select(material => material.shader.name), Has.None.EqualTo("Game/Melting"));
+        }
+
+        /// <summary>The torch beside the eyes and the bent back belong to layers that the falling copy does not have.</summary>
+        [Test]
+        public void It_falls_out_of_the_pose_it_was_in()
+        {
+            Object.DestroyImmediate(fallen.gameObject);
+            var prefab = new SerializedObject(player.GetComponent<PlayerLife>()).FindProperty("fallen").objectReferenceValue as FallenBody;
+            body.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            body.Animator.SetBool("TorchUp", true);
+            body.Animator.Update(0f);
+            body.Animator.Update(0.5f);
+            var held = body.Bone("hand_l").position;
+            fallen = Object.Instantiate(prefab);
+            fallen.Take(body);
+            var animator = fallen.GetComponentInChildren<Animator>();
+            animator.Rebind();
+            animator.Play("Fall", 0, 0f);
+            var hand = fallen.GetComponentsInChildren<Transform>().First(bone => bone.name == "hand_l");
+
+            var last = held;
+            var fastest = 0f;
+            for (var time = 0f; time < 0.4f; time += Frame)
+            {
+                animator.Update(Frame);
+                fallen.Follow(time + Frame);
+                fastest = Mathf.Max(fastest, Vector3.Distance(hand.position, last));
+                last = hand.position;
+            }
+
+            Assert.That(held.y, Is.GreaterThan(1.3f), "the torch is up before the fall");
+            Assert.That(fastest, Is.LessThan(0.25f), "metres the hand moves within one frame");
+            Assert.That(last.y, Is.LessThan(held.y - 0.4f), "the hand goes down with the body");
         }
 
         [Test]

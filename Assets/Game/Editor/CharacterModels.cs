@@ -17,7 +17,7 @@ namespace Game.Editor
         static readonly string[] Loop =
         {
             "Idle", "WalkForward", "WalkBack", "WalkLeft", "WalkRight", "WalkBackLeft", "WalkBackRight", "Run",
-            "TurnLeft", "TurnRight", "TorchUp", "TorchLevel", "TorchDown", "Radio",
+            "TurnLeft", "TurnRight", "TorchUp", "TorchLevel", "TorchDown", "Radio", "RadioHip", "RadioAside",
         };
 
         public static string BodyPath(string character) => $"{BodyFolder}/{character}.fbx";

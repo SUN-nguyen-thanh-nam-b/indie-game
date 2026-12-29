@@ -16,8 +16,9 @@ UP = Vector((0, 0, 1))
 BONES = ("spine", "clavicle", "upperarm", "lowerarm", "pelvis", "thigh", "neck")
 ARMPITS = 0.09  # above the chest joint; the sides hang from there
 HEM_STEP = 0.045  # between two points round the hem
-BELT = 0.15  # above the hip joints
-TWIST = 0.32  # above the belt: the cloth takes over the turn of the back little by little
+BELT = 0.12  # above the hip joints
+TWIST = 0.24  # above the belt: the cloth takes over the turn of the back little by little, all of it at the armpits
+ARM = ("upperarm", "lowerarm", "hand")
 LINING = 0.011  # behind the cloth; closer and it pokes through when the hem swings
 FORK = 0.03  # above the hip joints: the cut stays above the fork of the legs, the skirt of the coat is added on
 
@@ -57,6 +58,7 @@ class Top:
         gm.refine(self.edit, 2)
         gm.fold(self.edit, person, self.frames.bind(self.edit), self._folds)
         self.edit = gm.lighten(self.edit, cut.triangles)
+        gm.iron(self.edit)
         self._lengthen()
         self.frames.bind(self.edit)
 
@@ -109,15 +111,16 @@ class Top:
             vertex.co.z = fork
         drop = (FORK - self.cut.hem) / 4
         gm.roll(self.edit, ring, [(1.004, UP * -drop)] * 4)
-        self._still_at_the_hips()
 
     def _still_at_the_hips(self):
         """The cloth under a belt goes with the hips, so what hangs there stays against it when the back bends."""
-        deform, hips = self.edit.verts.layers.deform.active, self.person.basemesh.vertex_groups["pelvis"].index
+        deform, groups = self.edit.verts.layers.deform.active, self.person.basemesh.vertex_groups
+        hips, arms = groups["pelvis"].index, {group.index for group in groups if group.name.startswith(ARM)}
         for vertex in self.edit.verts:
-            share = min(1.0, 1 - (vertex.co.z - self.hip - BELT) / TWIST)
-            if share > 0 and yoke_seams.sleeve(self.person, vertex.co) is None:
-                weights = vertex[deform]
+            weights = vertex[deform]
+            body = 1 - gm.ramp(sum(weights[bone] for bone in weights.keys() if bone in arms), 0, 0.5)
+            share = body * min(1.0, 1 - (vertex.co.z - self.hip - BELT) / TWIST)
+            if share > 0:
                 for bone in weights.keys():
                     weights[bone] *= 1 - share
                 weights[hips] = weights.get(hips, 0) + share
@@ -178,4 +181,5 @@ class Top:
     def done(self):
         size = lambda index: tile(self.materials[index])
         lay_fabric(self.edit, self.frames, size)
+        bmesh.ops.triangulate(self.edit, faces=self.edit.faces[:])  # Unity would fold the uneven faces along a seam its own way
         return self.edit, self.materials

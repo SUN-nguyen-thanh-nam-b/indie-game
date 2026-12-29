@@ -18,6 +18,7 @@ namespace Game.Editor
         const string Hips = "Armature/Root/pelvis";
         const float StepBlend = 0.15f;
         const float ArmBlend = SurvivorPose.ArmBlend;
+        const float RoundCoat = 0.14f;
         const float GestureIn = 0.06f;
         const float JoltIn = 0.03f;
         const float LookRange = 60f;
@@ -38,6 +39,7 @@ namespace Game.Editor
             controller.AddParameter(new AnimatorControllerParameter { name = "StepRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             controller.AddParameter("TorchUp", AnimatorControllerParameterType.Bool);
             controller.AddParameter("RadioUp", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("WalkieInHand", AnimatorControllerParameterType.Bool);
             foreach (var trigger in Gestures.Append("Hit"))
             {
                 controller.AddParameter(trigger, AnimatorControllerParameterType.Trigger);
@@ -107,17 +109,37 @@ namespace Game.Editor
             look.AddChild(Clip("TorchUp"), -LookRange);
             look.AddChild(Clip("TorchLevel"), 0f);
             look.AddChild(Clip("TorchDown"), LookRange);
-            HeldPose(arm, arm.AddState("Free"), look, "TorchUp");
+            var free = arm.AddState("Free");
+            var held = arm.AddState("TorchUp");
+            held.motion = look;
+            When(free, held, "TorchUp", true, ArmBlend);
+            When(held, free, "TorchUp", false, ArmBlend);
         }
 
+        /// <summary>On the way to the mouth and back the hand stops at the hip, where the walkie hangs: WalkieArm.cs.</summary>
         static void RightArm(AnimatorStateMachine arm)
         {
             var free = arm.AddState("Free");
-            var radio = HeldPose(arm, free, Clip("Radio"), "RadioUp");
+            var hip = arm.AddState("RadioHip");
+            hip.motion = Clip("RadioHip");
+            var aside = arm.AddState("RadioAside");
+            aside.motion = Clip("RadioAside");
+            var radio = arm.AddState("RadioUp");
+            radio.motion = Clip("Radio");
+            foreach (var (near, far, seconds) in new[] { (free, hip, ArmBlend), (hip, aside, RoundCoat), (aside, radio, ArmBlend) })
+            {
+                When(near, far, "RadioUp", true, seconds);
+                When(far, near, "RadioUp", false, seconds);
+            }
+
             foreach (var name in Gestures)
             {
                 var gesture = Gesture(arm, name, name, GestureIn);
-                After(gesture, radio, ArmBlend).AddCondition(AnimatorConditionMode.If, 0f, "RadioUp");
+                var talks = After(gesture, radio, ArmBlend);
+                talks.AddCondition(AnimatorConditionMode.If, 0f, "RadioUp");
+                talks.AddCondition(AnimatorConditionMode.If, 0f, "WalkieInHand");
+                After(gesture, hip, ArmBlend).AddCondition(AnimatorConditionMode.If, 0f, "RadioUp");
+                After(gesture, hip, ArmBlend).AddCondition(AnimatorConditionMode.If, 0f, "WalkieInHand");
                 After(gesture, free, ArmBlend);
             }
         }
@@ -132,15 +154,8 @@ namespace Game.Editor
             }
         }
 
-        static AnimatorState HeldPose(AnimatorStateMachine arm, AnimatorState free, Motion pose, string parameter)
-        {
-            arm.defaultState = free;
-            var held = arm.AddState(parameter);
-            held.motion = pose;
-            Now(free.AddTransition(held), ArmBlend).AddCondition(AnimatorConditionMode.If, 0f, parameter);
-            Now(held.AddTransition(free), ArmBlend).AddCondition(AnimatorConditionMode.IfNot, 0f, parameter);
-            return held;
-        }
+        static void When(AnimatorState from, AnimatorState to, string parameter, bool isOn, float seconds) =>
+            Now(from.AddTransition(to), seconds).AddCondition(isOn ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0f, parameter);
 
         static AnimatorState Gesture(AnimatorStateMachine layer, string trigger, string clip, float blend)
         {

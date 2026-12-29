@@ -103,6 +103,17 @@ def unfold(edit):
     return edit
 
 
+def iron(edit, sharpest=1.2, times=12):
+    """Creases sharper than this (radians), as in an armpit where the padding runs into itself, are pulled flatter."""
+    for _ in range(times):
+        edit.normal_update()
+        sharp = {v for e in edit.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > sharpest for v in e.verts}
+        if not sharp:
+            break
+        around = sharp | {e.other_vert(v) for v in sharp for e in v.link_edges}
+        bmesh.ops.smooth_vert(edit, verts=[v for v in around if not v.is_boundary], factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+
 def openings(edit):
     """Every open edge loop, as (centre, edges)."""
     todo = {e for e in edit.edges if e.is_boundary}

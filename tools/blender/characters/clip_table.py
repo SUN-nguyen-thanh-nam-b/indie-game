@@ -3,7 +3,8 @@ import functools
 import math
 
 from acts import BODY, gesture, hit, keyed
-from arm_poses import held, pitched
+from arm_poses import held
+from carrying import AIM_DOWN, AIM_UP, radio, radio_aside, radio_hip, torch
 from falling import fall
 from gait import grounded, heading, nailed, round_seconds, straightened, upright
 from hand_poses import FIST, LOOSE, OPEN, TORCH, WALKIE, Hand, with_hands
@@ -20,8 +21,6 @@ HIPS_BELOW_REST = 0.002
 CHEST_RISES, SHOULDERS_RISE = 2.2, 2.5  # degrees with every breath
 # stepping round on the spot: SurvivorPose.TurnSpeed, seconds for one step of each foot, how much of that a foot is up
 TURN_SPEED, TURN_ROUND, FOOT_UP, STEP_HEIGHT = 150, 0.5, 0.4, 0.05
-# where the arm aims, up is positive; LookBend.cs bends the back by the rest of the 60 degrees
-AIM_UP, AIM_DOWN = 48, -39
 
 
 def steps(pack, speed, jog, pace, degrees=0, backwards=False):
@@ -104,17 +103,6 @@ def turning(pack):
     return Motion(skeleton, [pose(number) for number in range(count + 1)], still.fps)
 
 
-def torch(pack, aim):
-    """Beside the eyes, the lens on the side of the little finger: so the forearm stands up straight under the hand."""
-    wrist, elbow = {0: ((-0.07, 0.17, 0.145), (-0.08, 0.23, -0.09)), AIM_UP: ((-0.08, 0.08, 0.24), (-0.09, 0.22, 0.05)),
-                    AIM_DOWN: ((-0.06, 0.20, 0.04), (-0.06, 0.11, -0.22))}[aim]
-    return held(standing(pack), "l", wrist, elbow, -pitched((0.04, 1, 0), aim), (1, 0, 0), TORCH[1])
-
-
-def radio(pack):
-    return held(standing(pack), "r", (-0.07, 0.23, 0.03), (0.25, 0.1, -0.35), (0.15, 0.1, 1), (-0.2, -1, 0.1), WALKIE[1])
-
-
 def swing(pack):
     """A blow from above: the fist goes up behind the ear, comes down ahead of the shoulder, and the weight with it."""
     still = standing(pack)
@@ -136,8 +124,8 @@ def cast(pack):
     arm = keyed({
         "down": still,
         "gathered": held(still, "r", (-0.02, 0.14, 0.17), (0.30, 0.05, -0.15), (0, -1, 0.4), (-1, 0, 0), 0, (4, 12)),
-        "out": held(still, "r", (-0.02, 0.46, 0.17), (0.30, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (14, 12)),
-        "still_out": held(still, "r", (-0.01, 0.475, 0.185), (0.30, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (14, 12)),
+        "out": held(still, "r", (0.11, 0.45, 0.185), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (6, 10)),
+        "still_out": held(still, "r", (0.12, 0.465, 0.2), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (6, 10)),
         "ahead": held(still, "r", (0.13, 0.27, -0.27), (0.40, 0.05, -0.20), (-0.3, -0.6, 0.6), (-1, 0, 0), 0, (2, 4)),
     }, [(0, "down"), (0.09, "ahead"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.95, "still_out"), (1.1, "still_out")])
     return gesture(still, arm, [(0, 0), (0.2, -16), (0.34, 14), (0.8, 13), (1, 0)], [(0, 0), (0.2, -8), (0.34, 5), (0.8, 4), (1, 0)])
@@ -167,10 +155,12 @@ CLIPS = {
     "Reach" + BODY: lambda p: reach(p)[1],
     "TurnRight": turning,
     "TurnLeft": lambda p: turning(p).mirrored(),
-    "TorchUp": lambda p: torch(p, AIM_UP),
-    "TorchLevel": lambda p: torch(p, 0),
-    "TorchDown": lambda p: torch(p, AIM_DOWN),
-    "Radio": radio,
+    "TorchUp": lambda p: torch(standing(p), AIM_UP),
+    "TorchLevel": lambda p: torch(standing(p), 0),
+    "TorchDown": lambda p: torch(standing(p), AIM_DOWN),
+    "Radio": lambda p: radio(standing(p)),
+    "RadioHip": lambda p: radio_hip(standing(p)),
+    "RadioAside": lambda p: radio_aside(standing(p)),
 }
 
 RIGHT_FINGERS = {"Swing": FIST, "Reach": OPEN, "Cast": OPEN}
@@ -184,5 +174,5 @@ def hand(skeleton, side):
 def in_hands(name, motion):
     """The left hand always holds the torch; the right one hangs loose unless the clip needs it."""
     left, right = hand(motion.skeleton, "l"), hand(motion.skeleton, "r")
-    fingers = right.closed(WALKIE) if name == "Radio" else right.posed(RIGHT_FINGERS.get(name, LOOSE))
+    fingers = right.closed(WALKIE) if name.startswith("Radio") else right.posed(RIGHT_FINGERS.get(name, LOOSE))
     return with_hands(motion, left.closed(TORCH), fingers)
