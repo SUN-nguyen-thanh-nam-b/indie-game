@@ -72,12 +72,16 @@ Mỗi người một **màu chủ đạo** ở món đồ lớn nhất, đủ kh
 | Tên | Người | Màu chủ đạo | Trang phục mặc định |
 |---|---|---|---|
 | **Linh** | Nữ, 24, người Việt, tóc đuôi ngựa | Vàng nghệ | Áo khoác hai màu vàng và xanh đen, khăn đỏ, mũ len vàng nghệ có quả bông kem **[đã chốt 2026-12-29]**, quần jean, bốt nâu |
-| **Marta** | Nữ, 46, người Ba Lan, tóc ngắn | Mận chín | Áo len cổ cao, váy len xám, tất đen, bốt cao |
-| **Amara** | Nữ, 31, người Nigeria, tóc tết | Xanh cổ vịt | Áo khoác một màu, khăn kem, quần sẫm, bốt đen |
-| **Tomás** | Nam, 35, người Tây Ban Nha, tóc nâu rẽ ngôi | Đỏ gạch | Áo khoác hai màu đỏ gạch và cát, không khăn **[đã chốt 2026-12-29]**, quần ô liu, bốt nâu |
-| **Kofi** | Nam, 28, người Ghana, tóc cắt sát | Trắng kem | Áo khoác kem, khăn xanh đen, găng tay, quần xám |
-| **Henrik** | Nam, 58, người Na Uy, tóc bạc | Xanh rêu | Áo len dệt thừng, mũ len trơn, quần nhung kẻ, bốt đen |
+| **Marta** | Nữ, 46, người Ba Lan, tóc ngắn | Mận chín sáng `#8F5A9C` | Áo len dệt thừng cổ cao (chỉ Marta có vân này), váy len xám, tất đen, bốt cao |
+| **Amara** | Nữ, 31, người Nigeria, tóc tết sát đầu gom sau gáy | Xanh cổ vịt `#33ADA8` | Áo khoác dài tới giữa đùi, rủ như vải thật; khăn xanh cổ vịt sẫm tua kem, quần sẫm, bốt đen |
+| **Tomás** | Nam, 35, người Tây Ban Nha, tóc nâu rẽ ngôi, cao 0,97 | Đỏ gạch `#A8452C` | Áo khoác ngắn bo gấu, màu cát chỉ ở cổ và viền túi, không khăn, quần ô liu, bốt nâu |
+| **Kofi** | Nam, 28, người Ghana, tóc cắt sát, cao 1,03 | Trắng kem `#E3D8BE` | Áo phao phồng vải mờ, cổ lót lông cao, không khăn, găng tay, quần xám |
+| **Henrik** | Nam, 58, người Na Uy, tóc bạc, không râu | Xanh rêu `#7C8C62` | Áo len gân trơn có miếng vá vai và khuỷu, mũ len trơn, quần nhung kẻ nhét trong bốt cao đen |
 
+- **Bảng trên [đã chốt 2026-12-29]** sau khi `art-director`, `technical-artist` và `narrative-director` soát thiết kế. Lý do: ba người nam trùng bóng tới 93%, nhìn trong tối dễ nhầm.
+- **Da Amara và Kofi** phải làm sáng ảnh da gốc rồi thử dưới đèn pin ở 1, 3 và 6 m; hai người dùng hai bộ nét mặt khác nhau.
+- **Tóc tết và tóc cắt sát** dựng bằng khối đặc, không dùng dải tóc mỏng như Linh.
+- **Không dùng chữ "đen" để chỉ kẻ phản bội** trong câu thông báo **[đã chốt 2026-12-29]**.
 - **Màu chủ đạo phải thấy được từ ngực trở lên**, cả trước lẫn sau, vì trong tối phần đầu và vai hiện ra trước.
 - **Áo và mũ lấy màu của người mặc [đã chốt 2026-12-29 cho áo; Claude áp thêm cho mũ].** Linh mặc áo len của Marta thì áo thành vàng nghệ, nên đổi đồ vẫn nhận ra người. Khăn, quần, giày, găng giữ màu riêng.
 - Tên chỉ hiện ở màn hình chính. Các câu thông báo trong trận vẫn không gọi tên người chơi như hiện nay.
@@ -102,7 +106,7 @@ Mỗi người một **màu chủ đạo** ở món đồ lớn nhất, đủ kh
   - đội mũ thì tóc dùng bản xẹp dưới mũ;
   - găng tay thay cho da bàn tay.
 - **Gấu áo có 4 xương riêng** (`hem_front_l/r`, `hem_back_l/r`, gắn vào hông). Gấu trước chỉ nâng theo chân bước lên, gấu sau theo chân ở sau, nên áo không bị đùi đâm thủng hay kéo lệch. Chân nhấc cao thì vạt trước gập ở nếp bẹn và phủ lên đùi.
-- **Váy có xương riêng của món đồ** (12 dải, mỗi dải 4 xương) và được tính như vải khi chơi, vì 4 xương gấu áo không làm vải võng giữa hai chân được. Chỉ váy mới được mang xương riêng.
+- **Váy có xương riêng của món đồ** (12 dải, mỗi dải 4 xương) và được tính như vải khi chơi, vì 4 xương gấu áo không làm vải võng giữa hai chân được. Chỉ váy và áo khoác dài của Amara được mang xương riêng.
 - **Mỗi áo có số đo riêng** (`Cut`: độ rộng hông, vai, độ dài gấu, độ thẳng, nếp gấp) để 6 người không cùng một dáng.
 - **Thân** chỉ gồm đầu, cổ và bàn tay.
 - **Dữ liệu:** một danh mục món đồ (id, ô, lưới nữ, lưới nam, vật liệu, các biến thể như tóc dưới mũ hoặc ống quần trong bốt cao) và một bảng nhân vật (id, dáng, chiều cao, đầu, tóc, bộ đồ mặc định). Thêm món mới chỉ cần thêm vào danh mục.

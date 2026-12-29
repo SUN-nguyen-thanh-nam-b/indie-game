@@ -371,12 +371,18 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 
 **File:** thêm món trong các file `wardrobe_*.py`, model dáng m, `body_m.fbx`, dữ liệu `CharacterRoster`, `docs/art-credits.md`; sửa `CharacterCatalogTests.cs`.
 
-- [ ] **Bước 1:** Bỏ ngoại lệ "thiếu dáng m" và "tạm dùng hình Linh". Chạy test danh mục. Mong đợi: FAIL, liệt kê các món thiếu.
-- [ ] **Bước 2:** Dựng `body_m.fbx`, 5 khuôn mặt và kiểu tóc, rồi các món ở bảng 4.1. Mọi món xuất cả hai dáng.
-- [ ] **Bước 3:** Test PASS. Ngân sách tam giác kiểm cho cả 6 người.
-- [ ] **Bước 4:** `render_combos.py` cho cả 2 dáng, xem hết ảnh và sửa.
-- [ ] **Bước 5:** Đối chiếu từng người với danh sách cấm ở mục 2 của thiết kế.
-- [ ] **Bước 6:** Commit `feat: five more characters`. **DỪNG**, gửi ảnh cả nhóm cho người dùng duyệt.
+**Soát trước khi dựng (2026-12-29):** ba báo cáo `next-five-review-*.md` trong sổ theo dõi. Người dùng đồng ý bảng 4.1 mới. Thứ tự dưới đây thay cho thứ tự cũ, phần rủi ro nhất làm trước.
+
+- [ ] **Bước 1: Váy nhẹ lại.** Test ngân sách cho Marta (25 000 tam giác) đỏ trước; lưới gần của váy còn tối đa 5 000.
+- [ ] **Bước 2: Đường cho nam, vẫn chạy trên Linh.** `clips_m.fbx` và bộ điều khiển nam; test chạy cho mọi dáng, không bám vào Linh, mũ hay khăn; tư thế tay tính từ đầu, hông và độ dài tay thay vì số mét từ vai; đường may và dáng lưng theo từng dáng. Động tác của Linh lệch không quá 1 mm, trừ lúc đứng.
+- [ ] **Bước 3: Tomás làm mẫu cho nam.** Thân, động tác, áo khoác, quần, bốt trong cùng một commit; đi, chạy, đèn, bộ đàm, thi phép, ngã. Sau đó hoàn thiện áo ngắn, tóc rẽ ngôi.
+- [ ] **Bước 4: Hai bản thử không màu:** áo phao của Kofi (tay không chìm vào áo khi đi) và áo dài của Amara (rủ đúng khi ngã).
+- [ ] **Bước 5: Kofi, rồi Henrik, rồi Marta, rồi Amara.** Sau mỗi người: ảnh cả nhóm tô đen đặt cạnh nhau (trước, bên, sau), dừng lại sửa nếu hai người dễ nhầm.
+- [ ] **Bước 6:** Bỏ ngoại lệ "tạm dùng hình Linh". Test danh mục PASS, ngân sách tam giác kiểm cho cả 6 người.
+- [ ] **Bước 7:** `render_combos.py` cho cả 2 dáng, đối chiếu danh sách cấm ở mục 2 của thiết kế, đo FPS với 5 người khác nhau.
+- [ ] **Bước 8:** Commit `feat: five more characters`. **DỪNG**, gửi ảnh cả nhóm cho người dùng duyệt.
+
+**Claude chọn:** không làm váy cỡ nam và tóc chỉ có cỡ của chủ nhân (49 thay vì 62 file); màn hình thay đồ sau này chỉ hiện món có cỡ của người đó. Mức 25 000 áp cho bộ mặc định.
 
 ### Task 8: Chọn nhân vật ở màn hình chính
 
