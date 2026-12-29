@@ -5,7 +5,8 @@ namespace Game.Player
 {
     /// <summary>
     /// Swings the hem of coats and skirts: the front goes along with a leg that swings ahead, the back with one that trails,
-    /// so neither is dragged to the other side, and legs that cross stay under it. Sits on the hips; its bones are made in tools/blender/characters/mpfb_api.py.
+    /// so neither is dragged to the other side, and legs that cross stay under it. Over a leg that is lifted high the front
+    /// folds at the groin and lies down on the thigh. Sits on the hips; its bones are made in tools/blender/characters/mpfb_api.py.
     /// </summary>
     public sealed class HangingHem : MonoBehaviour
     {
@@ -19,6 +20,20 @@ namespace Game.Player
         /// <summary>Degrees inwards between which a leg comes to stand where the other one belongs.</summary>
         const float Straight = 5f;
         const float Crossed = 17f;
+
+        /// <summary>Metres ahead of and above the hip joint: the crease round which the front folds.</summary>
+        static readonly Vector2 Groin = new(0.08f, 0.17f);
+        /// <summary>Degrees ahead between which cloth stops to swing and starts to fold.</summary>
+        const float Folds = 20f;
+        const float Folded = 60f;
+        /// <summary>A leg that goes so many degrees to a side leaves nothing to fold over.</summary>
+        const float Beside = 45f;
+        /// <summary>The share of the way back down to the thigh that folded cloth sinks on somebody upright, and on somebody who lies.</summary>
+        const float Sinks = 0.2f;
+        const float SinksLying = 0.42f;
+        /// <summary>How far up the spine points on somebody who lies and on somebody upright: 1 is straight up.</summary>
+        const float Lies = 0.2f;
+        const float Stands = 0.9f;
 
         [Serializable]
         struct Side
@@ -90,9 +105,14 @@ namespace Game.Player
             var back = Mathf.Min(own.back, other.back * crossed);
             var spread = Mathf.Max(own.outward, other.inward - Crossed);
             var aside = Quaternion.AngleAxis(spread * side.Outward, ahead);
-            var lifted = Quaternion.AngleAxis(-front, right);
-            var room = lifted * ahead * Mathf.Sin(front * Mathf.Deg2Rad) + aside * right * (side.Outward * Mathf.Sin(spread * Mathf.Deg2Rad));
-            side.Front.SetLocalPositionAndRotation(side.Joint + room * (Bulge * metre), lifted * aside * side.FrontAtRest);
+            var upright = Mathf.InverseLerp(Lies, Stands, transform.TransformDirection(up).y);
+            var fold = Mathf.InverseLerp(Folds, Folded, front);
+            var lifted = Quaternion.AngleAxis(-front * (1f - fold * Mathf.Lerp(SinksLying, Sinks, upright)), right);
+            var groin = ahead * Groin.x + up * Groin.y;
+            var over = Vector3.Lerp(lifted * ahead * (Mathf.Sin(front * Mathf.Deg2Rad) * Bulge), groin - lifted * groin,
+                fold * upright * Mathf.InverseLerp(Beside, 0f, Mathf.Max(own.outward, own.inward)));
+            var room = over + aside * right * (side.Outward * Mathf.Sin(spread * Mathf.Deg2Rad) * Bulge);
+            side.Front.SetLocalPositionAndRotation(side.Joint + room * metre, lifted * aside * side.FrontAtRest);
             var behind = Quaternion.AngleAxis(-back - Pull * Mathf.Max(0f, own.ahead - Loose), right);
             side.Back.SetLocalPositionAndRotation(side.Joint + behind * ahead * (Mathf.Sin(back * Mathf.Deg2Rad) * Bulge * metre), behind * aside * side.BackAtRest);
         }

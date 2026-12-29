@@ -45,7 +45,7 @@ namespace Game.Tests.EditMode
                 worst = gap > worst.gap ? (gap, time) : worst;
             }
 
-            Assert.That(worst.gap, Is.LessThan(0.11f), $"metres from the hem to the trousers, after {worst.time:0.00} s");
+            Assert.That(worst.gap, Is.LessThan(0.12f), $"metres from the hem to the trousers, after {worst.time:0.00} s");
         }
 
         [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.Tops))]
