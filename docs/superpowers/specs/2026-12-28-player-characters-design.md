@@ -210,8 +210,8 @@ Không đổi: khối va chạm cao 1,8 m, bán kính 0,35 m, mắt ở 1,6 m ch
 - **Hàng chọn nhân vật** nằm trên nút "Tạo phòng": ảnh chân dung, tên, nút trái và phải. Ảnh chụp từ model trong game.
 - **Ngân sách tam giác** (25.000 gần, 12.500 xa) tính cho bộ đồ mặc định kèm đèn pin và bộ đàm.
 - **Chạy và bước ngang (2026-12-30):** chạy lướt, hông nhấp nhô khoảng 8 cm; bước ngang kéo chân, không bắt chéo. Hai động tác này sửa từ clip đã có trong game (`quick_steps.py`), vì hôm đó không tải lại được thư viện Quaternius.
-- **Thi phép:** tay đưa ra ngang trên vai, không che mắt.
-- **Hồi sinh:** người khác chỉ thấy người sống lại khi người đó đã đứng ở chỗ mới, chậm nhất sau 1 giây. Luật ở máy chủ không đổi.
-- **Váy** chỉ tính chuyển động khi có người nhìn thấy.
-- **Xác tan** thành sương thấp trên sàn, có prefab riêng (`DeathMist`), không lẫn với dấu hiệu của hồn ma.
+- **Thi phép:** tay đưa ra bên cạnh ngực, lòng bàn tay hướng về trước, không che mặt khi nhìn từ phía nào ở đằng trước.
+- **Hồi sinh:** người khác chỉ thấy người sống lại khi người đó đã đứng ở chỗ mới, chậm nhất sau 1 giây. Trong lúc chờ, đèn pin của họ tắt, không ai va vào hay đánh trúng họ, quái cũng không chọn họ (`PlayerLife.IsHere`).
+- **Váy** chỉ tính chuyển động khi có người nhìn thấy và thêm 0,25 giây sau đó; lúc hiện ra lại thì vải đã rủ sẵn.
+- **Xác tan** thành sương thấp trên sàn, có prefab riêng (`DeathMist`), không lẫn với dấu hiệu của hồn ma. Sương có ngay khi xác bắt đầu thủng; mặt trong quần áo hiện màu sương, không đen.
 - **Tin nhắn mạng** nào cũng ghi rõ ai được gửi; `RpcPermissionTests` bắt tin nhắn mới quên ghi.

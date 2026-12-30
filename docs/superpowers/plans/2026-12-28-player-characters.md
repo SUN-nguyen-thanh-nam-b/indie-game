@@ -454,7 +454,7 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
 - **Đầu ngón tay đen trong phim chạy** là do đèn quay phim chiếu một phía. Soi từ mắt người xem như trong game thì sáng bình thường.
 - **Repo:** không có mã MPFB, ảnh tham khảo hay file Mixamo; mọi model và texture mới có dòng trong `docs/art-credits.md`.
 
-**Soát lại cả sáu người và sửa (2026-12-30):** bốn agent soát trên bản 1390343, người dùng đồng ý sửa hết. Báo cáo và các lựa chọn nằm trong sổ theo dõi.
+**Soát lại cả sáu người và sửa (2026-12-30):** bốn agent soát trên bản 1390343, người dùng đồng ý sửa hết. Báo cáo và các lựa chọn nằm trong sổ theo dõi. Lượt soát thứ hai không còn lỗi bắt buộc sửa; các lỗi nên sửa (tay ra phép, đèn pin lúc hồi sinh, váy lúc hiện ra, lỗ đen khi xác tan) và ba lỗi nhỏ đã sửa xong trong ngày.
 - **Động tác:** chạy, bước ngang, đấm, thi phép.
 - **Mạng:** quyền gửi tin nhắn, hồi sinh không hiện ở chỗ chết, người khác nhìn lên xuống mượt, chân không giật khi xoay tại chỗ. Đã xem trên hai máy.
 - **Quần áo:** miếng vá khâu liền tay áo, cổ áo Tomás kín, mũ vừa đầu Amara, quần không lòi qua áo len nam khi chạy.
