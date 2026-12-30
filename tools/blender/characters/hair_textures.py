@@ -85,8 +85,9 @@ def scalp(v, count=2600, fuzz=0.10):
     return strip
 
 
-def lock(strip_at, v, seed, count, clumps, spread, light=1.0, reach=(0.55, 1.0), root=0.50, shine=0.5):
-    """A lock that splits into clumps, each thinning to a few hairs; spread is how much of the strip the tips cover."""
+def lock(strip_at, v, seed, count, clumps, spread, light=1.0, reach=(0.55, 1.0), root=0.50, shine=0.5, sown=(0.15, 0.35)):
+    """A lock that splits into clumps, each thinning to a few hairs; spread is how much of the strip the tips cover,
+    sown how far down hairs start and how evenly."""
     strip = Strip(strip_at, seed)
     random = strip.random
     middle, half = strip.width / 2, strip.width / 2 - 3
@@ -104,7 +105,7 @@ def lock(strip_at, v, seed, count, clumps, spread, light=1.0, reach=(0.55, 1.0),
         glint = 1 + random.uniform(0.1, 0.1 + shine) * bell(v, 0.36 + random.normal(0, 0.035), 0.13)
         rise = root + (1 - root) * np.clip(v / 0.22, 0, 1)
         thick = random.uniform(1.4, 2.6) * np.clip((end - v) / 0.22, 0.42, 1)
-        strip.hair(0.15 * random.random() ** 0.35, end, x, thick, shade * glint * rise)
+        strip.hair(sown[0] * random.random() ** sown[1], end, x, thick, shade * glint * rise)
     return strip
 
 
@@ -127,8 +128,8 @@ def long_hair(v):
 
 def short_hair(v):
     yield scalp(v, fuzz=CAP_FUZZ)
-    yield from (lock(at, v, 41 + i, 500, 3 + i, 0.80, reach=(0.72, 1.0), root=0.75, shine=0.25) for i, at in enumerate(BLUNT))
-    yield from (lock(at, v, 51 + i, 110, 4 + i, 0.85, reach=(0.60, 1.0), root=0.75, shine=0.25) for i, at in enumerate(THIN))
+    yield from (lock(at, v, 41 + i, 500, 3 + i, 0.80, reach=(0.72, 1.0), root=0.75, shine=0.25, sown=(0.26, 0.6)) for i, at in enumerate(BLUNT))
+    yield from (lock(at, v, 51 + i, 110, 4 + i, 0.85, reach=(0.60, 1.0), root=0.75, shine=0.25, sown=(0.45, 0.8)) for i, at in enumerate(THIN))
 
 
 if __name__ == "__main__":

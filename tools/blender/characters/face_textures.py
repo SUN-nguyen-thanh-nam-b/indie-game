@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import mpfb_api  # noqa: E402
 from character_builds import BUILDS, FACES  # noqa: E402
-from skin_paint import paint  # noqa: E402
+from skin_paint import paint, shade_mouth  # noqa: E402
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../Assets/Game/Art/Textures/characters"))
 SIZE = 1024
@@ -128,6 +128,7 @@ def skin(character, seen):
     source, look = picture_of_skin(FACES[character]["skin"]), FACES[character].get("paint")
     if look:
         source = paint(source, look, FACES[character]["hairline"], picture_of_skin(look["older"][0]) if "older" in look else None)
+    source = shade_mouth(source)
     made = np.empty((SIZE, SIZE, 4), dtype=np.float32)
     left, bottom, right, top = HEAD
     made[:] = source[int((bottom + 0.35 * (top - bottom)) * source.shape[0]), int((left + right) / 2 * source.shape[1])]

@@ -13,15 +13,18 @@ BACK_STEPS = (-0.03, 0.0, 0.03, 0.08, 0.16, 0.27, 0.39, 0.52, 0.66, 0.80, 0.92, 
 GOLDEN = math.pi * (3 - math.sqrt(5))
 
 
-def cap(cards, scalp, edge, whorl, height):
-    """One closed layer from under the skin at the hairline up to the whorl, height(direction) over the skin."""
+def cap(cards, scalp, edge, whorl, height, parting=None):
+    """One closed layer from under the skin at the hairline up to the whorl, height(direction) over the skin.
+    parting: (its angle, half its width in degrees), a slit up to the whorl that shows the scalp."""
+    middle, slit = parting or (180, 0)
     lines = []
     for i in range(COLUMNS):
-        angle = 360 * i / COLUMNS - 180
+        angle = middle + slit + (360 - 2 * slit) * i / (COLUMNS - bool(parting))
+        angle = (angle + 180) % 360 - 180
         rim = scalp.toward(angle, hairline(edge, angle) + jitter(i, 0.005))
         far = rim.angle(whorl) * 0.1
         lines.append([(arc(rim, whorl, t), t * far) for t in CAP_STEPS])
-    lay_cap(cards, scalp, lines, height, True)
+    lay_cap(cards, scalp, lines, height, not parting)
 
 
 def combed_cap(cards, scalp, edge, height, last=86, columns=30):
@@ -35,11 +38,11 @@ def combed_cap(cards, scalp, edge, height, last=86, columns=30):
         over = Vector((math.sin(lean), 0.15, math.cos(lean))).normalized()
         far = (start.angle(over) + over.angle(end)) * 0.09
         lines.append([(arc(arc(start, over, t), arc(over, end, t), t), min(t, 1 - t) * far) for t in BACK_STEPS])
-    lay_cap(cards, scalp, lines, height, False)
+    lay_cap(cards, scalp, lines, height, False, True)
 
 
-def lay_cap(cards, scalp, lines, height, closed):
-    """lines: columns of (direction, metres inside the hairline)."""
+def lay_cap(cards, scalp, lines, height, closed, both_ends=False):
+    """lines: columns of (direction, metres inside the hairline), in a ring or not; both_ends: they run from hairline to hairline."""
     count, steps = len(lines), len(lines[0])
     spots = [[scalp.at(d, -0.006 if inside < -0.0001 else 0.001 + height(d) * gm.ramp(inside, -0.002, 0.022)) for d, inside in line] for line in lines]
     runs = []
@@ -58,14 +61,14 @@ def lay_cap(cards, scalp, lines, height, closed):
             direction = lines[k][j][0]
             slope = slope if slope.dot(direction) > 0 else -slope
             across = 1 - abs(1 - i / FOLD % 2)
-            row.append((spots[k][j], slope + direction, scalp.hold(spots[k][j]), (CAP[0] + (CAP[1] - CAP[0]) * across, 0.012 + down(runs[k][j], runs[k][-1], closed))))
+            row.append((spots[k][j], slope + direction, scalp.hold(spots[k][j]), (CAP[0] + (CAP[1] - CAP[0]) * across, 0.012 + down(runs[k][j], runs[k][-1], both_ends))))
         rows.append(row)
     cards.sheet(rows)
 
 
-def down(run, whole, closed):
+def down(run, whole, both_ends):
     """Where on the cap's strip a hair is after this many metres: true to size near a hairline, then stretched to fit."""
-    if not closed:  # both ends are hairlines
+    if both_ends:
         run, whole = min(run, whole - run), whole / 2
     near = min(run, 0.02)
     return near / CAP_LENGTH + (run - near) / max(CAP_LENGTH, whole) * 0.86
@@ -111,7 +114,8 @@ def jitter(seed, size):
     return size * noise.noise(Vector((seed * 3.17, 1.3, 0.7)))
 
 
-def lay(cards, scalp, spots, outs, width, index, thin=False, bow=0.003, taper=0.35, across=(-1, 0, 1), lean=0.45):
+def lay(cards, scalp, spots, outs, width, index, thin=False, bow=0.003, taper=0.35, across=(-1, 0, 1), lean=0.45, root=1.0):
+    """root: how wide the lock is where it starts; a narrow root does not show as a square end."""
     strips = THIN if thin else BLUNT
     holds = [scalp.hold(spot) for spot in spots]
-    cards.ribbon(spots, outs, lambda t: width * (1 - taper * t), strips[index % len(strips)], bow=bow, weigh=lambda t: holds[round(t * (len(spots) - 1))], flip=index % 5 < 2, end=0.97, lean=lean, across=across)
+    cards.ribbon(spots, outs, lambda t: width * (root + (1 - root) * gm.ramp(t, 0, 0.3)) * (1 - taper * t), strips[index % len(strips)], bow=bow, weigh=lambda t: holds[round(t * (len(spots) - 1))], flip=index % 5 < 2, end=0.97, lean=lean, across=across)

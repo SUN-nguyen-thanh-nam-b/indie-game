@@ -51,12 +51,13 @@ def combed(cards, scalp, tie):
         start = scalp.toward(angle, hairline(HAIRLINE, angle))
         length = start.angle(tie) * 0.1
         stop = 1 - 0.013 / length
+        by_ear = gm.ramp(abs(angle), 52, 64) * (1 - gm.ramp(abs(angle), 92, 104)) if scalp.hat else 0.0  # nothing but closed hair between hat and ear
         ridge = 0.0022 * noise.noise(Vector((i % COLUMNS * 1.7, 0.5, 0)))
-        spots, run = [], 0.0
+        spots, run = [], 0.036 * by_ear
         for t in (-0.012 / length, 0.0, 0.10, 0.22, 0.38, 0.55, 0.72, 0.87, 1.0):
             t = min(t * stop, stop)
             direction = pulled(start, tie, t, angle)
-            lift = -0.007 if t < 0 else 0.0005 + thickness(direction, t, angle) + ridge * gm.ramp(t, 0, 0.3) + 0.007 * gm.ramp(t, 0.8, 1)
+            lift = -0.007 if t < 0 else 0.0005 + thickness(direction, t, angle) + ridge * gm.ramp(t, 0, 0.3) + 0.007 * gm.ramp(t, 0.8, 1) + by_ear * (scalp.crest(direction) + 0.0015)
             spot = scalp.at(direction, lift)
             run += (spot - spots[-1][0]).length if spots else 0
             spots.append((spot, direction, run))
@@ -109,7 +110,8 @@ def fringe(cards, scalp, parting):
         for i in range(5):
             k = i / 4
             root = scalp.toward(middle * 0.55 * (1 - k) + side * (21 + 37 * k), parting[1] + 0.010 + 0.020 * k)
-            tip = scalp.beside(side * (58 + 17 * k), 0.166 - 0.030 * abs(k - 0.35) + 0.008 * math.sin(i * 2.3 + side))
+            long = {2: 0.024, 3: 0.012}.get(i, 0.0) if scalp.hat else 0.0  # below a hat the locks reach the jaw
+            tip = scalp.beside(side * (58 + 17 * k), 0.166 + long - 0.030 * abs(k - 0.35) + 0.008 * math.sin(i * 2.3 + side))
             hang(cards, scalp, root, tip, 0.018 - 0.004 * k, 0.005 + 0.002 * (i % 2), (DENSE[0], WISPY[0], DENSE[1], WISPY[1], WISPY[0])[i], side > 0)
 
 
