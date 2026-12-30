@@ -63,7 +63,7 @@ Shader "Game/Melting"
                 return lerp(y.x, y.y, f.x);
             }
 
-            void Frag(Varyings input, out half4 color : SV_Target0)
+            void Frag(Varyings input, bool isFront : SV_IsFrontFace, out half4 color : SV_Target0)
             {
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
                 float wisps = 0.55 * Noise(input.positionWS * 11.0) + 0.33 * Noise(input.positionWS * 27.0) + 0.12 * Noise(input.positionWS * 90.0);
@@ -71,7 +71,9 @@ Shader "Game/Melting"
                 clip(solid);
                 LitPassFragmentSimple(input, color);
                 half rim = 1.0 - smoothstep(0.0, 0.22, solid);
-                color = half4(lerp(color.rgb, _RimColor.rgb, rim * 0.7), 1.0);
+                // Behind the holes lies the inside of the clothes, which no lamp reaches: mist, not black. Comes on with the melting.
+                half inside = isFront ? 0.0 : 0.85 * saturate((1.0 - _Left) * 4.0);
+                color = half4(lerp(lerp(color.rgb, _RimColor.rgb * 0.45, inside), _RimColor.rgb, rim * 0.7), 1.0);
             }
             ENDHLSL
         }

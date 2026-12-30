@@ -160,6 +160,23 @@ namespace Game.Tests.EditMode
             Assert.That(Mist.GetComponentInChildren<Light>(), Is.Null);
         }
 
+        /// <summary>The first holes in a body open a fifth of a second after the mist rises; without mist around them they look like torn paper.</summary>
+        [Test]
+        public void Mist_is_there_before_the_body_has_holes()
+        {
+            fallen.Melt(1.01f);
+            float Thickness(float seconds)
+            {
+                Mist.Simulate(seconds, false, true);
+                var wisps = new ParticleSystem.Particle[Mist.particleCount];
+                Mist.GetParticles(wisps);
+                return wisps.Sum(wisp => wisp.GetCurrentColor(Mist).a / 255f);
+            }
+
+            var (early, full) = (Thickness(0.25f), Thickness(1f));
+            Assert.That(early, Is.GreaterThan(0.5f * full), $"{early:0.0} after a quarter of a second, {full:0.0} after a second");
+        }
+
         [TestCase("DeathMist")]
         [TestCase("GhostMist")]
         public void Mist_is_wisps_and_no_two_lie_alike(string prefab)

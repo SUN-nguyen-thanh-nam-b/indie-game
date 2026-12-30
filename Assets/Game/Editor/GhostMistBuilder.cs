@@ -36,9 +36,12 @@ namespace Game.Editor
         /// <summary>Lies along its own forward and is gone by itself. Darker than a signal and without a light, or it would pass for one.</summary>
         public static GameObject BuildDeath()
         {
-            var mist = Cloud("DeathMist", 1.1f, 70f, new Vector2(1.2f, 2.2f), new Vector2(0.45f, 0.9f), new Color(0.5f, 0.57f, 0.66f, 0.13f));
+            var mist = Cloud("DeathMist", 1.1f, 55f, new Vector2(1.2f, 2.2f), new Vector2(0.45f, 0.9f), new Color(0.5f, 0.57f, 0.66f, 0.13f));
             var main = mist.main;
             main.stopAction = ParticleSystemStopAction.Destroy;
+            var emission = mist.emission;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 45) });
+            Fade(mist, 0.12f);
             var shape = mist.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(0.5f, 0.12f, 1.6f);
@@ -78,13 +81,7 @@ namespace Game.Editor
             grow.enabled = true;
             grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.4f));
 
-            var fade = mist.colorOverLifetime;
-            fade.enabled = true;
-            var gradient = new Gradient();
-            gradient.SetKeys(
-                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
-            fade.color = new ParticleSystem.MinMaxGradient(gradient);
+            Fade(mist, 0.3f);
 
             var renderer = mist.GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
@@ -92,6 +89,18 @@ namespace Game.Editor
             renderer.receiveShadows = false;
             renderer.sharedMaterial = MistMaterial.Get();
             return mist;
+        }
+
+        /// <param name="thickest">The share of its life after which a wisp is thickest.</param>
+        static void Fade(ParticleSystem mist, float thickest)
+        {
+            var fade = mist.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, thickest), new GradientAlphaKey(0f, 1f) });
+            fade.color = new ParticleSystem.MinMaxGradient(gradient);
         }
 
         static GameObject Save(ParticleSystem mist, string path)
