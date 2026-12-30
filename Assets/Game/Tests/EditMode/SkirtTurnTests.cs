@@ -71,6 +71,72 @@ namespace Game.Tests.EditMode
             Assert.That(skirt.Bones.Select(bone => figure.transform.InverseTransformPoint(bone.position)).Zip(hung, Vector3.Distance).Max(), Is.LessThan(0.03f));
         }
 
+        /// <summary>Somebody walks into the picture: the wool moves on as if it had been watched all along; at its cut it would drop from there.</summary>
+        [TestCase("WalkForward", 0.25f)]
+        [TestCase("WalkForward", 0.75f)]
+        [TestCase("Run", 0.4f)]
+        [TestCase("Idle", 0.5f)]
+        public void Wool_that_wakes_does_not_drop_before_the_eyes(string move, float share)
+        {
+            figure.GetComponent<CharacterBody>().Dress(Who, Who.Outfit.With(OutfitSlot.Bottom, "bottom_skirt_wool"));
+            animator = figure.GetComponent<CharacterBody>().Animator;
+            var skirt = figure.GetComponentInChildren<HangingSkirt>();
+            var clip = CharacterModels.Clip(BodyBuild.Female, move);
+            float Fastest(bool wakes)
+            {
+                WarmUp(clip);
+                var time = 0f;
+                for (; time < share * clip.length; time += Frame)
+                {
+                    clip.SampleAnimation(animator.gameObject, time);
+                    Hang(Frame);
+                }
+
+                if (wakes)
+                {
+                    skirt.Rest();
+                }
+
+                var fastest = 0f;
+                Vector3[] last = null;
+                for (var i = 0; i < 12; i++, time += Frame)
+                {
+                    clip.SampleAnimation(animator.gameObject, time);
+                    Hang(Frame);
+                    var now = skirt.Bones.Select(bone => bone.position).ToArray();
+                    fastest = Mathf.Max(fastest, last == null ? 0f : now.Zip(last, Vector3.Distance).Max());
+                    last = now;
+                }
+
+                return fastest;
+            }
+
+            var watched = Fastest(false);
+            Assert.That(Fastest(true), Is.LessThan(watched + 0.002f), $"metres the wool moves in one frame, {watched:0.000} when watched all along");
+        }
+
+        /// <summary>No camera has drawn a new body in its first frame, and one that is drawn may be hidden for a moment.</summary>
+        [Test]
+        public void Wool_rests_only_when_nobody_has_seen_it_for_a_while()
+        {
+            figure.GetComponent<CharacterBody>().Dress(Who, Who.Outfit.With(OutfitSlot.Bottom, "bottom_skirt_wool"));
+            var skirt = figure.GetComponentInChildren<HangingSkirt>();
+            bool Moves(bool isSeen, float seconds)
+            {
+                var was = skirt.Bones[^1].position;
+                figure.transform.position += Vector3.right * 0.1f;
+                var carried = skirt.Bones[^1].position;
+                skirt.Follow(isSeen, seconds);
+                return Vector3.Distance(skirt.Bones[^1].position, carried) > 1e-4f && was != carried;
+            }
+
+            Assert.That(Moves(false, Frame), Is.True, "in the first frame");
+            Assert.That(Moves(false, 0.1f), Is.True, "out of sight for a moment");
+            Moves(false, 0.3f);
+            Assert.That(Moves(false, Frame), Is.False, "out of sight for good");
+            Assert.That(Moves(true, Frame), Is.True, "seen again");
+        }
+
         [TestCase(BodyMode.Visible, true)]
         [TestCase(BodyMode.ShadowsOnly, false)]
         [TestCase(BodyMode.Hidden, false)]

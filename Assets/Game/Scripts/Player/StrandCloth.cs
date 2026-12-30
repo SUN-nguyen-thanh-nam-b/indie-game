@@ -78,10 +78,11 @@ namespace Game.Player
         /// <param name="shape">Where a stiff cloth would be; the first point of each strand is always there.</param>
         /// <param name="hold">How strongly the cloth goes back to that shape, per second.</param>
         /// <param name="looks">The way each strand looks at rest, seen from the body.</param>
-        public void Fall(float seconds, float size, Vector3[] shape, float hold, Vector3[] looks, ClothLimb[] limbs, float floor)
+        /// <param name="wholly">Takes as many steps as the time needs; otherwise a slow machine drops some of them.</param>
+        public void Fall(float seconds, float size, Vector3[] shape, float hold, Vector3[] looks, ClothLimb[] limbs, float floor, bool wholly = false)
         {
             early -= seconds;
-            for (var i = 0; i < MostSteps && early < -Moment; i++)
+            for (var i = 0; (wholly || i < MostSteps) && early < -Moment; i++)
             {
                 spots.CopyTo(earlier, 0);
                 Once(size, shape, 1f - Mathf.Exp(-hold * Step), looks, limbs, floor);

@@ -25,6 +25,9 @@ namespace Game.Player
         const float Gives = 0.04f;
         /// <summary>Metres of the wool above the floor.</summary>
         const float Floor = 0.01f;
+        /// <summary>Seconds that wool out of sight goes on, and those it is given to come down from its cut when it hangs again.</summary>
+        const float Lingers = 0.25f;
+        const float ComesDown = 0.25f;
 
         [SerializeField, HideInInspector] HangingHem hem;
         [SerializeField, HideInInspector] Transform ground;
@@ -37,6 +40,7 @@ namespace Game.Player
         [SerializeField, HideInInspector] Vector3 stood;
         [SerializeField, HideInInspector] float faced;
         [SerializeField, HideInInspector] bool hangs;
+        [SerializeField, HideInInspector] float unseen;
         [SerializeField, HideInInspector] Renderer[] wool = { };
 
         Vector3[] shape;
@@ -93,7 +97,8 @@ namespace Game.Player
             var (way, around) = (hips.position - stood, stood);
             var turn = Mathf.DeltaAngle(faced, ground.eulerAngles.y);
             (stood, faced) = (hips.position, ground.eulerAngles.y);
-            if (!hangs || way.magnitude > Jump)
+            var wakes = !hangs || way.magnitude > Jump;
+            if (wakes)
             {
                 cloth.Reset(shape);
                 hangs = true;
@@ -109,7 +114,7 @@ namespace Game.Player
                 Look(hips);
                 ClothLegs.Reach(limbs, joints, -hips.TransformDirection(hem.Up), hips.TransformDirection(hem.Ahead).normalized, size);
                 GiveWay(Gives * size);
-                cloth.Fall(seconds, hips.lossyScale.y, shape, Mathf.Lerp(KeepsLying, Keeps, hem.Upright), looks, limbs, ground.position.y + Floor * size);
+                cloth.Fall(wakes ? ComesDown : seconds, hips.lossyScale.y, shape, Mathf.Lerp(KeepsLying, Keeps, hem.Upright), looks, limbs, ground.position.y + Floor * size, wakes);
             }
 
             for (var i = 0; i < bones.Length; i++)
@@ -172,16 +177,20 @@ namespace Game.Player
             }
         }
 
-        void LateUpdate()
+        /// <summary>Works the wool out while somebody sees it, and a little longer: a new body has not been drawn yet in its first frame.</summary>
+        public void Follow(bool isSeen, float seconds)
         {
-            if (IsSeen)
+            unseen = isSeen ? 0f : unseen + seconds;
+            if (unseen < Lingers)
             {
-                Hang(Time.deltaTime);
+                Hang(seconds);
             }
             else
             {
                 Rest();
             }
         }
+
+        void LateUpdate() => Follow(IsSeen, Time.deltaTime);
     }
 }
