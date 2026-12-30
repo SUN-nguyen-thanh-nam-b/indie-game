@@ -127,7 +127,7 @@ namespace Game.Haunt
 
         PlayerLife ChooseTarget()
         {
-            if (Preferred != null && Preferred.IsAlive && CombatRules.AreHostile(CombatSide.Monster, Preferred.Side))
+            if (Preferred != null && Preferred.IsHere && CombatRules.AreHostile(CombatSide.Monster, Preferred.Side))
             {
                 return Preferred;
             }
@@ -140,7 +140,7 @@ namespace Game.Haunt
                 if (player != null && player.TryGetComponent<PlayerLife>(out var life))
                 {
                     players.Add(life);
-                    candidates.Add((life.transform.position, CombatRules.AreHostile(CombatSide.Monster, life.Side), life.IsAlive));
+                    candidates.Add((life.transform.position, CombatRules.AreHostile(CombatSide.Monster, life.Side), life.IsHere));
                 }
             }
 

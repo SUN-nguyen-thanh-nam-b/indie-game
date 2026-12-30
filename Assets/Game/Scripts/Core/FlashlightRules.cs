@@ -13,7 +13,7 @@ namespace Game.Core
         public const float AuraIntensity = 0.3f;
         public const float PitchStep = 2f;
 
-        public static bool CanShine(bool wantsOn, bool isGhost) => wantsOn && !isGhost;
+        public static bool CanShine(bool wantsOn, bool isHere) => wantsOn && isHere;
 
         public static bool ShowsAura(bool isOwner, bool isGhost) => isOwner;
 

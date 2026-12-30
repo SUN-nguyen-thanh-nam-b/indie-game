@@ -15,6 +15,9 @@ namespace Game.Player
         /// <summary>When this player came back to life; null once they stand where that happens.</summary>
         float? livesSince;
 
+        /// <summary>Alive and seen where they stand; whoever comes back to life is not, until they have left the place of their death.</summary>
+        public bool IsHere => IsAlive && (IsOwner || livesSince == null);
+
         public event Action<int> HitTakenServer;
 
         public PlayerKeep CaptureKeepServer()
@@ -55,6 +58,7 @@ namespace Game.Player
             {
                 livesSince = null;
                 ApplyLook();
+                Changed?.Invoke();
             }
         }
 

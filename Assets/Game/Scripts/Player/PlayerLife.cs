@@ -90,7 +90,7 @@ namespace Game.Player
         public void TakeHitServer(int damage, AttackKind kind)
         {
             RequireServer();
-            if (!IsAlive)
+            if (!IsHere)
             {
                 return;
             }
@@ -135,7 +135,7 @@ namespace Game.Player
 
         void ApplyLook()
         {
-            GetComponent<CharacterController>().enabled = IsAlive;
+            GetComponent<CharacterController>().enabled = IsHere;
             body.Show(BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value, livesSince != null), BodyView.Look(IsGhost.Value, Side));
         }
 

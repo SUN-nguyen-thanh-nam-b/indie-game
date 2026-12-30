@@ -104,7 +104,7 @@ namespace Game.Player
 
                 var chest = Chest(other);
                 lives.Add(other);
-                candidates.Add(new PsychicCandidate(chest, CombatRules.AreHostile(self.Side, other.Side), other.IsAlive, SightLine.Clear(origin, chest, transform, other.transform)));
+                candidates.Add(new PsychicCandidate(chest, CombatRules.AreHostile(self.Side, other.Side), other.IsHere, SightLine.Clear(origin, chest, transform, other.transform)));
             }
         }
 

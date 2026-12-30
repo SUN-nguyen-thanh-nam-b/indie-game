@@ -57,9 +57,9 @@ namespace Game.Tests.EditMode
         [Test]
         public void Ghosts_cannot_use_the_flashlight()
         {
-            Assert.That(FlashlightRules.CanShine(true, false), Is.True);
-            Assert.That(FlashlightRules.CanShine(true, true), Is.False);
-            Assert.That(FlashlightRules.CanShine(false, false), Is.False);
+            Assert.That(FlashlightRules.CanShine(true, true), Is.True);
+            Assert.That(FlashlightRules.CanShine(true, false), Is.False);
+            Assert.That(FlashlightRules.CanShine(false, true), Is.False);
         }
 
         [Test]

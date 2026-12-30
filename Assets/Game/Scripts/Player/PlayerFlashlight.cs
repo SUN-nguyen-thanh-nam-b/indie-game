@@ -56,7 +56,7 @@ namespace Game.Player
         public bool Lights(Vector3 point, Transform target)
         {
             var lamp = beam.transform;
-            return FlashlightRules.CanShine(IsOn.Value, life.IsGhost.Value)
+            return FlashlightRules.CanShine(IsOn.Value, life.IsHere)
                 && LightBeam.Contains(Origin, lamp.forward, point, FlashlightRules.Range, FlashlightRules.OuterAngle)
                 && SightLine.Clear(Origin, point, transform, target);
         }
@@ -78,9 +78,8 @@ namespace Game.Player
 
         void Apply()
         {
-            var ghost = life.IsGhost.Value;
-            beam.enabled = FlashlightRules.CanShine(IsOn.Value, ghost);
-            aura.enabled = FlashlightRules.ShowsAura(IsOwner, ghost);
+            beam.enabled = FlashlightRules.CanShine(IsOn.Value, life.IsHere);
+            aura.enabled = FlashlightRules.ShowsAura(IsOwner, life.IsGhost.Value);
         }
     }
 }
