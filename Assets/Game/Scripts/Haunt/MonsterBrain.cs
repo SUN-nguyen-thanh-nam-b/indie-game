@@ -125,9 +125,12 @@ namespace Game.Haunt
             agent.velocity = Vector3.zero;
         }
 
+        public static (Vector3 position, bool hostile, bool alive) AsPrey(PlayerLife life) =>
+            (life.transform.position, CombatRules.AreHostile(CombatSide.Monster, life.Side), life.IsHere);
+
         PlayerLife ChooseTarget()
         {
-            if (Preferred != null && Preferred.IsHere && CombatRules.AreHostile(CombatSide.Monster, Preferred.Side))
+            if (Preferred != null && AsPrey(Preferred) is (_, true, true))
             {
                 return Preferred;
             }
@@ -140,7 +143,7 @@ namespace Game.Haunt
                 if (player != null && player.TryGetComponent<PlayerLife>(out var life))
                 {
                     players.Add(life);
-                    candidates.Add((life.transform.position, CombatRules.AreHostile(CombatSide.Monster, life.Side), life.IsHere));
+                    candidates.Add(AsPrey(life));
                 }
             }
 
