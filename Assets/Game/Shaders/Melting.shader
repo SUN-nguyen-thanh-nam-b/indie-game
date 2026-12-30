@@ -63,6 +63,23 @@ Shader "Game/Melting"
                 return lerp(y.x, y.y, f.x);
             }
 
+            // Mist has no side that looks away from a lamp, so only the distance and what stands between count.
+            half Reaches(Varyings input)
+            {
+                InputData inputData = (InputData)0;
+                inputData.positionWS = input.positionWS;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
+                half3 light = SampleSH(half3(0.0, 1.0, 0.0));
+            #if defined(_ADDITIONAL_LIGHTS)
+                uint count = GetAdditionalLightsCount();
+                LIGHT_LOOP_BEGIN(count)
+                    Light lamp = GetAdditionalLight(lightIndex, input.positionWS, half4(1.0, 1.0, 1.0, 1.0));
+                    light += lamp.color * (lamp.distanceAttenuation * lamp.shadowAttenuation);
+                LIGHT_LOOP_END
+            #endif
+                return saturate(Luminance(light));
+            }
+
             void Frag(Varyings input, bool isFront : SV_IsFrontFace, out half4 color : SV_Target0)
             {
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
@@ -73,7 +90,8 @@ Shader "Game/Melting"
                 half rim = 1.0 - smoothstep(0.0, 0.22, solid);
                 // Behind the holes lies the inside of the clothes, which no lamp reaches: mist, not black. Comes on with the melting.
                 half inside = isFront ? 0.0 : 0.85 * saturate((1.0 - _Left) * 4.0);
-                color = half4(lerp(lerp(color.rgb, _RimColor.rgb * 0.45, inside), _RimColor.rgb, rim * 0.7), 1.0);
+                half3 mist = _RimColor.rgb * Reaches(input);
+                color = half4(lerp(lerp(color.rgb, mist * 0.45, inside), mist, rim * 0.7), 1.0);
             }
             ENDHLSL
         }
