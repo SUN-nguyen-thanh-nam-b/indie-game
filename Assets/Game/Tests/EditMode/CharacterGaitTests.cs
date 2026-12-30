@@ -67,6 +67,38 @@ namespace Game.Tests.EditMode
             Assert.That(frames.Max(frame => frame.left.y) - frames.Min(frame => frame.left.y), Is.GreaterThan(0.03f), "the foot is lifted");
         }
 
+        /// <summary>Runners glide: somebody whose hips go up and down by the length of a hand hops like on springs.</summary>
+        [Test]
+        public void Hips_stay_level_in_the_run()
+        {
+            Rest();
+            animator.SetFloat("MoveY", SurvivorPose.RunSpeed);
+            Run(1f);
+            var heights = Watch(() => Bone("pelvis").position.y);
+
+            Assert.That(heights.Max() - heights.Min(), Is.InRange(0.04f * hips, 0.13f * hips), "metres between the highest and the lowest");
+        }
+
+        /// <summary>Whoever goes sideways and looks ahead closes one foot up to the other; feet that pass each other tie the legs in a knot.</summary>
+        [TestCase(1f)]
+        [TestCase(-1f)]
+        public void Feet_do_not_cross_in_a_side_step(float side)
+        {
+            Rest();
+            animator.SetFloat("MoveX", side * SurvivorPose.WalkSpeed);
+            Run(1f);
+            var apart = Watch(() => Bone("foot_r").position.x - Bone("foot_l").position.x);
+
+            Assert.That(apart.Min(), Is.GreaterThan(0.04f), "metres from the left ankle to the right one");
+            Assert.That(apart.Max(), Is.GreaterThan(0.35f), "a step, not a shiver");
+        }
+
+        List<float> Watch(System.Func<float> measure) => Enumerable.Range(0, 120).Select(_ =>
+        {
+            animator.Update(Frame);
+            return measure();
+        }).ToList();
+
         /// <summary>The furthest a foot gets from where it came down, over every time it stands.</summary>
         static float Slip(List<Vector3> path)
         {

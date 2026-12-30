@@ -28,6 +28,38 @@ namespace Game.Tests.EditMode
             Assert.That(turned, Is.LessThan(4f), "degrees between chest and hips, more than before the gesture");
         }
 
+        /// <summary>A blow comes from shoulder and hips. A chest that winds further than that wrings the coat into an S.</summary>
+        [Test]
+        public void Chest_does_not_wring_the_coat_in_a_blow()
+        {
+            var (hipsAhead, chestAhead) = (Quaternion.Inverse(body.Bone("pelvis").rotation) * Vector3.forward, Quaternion.Inverse(body.Bone("spine_03").rotation) * Vector3.forward);
+            float Turned() => Vector3.SignedAngle(body.Bone("pelvis").rotation * hipsAhead, body.Bone("spine_03").rotation * chestAhead, Vector3.up);
+            body.Animator.SetTrigger("Swing");
+            var turns = Run(1f).Select(_ => Mathf.Abs(Turned())).ToArray();
+            Assert.That(turns.Max(), Is.InRange(12f, 24f), "degrees between chest and hips");
+        }
+
+        /// <summary>Held at the height of the eyes the hand hides the face from everybody it is held out to.</summary>
+        [Test]
+        public void Hand_held_out_leaves_the_face_free()
+        {
+            var chin = Points(Worn("Skin")).Where(point => point.z > At("head").z + 0.05f && Mathf.Abs(point.x) < 0.02f && point.y > At("head").y).Min(point => point.y);
+            body.Animator.SetTrigger("Cast");
+            var highest = Run(0.9f).Where(time => time > 0.4f).Max(_ => At("middle_03_r").y);
+            Assert.That(highest, Is.LessThan(chin + 0.06f), $"metres; the chin is at {chin:0.00}");
+        }
+
+        /// <summary>A mind at work: the hand strains and never stands still like a picture.</summary>
+        [Test]
+        public void Hand_held_out_is_never_still()
+        {
+            body.Animator.SetTrigger("Cast");
+            var spots = Run(0.9f).Where(time => time > 0.4f).Select(_ => body.Bone("clavicle_r").InverseTransformPoint(At("middle_01_r"))).ToArray();
+            var ways = Enumerable.Range(6, spots.Length - 6).Select(i => Enumerable.Range(i - 6, 6).Sum(k => Vector3.Distance(spots[k], spots[k + 1]))).ToArray();
+            Assert.That(ways.Min(), Is.GreaterThan(0.004f), "metres the hand goes in any tenth of a second");
+            Assert.That(Enumerable.Range(1, spots.Length - 1).Max(i => Vector3.Distance(spots[i], spots[i - 1])), Is.LessThan(0.012f), "metres in one frame: a tremor, not a wave");
+        }
+
         [Test]
         public void Gathering_hand_does_not_hold_the_head()
         {

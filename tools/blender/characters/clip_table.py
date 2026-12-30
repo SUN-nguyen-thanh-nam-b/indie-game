@@ -8,6 +8,7 @@ from carrying import AIM_DOWN, AIM_UP, radio, radio_aside, radio_hip, torch
 from falling import fall
 from gait import grounded, heading, nailed, round_seconds, straightened, upright
 from hand_poses import FIST, LOOSE, OPEN, TORCH, WALKIE, Hand, with_hands
+from quick_steps import gliding, sidling
 from motion import FORWARD, RIGHT, UP, Motion, turn
 from mathutils import Quaternion, Vector
 
@@ -15,11 +16,11 @@ WALK, RUN = 3.0, 5.0
 # nobody walks at 3 m/s: the legs borrow a little of a jog, the rest of the body none. Then how long a round takes,
 # against the time in which a foot would stand still by itself
 WALK_IS_JOG, WALK_ROUND, WALK_STANDS = 0.25, 1.1, 0.38
-RUN_IS_JOG, RUN_ROUND, RUN_STRAIGHT = 1.0, 0.78, 0.35
+RUN_IS_JOG, RUN_ROUND, RUN_STRAIGHT = 1.0, 0.69, 0.35
 STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.97, 0.025, 8  # the first as a share of the width of the hips
 HIPS_BELOW_REST = 0.002
 HAND_ASIDE, ARM_ASIDE = 28, 8  # degrees: a free arm of somebody in a coat passes beside the pocket, not before the belly
-TO_THE_RIGHT = 7  # degrees more when the right leg pushes the hem of a coat against that hand
+HELD_OUT = 0.05  # metres the wrist is above the shoulder: the tips of the fingers stay under the eyes
 CHEST_RISES, SHOULDERS_RISE = 2.2, 2.5  # degrees with every breath
 # stepping round on the spot: SurvivorPose.TurnSpeed, seconds for one step of each foot, how much of that a foot is up
 TURN_SPEED, TURN_ROUND, FOOT_UP, STEP_HEIGHT = 150, 0.5, 0.4, 0.05
@@ -32,16 +33,18 @@ def steps(pack, speed, jog, pace, degrees=0, backwards=False):
     motion = mix.resampled(count, True)
     motion = upright(motion, walk.resampled(count, True)) if speed == WALK else straightened(motion, RUN_STRAIGHT)
     if speed == WALK:
-        motion = motion.each(lambda frame: arm_aside(frame, mix.skeleton, TO_THE_RIGHT if degrees == -90 else 0))
+        motion = motion.each(lambda frame: arm_aside(frame, mix.skeleton))
     motion = grounded(motion, mix.skeleton.head["ball_l"].z)
+    if speed == RUN:
+        motion = gliding(motion)
     if backwards:
         motion = motion.reversed()
     return nailed(heading(motion, degrees), speed, degrees, backwards, WALK_STANDS if speed == WALK else 0)
 
 
-def arm_aside(frame, skeleton, further):
+def arm_aside(frame, skeleton):
     """The left arm needs none of this: it holds the torch."""
-    frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -ARM_ASIDE - further) @ turn(UP, -HAND_ASIDE))
+    frame.rotate(skeleton, "upperarm_r", turn(FORWARD, -ARM_ASIDE) @ turn(UP, -HAND_ASIDE))
 
 
 def put_foot(frame, skeleton, side, out, yaw=0, lift=0):
@@ -112,9 +115,9 @@ def turning(pack):
     return Motion(skeleton, [pose(number) for number in range(count + 1)], still.fps)
 
 
-def swing(pack):
-    """A blow from above: the fist goes up behind the ear, comes down ahead of the shoulder, and the weight with it."""
-    still = standing(pack)
+def swing(still):
+    """A blow from above: the fist goes up behind the ear, comes down ahead of the shoulder, and the weight with it.
+    The arm and the hips carry the blow: a chest that turns further wrings the coat."""
     arm = keyed({
         "down": still,
         "raised": held(still, "r", (0.08, -0.12, 0.20), (0.35, -0.10, 0.02), (0, -0.7, 1), (-1, 0, 0.2), 0, (-6, 14)),
@@ -122,21 +125,22 @@ def swing(pack):
         "through": held(still, "r", (0.05, 0.36, -0.32), (0.35, 0.05, -0.25), (-0.1, 0.9, 0.5), (-1, -0.2, 0), 0, (10, 0)),
         "aside": held(still, "r", (0.20, 0.16, -0.42), (0.40, -0.10, -0.25), (-0.1, 0.9, 0.2), (-1, 0, 0), 0),
     }, [(0, "down"), (0.17, "raised"), (0.21, "raised"), (0.31, "landed"), (0.42, "through"), (0.52, "through"), (0.72, "aside"), (0.95, "down")])
-    return gesture(still, arm, [(0, 0), (0.2, -26), (0.34, 34), (0.55, 30), (1, 0)], [(0, 0), (0.2, -9), (0.34, 20), (0.55, 18), (1, 0)],
+    return gesture(still, arm, [(0, 0), (0.2, -13), (0.34, 16), (0.55, 14), (1, 0)], [(0, 0), (0.2, -7), (0.34, 16), (0.55, 14), (1, 0)],
                    [(0, 0), (0.2, 0), (0.36, 0.06), (0.55, 0.05), (1, 0)])
 
 
-def cast(pack):
-    """The hand gathers something before the shoulder, then holds it out at the height of the eyes, palm ahead, for as long as
-    the mind needs. The back goes along with it."""
-    still = standing(pack)
+def cast(still):
+    """The hand gathers something before the shoulder, then holds it out below the eyes, palm ahead, for as long as the mind
+    needs, and strains against what it holds. The back goes along with it."""
+    def out(aside, ahead, up, tilt):
+        return held(still, "r", (aside, ahead, up), (0.35, 0.15, -0.20), (-1, 0, tilt), (0, 1, tilt), 0, (7, 9), "head", (0, 0, -0.025))
     arm = keyed({
         "down": still,
         "gathered": held(still, "r", (0.04, 0.26, 0.0), (0.35, -0.05, -0.25), (0, -1, 0.4), (-1, 0, 0), 0, (0, 8)),
-        "out": held(still, "r", (0.06, 0.455, 0.185), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.1), 0, (6, 10), "head"),
-        "still_out": held(still, "r", (0.07, 0.47, 0.2), (0.35, 0.15, -0.20), (-1, 0, 0.1), (0, 1, 0.05), 0, (6, 10), "head"),
+        "out": out(0.060, 0.450, HELD_OUT, 0.10), "up": out(0.072, 0.462, HELD_OUT + 0.016, 0.03), "off": out(0.088, 0.468, HELD_OUT + 0.004, 0.09),
         "ahead": held(still, "r", (0.13, 0.27, -0.27), (0.40, 0.05, -0.20), (-0.3, -0.6, 0.6), (-1, 0, 0), 0, (2, 4)),
-    }, [(0, "down"), (0.09, "ahead"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.95, "still_out"), (1.1, "still_out")])
+    }, [(0, "down"), (0.09, "ahead"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.49, "up"), (0.61, "off"), (0.72, "up"), (0.84, "out"),
+        (0.95, "up"), (1.1, "off")])
     return gesture(still, arm, [(0, 0), (0.2, -12), (0.34, 2), (0.8, 1), (1, 0)], [(0, 0), (0.2, -5), (0.34, 2), (0.8, 1), (1, 0)])
 
 
@@ -148,19 +152,19 @@ def reach(pack):
 CLIPS = {
     "Idle": standing,
     "WalkForward": lambda p: steps(p, WALK, WALK_IS_JOG, WALK_ROUND),
-    "WalkLeft": lambda p: steps(p, WALK, WALK_IS_JOG, WALK_ROUND, 90),
-    "WalkRight": lambda p: steps(p, WALK, WALK_IS_JOG, WALK_ROUND, -90),
+    "WalkLeft": lambda p: sidling(steps(p, WALK, WALK_IS_JOG, WALK_ROUND), WALK, -1),
+    "WalkRight": lambda p: sidling(steps(p, WALK, WALK_IS_JOG, WALK_ROUND), WALK, 1),
     "WalkBack": lambda p: steps(p, WALK, WALK_IS_JOG, WALK_ROUND, 0, True),
     "WalkBackLeft": lambda p: steps(p, WALK, WALK_IS_JOG, WALK_ROUND, -45, True),
     "WalkBackRight": lambda p: steps(p, WALK, WALK_IS_JOG, WALK_ROUND, 45, True),
     "Run": lambda p: steps(p, RUN, RUN_IS_JOG, RUN_ROUND),
     "Fall": lambda p: fall(standing(p), p("Death01")),
     "Hit": lambda p: hit(standing(p)),
-    "Swing": lambda p: swing(p)[0],
-    "Cast": lambda p: cast(p)[0],
+    "Swing": lambda p: swing(standing(p))[0],
+    "Cast": lambda p: cast(standing(p))[0],
     "Reach": lambda p: reach(p)[0],
-    "Swing" + BODY: lambda p: swing(p)[1],
-    "Cast" + BODY: lambda p: cast(p)[1],
+    "Swing" + BODY: lambda p: swing(standing(p))[1],
+    "Cast" + BODY: lambda p: cast(standing(p))[1],
     "Reach" + BODY: lambda p: reach(p)[1],
     "TurnRight": turning,
     "TurnLeft": lambda p: turning(p).mirrored(),

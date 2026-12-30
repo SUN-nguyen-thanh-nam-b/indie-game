@@ -94,13 +94,12 @@ namespace Game.Tests.EditMode
         {
             var blow = HandDuring("Swing");
             var cast = HandDuring("Cast");
-            var eyes = Bone("head").position.y + 0.08f;
             var chest = Bone("spine_03").position.z;
 
             Assert.That(blow.Take(18).Min(hand => hand.z), Is.LessThan(chest), "the fist is drawn back behind the chest");
             Assert.That(blow.OrderByDescending(hand => hand.z).First().y, Is.LessThan(Bone("upperarm_r").position.y), "and lands below the shoulder");
             var held = cast.Skip(27).Take(24).ToArray();
-            Assert.That(held.Min(hand => hand.y), Is.GreaterThan(eyes - 0.05f), "the open hand is held at the eyes");
+            Assert.That(held.Min(hand => hand.y), Is.GreaterThan(Bone("upperarm_r").position.y + 0.08f), "the open hand is held out above the shoulder");
             Assert.That(held.Min(hand => hand.z), Is.GreaterThan(chest + 0.3f), "far out, for a while");
         }
 
