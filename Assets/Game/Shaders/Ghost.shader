@@ -47,7 +47,10 @@ Shader "Game/Ghost"
 
             half4 Frag(Corner corner) : SV_Target
             {
-                AlphaDiscard(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, corner.uv).a * _BaseColor.a, _Cutoff);
+                #if _ALPHATEST_ON
+                // Not AlphaDiscard: it softens the edge for alpha to coverage, which a pass without colour has none of.
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, corner.uv).a * _BaseColor.a - _Cutoff);
+                #endif
                 return 0;
             }
             ENDHLSL
@@ -81,7 +84,7 @@ Shader "Game/Ghost"
 
             // Thin where one looks straight at it, denser and with a cold light of its own along the outline.
             static const half2 Density = half2(0.12, 0.6);
-            static const half Strands = 0.55;
+            static const half Strands = 0.35;
             static const half3 Outline = half3(0.10, 0.16, 0.26);
 
             half4 Frag(Varyings input) : SV_Target

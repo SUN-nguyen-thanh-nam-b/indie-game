@@ -38,11 +38,12 @@ Shader "Game/Melting"
             #pragma multi_compile_fragment _FOG_ANALYTIC _FOG_VOLUMETRIC
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #define BUMP_SCALE_NOT_SUPPORTED 1
+            // The buffer of the material is closed in SimpleLitInput and ends with this macro: the only door for values of our own.
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl"
+            #undef UNITY_TEXTURE_STREAMING_DEBUG_VARS
+            #define UNITY_TEXTURE_STREAMING_DEBUG_VARS half _Left; half4 _RimColor
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitForwardPass.hlsl"
-
-            half _Left;
-            half4 _RimColor;
 
             float Hash(float3 p)
             {
@@ -65,11 +66,11 @@ Shader "Game/Melting"
             void Frag(Varyings input, out half4 color : SV_Target0)
             {
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a - _Cutoff);
-                float wisps = 0.3 * Noise(input.positionWS * 9.0) + 0.7 * Noise(input.positionWS * 110.0);
-                float solid = _Left - saturate((wisps - 0.15) / 0.7);
+                float wisps = 0.55 * Noise(input.positionWS * 11.0) + 0.33 * Noise(input.positionWS * 27.0) + 0.12 * Noise(input.positionWS * 90.0);
+                float solid = _Left - saturate((wisps - 0.2) / 0.6);
                 clip(solid);
                 LitPassFragmentSimple(input, color);
-                half rim = 1.0 - smoothstep(0.0, 0.3, solid);
+                half rim = 1.0 - smoothstep(0.0, 0.22, solid);
                 color = half4(lerp(color.rgb, _RimColor.rgb, rim * 0.7), 1.0);
             }
             ENDHLSL

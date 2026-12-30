@@ -1,5 +1,6 @@
 using System.Linq;
 using Game.Core;
+using Game.Editor;
 using Game.Player;
 using NUnit.Framework;
 using UnityEditor;
@@ -33,9 +34,9 @@ namespace Game.Tests.EditMode
         public void TearDown()
         {
             Object.DestroyImmediate(player);
-            foreach (var mist in Object.FindObjectsByType<GhostMist>())
+            if (Mist != null)
             {
-                Object.DestroyImmediate(mist.gameObject);
+                Object.DestroyImmediate(Mist.gameObject);
             }
 
             if (fallen != null)
@@ -119,6 +120,56 @@ namespace Game.Tests.EditMode
             Assert.That(held.y, Is.GreaterThan(1.3f), "the torch is up before the fall");
             Assert.That(fastest, Is.LessThan(0.25f), "metres the hand moves within one frame");
             Assert.That(last.y, Is.LessThan(held.y - 0.4f), "the hand goes down with the body");
+        }
+
+        /// <summary>Between two frames the back is straight for the animator; the news of a death comes just then.</summary>
+        [Test]
+        public void Whoever_looked_down_falls_with_a_bent_head()
+        {
+            Object.DestroyImmediate(fallen.gameObject);
+            var prefab = new SerializedObject(player.GetComponent<PlayerLife>()).FindProperty("fallen").objectReferenceValue as FallenBody;
+            var spine = body.GetComponent<LivingSpine>();
+            spine.Aim(50f, 30f);
+            spine.Bend();
+            var bent = body.Bone("head").rotation;
+            spine.Straighten();
+            Assert.That(Quaternion.Angle(bent, body.Bone("head").rotation), Is.GreaterThan(40f));
+            fallen = Object.Instantiate(prefab);
+            fallen.Take(body);
+
+            Assert.That(Quaternion.Angle(fallen.GetComponentsInChildren<Transform>().First(bone => bone.name == "head").rotation, bent), Is.LessThan(0.5f));
+        }
+
+        ParticleSystem Mist => Object.FindObjectsByType<ParticleSystem>().FirstOrDefault(cloud => cloud.name.StartsWith("DeathMist"));
+
+        /// <summary>Round lamps in the air belong to the signals of ghosts; a body goes away in a low bank as long as it is.</summary>
+        [Test]
+        public void Mist_lies_along_the_body_it_comes_from()
+        {
+            var clip = CharacterModels.Clip(BodyBuild.Female, "Fall");
+            clip.SampleAnimation(fallen.GetComponentInChildren<Animator>().gameObject, clip.length);
+            fallen.Melt(1.2f);
+
+            Vector3 At(string bone) => fallen.GetComponentsInChildren<Transform>().First(part => part.name == bone).position;
+            var along = Vector3.ProjectOnPlane(At("head") - At("foot_l"), Vector3.up);
+            var bank = Mist.transform;
+            Assert.That(Mathf.Abs(Vector3.Dot(bank.forward, along.normalized)), Is.GreaterThan(0.95f));
+            Assert.That(bank.position.y, Is.InRange(0f, 0.35f), "low over the floor");
+            Assert.That(Vector3.Distance(bank.position, Vector3.ProjectOnPlane((At("head") + At("foot_l")) / 2f, Vector3.up)), Is.LessThan(0.5f));
+            Assert.That(Mist.shape.scale.z, Is.GreaterThan(3f * Mist.shape.scale.y));
+            Assert.That(Mist.GetComponentInChildren<Light>(), Is.Null);
+        }
+
+        [TestCase("DeathMist")]
+        [TestCase("GhostMist")]
+        public void Mist_is_wisps_and_no_two_lie_alike(string prefab)
+        {
+            var cloud = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Game/Prefabs/{prefab}.prefab").GetComponent<ParticleSystem>();
+            var turned = cloud.main.startRotation;
+
+            Assert.That(cloud.GetComponent<ParticleSystemRenderer>().sharedMaterial.GetTexture("_BaseMap").name, Is.EqualTo("mist_wisp"));
+            Assert.That(turned.constantMax - turned.constantMin, Is.GreaterThan(6f), "radians");
+            Assert.That(cloud.main.startColor.color.a, Is.LessThan(0.25f), "many thin ones, not a few balls");
         }
 
         [Test]

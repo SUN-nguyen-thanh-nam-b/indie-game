@@ -10,7 +10,7 @@ namespace Game.Player
     [DefaultExecutionOrder(-10)]
     public sealed class FallenBody : MonoBehaviour
     {
-        const float MistHeight = 0.5f;
+        const float MistHeight = 0.15f;
         const float LetsGo = 0.3f;
 
         static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
@@ -28,6 +28,7 @@ namespace Game.Player
         /// <summary>Takes over the pose and the looks the body has right now.</summary>
         public void Take(CharacterBody body)
         {
+            body.GetComponent<LivingSpine>().Bend();
             var from = body.transform;
             transform.SetPositionAndRotation(from.position, from.rotation);
             var copy = Instantiate(body.gameObject, from.position, from.rotation, transform);
@@ -101,8 +102,15 @@ namespace Game.Player
                 part.sharedMaterials = part.sharedMaterials.Select(Melted).ToArray();
             }
 
-            var chest = GetComponentsInChildren<Transform>().First(bone => bone.name == "spine_02").position;
-            Instantiate(mist, chest + Vector3.up * MistHeight, Quaternion.identity);
+            var bones = GetComponentsInChildren<Transform>();
+            Vector3 OnFloor(string name)
+            {
+                var spot = bones.First(bone => bone.name == name).position;
+                return new Vector3(spot.x, transform.position.y, spot.z);
+            }
+
+            var (head, feet) = (OnFloor("head"), (OnFloor("foot_l") + OnFloor("foot_r")) / 2f);
+            Instantiate(mist, (head + feet) / 2f + Vector3.up * MistHeight, Quaternion.LookRotation(head - feet));
         }
 
         Material Melted(Material own)

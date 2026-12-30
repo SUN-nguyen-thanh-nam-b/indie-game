@@ -22,5 +22,15 @@ namespace Game.Tests.EditMode
         [Test]
         public void Seconds_until_next_signal_rounds_up() =>
             Assert.That((GhostSignalRules.SecondsLeft(100, 95.5), GhostSignalRules.SecondsLeft(100, 90), GhostSignalRules.SecondsLeft(100, double.NegativeInfinity)), Is.EqualTo((4, 0, 0)));
+
+        /// <summary>A lamp that is there from one frame to the next looks like a switch.</summary>
+        [Test]
+        public void Glow_comes_and_goes_softly()
+        {
+            Assert.That(GhostSignalRules.Glow(0f, 1.5f), Is.Zero);
+            Assert.That(GhostSignalRules.Glow(0.2f, 1.5f), Is.InRange(0.3f, 0.7f));
+            Assert.That(GhostSignalRules.Glow(1f, 1.5f), Is.EqualTo(1f));
+            Assert.That(GhostSignalRules.Glow(GhostSignalRules.Duration + 1.5f, 1.5f), Is.Zero);
+        }
     }
 }

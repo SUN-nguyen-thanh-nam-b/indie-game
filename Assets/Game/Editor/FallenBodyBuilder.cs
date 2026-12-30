@@ -21,7 +21,7 @@ namespace Game.Editor
             var root = new GameObject("FallenBody");
             var fallen = new SerializedObject(root.AddComponent<FallenBody>());
             fallen.FindProperty("melting").objectReferenceValue = melting;
-            fallen.FindProperty("mist").objectReferenceValue = GhostMistBuilder.Build();
+            fallen.FindProperty("mist").objectReferenceValue = GhostMistBuilder.BuildDeath();
             fallen.ApplyModifiedPropertiesWithoutUndo();
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);

@@ -16,14 +16,13 @@ namespace Game.Player
         {
             bornAt = Time.time;
             glowIntensity = glow.intensity;
+            glow.intensity = 0f;
             Destroy(gameObject, GhostSignalRules.Duration + FadeSeconds);
         }
 
         void Update()
         {
-            var age = Time.time - bornAt;
-            var fade = Mathf.Clamp01((GhostSignalRules.Duration + FadeSeconds - age) / FadeSeconds);
-            glow.intensity = glowIntensity * Mathf.Min(1f, fade);
+            glow.intensity = glowIntensity * GhostSignalRules.Glow(Time.time - bornAt, FadeSeconds);
         }
     }
 }
