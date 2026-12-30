@@ -39,14 +39,20 @@ namespace Game.Tests.EditMode
             Assert.That(turns.Max(), Is.InRange(12f, 24f), "degrees between chest and hips");
         }
 
-        /// <summary>Held at the height of the eyes the hand hides the face from everybody it is held out to.</summary>
+        /// <summary>Straight ahead of the mouth the hand hides the face from whoever stands before the caster, or a little aside.</summary>
         [Test]
-        public void Hand_held_out_leaves_the_face_free()
+        public void Hand_held_out_leaves_the_face_free([Values(-40f, -20f, 0f, 20f, 40f)] float aside)
         {
-            var chin = Points(Worn("Skin")).Where(point => point.z > At("head").z + 0.05f && Mathf.Abs(point.x) < 0.02f && point.y > At("head").y).Min(point => point.y);
+            var hand = new[] { "hand_r", "middle_01_r", "index_03_r", "middle_03_r", "ring_03_r", "pinky_03_r", "thumb_03_r" };
+            var view = Quaternion.Euler(0f, aside, 0f) * Vector3.forward;
             body.Animator.SetTrigger("Cast");
-            var highest = Run(0.9f).Where(time => time > 0.4f).Max(_ => At("middle_03_r").y);
-            Assert.That(highest, Is.LessThan(chin + 0.06f), $"metres; the chin is at {chin:0.00}");
+            var nearest = Run(0.9f).Where(time => time > 0.4f).Min(_ =>
+            {
+                var face = At("head") + new Vector3(0f, 0.05f, 0.09f);
+                return hand.Min(bone => Vector3.ProjectOnPlane(At(bone) - face, view).magnitude);
+            });
+
+            Assert.That(nearest, Is.GreaterThan(0.15f), "metres from the hand to the middle of the face, as seen");
         }
 
         /// <summary>A mind at work: the hand strains and never stands still like a picture.</summary>

@@ -20,7 +20,7 @@ RUN_IS_JOG, RUN_ROUND, RUN_STRAIGHT = 1.0, 0.69, 0.35
 STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.97, 0.025, 8  # the first as a share of the width of the hips
 HIPS_BELOW_REST = 0.002
 HAND_ASIDE, ARM_ASIDE = 28, 8  # degrees: a free arm of somebody in a coat passes beside the pocket, not before the belly
-HELD_OUT = 0.05  # metres the wrist is above the shoulder: the tips of the fingers stay under the eyes
+HELD_OUT = (0.24, 0.39, -0.10)  # metres from the shoulder to the wrist: beside the chest, where the hand hides the face from nobody
 CHEST_RISES, SHOULDERS_RISE = 2.2, 2.5  # degrees with every breath
 # stepping round on the spot: SurvivorPose.TurnSpeed, seconds for one step of each foot, how much of that a foot is up
 TURN_SPEED, TURN_ROUND, FOOT_UP, STEP_HEIGHT = 150, 0.5, 0.4, 0.05
@@ -130,14 +130,15 @@ def swing(still):
 
 
 def cast(still):
-    """The hand gathers something before the shoulder, then holds it out below the eyes, palm ahead, for as long as the mind
+    """The hand gathers something before the shoulder, then holds it out beside the chest, palm ahead, for as long as the mind
     needs, and strains against what it holds. The back goes along with it."""
     def out(aside, ahead, up, tilt):
-        return held(still, "r", (aside, ahead, up), (0.35, 0.15, -0.20), (-1, 0, tilt), (0, 1, tilt), 0, (7, 9), "head", (0, 0, -0.025))
+        wrist = tuple(at + more for at, more in zip(HELD_OUT, (aside, ahead, up)))
+        return held(still, "r", wrist, (0.45, 0.05, -0.28), (-1, 0, tilt), (0, 1, tilt), 0, (8, 6), "head", (0, 0, -0.025))
     arm = keyed({
         "down": still,
         "gathered": held(still, "r", (0.04, 0.26, 0.0), (0.35, -0.05, -0.25), (0, -1, 0.4), (-1, 0, 0), 0, (0, 8)),
-        "out": out(0.060, 0.450, HELD_OUT, 0.10), "up": out(0.072, 0.462, HELD_OUT + 0.016, 0.03), "off": out(0.088, 0.468, HELD_OUT + 0.004, 0.09),
+        "out": out(0, 0, 0, 0.10), "up": out(0.012, 0.012, 0.016, 0.03), "off": out(0.028, 0.018, 0.004, 0.09),
         "ahead": held(still, "r", (0.13, 0.27, -0.27), (0.40, 0.05, -0.20), (-0.3, -0.6, 0.6), (-1, 0, 0), 0, (2, 4)),
     }, [(0, "down"), (0.09, "ahead"), (0.20, "gathered"), (0.25, "gathered"), (0.36, "out"), (0.49, "up"), (0.61, "off"), (0.72, "up"), (0.84, "out"),
         (0.95, "up"), (1.1, "off")])

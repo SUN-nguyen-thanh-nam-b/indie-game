@@ -90,7 +90,7 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void A_blow_comes_down_and_a_cast_reaches_up()
+        public void A_blow_comes_down_and_a_cast_is_held_out()
         {
             var blow = HandDuring("Swing");
             var cast = HandDuring("Cast");
@@ -99,8 +99,8 @@ namespace Game.Tests.EditMode
             Assert.That(blow.Take(18).Min(hand => hand.z), Is.LessThan(chest), "the fist is drawn back behind the chest");
             Assert.That(blow.OrderByDescending(hand => hand.z).First().y, Is.LessThan(Bone("upperarm_r").position.y), "and lands below the shoulder");
             var held = cast.Skip(27).Take(24).ToArray();
-            Assert.That(held.Min(hand => hand.y), Is.GreaterThan(Bone("upperarm_r").position.y + 0.08f), "the open hand is held out above the shoulder");
-            Assert.That(held.Min(hand => hand.z), Is.GreaterThan(chest + 0.3f), "far out, for a while");
+            Assert.That(held.Average(hand => hand.y) - Bone("upperarm_r").position.y, Is.InRange(-0.2f, 0.05f), "the open hand is held out before the chest");
+            Assert.That(held.Min(hand => hand.z), Is.GreaterThan(chest + 0.25f), "far out, for a while");
         }
 
         List<Vector3> HandDuring(string trigger)
