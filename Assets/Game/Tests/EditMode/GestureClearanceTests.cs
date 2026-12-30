@@ -55,6 +55,24 @@ namespace Game.Tests.EditMode
             Assert.That(nearest, Is.GreaterThan(0.15f), "metres from the hand to the middle of the face, as seen");
         }
 
+        /// <summary>From 70 degrees on, the ball of the thumb comes through the edge of the sleeve; up to 62 the edge lies round the wrist.</summary>
+        [Test]
+        public void Wrist_of_the_hand_held_out_bends_no_further_than_the_sleeve_allows()
+        {
+            body.Animator.SetTrigger("Cast");
+            var bends = Run(0.9f).Where(time => time > 0.35f).Select(_ => Vector3.Angle(At("middle_01_r") - At("hand_r"), At("hand_r") - At("lowerarm_r"))).ToArray();
+            Assert.That(bends.Max(), Is.LessThan(62f), "degrees between forearm and hand");
+        }
+
+        /// <summary>A straight arm says stop. A bent one has something left to push with.</summary>
+        [Test]
+        public void Elbow_of_the_hand_held_out_stays_bent()
+        {
+            body.Animator.SetTrigger("Cast");
+            var bends = Run(0.9f).Where(time => time > 0.4f).Select(_ => Vector3.Angle(At("hand_r") - At("lowerarm_r"), At("lowerarm_r") - At("upperarm_r"))).ToArray();
+            Assert.That(bends.Min(), Is.GreaterThan(30f), "degrees between upper arm and forearm");
+        }
+
         /// <summary>A mind at work: the hand strains and never stands still like a picture.</summary>
         [Test]
         public void Hand_held_out_is_never_still()

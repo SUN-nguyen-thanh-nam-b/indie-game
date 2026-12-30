@@ -20,7 +20,8 @@ RUN_IS_JOG, RUN_ROUND, RUN_STRAIGHT = 1.0, 0.69, 0.35
 STANCE_WIDTH, STANCE_DEPTH, TOES_OUT = 0.97, 0.025, 8  # the first as a share of the width of the hips
 HIPS_BELOW_REST = 0.002
 HAND_ASIDE, ARM_ASIDE = 28, 8  # degrees: a free arm of somebody in a coat passes beside the pocket, not before the belly
-HELD_OUT = (0.24, 0.39, -0.10)  # metres from the shoulder to the wrist: beside the chest, where the hand hides the face from nobody
+HELD_OUT = (0.28, 0.29, -0.06)  # metres from the shoulder to the wrist: beside the chest, where the hand hides the face from nobody
+PALM_LOOKS_DOWN = 0.60  # to one ahead: the fingers lean ahead, or the wrist bends further than a wrist can
 CHEST_RISES, SHOULDERS_RISE = 2.2, 2.5  # degrees with every breath
 # stepping round on the spot: SurvivorPose.TurnSpeed, seconds for one step of each foot, how much of that a foot is up
 TURN_SPEED, TURN_ROUND, FOOT_UP, STEP_HEIGHT = 150, 0.5, 0.4, 0.05
@@ -134,7 +135,7 @@ def cast(still):
     needs, and strains against what it holds. The back goes along with it."""
     def out(aside, ahead, up, tilt):
         wrist = tuple(at + more for at, more in zip(HELD_OUT, (aside, ahead, up)))
-        return held(still, "r", wrist, (0.45, 0.05, -0.28), (-1, 0, tilt), (0, 1, tilt), 0, (8, 6), "head", (0, 0, -0.025))
+        return held(still, "r", wrist, (0.45, 0.05, -0.28), (-1, 0, tilt), (0, 1, tilt - PALM_LOOKS_DOWN), 0, (8, 6), "head", (0.01, 0.04, -0.025))  # his arms are longer
     arm = keyed({
         "down": still,
         "gathered": held(still, "r", (0.04, 0.26, 0.0), (0.35, -0.05, -0.25), (0, -1, 0.4), (-1, 0, 0), 0, (0, 8)),
