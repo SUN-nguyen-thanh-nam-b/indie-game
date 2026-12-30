@@ -15,13 +15,13 @@ from top_block import GENTLE, MIDDLE
 from wardrobe_bottoms import LEGS, UP, WAIST, join
 
 LINING = 0.004  # behind the wool
-SLIM = 0.014  # thighs that nobody sees are so much thinner, so that a lifted one stays under the wool
+SLIM = 0.014  # hips and thighs under the wool are so much thinner, so that a lifted one stays under it
 COLUMNS, ROWS = 12, 4  # strands round the hips, the first in front; bones down each of them
 ANCHOR = 0.13  # below the hip joints: as far down as tops reach, so that the wool under them moves like them
 
 
 def skirt(person, cloth, tights, length=0.46, flare=0.2):
-    """An A-line skirt with soft flutes and an inside, and tights up to the hips."""
+    """An A-line skirt with soft flutes and an inside, shut at the waist, and tights up into it."""
     hip, foot = person.joint("thigh_l").z, person.joint("foot_l").z
     top, hem = hip + WAIST, hip + WAIST - length
     frames = LimbFrames(person, torso_bones=("thigh", "calf"))
@@ -40,13 +40,14 @@ def skirt(person, cloth, tights, length=0.46, flare=0.2):
     gm.level(low, UP * hem, UP)
     surface = BVHTree.FromBMesh(edit)
     gm.roll(edit, low, [(0.995, UP * -0.010), (0.97, UP * 0.002), (0.90, UP * 0.05)])
-    garment_lining.line(edit, [f for f in edit.faces if f.calc_center_median().z > hem + 0.01], 0, LINING)
+    lining = garment_lining.line(edit, [f for f in edit.faces if f.calc_center_median().z > hem + 0.01], 0, LINING)
+    garment_lining.lid(edit, [f for f in lining if f.calc_center_median().z > hem + 0.1], 1, person.basemesh.vertex_groups["pelvis"].index)
     hang_in_strands(edit, person, surface, Vector((0, axis, 0)), hip - ANCHOR, hem)
 
     knee = person.joint("calf_l").z
-    legs = gm.cut(person, "helper-tights", LEGS, [(UP * (hip - 0.02), -UP), (UP * (foot + 0.02), UP)],
+    legs = gm.cut(person, "helper-tights", LEGS, [(UP * top, -UP), (UP * (foot + 0.02), UP)],
         lambda co: 0.004 - SLIM * gm.ramp(co.z, knee + 0.02, knee + 0.12), smooth=1)
-    legs = gm.lighten(legs, 1150)
+    legs = gm.lighten(legs, 1070)
     edit = join(edit, legs, 1)
     frames.bind(edit)
     lay_fabric(edit, frames, lambda index: tile((cloth, tights)[index]))

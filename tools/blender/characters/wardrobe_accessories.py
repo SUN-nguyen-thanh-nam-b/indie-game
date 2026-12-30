@@ -49,12 +49,15 @@ def sweep(edit, path, sides, tile_size, weigh, around=8):
     return faces
 
 
+ROUND = {"f": (1.0, 1.04), "m": (1.19, 1.12)}  # how wide and how deep the wrap is: men have wider collars
+CLOSER, BELOW = 0.013, {"f": 1, "m": 4}  # how much nearer to the chest than the thickest top the hanging end lies, and from which row on
+
+
 def scarf(person, wool, fringe=None, lift=0, tuck=0):
     """Two turns round the neck and one hanging end that clears the thickest top.
     lift raises the turns above a collar; tuck draws both ends of the wrap, and the upper end of the hanging one, in under the wool."""
     edit, groups = new_edit(person)
-    size = tile(wool)
-    neck = person.joint("neck_01")
+    size, neck, (wide, deep) = tile(wool), person.joint("neck_01"), ROUND[person.build]
     middle = Vector((0, neck.y - 0.010, neck.z + 0.022 + lift))
     chest = {groups["spine_03"]: 1.0}
     path, sides = [], []
@@ -64,7 +67,7 @@ def scarf(person, wool, fringe=None, lift=0, tuck=0):
         ending = max(0, 1 - min(k, 1 - k) * 8)
         reach = 0.094 + 0.010 * math.sin(a * 0.5 + 0.6) - tuck * ending
         out = Vector((math.sin(a), -math.cos(a), 0))
-        centre = middle + Vector((out.x * reach, out.y * reach * 1.04, (k - 0.5) * 0.05 * (1 - ending * bool(tuck)) + 0.008 * math.sin(a + 1) + 0.012 * out.y))
+        centre = middle + Vector((out.x * reach * wide, out.y * reach * deep, (k - 0.5) * 0.05 * (1 - ending * bool(tuck)) + 0.008 * math.sin(a + 1) + 0.012 * out.y))
         lean = (out * 0.35 + UP).normalized()
         path.append((centre, lean.cross(out.cross(UP)).normalized(), (0.033 + 0.004 * math.sin(3 * a)) * (1 - 0.5 * ending * bool(tuck)), 0.017))
         sides.append(lean)
@@ -74,16 +77,15 @@ def scarf(person, wool, fringe=None, lift=0, tuck=0):
     garment_drape.flatten_front(padded, person)
     tree, padded_deform = garment_patches.surface(padded), padded.verts.layers.deform.active
     def weigh(co):
-        _, _, face, _ = tree.find_nearest(co)
-        return dict(min(padded.faces[face].verts, key=lambda v: (v.co - co).length)[padded_deform].items())
+        return dict(min(padded.faces[tree.find_nearest(co)[2]].verts, key=lambda v: (v.co - co).length)[padded_deform].items())
     path, sides = [], []
     for i in range(17):
-        z = middle.z - lift - 0.015 - i * 0.021
-        x = 0.040 + 0.006 * math.sin(i * 0.6)
+        x, z = 0.040 + 0.006 * math.sin(i * 0.6), middle.z - lift - 0.015 - i * 0.021
         hit = tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]
         front = min(hit.y if hit else 0, middle.y - 0.085)
         if tuck and i < 4:
             front += (middle.y - 0.080 - front) * (1 - i / 4)
+        front += CLOSER * gm.ramp(i, BELOW[person.build], BELOW[person.build] + 4) * (1 - gm.ramp(i, 9, 14))  # pockets further down
         path.append((Vector((x, front - 0.010, z)), Vector((0, -1, 0)), 0.044, 0.009))
         sides.append(Vector((1, 0.05 * math.sin(i * 0.5), 0)).normalized())
     sweep(edit, path, sides, size, weigh)
@@ -121,7 +123,6 @@ class Skull:
             self.y + 0.012 * k - (self.half_depth + grow) * shrink * math.cos(angle),
             self.brow - dip + (self.top + grow + 0.012 - self.brow) * math.sin(rise)))
 
-
     def at(self, angle, height, grow):
         """A point over the skin at this height above (or below) the brow line."""
         if height <= 0:
@@ -133,7 +134,8 @@ POM_BAND = [(0.10, 0.004), (0.0, 0.007), (0.0, 0.016), (0.14, 0.019), (0.38, 0.0
 POM_CROWN = [(0.45 + 0.55 * i / 8, 0.009 + 0.007 * math.sin(math.pi * i / 8)) for i in range(1, 9)]
 # turned up twice, over a slack crown without a pom
 FOLDED_BAND = [(0.10, 0.004), (0.0, 0.007), (0.0, 0.015), (0.10, 0.019), (0.22, 0.019), (0.25, 0.015), (0.23, 0.016), (0.36, 0.021), (0.47, 0.020), (0.51, 0.015), (0.48, 0.009)]
-SLACK_CROWN = [(0.58, 0.011), (0.66, 0.013), (0.74, 0.014), (0.82, 0.012), (0.90, 0.008), (0.96, 0.004), (1.0, 0.0)]
+SLACK_CROWN = [(0.58, 0.011), (0.66, 0.013), (0.74, 0.015), (0.82, 0.014), (0.90, 0.013), (0.96, 0.010), (1.0, 0.007)]
+FULLER = 0.010  # so much more room at the back of the crown: some heads are longer than the build's own
 
 
 def beanie(person, wool, pom=None, around=36, band=POM_BAND, crown=POM_CROWN):
@@ -143,7 +145,7 @@ def beanie(person, wool, pom=None, around=36, band=POM_BAND, crown=POM_CROWN):
     turns = round(2 * math.pi * skull.half_width / size)
     rows, run = [], 0.0
     for index, (k, grow) in enumerate(band + crown):
-        points = [skull.cap(2 * math.pi * j / around, k, grow) for j in range(around)]
+        points = [skull.cap(a, k, grow + FULLER * math.sin(math.pi * k) * (1 - math.cos(a)) / 2) for a in (2 * math.pi * j / around for j in range(around))]
         run += (points[0] - rows[-1][0][0].co).length if rows else 0
         rows.append(([edit.verts.new(p) for p in points], run))
     for (upper, high), (lower, low) in zip(rows, rows[1:]):
@@ -152,9 +154,8 @@ def beanie(person, wool, pom=None, around=36, band=POM_BAND, crown=POM_CROWN):
             for loop, (u, v) in zip(face.loops, ((j, high), (j + 1, high), (j + 1, low), (j, low))):
                 loop[layer].uv = (u / around * turns, v / size)
     bmesh.ops.remove_doubles(edit, verts=rows[-1][0], dist=0.001)
-    materials = [wool]
+    materials = [wool] + [pom] * bool(pom)
     if pom:
-        materials.append(pom)
         centre = skull.cap(0, 1, 0.013) + UP * 0.024
         ball = bmesh.ops.create_icosphere(edit, subdivisions=3, radius=0.031, matrix=Matrix.Translation(centre))["verts"]
         for vertex in ball:
@@ -190,7 +191,7 @@ def gloves(person, wool, rib):
 
 
 ACCESSORIES = {
-    "scarf_red": lambda p: scarf(p, "chr_chunky_red"),
+    "scarf_red": lambda p: scarf(p, "chr_chunky_red", tuck=0.028),
     "scarf_teal": lambda p: scarf(p, "chr_chunky_teal", "chr_chunky_cream", lift=0.003, tuck=0.028),
     "hat_plain_beanie": lambda p: beanie(p, "chr_chunky_wearer", band=FOLDED_BAND, crown=SLACK_CROWN),
     "hat_pom_beanie": lambda p: beanie(p, "chr_chunky_wearer", "chr_fleece_cream"),

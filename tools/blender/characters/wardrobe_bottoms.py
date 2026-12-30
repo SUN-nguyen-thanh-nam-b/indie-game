@@ -14,6 +14,7 @@ UP = Vector((0, 0, 1))
 WAIST = 0.03  # above the hip joints; tops hang to about 0.12 below them
 LEGS = ("pelvis", "thigh", "calf", "spine")
 LOW_BOOT, HIGH_BOOT = 0.13, 0.26  # shaft height above the ankle
+LACED = -0.37, 0.17  # the lowest lace and the step to the next, as a share of the way from the ball of the foot to the ankle
 BLOUSED = 0.029  # how far trousers tucked into boots stand off the leg just above them
 
 
@@ -133,12 +134,12 @@ def boots(person, upper, rubber, shaft, triangles, laces):
 
 
 def tie(edit, person, rows):
-    """Laces: short bars across the front of the ankle."""
+    """Laces: short bars across the instep, down where trousers leave it free."""
     tree = garment_patches.surface(edit)
     ankle, ball = person.joint("foot_l"), person.joint("ball_l")
     for side in (1, -1):
         for i in range(rows):
-            t = i / (rows - 1)
+            t = LACED[0] + LACED[1] * i
             spot = Vector((side * abs(ball.x + (ankle.x - ball.x) * t), ball.y + 0.02 + (ankle.y - ball.y - 0.03) * t, 0.10 + 0.09 * t))
             way = Vector((0, 0.5 + 0.5 * t, -1)).normalized()
             rays = [[(spot + Vector((x, 0, 0)) + Vector((0, d * way.z, -d * way.y)) * -1 - way * 0.2, way) for x in (-0.020, -0.010, 0, 0.010, 0.020)] for d in (-0.005, 0, 0.005)]

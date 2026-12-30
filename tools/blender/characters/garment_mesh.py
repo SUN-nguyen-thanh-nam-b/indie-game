@@ -4,6 +4,7 @@ import bpy
 from mathutils import Vector, noise
 
 UP = Vector((0, 0, 1))
+KEPT = "kept"
 
 
 def ramp(value, start, end):
@@ -77,6 +78,26 @@ def fold(edit, person, frames, amount, spread=0.055, wide=0.55):
     push(edit, height)
 
 
+def keep(edit, faces):
+    """Mark faces so small that lighten would take them away first, although their colour is seen from afar."""
+    layer = edit.verts.layers.float.get(KEPT) or edit.verts.layers.float.new(KEPT)
+    for vertex in {v for f in faces for v in f.verts}:
+        vertex[layer] = 1.0
+
+
+def _spare_kept(holder, modifier):
+    """Collapse the marked points last. Returns the vertex group that tells which these are, after all that hold bones."""
+    kept = holder.data.attributes.get(KEPT)
+    if kept is None:
+        return None
+    for _ in range(1 + max(g.group for v in holder.data.vertices for g in v.groups)):
+        holder.vertex_groups.new()
+    group = holder.vertex_groups.new(name=KEPT)
+    group.add([i for i, spot in enumerate(kept.data) if spot.value > 0], 1.0, "REPLACE")
+    modifier.vertex_group, modifier.invert_vertex_group = group.name, True
+    return group.index
+
+
 def lighten(edit, triangles):
     """Collapse down to about this many triangles, keeping weights and open edges."""
     now = sum(len(f.verts) - 2 for f in edit.faces)
@@ -89,11 +110,16 @@ def lighten(edit, triangles):
     bpy.context.collection.objects.link(holder)
     modifier = holder.modifiers.new("Decimate", "DECIMATE")
     modifier.ratio = triangles / now
+    kept = _spare_kept(holder, modifier)
     graph = bpy.context.evaluated_depsgraph_get()
     graph.update()
     lighter = bpy.data.meshes.new_from_object(holder.evaluated_get(graph))
     edit = bmesh.new()
     edit.from_mesh(lighter)
+    deform = edit.verts.layers.deform.active
+    for vertex in edit.verts if kept else ():
+        if kept in vertex[deform]:
+            del vertex[deform][kept]
     bpy.data.objects.remove(holder, do_unlink=True)
     return edit
 

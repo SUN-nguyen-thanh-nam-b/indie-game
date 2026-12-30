@@ -12,7 +12,7 @@ namespace Game.Core
 
         const string HighShoes = "shoes_high_";
         const string Skirt = "bottom_skirt_";
-        const string Puffer = "top_puffer";
+        static readonly string[] WideCollars = { "top_puffer", "top_jacket_boxy" };
 
         /// <summary>Too long and slack to be worn over a skirt.</summary>
         static readonly string[] OverTrousersOnly = { "top_coat_long", "top_sweater_heavy" };
@@ -41,13 +41,13 @@ namespace Game.Core
 
         bool CoversSkirt => WearsSkirt && OverTrousersOnly.Contains(Item(OutfitSlot.Top));
 
-        /// <summary>The same without what cannot be worn together: a long top over a skirt, a scarf round the collar of a puffer.</summary>
+        /// <summary>The same without what cannot be worn together: a long top over a skirt, a scarf round a wide collar.</summary>
         /// <param name="usual">What this person wears otherwise; its pieces take the place of those that go.</param>
         public Outfit Settled(Outfit usual)
         {
             var settled = CoversSkirt ? With(OutfitSlot.Top, usual.Item(OutfitSlot.Top)) : this;
             settled = settled.CoversSkirt ? settled.With(OutfitSlot.Bottom, usual.Item(OutfitSlot.Bottom)) : settled;
-            return settled.Item(OutfitSlot.Top) == Puffer ? settled.With(OutfitSlot.Scarf, null) : settled;
+            return Array.IndexOf(WideCollars, settled.Item(OutfitSlot.Top)) >= 0 ? settled.With(OutfitSlot.Scarf, null) : settled;
         }
 
         /// <summary>The cut of an item that goes with the rest of the outfit, or null for its usual one.</summary>

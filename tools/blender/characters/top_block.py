@@ -10,6 +10,7 @@ import garment_lining
 import garment_mesh as gm
 import garment_patches
 import yoke_seams
+from garment_patches import lay_beside_the_seam
 from limb_frames import ARM, LimbFrames, lay_fabric
 from outfit_materials import tile
 from top_cut import Cut
@@ -46,6 +47,7 @@ class Top:
         self.hip = person.joint("thigh_l").z
         self.hem = self.hip + cut.hem
         self.sleeve_of = None
+        self.plain = []  # small pieces that no seam of the fabric runs across
         self.neck = person.joint("neck_01") + UP * NECKLINE[person.build]
         self.frames = LimbFrames(person, torso_bones=("thigh",))
         self.edit = gm.cut(person, "helper-tights", BONES, self._planes(), self._ease, smooth=6)
@@ -163,14 +165,7 @@ class Top:
         lining = garment_lining.line(self.edit, inside, material, LINING)
         garment_lining.lid(self.edit, lining, material, self.person.basemesh.vertex_groups["pelvis"].index)
 
-    def refine(self, half, zs):
-        """Cut the front finely here, so that a long strip on it bends the way the cloth does."""
-        near = lambda: [f for f in self.edit.faces if abs((c := f.calc_center_median()).x) < 2.5 * half and c.y < self.frames.torso.y and zs[-1] - 0.02 < c.z < zs[0] + 0.02]
-        for z in zs:
-            gm.clip(self.edit, UP * z, UP, faces=near())
-        bmesh.ops.remove_doubles(self.edit, verts=list({v for f in near() for v in f.verts}), dist=0.004)
-
-    def strip(self, xs, zs, height, material, front=True, close=(True, False), stiff=False):
+    def strip(self, xs, zs, height, material, front=True, close=(True, False), stiff=0.0):
         """A patch laid on the front between these x and z lines."""
         y = -1.0 if front else 1.0
         xs, zs = [xs[0], *xs, xs[-1]], zs if close[0] else [zs[0], *zs, zs[-1]]  # twice, for an upright rim
@@ -194,6 +189,7 @@ class Top:
         garment_creases.iron(self.edit, FOLDED, 8, {v for v in self.edit.verts if away(v.co) < PIT_SIZE})
         size = lambda index: tile(self.materials[index])
         lay_fabric(self.edit, self.frames, size, self.sleeve_of)
+        lay_beside_the_seam(self.edit, self.plain, self.frames.torso.y, size)
         bmesh.ops.triangulate(self.edit, faces=self.edit.faces[:])  # Unity would fold the uneven faces along a seam its own way
         garment_creases.flatten(self.edit, 1.2 * FOLDED, lambda co: away(co) < 1.6 * PIT_SIZE)
         return self.edit, self.materials

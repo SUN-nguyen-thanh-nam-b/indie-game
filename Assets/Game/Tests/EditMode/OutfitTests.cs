@@ -82,12 +82,13 @@ namespace Game.Tests.EditMode
             Assert.That(settled.Item(OutfitSlot.Bottom), Is.EqualTo("bottom_a"));
         }
 
-        [Test]
-        public void No_scarf_goes_round_the_collar_of_a_puffer()
+        [TestCase("top_puffer")]
+        [TestCase("top_jacket_boxy")]
+        public void No_scarf_goes_round_a_wide_collar(string top)
         {
             var scarfed = Dressed().With(OutfitSlot.Scarf, "scarf_red");
 
-            Assert.That(scarfed.With(OutfitSlot.Top, "top_puffer").Settled(scarfed).Item(OutfitSlot.Scarf), Is.Null);
+            Assert.That(scarfed.With(OutfitSlot.Top, top).Settled(scarfed).Item(OutfitSlot.Scarf), Is.Null);
             Assert.That(scarfed.Settled(scarfed).Item(OutfitSlot.Scarf), Is.EqualTo("scarf_red"));
         }
 
