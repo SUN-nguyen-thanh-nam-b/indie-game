@@ -16,9 +16,6 @@ namespace Game.Player
         const float Moment = 1e-4f;
         const int MostSteps = 4;
         const int Rounds = 5;
-        /// <summary>How fast air stops cloth, per second: what falls, and what a leg throws up or aside, which must not fly on.</summary>
-        const float Drag = 3f;
-        const float Flung = 60f;
         /// <summary>Metres per second. Cloth that a leg pushes further takes more than one step to get there.</summary>
         const float Fastest = 8f;
         /// <summary>Neighbours may come together down to this share of the cloth between them.</summary>
@@ -100,7 +97,7 @@ namespace Game.Player
         {
             for (var i = 0; i < spots.Length; i++)
             {
-                speeds[i] = Vector3.ClampMagnitude(Slower(speeds[i]) + Physics.gravity * Step, Fastest);
+                speeds[i] = Vector3.ClampMagnitude(ClothAir.Slows(speeds[i], Step) + Physics.gravity * Step, Fastest);
                 spots[i] = i % rows == 0 ? shape[i] : Vector3.Lerp(spots[i] + speeds[i] * Step, shape[i], hold);
             }
 
@@ -148,12 +145,6 @@ namespace Game.Player
             }
         }
 
-        static Vector3 Slower(Vector3 speed)
-        {
-            var falls = Mathf.Min(speed.y, 0f);
-            return (speed - Vector3.up * falls) * Mathf.Exp(-Flung * Step) + Vector3.up * (falls * Mathf.Exp(-Drag * Step));
-        }
-
         void KeepApart(int a, int b, float least, float most)
         {
             var way = spots[b] - spots[a];
@@ -176,9 +167,14 @@ namespace Game.Player
         /// <summary>Halfway between two points, or on one point given twice.</summary>
         void LieOn(int a, int b, Vector3[] looks, ClothLimb[] limbs)
         {
-            foreach (var limb in limbs)
+            for (var i = 0; i < limbs.Length; i++)
             {
-                Move(a, b, limb.PushOut((spots[a] + spots[b]) / 2f, looks[a / rows] + looks[b / rows]) * 2f, 1f);
+                ref var limb = ref limbs[i];
+                var spot = new Vector3((spots[a].x + spots[b].x) / 2f, (spots[a].y + spots[b].y) / 2f, (spots[a].z + spots[b].z) / 2f);
+                if (limb.Holds(spot))
+                {
+                    Move(a, b, limb.PushOut(spot, looks[a / rows] + looks[b / rows]) * 2f, 1f);
+                }
             }
         }
 
