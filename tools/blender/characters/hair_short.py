@@ -69,7 +69,7 @@ class Parted(Cut):
     edge = ((0, 0.040), (22, 0.040), (38, 0.044), (50, 0.062), (58, 0.086), (64, 0.108), (72, 0.118), (79, 0.112), (88, 0.103), (100, 0.106), (110, 0.122), (120, 0.148), (138, 0.170), (180, 0.174))
     whorl = Vector((0.22, 0.55, 1)).normalized()
     materials = ["chr_hair_parted_brown"]
-    parting, slit = 30, 1.6  # degrees from the nose, half its width
+    parting, slit = 30, 0.9  # degrees from the nose, half its width
     count = 235
 
     def __init__(self, scalp):

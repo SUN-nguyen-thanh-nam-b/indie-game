@@ -9,7 +9,7 @@ from motion import FORWARD, RIGHT, UP, Motion, turn
 SIDE_ROUND = 0.40  # seconds, on the woman's legs
 STANDS, CLOSES_AFTER, ROOM = 0.31, 0.31, 0.09  # the first two as shares of a round; metres between the ankles where they meet
 WOMANS_LEG = 0.80
-CROUCH, HOPS = 0.035, 0.018
+CROUCH, HOPS = 0.035, 0.010
 LIFTS, TIPTOE = 0.08, 24
 LEADS_OUT, CLOSES_OUT, HIPS_TURN = 32, 8, 20  # degrees: hips and the leading foot look a little where the way goes
 ARMS_CALM = 0.45

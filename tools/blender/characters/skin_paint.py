@@ -25,6 +25,7 @@ NOSTRILS = tuple((0.879, side * 0.0064, 0.0045, 0.0042) for side in (1, -1))
 CHEEK = ((0.80, 0.87), (0.05, 0.10))
 FADE = 0.024
 PARTING_WIDE, PARTING_TONE = 0.0040, 0.80
+PALE = 0.25  # the share of "warm" for the hands, whose palms are paler than any other skin
 
 
 def soft(value, low, high):
@@ -119,7 +120,7 @@ def paint(pixels, look, hairline, older=None):
     v, u = (np.mgrid[0:size, 0:size].astype(np.float32) + 0.5) / size
     away = v - MIDDLE
     if "warm" in look:
-        colour = warm(colour, u, away, look["warm"])
+        colour = warm(colour, u, away, look["warm"] * np.where(on_head(u, v), 1, PALE)[..., None])
     if "lines" in look:
         face = (u > 0.77) & (abs(away) < 0.2)
         colour += np.minimum(colour - blur(colour, size // 170), 0.02) * (look["lines"] * face)[..., None]

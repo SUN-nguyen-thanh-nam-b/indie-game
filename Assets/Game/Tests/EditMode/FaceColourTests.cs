@@ -46,6 +46,21 @@ namespace Game.Tests.EditMode
             Assert.That(ashen, Is.LessThan(0.02f), "share of the face");
         }
 
+        /// <summary>The inside of a dark hand is paler than the face, not more orange.</summary>
+        [Test]
+        public void Palms_are_paler_than_the_face()
+        {
+            var picture = Painted("amara");
+            var hands = Wardrobe.Model(CharacterModels.BodyPath("amara")).GetComponentsInChildren<SkinnedMeshRenderer>().First(part => part.name == "Hands");
+            var tones = hands.sharedMesh.uv.Select(at => picture.GetPixelBilinear(at.x, at.y)).OrderByDescending(tone => tone.grayscale).ToArray();
+            var palm = tones.Take(tones.Length / 5).Aggregate((a, b) => a + b) / (tones.Length / 5);
+            var cheek = Enumerable.Range(0, 40).Select(step => picture.GetPixelBilinear(Mouth.x - 0.07f - 0.002f * step, Mouth.y + 0.11f)).OrderBy(tone => tone.grayscale).ElementAt(20);
+            Object.DestroyImmediate(picture);
+
+            Assert.That(palm.grayscale, Is.GreaterThan(1.2f * cheek.grayscale));
+            Assert.That(palm.r / palm.b, Is.LessThan(0.85f * cheek.r / cheek.b), $"palm {palm}, cheek {cheek}");
+        }
+
         [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.People))]
         public void Corners_of_the_mouth_lie_in_shade(string id)
         {
