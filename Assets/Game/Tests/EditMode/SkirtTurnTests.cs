@@ -72,17 +72,17 @@ namespace Game.Tests.EditMode
         }
 
         /// <summary>Somebody walks into the picture: the wool moves on as if it had been watched all along; at its cut it would drop from there.</summary>
-        [TestCase("WalkForward", 0.25f)]
-        [TestCase("WalkForward", 0.75f)]
-        [TestCase("Run", 0.4f)]
-        [TestCase("Idle", 0.5f)]
-        public void Wool_that_wakes_does_not_drop_before_the_eyes(string move, float share)
+        [TestCase("WalkForward", 0.25f, 0.04f)]
+        [TestCase("WalkForward", 0.75f, 0.04f)]
+        [TestCase("Run", 0.4f, 0.04f)]
+        [TestCase("Idle", 0.5f, 0.001f)]
+        public void Wool_that_wakes_does_not_drop_before_the_eyes(string move, float share, float most)
         {
             figure.GetComponent<CharacterBody>().Dress(Who, Who.Outfit.With(OutfitSlot.Bottom, "bottom_skirt_wool"));
             animator = figure.GetComponent<CharacterBody>().Animator;
             var skirt = figure.GetComponentInChildren<HangingSkirt>();
             var clip = CharacterModels.Clip(BodyBuild.Female, move);
-            float Fastest(bool wakes)
+            Vector3[][] Seen(bool wakes)
             {
                 WarmUp(clip);
                 var time = 0f;
@@ -97,22 +97,17 @@ namespace Game.Tests.EditMode
                     skirt.Rest();
                 }
 
-                var fastest = 0f;
-                Vector3[] last = null;
-                for (var i = 0; i < 12; i++, time += Frame)
+                return Enumerable.Range(0, 12).Select(frame =>
                 {
-                    clip.SampleAnimation(animator.gameObject, time);
+                    clip.SampleAnimation(animator.gameObject, time + frame * Frame);
                     Hang(Frame);
-                    var now = skirt.Bones.Select(bone => bone.position).ToArray();
-                    fastest = Mathf.Max(fastest, last == null ? 0f : now.Zip(last, Vector3.Distance).Max());
-                    last = now;
-                }
-
-                return fastest;
+                    return skirt.Bones.Select(bone => bone.position).ToArray();
+                }).ToArray();
             }
 
-            var watched = Fastest(false);
-            Assert.That(Fastest(true), Is.LessThan(watched + 0.002f), $"metres the wool moves in one frame, {watched:0.000} when watched all along");
+            var (watched, woken) = (Seen(false), Seen(true));
+            var extra = Enumerable.Range(1, 11).Select(i => Enumerable.Range(0, watched[i].Length).Max(k => (woken[i][k] - woken[i - 1][k] - watched[i][k] + watched[i - 1][k]).magnitude)).ToArray();
+            Assert.That(extra.Max(), Is.LessThan(most), "metres the wool moves in one frame, besides what it does when watched all along");
         }
 
         /// <summary>No camera has drawn a new body in its first frame, and one that is drawn may be hidden for a moment.</summary>
