@@ -205,7 +205,13 @@ Không đổi: khối va chạm cao 1,8 m, bán kính 0,35 m, mắt ở 1,6 m ch
 - **Động tác** chuyển sẵn sang bộ xương `game_engine` trong Blender, không dùng Humanoid; nam và nữ có clip riêng.
 - **Nối xương** theo tên lúc mặc đồ; không gộp mảnh vì FPS vẫn trên 190 với năm người.
 - **Gấu áo** gắn vào 4 xương thêm (`HangingHem`); váy là vải tính theo dải (`StrandCloth`).
-- **Không phối được:** áo dài và áo len dày với váy. Màn hình thay đồ sau này phải chặn, và chỉ hiện món có cỡ của người đó (tóc chỉ có cỡ của chủ nhân, váy chỉ có cỡ nữ).
+- **Không phối được:** áo dài và áo len dày với váy; khăn với áo phao và áo khoác ngắn cổ rộng. Luật nằm ở `Outfit.Settled`: món không hợp tự đổi về món thường mặc của người đó. Màn hình thay đồ sau này chỉ hiện món có cỡ của người đó (tóc chỉ có cỡ của chủ nhân, váy chỉ có cỡ nữ).
 - **Khớp cổ:** da kéo sâu dưới cổ áo, mọi cổ áo và cổ tay được bịt kín bằng vải, để không ai nhìn xuyên qua áo.
 - **Hàng chọn nhân vật** nằm trên nút "Tạo phòng": ảnh chân dung, tên, nút trái và phải. Ảnh chụp từ model trong game.
 - **Ngân sách tam giác** (25.000 gần, 12.500 xa) tính cho bộ đồ mặc định kèm đèn pin và bộ đàm.
+- **Chạy và bước ngang (2026-12-30):** chạy lướt, hông nhấp nhô khoảng 8 cm; bước ngang kéo chân, không bắt chéo. Hai động tác này sửa từ clip đã có trong game (`quick_steps.py`), vì hôm đó không tải lại được thư viện Quaternius.
+- **Thi phép:** tay đưa ra ngang trên vai, không che mắt.
+- **Hồi sinh:** người khác chỉ thấy người sống lại khi người đó đã đứng ở chỗ mới, chậm nhất sau 1 giây. Luật ở máy chủ không đổi.
+- **Váy** chỉ tính chuyển động khi có người nhìn thấy.
+- **Xác tan** thành sương thấp trên sàn, có prefab riêng (`DeathMist`), không lẫn với dấu hiệu của hồn ma.
+- **Tin nhắn mạng** nào cũng ghi rõ ai được gửi; `RpcPermissionTests` bắt tin nhắn mới quên ghi.

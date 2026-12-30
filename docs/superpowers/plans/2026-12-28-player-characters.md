@@ -453,3 +453,12 @@ public static class SurvivorPose { public static bool TorchUp(bool isOn, bool is
   - `nannys_lullaby`: ru đủ ba nôi thì thắng, trúng đòn thì mất tiến độ.
 - **Đầu ngón tay đen trong phim chạy** là do đèn quay phim chiếu một phía. Soi từ mắt người xem như trong game thì sáng bình thường.
 - **Repo:** không có mã MPFB, ảnh tham khảo hay file Mixamo; mọi model và texture mới có dòng trong `docs/art-credits.md`.
+
+**Soát lại cả sáu người và sửa (2026-12-30):** bốn agent soát trên bản 1390343, người dùng đồng ý sửa hết. Báo cáo và các lựa chọn nằm trong sổ theo dõi.
+- **Động tác:** chạy, bước ngang, đấm, thi phép.
+- **Mạng:** quyền gửi tin nhắn, hồi sinh không hiện ở chỗ chết, người khác nhìn lên xuống mượt, chân không giật khi xoay tại chỗ. Đã xem trên hai máy.
+- **Quần áo:** miếng vá khâu liền tay áo, cổ áo Tomás kín, mũ vừa đầu Amara, quần không lòi qua áo len nam khi chạy.
+- **Mặt và tóc:** khóe miệng có bóng, da bớt bóng, da Amara và Kofi hết xám, tóc Marta bạc đều.
+- **Cái chết và hồn ma:** xác tan thành sương thấp, tóc hồn ma không còn chấm đen.
+- **Số đo:** 3862 test xanh; năm Marta cùng khung hình 214–234 FPS ở 1920x1080 (M4), không có ai 235–270.
+- **Còn lại:** dựng lại clip một lần từ thư viện gốc khi tải được; khóa kéo của Tomás và Kofi vẫn gãy khúc nhẹ.
