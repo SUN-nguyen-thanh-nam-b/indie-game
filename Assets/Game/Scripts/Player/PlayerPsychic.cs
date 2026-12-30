@@ -36,7 +36,7 @@ namespace Game.Player
             }
         }
 
-        [Rpc(SendTo.Server)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void CastRpc(Vector3 aim)
         {
             if (aim.sqrMagnitude < 1e-4f)

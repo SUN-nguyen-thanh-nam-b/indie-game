@@ -16,6 +16,7 @@ namespace Game.Player
         Transform[] bones;
         float pitch;
         float twist;
+        float? standing;
 
         /// <summary>Degrees the head nods down and tilts to the right on top of the look.</summary>
         public Vector2 Gesture { get; set; }
@@ -26,6 +27,19 @@ namespace Game.Player
         {
             pitch = lookPitch;
             twist = chestTwist;
+        }
+
+        /// <param name="feet">Where the feet point to in the world, or null for a figure that turns with its player.</param>
+        public void Stand(float? feet) => standing = feet;
+
+        /// <summary>Sets the feet down again under a player who was turned after Update, as everybody is who comes over the network.</summary>
+        public void Plant()
+        {
+            if (standing is { } feet)
+            {
+                transform.rotation = Quaternion.Euler(0f, feet, 0f);
+                twist = Mathf.DeltaAngle(feet, transform.parent.eulerAngles.y);
+            }
         }
 
         public void Bend()
@@ -71,6 +85,10 @@ namespace Game.Player
 
         void Update() => Straighten();
 
-        void LateUpdate() => Bend();
+        void LateUpdate()
+        {
+            Plant();
+            Bend();
+        }
     }
 }

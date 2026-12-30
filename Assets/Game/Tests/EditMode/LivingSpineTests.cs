@@ -119,5 +119,23 @@ namespace Game.Tests.EditMode
             Object.DestroyImmediate(Bone("head").gameObject);
             Assert.DoesNotThrow(() => spine.Straighten());
         }
+
+        /// <summary>Players who come over the network are turned after the animator has been told about their feet.</summary>
+        [Test]
+        public void Feet_stay_when_the_player_above_them_turns_later_in_the_frame()
+        {
+            var player = new GameObject("Player").transform;
+            figure.transform.SetParent(player, false);
+            var (foot, chest) = (Bone("foot_l").rotation, Bone("spine_03").rotation);
+            spine.Stand(0f);
+            player.rotation = Quaternion.Euler(0f, 20f, 0f);
+            spine.Plant();
+            spine.Bend();
+
+            Assert.That(Quaternion.Angle(Bone("foot_l").rotation, foot), Is.LessThan(0.1f));
+            Assert.That(Quaternion.Angle(Bone("spine_03").rotation, Quaternion.Euler(0f, 20f, 0f) * chest), Is.LessThan(0.5f));
+            figure.transform.SetParent(null);
+            Object.DestroyImmediate(player.gameObject);
+        }
     }
 }

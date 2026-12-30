@@ -86,9 +86,9 @@ namespace Game.Player
             var animator = body.Animator;
             animator.enabled = true;
             Step(animator);
-            spine.Aim(look.Pitch.Value, feet.Twist);
+            spine.Aim(look.ShownPitch, feet.Twist);
             spine.Gesture = face.HeadTurn;
-            animator.SetFloat(LookPitch, look.Pitch.Value);
+            animator.SetFloat(LookPitch, look.ShownPitch);
             animator.SetBool(TorchUp, SurvivorPose.TorchUp(torch.IsOn.Value, false));
             animator.SetBool(RadioUp, talks);
         }
@@ -108,6 +108,7 @@ namespace Game.Player
             var yaw = transform.eulerAngles.y;
             feet.Step(Time.deltaTime, yaw, move.magnitude > Standing);
             body.transform.localRotation = Quaternion.Euler(0f, -feet.Twist, 0f);
+            spine.Stand(yaw - feet.Twist);
 
             var position = transform.position;
             var size = body.transform.lossyScale.y;
@@ -144,6 +145,7 @@ namespace Game.Player
 
             feet.Reset();
             spine.Aim(0f, 0f);
+            spine.Stand(null);
             spine.Gesture = Vector2.zero;
             spine.Straighten();
             body.transform.localRotation = Quaternion.identity;

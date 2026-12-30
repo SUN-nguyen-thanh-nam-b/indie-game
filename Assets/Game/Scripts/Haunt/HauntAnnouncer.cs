@@ -40,7 +40,7 @@ namespace Game.Haunt
             AnnounceRpc(new FixedString64Bytes(key), packed, target);
         }
 
-        [Rpc(SendTo.SpecifiedInParams)]
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
         void AnnounceRpc(FixedString64Bytes key, FixedString128Bytes[] args, RpcParams rpcParams)
         {
             var text = new string[args.Length];

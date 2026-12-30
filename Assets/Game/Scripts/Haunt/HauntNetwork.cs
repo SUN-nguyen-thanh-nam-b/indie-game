@@ -181,7 +181,7 @@ namespace Game.Haunt
 
         void OnStateChanged(HauntStateData previous, HauntStateData current) => StateChanged?.Invoke();
 
-        [Rpc(SendTo.Everyone)]
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void HauntRolledRpc(byte[] faces, byte omenCount)
         {
             HauntRolled?.Invoke(faces.Select(face => (int)face).ToArray(), omenCount);

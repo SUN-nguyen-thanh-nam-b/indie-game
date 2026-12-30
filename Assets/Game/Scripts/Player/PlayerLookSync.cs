@@ -10,7 +10,12 @@ namespace Game.Player
 
         public readonly NetworkVariable<float> Pitch = new(0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        /// <summary>Degrees below the horizon as everybody here sees it: at once for one's own eyes, without steps for others.</summary>
+        public float ShownPitch { get; private set; }
+
         float sent;
+
+        public override void OnNetworkSpawn() => ShownPitch = Pitch.Value;
 
         void LateUpdate()
         {
@@ -21,11 +26,12 @@ namespace Game.Player
 
             if (!IsOwner)
             {
-                eyes.localRotation = Quaternion.Euler(Pitch.Value, 0f, 0f);
+                ShownPitch = FlashlightRules.EasedPitch(ShownPitch, Pitch.Value, Time.deltaTime);
+                eyes.localRotation = Quaternion.Euler(ShownPitch, 0f, 0f);
                 return;
             }
 
-            var now = Mathf.DeltaAngle(0f, eyes.localEulerAngles.x);
+            var now = ShownPitch = Mathf.DeltaAngle(0f, eyes.localEulerAngles.x);
             if (FlashlightRules.ShouldSendPitch(sent, now))
             {
                 sent = now;

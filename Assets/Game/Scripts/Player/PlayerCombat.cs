@@ -43,7 +43,7 @@ namespace Game.Player
             }
         }
 
-        [Rpc(SendTo.Server)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void AttackRpc(RpcParams rpcParams = default)
         {
             if (!life.CanFight.Value || !life.IsAlive || Time.time < nextAttackAt)

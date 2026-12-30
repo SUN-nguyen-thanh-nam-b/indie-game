@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Core;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -9,6 +10,10 @@ namespace Game.Player
     {
         public readonly NetworkVariable<bool> AwaitingReturn = new();
         public readonly NetworkVariable<double> ReturnAt = new();
+        public readonly NetworkVariable<Vector3> ReturnTo = new();
+
+        /// <summary>When this player came back to life; null once they stand where that happens.</summary>
+        float? livesSince;
 
         public event Action<int> HitTakenServer;
 
@@ -29,6 +34,7 @@ namespace Game.Player
         public void ReviveServer(Vector3 position, PlayerKeep keep)
         {
             RequireServer();
+            ReturnTo.Value = position;
             GetComponent<PlayerRelocator>().MoveServer(position);
             IsGhost.Value = false;
             AwaitingReturn.Value = false;
@@ -41,6 +47,15 @@ namespace Game.Player
         {
             RequireServer();
             AwaitingReturn.Value = false;
+        }
+
+        void Update()
+        {
+            if (livesSince is { } since && ReturnArrival.IsHere(transform.position, ReturnTo.Value, Time.time - since))
+            {
+                livesSince = null;
+                ApplyLook();
+            }
         }
 
         void OnReturnChanged(bool previous, bool current) => Changed?.Invoke();

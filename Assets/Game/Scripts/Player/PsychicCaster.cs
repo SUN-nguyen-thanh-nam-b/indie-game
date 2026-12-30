@@ -149,7 +149,7 @@ namespace Game.Player
             }
         }
 
-        [Rpc(SendTo.Everyone)]
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void BoltRpc(NetworkObjectReference target, Vector3 origin, Vector3 direction, bool homing)
         {
             view.Launch(target.TryGet(out NetworkObject body) ? body : null, origin, direction, homing);

@@ -46,7 +46,7 @@ namespace Game.Player
             }
         }
 
-        [Rpc(SendTo.Server)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void SignalRpc()
         {
             var now = NetworkManager.ServerTime.Time;
@@ -59,7 +59,7 @@ namespace Game.Player
             ShowRpc(transform.position + Vector3.up * ChestHeight);
         }
 
-        [Rpc(SendTo.Everyone)]
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void ShowRpc(Vector3 at)
         {
             Instantiate(mistPrefab, at, Quaternion.identity);

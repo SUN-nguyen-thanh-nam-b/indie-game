@@ -22,7 +22,7 @@ namespace Game.Player
             ShowRpc(transform.position + Vector3.up * Height, damage);
         }
 
-        [Rpc(SendTo.Everyone)]
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void ShowRpc(Vector3 position, int damage) => Shown?.Invoke(position, damage);
     }
 }

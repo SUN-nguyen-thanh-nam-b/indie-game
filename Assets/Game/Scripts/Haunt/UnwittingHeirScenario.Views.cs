@@ -18,7 +18,7 @@ namespace Game.Haunt
 
         bool IsHeir => haunt.TraitorClientId == NetworkManager.LocalClientId;
 
-        [Rpc(SendTo.SpecifiedInParams)]
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
         void OrderRpc(SealData area, RpcParams rpcParams) => order = area;
 
         public IEnumerable<StatusLine> StatusFor(PlayerLife viewer)

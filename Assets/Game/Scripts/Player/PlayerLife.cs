@@ -123,6 +123,7 @@ namespace Game.Player
                 LocalGhostChanged?.Invoke();
             }
 
+            livesSince = current ? null : Time.time;
             ApplyLook();
             Changed?.Invoke();
         }
@@ -135,7 +136,7 @@ namespace Game.Player
         void ApplyLook()
         {
             GetComponent<CharacterController>().enabled = IsAlive;
-            body.Show(BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value), BodyView.Look(IsGhost.Value, Side));
+            body.Show(BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value, livesSince != null), BodyView.Look(IsGhost.Value, Side));
         }
 
         bool LocalIsGhost()

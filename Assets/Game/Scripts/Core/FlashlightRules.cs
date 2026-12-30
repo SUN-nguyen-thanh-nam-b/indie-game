@@ -19,6 +19,11 @@ namespace Game.Core
 
         public static LightShadows Shadows(bool isOwner) => isOwner ? LightShadows.Soft : LightShadows.None;
 
+        const float PitchFollows = 18f;
+
+        /// <summary>The look shown for somebody else, on its way to the one that was sent.</summary>
+        public static float EasedPitch(float shown, float sent, float deltaTime) => Mathf.Lerp(shown, sent, 1f - Mathf.Exp(-PitchFollows * deltaTime));
+
         public static bool ShouldSendPitch(float sent, float now) => Mathf.Abs(now - sent) > PitchStep;
     }
 }

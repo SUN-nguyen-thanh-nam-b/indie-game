@@ -94,6 +94,24 @@ namespace Game.Tests.EditMode
             Assert.That(FlashlightRules.ShouldSendPitch(10f, 7.5f), Is.True);
         }
 
+        /// <summary>What comes over the network comes in steps of two degrees; heads and lights glide from one to the next.</summary>
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(200)]
+        public void Look_of_others_glides_after_what_was_sent(int rate)
+        {
+            var (shown, farthest) = (0f, 0f);
+            for (var i = 0; i < rate / 5; i++)
+            {
+                var next = FlashlightRules.EasedPitch(shown, 2f, 1f / rate);
+                farthest = UnityEngine.Mathf.Max(farthest, next - shown);
+                shown = next;
+            }
+
+            Assert.That(farthest, Is.LessThan(1f), "degrees in one frame");
+            Assert.That(shown, Is.EqualTo(2f).Within(0.1f), "a fifth of a second later");
+        }
+
         [Test]
         public void Hud_shows_the_flashlight_hint()
         {

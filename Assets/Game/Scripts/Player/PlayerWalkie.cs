@@ -88,7 +88,7 @@ namespace Game.Player
             }
         }
 
-        [Rpc(SendTo.Server)]
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void ToggleWalkieRpc()
         {
             if (Debug.isDebugBuild)

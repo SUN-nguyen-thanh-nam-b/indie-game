@@ -122,7 +122,7 @@ namespace Game.Exploration
             }
         }
 
-        [Rpc(SendTo.SpecifiedInParams)]
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
         void ShowCardRpc(FixedString32Bytes cardId, byte[] faces, byte outcomeIndex, RpcParams rpcParams)
         {
             CardShown?.Invoke(new CardShown(cardId.ToString(), faces.Select(face => (int)face).ToArray(), outcomeIndex));
