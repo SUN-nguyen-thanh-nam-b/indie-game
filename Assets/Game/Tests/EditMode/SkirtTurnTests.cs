@@ -55,5 +55,41 @@ namespace Game.Tests.EditMode
             Assert.That(farthest, Is.LessThan(0.15f), told);
             Assert.That(after, Is.LessThan(0.04f), told);
         }
+
+        /// <summary>Wool that nobody looks at is not worked out; it must not come back into view on its way from where it was last seen.</summary>
+        [Test]
+        public void Wool_that_rested_starts_again_on_the_hips()
+        {
+            figure.GetComponent<CharacterBody>().Dress(Who, Who.Outfit.With(OutfitSlot.Bottom, "bottom_skirt_wool"));
+            var skirt = figure.GetComponentInChildren<HangingSkirt>();
+            Hang(1f / Rate);
+            var hung = skirt.Bones.Select(bone => figure.transform.InverseTransformPoint(bone.position)).ToArray();
+            skirt.Rest();
+            figure.transform.SetPositionAndRotation(new Vector3(0.6f, 0f, 0.4f), Quaternion.Euler(0f, 140f, 0f));
+            Hang(1f / Rate);
+
+            Assert.That(skirt.Bones.Select(bone => figure.transform.InverseTransformPoint(bone.position)).Zip(hung, Vector3.Distance).Max(), Is.LessThan(0.03f));
+        }
+
+        [TestCase(BodyMode.Visible, true)]
+        [TestCase(BodyMode.ShadowsOnly, false)]
+        [TestCase(BodyMode.Hidden, false)]
+        public void Only_wool_that_somebody_sees_is_worked_out(BodyMode mode, bool isSeen)
+        {
+            var body = figure.GetComponent<CharacterBody>();
+            body.Dress(Who, Who.Outfit.With(OutfitSlot.Bottom, "bottom_skirt_wool"));
+            body.Show(mode, BodyLook.Normal);
+            var eye = new GameObject("Eye").AddComponent<Camera>();
+            var picture = new RenderTexture(64, 64, 16);
+            eye.targetTexture = picture;
+            eye.transform.position = new Vector3(0f, 1f, 3f);
+            eye.transform.LookAt(Vector3.up);
+            eye.Render();
+            var seen = figure.GetComponentInChildren<HangingSkirt>().IsSeen;
+            Object.DestroyImmediate(eye.gameObject);
+            Object.DestroyImmediate(picture);
+
+            Assert.That(seen, Is.EqualTo(isSeen));
+        }
     }
 }

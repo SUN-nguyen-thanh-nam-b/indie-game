@@ -38,6 +38,8 @@ namespace Game.Player
         /// <summary>The share of the way back down to the thigh that folded cloth sinks on somebody upright, and on somebody who lies.</summary>
         const float Sinks = 0.2f;
         const float SinksLying = 0.42f;
+        /// <summary>Degrees by which the front comes down on the legs of who lies on the back.</summary>
+        const float Settles = 10f;
         /// <summary>How far up the spine points on somebody who lies and on somebody upright: 1 is straight up.</summary>
         const float Lies = 0.2f;
         const float Stands = 0.9f;
@@ -83,6 +85,9 @@ namespace Game.Player
 
         /// <summary>1 for somebody who stands, 0 for somebody who lies.</summary>
         public float Upright => Mathf.InverseLerp(Lies, Stands, transform.TransformDirection(up).y);
+
+        /// <summary>1 for somebody whose belly looks up, 0 for somebody who stands or lies on it.</summary>
+        float OnTheBack => (1f - Upright) * Mathf.Clamp01(transform.TransformDirection(ahead).normalized.y);
 
         /// <summary>Where cloth goes that rests at this spot, seen from the hips: shared among the bones as in garment_drape.join_legs.</summary>
         public Vector3 Carry(Vector3 spot)
@@ -148,7 +153,7 @@ namespace Game.Player
             var spread = Mathf.Max(own.outward, other.inward - Crossed);
             var aside = Quaternion.AngleAxis(spread * side.Outward, ahead);
             var fold = Mathf.InverseLerp(Folds, Folded, front);
-            var lifted = Quaternion.AngleAxis(-front * (1f - fold * Mathf.Lerp(SinksLying, Sinks, Upright)), right);
+            var lifted = Quaternion.AngleAxis(Settles * OnTheBack * Mathf.InverseLerp(Folds + 12f, Folds - 6f, Mathf.Max(own.ahead, other.ahead)) - front * (1f - fold * Mathf.Lerp(SinksLying, Sinks, Upright)), right);
             var groin = ahead * Groin.x + up * Groin.y;
             var over = Vector3.Lerp(lifted * ahead * (Mathf.Sin(front * Mathf.Deg2Rad) * Bulge), groin - lifted * groin,
                 fold * Upright * Mathf.InverseLerp(Beside, 0f, Mathf.Max(own.outward, own.inward)));

@@ -123,6 +123,20 @@ namespace Game.Player
             }
         }
 
+        /// <summary>The outfit as it can be drawn: what has no model for this build gives way to the usual piece.</summary>
+        public Outfit Wearable(CharacterProfile profile, Outfit outfit)
+        {
+            foreach (OutfitSlot slot in Enum.GetValues(typeof(OutfitSlot)))
+            {
+                if (outfit.Item(slot) != null && Item(outfit.Item(slot), profile.Build, outfit.Variant(slot)) == null)
+                {
+                    outfit = outfit.With(slot, profile.Outfit.Item(slot));
+                }
+            }
+
+            return outfit.Settled(profile.Outfit);
+        }
+
         /// <summary>This character, or the first one that can be drawn while the models of this one are not there yet.</summary>
         public CharacterProfile Drawable(CharacterProfile profile) =>
             CharacterRoster.All.Prepend(profile).First(character => !Missing(character, character.Outfit).Any());

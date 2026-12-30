@@ -101,7 +101,7 @@ namespace Game.Tests.EditMode
 
         void Bend(string top, float ahead, float aside)
         {
-            body.Dress(who, who.Outfit.With(OutfitSlot.Top, top));
+            body.Dress(who, Wardrobe.In(who, top));
             body.Animator.Update(0f);
             held.Carry(true, true, false);
             var back = body.Bone("spine_01");

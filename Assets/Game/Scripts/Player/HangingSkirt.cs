@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Game.Player
 {
@@ -14,19 +15,12 @@ namespace Game.Player
         const string Prefix = "skirt_";
         /// <summary>How strongly wool goes back to its cut, per second, on somebody upright and on somebody who lies.</summary>
         const float Keeps = 3f;
-        const float KeepsLying = 1f;
+        const float KeepsLying = 0.3f;
         /// <summary>The share of the way of the hips, and of a turn on the spot, that the cloth goes along without being dragged.</summary>
         const float Along = 0.9f;
         const float Jump = 1f;
-        /// <summary>
-        /// Down a leg with wool on it: which joint it is measured from, the share of the way to the next one, the metres by which
-        /// the flesh lies ahead of the bone, and how thick it is from there.
-        /// </summary>
-        static readonly (int joint, float share, float ahead, float thick)[] Shape =
-        {
-            (0, 0f, 0.005f, 0.118f), (0, 0.5f, 0.018f, 0.105f), (1, 0f, 0f, 0.086f), (1, 0.35f, -0.025f, 0.094f), (1, 1f, -0.01f, 0.065f),
-        };
-
+        /// <summary>How much a sewn hem goes on in the direction of the wool above it; without that it flips over when a knee folds it.</summary>
+        const float HemStiff = 0.7f;
         /// <summary>Metres by which a lifted thigh pushes the wool out right under the hem of the top.</summary>
         const float Gives = 0.04f;
         /// <summary>Metres of the wool above the floor.</summary>
@@ -43,6 +37,7 @@ namespace Game.Player
         [SerializeField, HideInInspector] Vector3 stood;
         [SerializeField, HideInInspector] float faced;
         [SerializeField, HideInInspector] bool hangs;
+        [SerializeField, HideInInspector] Renderer[] wool = { };
 
         Vector3[] shape;
         Vector3[] looks;
@@ -61,7 +56,7 @@ namespace Game.Player
             var skirt = new GameObject("Skirt").AddComponent<HangingSkirt>();
             skirt.transform.SetParent(hips, false);
             (skirt.hem, skirt.ground) = (hem, figure);
-            skirt.joints = new[] { "_l", "_r" }.SelectMany(side => new[] { "thigh" + side, $"thigh{side}/calf{side}", $"thigh{side}/calf{side}/foot{side}" }).Select(hips.Find).ToArray();
+            skirt.joints = ClothLegs.Joints(hips);
             skirt.rows = own.Count(bone => bone.name.StartsWith(own[0].name[..^1]));
             skirt.rest = own.Select(bone => bone.localPosition).ToArray();
             skirt.bones = own.Select(bone =>
@@ -77,6 +72,14 @@ namespace Game.Player
         }
 
         public Transform[] Bones => bones;
+
+        public void Watch(Renderer[] parts) => wool = parts;
+
+        /// <summary>In the picture of a camera, and not as somebody's own shadow only.</summary>
+        public bool IsSeen => System.Array.Exists(wool, part => part.enabled && part.isVisible && part.shadowCastingMode != ShadowCastingMode.ShadowsOnly);
+
+        /// <summary>Leaves the wool as it is until the next time it hangs, which starts from the hips.</summary>
+        public void Rest() => hangs = false;
 
         public void Hang(float seconds)
         {
@@ -104,7 +107,7 @@ namespace Game.Player
             {
                 var size = ground.lossyScale.y;
                 Look(hips);
-                Reach(hips, size);
+                ClothLegs.Reach(limbs, joints, -hips.TransformDirection(hem.Up), hips.TransformDirection(hem.Ahead).normalized, size);
                 GiveWay(Gives * size);
                 cloth.Fall(seconds, hips.lossyScale.y, shape, Mathf.Lerp(KeepsLying, Keeps, hem.Upright), looks, limbs, ground.position.y + Floor * size);
             }
@@ -120,7 +123,7 @@ namespace Game.Player
         {
             if (shape == null)
             {
-                (shape, looks, limbs) = (new Vector3[rest.Length], new Vector3[rest.Length / rows], new ClothLimb[2 * (Shape.Length - 1)]);
+                (shape, looks, limbs) = (new Vector3[rest.Length], new Vector3[rest.Length / rows], new ClothLimb[ClothLegs.Limbs]);
             }
         }
 
@@ -132,6 +135,10 @@ namespace Game.Player
             if (row < rows - 1)
             {
                 up = up.normalized + (spots[index + 1] - spots[index]).normalized;
+            }
+            else
+            {
+                up = up.normalized + (spots[index - 1] - spots[index - 2]).normalized * HemStiff;
             }
 
             return Quaternion.LookRotation(Vector3.Cross(spots[cloth.Beside(index)] - spots[cloth.Beside(index, -1)], up), -up);
@@ -151,23 +158,6 @@ namespace Game.Player
             }
         }
 
-        void Reach(Transform hips, float size)
-        {
-            var (down, ahead) = (-hips.TransformDirection(hem.Up), hips.TransformDirection(hem.Ahead).normalized);
-            for (var i = 0; i < limbs.Length; i++)
-            {
-                var part = i % (Shape.Length - 1);
-                var leg = i / (Shape.Length - 1) * 3;
-                var (from, to) = (Shape[part], Shape[part + 1]);
-                var outside = Quaternion.FromToRotation(down, joints[leg + from.joint + 1].position - joints[leg + from.joint].position);
-                limbs[i] = new ClothLimb
-                {
-                    From = Middle(leg, from) + outside * ahead * (from.ahead * size), To = Middle(leg, to) + outside * ahead * (to.ahead * size),
-                    FromRadius = from.thick * size, ToRadius = to.thick * size, Outside = outside,
-                };
-            }
-        }
-
         void GiveWay(float most)
         {
             for (var i = 0; i < shape.Length; i += rows)
@@ -182,9 +172,16 @@ namespace Game.Player
             }
         }
 
-        Vector3 Middle(int leg, (int joint, float share, float ahead, float thick) ring) =>
-            Vector3.Lerp(joints[leg + ring.joint].position, joints[leg + ring.joint + 1].position, ring.share);
-
-        void LateUpdate() => Hang(Time.deltaTime);
+        void LateUpdate()
+        {
+            if (IsSeen)
+            {
+                Hang(Time.deltaTime);
+            }
+            else
+            {
+                Rest();
+            }
+        }
     }
 }

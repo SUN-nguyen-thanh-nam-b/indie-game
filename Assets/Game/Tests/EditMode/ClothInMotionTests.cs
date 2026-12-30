@@ -20,7 +20,7 @@ namespace Game.Tests.EditMode
         public void Cloth_twists_over_the_whole_back(string item)
         {
             var body = figure.GetComponent<CharacterBody>();
-            body.Dress(Who, Who.Outfit.With(OutfitSlot.Top, item));
+            body.Dress(Who, Wardrobe.In(Who, item));
             var coat = Part(item);
             var before = Points(coat);
             foreach (var bone in new[] { "spine_01", "spine_02", "spine_03" })
@@ -67,7 +67,7 @@ namespace Game.Tests.EditMode
         public void Armpit_folds_softly_under_a_raised_arm(string item)
         {
             var body = figure.GetComponent<CharacterBody>();
-            body.Dress(Who, Who.Outfit.With(OutfitSlot.Top, item));
+            body.Dress(Who, Wardrobe.In(Who, item));
             figure.transform.localScale = Vector3.one;
             animator = body.Animator;
             var top = Part(item);

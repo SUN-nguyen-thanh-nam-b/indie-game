@@ -29,6 +29,13 @@ namespace Game.Tests.EditMode
         public static IEnumerable<object[]> Dressed => People.Select(id => (id, top: CharacterRoster.For(id).Outfit.Item(OutfitSlot.Top)))
             .Union(Models.SelectMany(id => TopIds.Select(top => (id, top)))).Select(pair => new object[] { pair.id, pair.top });
 
+        /// <summary>Somebody in another top, and in trousers if it does not go over what they wear.</summary>
+        public static Outfit In(CharacterProfile who, string top)
+        {
+            var outfit = who.Outfit.With(OutfitSlot.Top, top);
+            return outfit.Settled(who.Outfit).Item(OutfitSlot.Top) == top ? outfit : outfit.With(OutfitSlot.Bottom, "bottom_jeans");
+        }
+
         /// <summary>Names of the item files, such as hair_ponytail_f_underhat.</summary>
         public static IEnumerable<string> Items => AssetDatabase.FindAssets("t:Model", new[] { CharacterModels.ItemFolder })
             .Select(AssetDatabase.GUIDToAssetPath).Select(System.IO.Path.GetFileNameWithoutExtension).OrderBy(name => name);

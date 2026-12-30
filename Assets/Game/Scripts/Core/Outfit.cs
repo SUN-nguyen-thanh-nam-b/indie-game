@@ -12,6 +12,10 @@ namespace Game.Core
 
         const string HighShoes = "shoes_high_";
         const string Skirt = "bottom_skirt_";
+        const string Puffer = "top_puffer";
+
+        /// <summary>Too long and slack to be worn over a skirt.</summary>
+        static readonly string[] OverTrousersOnly = { "top_coat_long", "top_sweater_heavy" };
 
         static readonly OutfitSlot[] Required = { OutfitSlot.Top, OutfitSlot.Bottom, OutfitSlot.Shoes };
 
@@ -33,11 +37,24 @@ namespace Game.Core
 
         public Outfit With(OutfitSlot slot, string itemId) => new(new Dictionary<OutfitSlot, string>(items) { [slot] = itemId });
 
+        bool WearsSkirt => Item(OutfitSlot.Bottom).StartsWith(Skirt);
+
+        bool CoversSkirt => WearsSkirt && OverTrousersOnly.Contains(Item(OutfitSlot.Top));
+
+        /// <summary>The same without what cannot be worn together: a long top over a skirt, a scarf round the collar of a puffer.</summary>
+        /// <param name="usual">What this person wears otherwise; its pieces take the place of those that go.</param>
+        public Outfit Settled(Outfit usual)
+        {
+            var settled = CoversSkirt ? With(OutfitSlot.Top, usual.Item(OutfitSlot.Top)) : this;
+            settled = settled.CoversSkirt ? settled.With(OutfitSlot.Bottom, usual.Item(OutfitSlot.Bottom)) : settled;
+            return settled.Item(OutfitSlot.Top) == Puffer ? settled.With(OutfitSlot.Scarf, null) : settled;
+        }
+
         /// <summary>The cut of an item that goes with the rest of the outfit, or null for its usual one.</summary>
         public string Variant(OutfitSlot slot) => slot switch
         {
             OutfitSlot.Hair when Item(OutfitSlot.Hair) != null && Item(OutfitSlot.Hat) != null => UnderHat,
-            OutfitSlot.Bottom when Item(OutfitSlot.Shoes).StartsWith(HighShoes) && !Item(OutfitSlot.Bottom).StartsWith(Skirt) => Tucked,
+            OutfitSlot.Bottom when Item(OutfitSlot.Shoes).StartsWith(HighShoes) && !WearsSkirt => Tucked,
             _ => null,
         };
     }

@@ -61,5 +61,46 @@ namespace Game.Tests.EditMode
             Assert.That(Dressed().Variant(OutfitSlot.Bottom), Is.Null);
             Assert.That(booted.Variant(OutfitSlot.Top), Is.Null);
         }
+
+        [TestCase("top_coat_long")]
+        [TestCase("top_sweater_heavy")]
+        public void Long_tops_do_not_go_over_a_skirt(string top)
+        {
+            var usual = Dressed().With(OutfitSlot.Bottom, "bottom_skirt_wool");
+
+            Assert.That(usual.With(OutfitSlot.Top, top).Settled(usual).Item(OutfitSlot.Top), Is.EqualTo("top_a"));
+            Assert.That(Dressed().With(OutfitSlot.Top, top).Settled(usual).Item(OutfitSlot.Top), Is.EqualTo(top), "over trousers they do");
+        }
+
+        [Test]
+        public void Whoever_always_wears_a_long_coat_keeps_it_and_leaves_the_skirt()
+        {
+            var usual = Dressed().With(OutfitSlot.Top, "top_coat_long");
+            var settled = usual.With(OutfitSlot.Bottom, "bottom_skirt_wool").Settled(usual);
+
+            Assert.That(settled.Item(OutfitSlot.Top), Is.EqualTo("top_coat_long"));
+            Assert.That(settled.Item(OutfitSlot.Bottom), Is.EqualTo("bottom_a"));
+        }
+
+        [Test]
+        public void No_scarf_goes_round_the_collar_of_a_puffer()
+        {
+            var scarfed = Dressed().With(OutfitSlot.Scarf, "scarf_red");
+
+            Assert.That(scarfed.With(OutfitSlot.Top, "top_puffer").Settled(scarfed).Item(OutfitSlot.Scarf), Is.Null);
+            Assert.That(scarfed.Settled(scarfed).Item(OutfitSlot.Scarf), Is.EqualTo("scarf_red"));
+        }
+
+        [Test]
+        public void Everybody_can_wear_what_they_come_in()
+        {
+            foreach (var character in CharacterRoster.All)
+            {
+                foreach (OutfitSlot slot in System.Enum.GetValues(typeof(OutfitSlot)))
+                {
+                    Assert.That(character.Outfit.Settled(character.Outfit).Item(slot), Is.EqualTo(character.Outfit.Item(slot)), character.Id);
+                }
+            }
+        }
     }
 }

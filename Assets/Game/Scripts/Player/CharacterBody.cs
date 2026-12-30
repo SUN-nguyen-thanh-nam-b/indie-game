@@ -48,6 +48,7 @@ namespace Game.Player
                 Embody(profile);
             }
 
+            outfit = catalog.Wearable(profile, outfit);
             foreach (var slot in Slots)
             {
                 Wear(slot, outfit.Item(slot), profile, outfit.Variant(slot));
@@ -156,9 +157,14 @@ namespace Game.Player
                 bones[bone.name] = bone;
             }
 
-            worn[slot] = (key, meshes
-                .Select(source => new BodyPart(WornMesh.Hang(source, source.name == FarMesh ? key + BodyDistance.Far : key,
-                    catalog.Materials(item, profile.Id, source.sharedMaterials), transform, bones, Hips))).ToList(), skirt);
+            var hung = meshes.Select(source => WornMesh.Hang(source, source.name == FarMesh ? key + BodyDistance.Far : key,
+                catalog.Materials(item, profile.Id, source.sharedMaterials), transform, bones, Hips)).ToArray();
+            if (skirt != null)
+            {
+                skirt.Watch(hung);
+            }
+
+            worn[slot] = (key, hung.Select(part => new BodyPart(part)).ToList(), skirt);
         }
 
         void Refresh()
