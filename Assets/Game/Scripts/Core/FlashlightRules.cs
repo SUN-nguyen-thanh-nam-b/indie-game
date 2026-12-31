@@ -19,6 +19,12 @@ namespace Game.Core
 
         public static LightShadows Shadows(bool isOwner) => isOwner ? LightShadows.Soft : LightShadows.None;
 
+        /// <summary>How long the torches take to go dark and come back while the traitor changes.</summary>
+        public const float DipSeconds = 0.5f;
+
+        /// <summary>The share of its light that a torch has left so long after the dip began: none halfway through.</summary>
+        public static float Dip(float seconds) => Mathf.SmoothStep(0f, 1f, Mathf.Abs(seconds / DipSeconds * 2f - 1f));
+
         const float PitchFollows = 18f;
 
         /// <summary>The look shown for somebody else, on its way to the one that was sent.</summary>

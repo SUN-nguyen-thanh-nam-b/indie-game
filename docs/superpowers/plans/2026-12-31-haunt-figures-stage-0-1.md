@@ -201,7 +201,7 @@ Tạm dùng quần áo có sẵn làm hình của người thừa kế; Task 6 t
   - `LivingFace.MouthShut { get; set; }`
   - `interface IFormStage { string Id { get; } int FormStage { get; } }`, `UnwittingHeirScenario.FormStage => Done.Value`
 
-- [ ] **Bước 1:** Viết test thất bại:
+- [x] **Bước 1:** Viết test thất bại:
 
 ```csharp
 [TestCase(HauntPhase.Exploring, true,  true,  false, false)]
@@ -229,13 +229,25 @@ public void Torches_dip_for_half_a_second(float seconds, float light)
 [Test] public void Scenarios_without_a_form_keep_the_dark_look()   // For(...) null với 7 kịch bản phản bội còn lại
 ```
 
-- [ ] **Bước 2:** Chạy bốn lớp test. Mong đợi: FAIL ở assertion.
-- [ ] **Bước 3:** Cài đặt. `TraitorFormView.LateUpdate` so hình cần mặc với hình đang mặc rồi mới gọi `Wear`, nên người vào muộn, sống lại và đổi nấc đi chung một đường.
-- [ ] **Bước 4:** Đèn chỉ tối khi máy này **đã thấy pha Exploring** và đây là lần đổi đầu tiên của trận. Hình đổi ở giây 0,25. Kẻ phản bội biến mất trong lúc chờ thì bỏ việc đổi, đèn vẫn sáng lại vì mỗi đèn tự đếm giờ.
-- [ ] **Bước 5:** `FallRpc` đặt `IsFalling`, mặc lại quần áo cũ, rồi mới `Take(body)`. `IsFalling` hết khi `IsGhost` đổi.
-- [ ] **Bước 6:** Chạy bốn lớp test, rồi cả bộ. Mong đợi: PASS.
-- [ ] **Bước 7:** Hai máy, trận `the_unwitting_heir`: đổi hình lúc đèn tối; ngã bằng quần áo cũ; sống lại mặc hình; ngã lần cuối thành hồn ma như cũ; hết trận. Thêm ba ca: vào muộn khi `Done = 2`; vào muộn khi người thừa kế đang chờ sống lại; người thừa kế ngắt kết nối ở giây 0,1 của lúc đèn tối.
-- [ ] **Bước 8:** Commit `feat: change the traitor into the form of the haunt`.
+- [x] **Bước 2:** Chạy bốn lớp test. Mong đợi: FAIL ở assertion.
+- [x] **Bước 3:** Cài đặt. `TraitorFormView.LateUpdate` so hình cần mặc với hình đang mặc rồi mới gọi `Wear`, nên người vào muộn, sống lại và đổi nấc đi chung một đường.
+- [x] **Bước 4:** Đèn chỉ tối khi máy này **đã thấy pha Exploring** và đây là lần đổi đầu tiên của trận. Hình đổi ở giây 0,25. Kẻ phản bội biến mất trong lúc chờ thì bỏ việc đổi, đèn vẫn sáng lại vì mỗi đèn tự đếm giờ.
+- [x] **Bước 5:** `FallRpc` đặt `IsFalling`, mặc lại quần áo cũ, rồi mới `Take(body)`. `IsFalling` hết khi `IsGhost` đổi.
+- [x] **Bước 6:** Chạy bốn lớp test, rồi cả bộ. Mong đợi: PASS.
+- [x] **Bước 7:** Hai máy, trận `the_unwitting_heir`: đổi hình lúc đèn tối; ngã bằng quần áo cũ; sống lại mặc hình; ngã lần cuối thành hồn ma như cũ; hết trận. Thêm ba ca: vào muộn khi `Done = 2`; vào muộn khi người thừa kế đang chờ sống lại; người thừa kế ngắt kết nối ở giây 0,1 của lúc đèn tối.
+- [x] **Bước 8:** Commit `feat: change the traitor into the form of the haunt`.
+
+**Ghi chú khi làm (2026-12-31):**
+- Hình tạm của người thừa kế: `top_coat_long`, `bottom_trousers_grey`, `shoes_low_black`; ba nấc khác nhau ở khăn `scarf_red`, `scarf_cream`, `scarf_navy`. Áo khoác lấy màu của người mặc, vì vải chính trong kho đồ vốn vậy.
+- **Trước giây 0,25 kẻ phản bội vẫn mặc đồ thường, không phủ đen.** Nếu không giữ thì người đó đen ngay từ khung hình đầu, lúc đèn còn sáng, rồi mới đổi hình (`PlayerCharacter.StartTurning`).
+- Trong lúc `IsFalling`, thân đang đứng cũng bị ẩn, để không ai thấy hai thân nếu tin ngã tới trước tin chết.
+- `Wear` tự bỏ qua khi được gọi lại với cùng hình và nấc, nên `TraitorFormView` không nhớ riêng mình đã mặc gì. Nhờ vậy chết rồi sống lại trong cùng một khung hình dài vẫn được mặc lại hình.
+- `Wear` tắt loé trước khi thay đồ; nếu không, tay trần của Kofi còn trắng khi găng che lên rồi trắng tiếp ở lần đổi sau.
+- Chưa có kẻ phản bội thì tìm 0,25 giây một lần, không tìm mỗi khung hình.
+- Scene `GreyboxHouse` chỉ thêm `TraitorFormView`; ngoài ra chỉ đổi fileID và mã băm của `House` (tính từ fileID).
+- Hai và ba máy: đèn tối nhất ở giây 0,245–0,248, hình đổi ở 0,25–0,26; luật vẫn đếm mọi đèn đang sáng. Ngã bằng đồ cũ, sống lại có hình ngay, vào muộn không thấy đèn tối, người thừa kế rớt mạng ở giây 0,1 thì đèn sáng lại đủ.
+- Tắt ngang tiến trình của người thừa kế ở giây 0,1 (không báo ngắt kết nối): 4 giây sau thân họ vẫn còn trên hai máy kia và đã mặc hình, vì mạng chưa biết họ rớt. Chưa đợi xem bao lâu thì thân biến mất.
+- Cả bộ: 4.033 test xanh.
 
 ### Task 4: Thử năm chỗ rủi ro trong nhà thật, rồi DỪNG
 

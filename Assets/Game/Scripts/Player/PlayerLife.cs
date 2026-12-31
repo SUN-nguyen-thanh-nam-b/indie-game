@@ -36,14 +36,14 @@ namespace Game.Player
             IsGhost.OnValueChanged += OnGhostChanged;
             CanFight.OnValueChanged += OnFlagChanged;
             AwaitingReturn.OnValueChanged += OnReturnChanged;
-            LocalGhostChanged += ApplyLook;
+            LocalGhostChanged += RefreshLook;
             if (IsOwner)
             {
                 LocalGhostChanged?.Invoke();
             }
             else
             {
-                ApplyLook();
+                RefreshLook();
             }
 
             Changed?.Invoke();
@@ -55,7 +55,7 @@ namespace Game.Player
             IsGhost.OnValueChanged -= OnGhostChanged;
             CanFight.OnValueChanged -= OnFlagChanged;
             AwaitingReturn.OnValueChanged -= OnReturnChanged;
-            LocalGhostChanged -= ApplyLook;
+            LocalGhostChanged -= RefreshLook;
         }
 
         public void SetSideServer(CombatSide side)
@@ -112,7 +112,7 @@ namespace Game.Player
 
         void OnSideChanged(CombatSide previous, CombatSide current)
         {
-            ApplyLook();
+            RefreshLook();
             Changed?.Invoke();
         }
 
@@ -123,8 +123,9 @@ namespace Game.Player
                 LocalGhostChanged?.Invoke();
             }
 
+            IsFalling = false;
             livesSince = current ? null : Time.time;
-            ApplyLook();
+            RefreshLook();
             Changed?.Invoke();
         }
 
@@ -133,10 +134,11 @@ namespace Game.Player
             Changed?.Invoke();
         }
 
-        void ApplyLook()
+        public void RefreshLook()
         {
             GetComponent<CharacterController>().enabled = IsHere;
-            body.Show(BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value, livesSince != null), BodyView.Look(IsGhost.Value, Side));
+            var look = BodyView.Look(IsGhost.Value, Side, GetComponent<PlayerCharacter>().KeepsColours);
+            body.Show(BodyView.For(IsOwner, LocalIsGhost(), IsGhost.Value, livesSince != null || IsFalling), look);
         }
 
         bool LocalIsGhost()

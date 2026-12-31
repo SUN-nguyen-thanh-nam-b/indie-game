@@ -44,5 +44,13 @@ namespace Game.Tests.EditMode
         {
             Assert.That(BodyView.Look(isGhost, side), Is.EqualTo(look));
         }
+
+        [TestCase(false, CombatSide.Traitor, true, BodyLook.Normal)]
+        [TestCase(false, CombatSide.Traitor, false, BodyLook.Traitor)]
+        [TestCase(true, CombatSide.Traitor, true, BodyLook.Ghost)]
+        public void Look_knows_about_the_form(bool ghost, CombatSide side, bool transformed, BodyLook look)
+        {
+            Assert.That(BodyView.Look(ghost, side, transformed), Is.EqualTo(look));
+        }
     }
 }

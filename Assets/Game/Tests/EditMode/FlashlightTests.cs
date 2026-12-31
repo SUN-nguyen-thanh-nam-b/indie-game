@@ -86,6 +86,35 @@ namespace Game.Tests.EditMode
             Object.DestroyImmediate(player);
         }
 
+        [TestCase(0f, 1f)]
+        [TestCase(0.25f, 0f)]
+        [TestCase(0.5f, 1f)]
+        [TestCase(9f, 1f)]
+        public void Torches_dip_for_half_a_second(float seconds, float light)
+        {
+            Assert.That(FlashlightRules.Dip(seconds), Is.EqualTo(light).Within(1e-4f));
+        }
+
+        [Test]
+        public void Dipped_torch_still_counts_as_shining()
+        {
+            var player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/Player.prefab"));
+            var torch = player.GetComponent<PlayerFlashlight>();
+            torch.OnNetworkSpawn();
+            var beam = player.transform.Find("Eyes/Flashlight").GetComponent<Light>();
+            var ahead = beam.transform.position + beam.transform.forward * 3f;
+            Assert.That(torch.Lights(ahead, null), Is.True);
+
+            torch.Dim(0.25f);
+            Assert.That(beam.intensity, Is.Zero);
+            Assert.That((torch.Lights(ahead, null), torch.IsOn.Value, beam.enabled), Is.EqualTo((true, true, true)));
+
+            torch.Dim(0.5f);
+            Assert.That(beam.intensity, Is.EqualTo(FlashlightRules.Intensity).Within(1e-4f));
+            torch.OnNetworkDespawn();
+            Object.DestroyImmediate(player);
+        }
+
         [Test]
         public void Pitch_is_sent_past_two_degrees()
         {

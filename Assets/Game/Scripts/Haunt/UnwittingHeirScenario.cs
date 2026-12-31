@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Game.Haunt
 {
     [RequireComponent(typeof(HauntNetwork), typeof(MonsterSpawner))]
-    public sealed partial class UnwittingHeirScenario : NetworkBehaviour, IHauntScenario, IHauntStatus
+    public sealed partial class UnwittingHeirScenario : NetworkBehaviour, IHauntScenario, IHauntStatus, IFormStage
     {
         const float TickSeconds = 0.25f;
         const float ShadeOffset = 2.5f;
@@ -29,6 +29,8 @@ namespace Game.Haunt
         float nextTick;
 
         public string Id => HauntScenarios.UnwittingHeir;
+
+        public int FormStage => Done.Value;
 
         bool IsActive => IsSpawned && haunt.Phase == HauntPhase.Haunt && haunt.ScenarioId == Id;
 

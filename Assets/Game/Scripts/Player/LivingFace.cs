@@ -18,6 +18,9 @@ namespace Game.Player
 
         public bool Talking { get; set; }
 
+        /// <summary>For a covered face: the head still goes with the words, the mouth does not.</summary>
+        public bool MouthShut { get; set; }
+
         /// <summary>Degrees the head nods down and tilts to the right with the words.</summary>
         public Vector2 HeadTurn => shut || motion == null ? Vector2.zero : new Vector2(motion.Nod * NodDegrees, motion.Tilt * TiltDegrees);
 
@@ -66,6 +69,7 @@ namespace Game.Player
         {
             "Blink" => shut ? 1f : motion.Blink,
             _ when shut => 0f,
+            "Open" or "Wide" or "Round" when MouthShut => 0f,
             "Open" => motion.Open,
             "Wide" => motion.Wide,
             "Round" => motion.Round,

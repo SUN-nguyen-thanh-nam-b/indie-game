@@ -57,7 +57,7 @@ namespace Game.Player
             if (livesSince is { } since && ReturnArrival.IsHere(transform.position, ReturnTo.Value, Time.time - since))
             {
                 livesSince = null;
-                ApplyLook();
+                RefreshLook();
                 Changed?.Invoke();
             }
         }

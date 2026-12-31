@@ -8,18 +8,27 @@ namespace Game.Player
     {
         [SerializeField] FallenBody fallen;
 
+        /// <summary>From the fall until the news of the death: everyone but the owner hears of the two one after the other.</summary>
+        public bool IsFalling { get; private set; }
+
         // The dead see through their own eyes, so everyone but them watches the body fall.
         [Rpc(SendTo.NotOwner, InvokePermission = RpcInvokePermission.Server)]
-        void FallRpc()
+        void FallRpc() => Fall();
+
+        void Fall()
         {
             if (body.Parts.Count == 0)
             {
                 return;
             }
 
-            body.Show(BodyMode.Visible, BodyView.Look(false, Side));
+            IsFalling = IsAlive;
+            var character = GetComponent<PlayerCharacter>();
+            var look = BodyView.Look(false, Side, character.KeepsColours);
+            character.Wear(null, 0);
+            body.Show(BodyMode.Visible, look);
             Instantiate(fallen).Take(body);
-            ApplyLook();
+            RefreshLook();
         }
     }
 }

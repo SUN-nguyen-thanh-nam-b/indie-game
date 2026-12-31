@@ -16,6 +16,7 @@ namespace Game.Player
         InputAction toggle;
         PlayerLife life;
         Vector3? atEyes;
+        float? dipped;
 
         /// <summary>Hits are counted from beside the eyes, wherever the light is drawn from.</summary>
         public Vector3 Origin => beam.transform.parent.TransformPoint(atEyes ?? beam.transform.localPosition);
@@ -59,6 +60,24 @@ namespace Game.Player
             return FlashlightRules.CanShine(IsOn.Value, life.IsHere)
                 && LightBeam.Contains(Origin, lamp.forward, point, FlashlightRules.Range, FlashlightRules.OuterAngle)
                 && SightLine.Clear(Origin, point, transform, target);
+        }
+
+        /// <summary>Goes dark for a moment and comes back. A look only: to every rule the light shines on.</summary>
+        public void Dip() => dipped = 0f;
+
+        /// <param name="seconds">Since the dip began.</param>
+        public void Dim(float seconds)
+        {
+            dipped = seconds < FlashlightRules.DipSeconds ? seconds : null;
+            beam.intensity = FlashlightRules.Intensity * FlashlightRules.Dip(seconds);
+        }
+
+        void Update()
+        {
+            if (dipped is { } seconds)
+            {
+                Dim(seconds + Time.deltaTime);
+            }
         }
 
         void OnToggle(InputAction.CallbackContext context)

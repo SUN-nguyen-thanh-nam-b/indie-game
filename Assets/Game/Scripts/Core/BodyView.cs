@@ -27,7 +27,8 @@ namespace Game.Core
             return !isOnTheWay && GhostVisibility.IsVisible(viewerIsGhost, targetIsGhost) ? BodyMode.Visible : BodyMode.Hidden;
         }
 
-        public static BodyLook Look(bool isGhost, CombatSide side) =>
-            isGhost ? BodyLook.Ghost : side == CombatSide.Traitor ? BodyLook.Traitor : BodyLook.Normal;
+        /// <param name="isTransformed">Wears the form of the haunt instead of the dark.</param>
+        public static BodyLook Look(bool isGhost, CombatSide side, bool isTransformed = false) =>
+            isGhost ? BodyLook.Ghost : side == CombatSide.Traitor && !isTransformed ? BodyLook.Traitor : BodyLook.Normal;
     }
 }
