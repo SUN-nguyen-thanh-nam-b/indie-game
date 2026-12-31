@@ -175,7 +175,7 @@ public void Remains_stand_and_then_melt(float seconds, float left)
 - Vung xong thì về dáng đầu tiên trong danh sách. Hình đang giữ dáng khác thì phải tự gọi lại dáng đó (Task 8).
 - `MonsterRemains` lấy luôn hình đang mặc chứ không chép ra bản mới, nên không có khung hình nào thấy hai thân. Có thêm `MonsterRemains.prefab` và dải sương của người chơi dựng đứng quanh thân, vì tan mà không có sương thì trông như giấy rách.
 - **Sửa lỗi của Task 1:** `portrait.fbx` được nhập trước khi bộ nhập biết thư mục `Figures`, nên hình quay lưng về phía trước và méo khi chạy clip. Đã nhập lại, có test so dáng nghỉ với `tomas`. Thêm model vào thư mục mới thì biên dịch xong rồi mới chép FBX vào.
-- `LODGroup.SetLODs` tự đo lại cỡ và ghi đè số đã đặt. `BodyDistance` nay đặt cỡ sau cùng, nên người chơi cũng đổi sang mesh nhẹ đúng ở cỡ 1,8 m thay vì cỡ Unity tự đo.
+- `LODGroup.SetLODs` tự đo lại cỡ và ghi đè số đã đặt. `BodyDistance` nay đặt cỡ 1,8 m sau cùng. Cỡ cũ của người chơi do Unity đo là 3,2–3,45, nên ngưỡng đổi mesh hạ từ 0,5 xuống 0,26 để họ vẫn đổi sang mesh nhẹ ở khoảng 12 m như lúc được duyệt; có test cho cả sáu người.
 - Hai máy: máy khách thấy đúng một cảnh kết, dài 1,50 giây. Gục rồi dậy, rời phòng khi boss còn sống: không có cảnh kết. Hạ boss rồi rời ngay: nhật ký không có lỗi.
 - Cả bộ: 3.953 test xanh.
 

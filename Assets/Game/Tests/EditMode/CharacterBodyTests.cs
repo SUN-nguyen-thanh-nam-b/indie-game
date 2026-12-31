@@ -119,6 +119,23 @@ namespace Game.Tests.EditMode
             Assert.That(levels[1].screenRelativeTransitionHeight, Is.Zero);
         }
 
+        /// <summary>The light meshes were approved at 11 to 12 m, on the PC quality level and with the view of the players.</summary>
+        [TestCaseSource(typeof(Wardrobe), nameof(Wardrobe.People))]
+        public void Nobody_loses_detail_nearer_than_eleven_metres(string id)
+        {
+            const float lodBias = 2f;
+            const float view = 60f;
+            var who = CharacterRoster.For(id);
+            body.Dress(who, who.Outfit);
+
+            var group = body.GetComponent<LODGroup>();
+            var height = group.size * body.transform.lossyScale.y;
+            var metres = height * lodBias / (2f * Mathf.Tan(view / 2f * Mathf.Deg2Rad) * group.GetLODs()[0].screenRelativeTransitionHeight);
+
+            Assert.That(group.size, Is.EqualTo(1.8f).Within(0.001f));
+            Assert.That(metres, Is.GreaterThanOrEqualTo(11f));
+        }
+
         [Test]
         public void Walking_moves_the_clothes()
         {

@@ -9,7 +9,7 @@ namespace Game.Player
     {
         public const string Far = "Far";
         const float FigureHeight = 1.8f;
-        const float FarBelowScreenHeight = 0.5f;
+        const float FarBelowScreenHeight = 0.26f;
 
         /// <param name="parts">The light version of a part carries its name with "Far" behind it.</param>
         public static void Set(LODGroup levels, IReadOnlyCollection<Renderer> parts)
