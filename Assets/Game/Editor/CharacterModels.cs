@@ -28,6 +28,9 @@ namespace Game.Editor
 
         public static string ClipsPath(BodyBuild build) => $"Assets/Game/Art/Animation/clips_{Suffix(build)}.fbx";
 
+        /// <summary>The poses that only monsters stand in, from tools/blender/figures/figure_poses.py.</summary>
+        public static string FigureClipsPath(BodyBuild build) => $"Assets/Game/Art/Animation/figures_{Suffix(build)}.fbx";
+
         public static string MaterialPath(string name, string wearer = null) =>
             $"{MaterialFolder}{name}{(wearer == null ? "" : "_" + wearer)}.mat";
 
@@ -36,7 +39,7 @@ namespace Game.Editor
 
         public static bool IsBody(string path) => path.StartsWith(BodyFolder + "/");
 
-        public static bool IsClipFile(string path) => path == ClipsPath(BodyBuild.Female) || path == ClipsPath(BodyBuild.Male);
+        public static bool IsClipFile(string path) => path == ClipsPath(BodyBuild.Female) || path == ClipsPath(BodyBuild.Male) || path == FigureClipsPath(BodyBuild.Male);
 
         public static bool Loops(string clip) => Loop.Contains(clip);
 
@@ -44,7 +47,7 @@ namespace Game.Editor
         public static bool AddsUp(string clip) => clip == "Hit" || clip.EndsWith("Body");
 
         public static AnimationClip Clip(BodyBuild build, string name) =>
-            AssetDatabase.LoadAllAssetsAtPath(ClipsPath(build)).OfType<AnimationClip>().FirstOrDefault(clip => clip.name == name);
+            new[] { ClipsPath(build), FigureClipsPath(build) }.SelectMany(AssetDatabase.LoadAllAssetsAtPath).OfType<AnimationClip>().FirstOrDefault(clip => clip.name == name);
 
         static string Suffix(BodyBuild build) => build == BodyBuild.Female ? "f" : "m";
     }

@@ -31,13 +31,14 @@ public static class CreateMonsterPrefabs
             ["flesh"] = Material("BossBody", new Color(0.4f, 0.05f, 0.06f)),
             ["monster_eyes"] = eyes,
         };
-        Save(ShadePath, MonsterKind.Shade, 1.9f, 0.35f, swaps);
-        Save(BossPath, MonsterKind.Boss, 2f, 0.45f, swaps);
+        var remains = FallenBodyBuilder.BuildRemains();
+        Save(ShadePath, MonsterKind.Shade, 1.9f, 0.35f, swaps, remains);
+        Save(BossPath, MonsterKind.Boss, 2f, 0.45f, swaps, remains);
         AssetDatabase.SaveAssets();
         return $"shade={ShadePath} boss={BossPath}";
     }
 
-    static void Save(string path, MonsterKind kind, float height, float radius, Dictionary<string, Material> swaps)
+    static void Save(string path, MonsterKind kind, float height, float radius, Dictionary<string, Material> swaps, MonsterRemains remains)
     {
         var root = new GameObject(kind.ToString());
         root.AddComponent<NetworkObject>();
@@ -84,13 +85,15 @@ public static class CreateMonsterPrefabs
         flash.FindProperty("parts").GetArrayElementAtIndex(0).objectReferenceValue = renderer;
         flash.ApplyModifiedPropertiesWithoutUndo();
         var worn = new SerializedObject(root.AddComponent<MonsterBody>());
-        worn.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MonsterBodyCatalog>(MonsterFigureAssets.CatalogPath);
+        worn.FindProperty("catalog").objectReferenceValue = MonsterFigureAssets.LoadCatalog();
         worn.FindProperty("block").objectReferenceValue = body;
+        worn.FindProperty("remains").objectReferenceValue = remains;
         worn.ApplyModifiedPropertiesWithoutUndo();
         root.AddComponent<HitPopup>();
         if (kind == MonsterKind.Boss)
         {
             PsychicBoltBuilder.AddCaster(root);
+            root.AddComponent<PlayerGestures>();
         }
 
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);

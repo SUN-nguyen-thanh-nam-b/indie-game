@@ -81,7 +81,7 @@ namespace Game.Tests.EditMode
         protected SkinnedMeshRenderer Part(string item) => figure.GetComponent<CharacterBody>().Parts.OfType<SkinnedMeshRenderer>()
             .First(part => part.sharedMaterials.Length > 0 && (part.name == item || AssetDatabase.GetAssetPath(part.sharedMesh).Contains(item)) && !part.name.EndsWith("Far") && !part.name.EndsWith("far"));
 
-        protected static List<Vector3> Points(SkinnedMeshRenderer part)
+        internal static List<Vector3> Points(SkinnedMeshRenderer part)
         {
             var baked = new Mesh();
             part.BakeMesh(baked, true);

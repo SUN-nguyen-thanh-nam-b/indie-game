@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 5277308568022178126}
   - component: {fileID: 6638838046428943035}
   - component: {fileID: 6364161355599073714}
+  - component: {fileID: 4276160773032654760}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -235,6 +236,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Haunt::Game.Haunt.MonsterBody
   catalog: {fileID: 11400000, guid: 9512072c979484f99b82a7f25bb760d3, type: 2}
   block: {fileID: 6420865480934373213}
+  remains: {fileID: 153799844401533143, guid: 21528b41dc25c47fcb6ae163560c3080, type: 3}
 --- !u!114 &5277308568022178126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -273,6 +275,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3d0eb533134b4194a8c420de6e5e882, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game.Player::Game.Player.PsychicCaster
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &4276160773032654760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3146174137109742305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491573d35f2ca4fddb4cfdacf1c96a0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Player::Game.Player.PlayerGestures
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1001 &6186282272583584268
 PrefabInstance:

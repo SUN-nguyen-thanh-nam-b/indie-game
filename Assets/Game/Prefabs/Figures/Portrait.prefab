@@ -90,6 +90,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5543127921700195964}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 373011422140181106}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5309476225224505705}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1710716428750590136}
   m_SourcePrefab: {fileID: 100100000, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
 --- !u!1 &3700798492127684454 stripped
 GameObject:
@@ -104,8 +113,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3700798492127684454}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0.000000059604645, y: 0.83673936, z: -0.033018142}
-  m_Size: 1.9240671
+  m_LocalReferencePoint: {x: 0, y: 0.9, z: 0}
+  m_Size: 1.8
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -133,6 +142,55 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Haunt::Game.Haunt.MonsterFigure
   glides: 0
+--- !u!95 &373011422140181106
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3700798492127684454}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 31d933566cd7b4d8c9153af96d686dad, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5309476225224505705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3700798492127684454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 966f5b135758c44918ab62511226a987, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Haunt::Game.Haunt.FigureSteps
+--- !u!114 &1710716428750590136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3700798492127684454}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e19d4bfc196a4a18aa2a8fa328a1991, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Haunt::Game.Haunt.SteadyTorso
+  spine: {fileID: 8979435302249206463}
+  place: {x: -0.000000004530161, y: 1.0216539, z: -0.028747024}
+  hips: {x: 0.000000028050492, y: -0.9845593, z: 0.17505091, w: 0.000000076969684}
 --- !u!137 &4869171465021902765 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: -285894011325639270, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
@@ -141,5 +199,10 @@ SkinnedMeshRenderer:
 --- !u!137 &6579225616310942685 stripped
 SkinnedMeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7265594388183671274, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
+  m_PrefabInstance: {fileID: 4583126543477201463}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8979435302249206463 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -4393308054029481848, guid: 4d2f5a68ea6b54fa3a8a64b3b0cd53b4, type: 3}
   m_PrefabInstance: {fileID: 4583126543477201463}
   m_PrefabAsset: {fileID: 0}

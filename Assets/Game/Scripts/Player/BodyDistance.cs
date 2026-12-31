@@ -17,9 +17,10 @@ namespace Game.Player
             var names = parts.Select(part => part.name).ToHashSet();
             var near = parts.Where(part => !part.name.EndsWith(Far)).ToArray();
             var far = parts.Where(part => !names.Contains(part.name + Far)).ToArray();
+            // SetLODs measures the parts itself and takes the loose box round a skinned one.
+            levels.SetLODs(new[] { new LOD(FarBelowScreenHeight, near), new LOD(0f, far) });
             levels.localReferencePoint = Vector3.up * (FigureHeight / 2f);
             levels.size = FigureHeight;
-            levels.SetLODs(new[] { new LOD(FarBelowScreenHeight, near), new LOD(0f, far) });
         }
     }
 }

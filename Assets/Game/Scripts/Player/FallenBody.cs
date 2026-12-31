@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using System.Linq;
 using Game.Core;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Game.Player
 {
@@ -13,15 +11,10 @@ namespace Game.Player
         const float MistHeight = 0.15f;
         const float LetsGo = 0.3f;
 
-        static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
-        static readonly int Left = Shader.PropertyToID("_Left");
-
         [SerializeField] Material melting;
         [SerializeField] GameObject mist;
 
-        readonly Dictionary<Material, Material> melted = new();
+        MeltingParts parts;
         LeftPose left;
         float age;
 
@@ -35,9 +28,9 @@ namespace Game.Player
             left = new LeftPose(copy.transform);
             var face = copy.GetComponent<LivingFace>();
             face.Shut();
-            Remove(face);
-            Remove(copy.GetComponent<LivingSpine>());
-            Remove(copy.GetComponent<CharacterBody>());
+            MeltingParts.Remove(face);
+            MeltingParts.Remove(copy.GetComponent<LivingSpine>());
+            MeltingParts.Remove(copy.GetComponent<CharacterBody>());
             var animator = copy.GetComponent<Animator>();
             animator.enabled = true;
             animator.Play("Fall", 0, 0f);
@@ -62,19 +55,12 @@ namespace Game.Player
 
             if (remains <= 0f)
             {
-                Remove(gameObject);
+                MeltingParts.Remove(gameObject);
                 return;
             }
 
-            if (melted.Count == 0)
-            {
-                StartMelting();
-            }
-
-            foreach (var material in melted.Values)
-            {
-                material.SetFloat(Left, remains);
-            }
+            parts ??= StartMelting();
+            parts.Melt(remains);
         }
 
         void Update()
@@ -85,23 +71,10 @@ namespace Game.Player
 
         void LateUpdate() => Follow(age);
 
-        void OnDestroy()
-        {
-            foreach (var material in melted.Values)
-            {
-                Destroy(material);
-            }
-        }
+        void OnDestroy() => parts?.Dispose();
 
-        void StartMelting()
+        MeltingParts StartMelting()
         {
-            var parts = GetComponentsInChildren<Renderer>();
-            foreach (var part in parts)
-            {
-                part.shadowCastingMode = ShadowCastingMode.Off;
-                part.sharedMaterials = part.sharedMaterials.Select(Melted).ToArray();
-            }
-
             var bones = GetComponentsInChildren<Transform>();
             Vector3 OnFloor(string name)
             {
@@ -111,33 +84,7 @@ namespace Game.Player
 
             var (head, feet) = (OnFloor("head"), (OnFloor("foot_l") + OnFloor("foot_r")) / 2f);
             Instantiate(mist, (head + feet) / 2f + Vector3.up * MistHeight, Quaternion.LookRotation(head - feet));
-        }
-
-        Material Melted(Material own)
-        {
-            if (!melted.TryGetValue(own, out var copy))
-            {
-                copy = new Material(melting);
-                copy.SetTexture(BaseMap, own.GetTexture(BaseMap));
-                copy.SetTextureScale(BaseMap, own.GetTextureScale(BaseMap));
-                copy.SetColor(BaseColor, own.GetColor(BaseColor));
-                copy.SetFloat(Cutoff, own.IsKeywordEnabled("_ALPHATEST_ON") ? own.GetFloat(Cutoff) : 0f);
-                melted[own] = copy;
-            }
-
-            return copy;
-        }
-
-        static void Remove(Object thing)
-        {
-            if (Application.isPlaying)
-            {
-                Destroy(thing);
-            }
-            else
-            {
-                DestroyImmediate(thing);
-            }
+            return new MeltingParts(GetComponentsInChildren<Renderer>(), melting);
         }
     }
 }

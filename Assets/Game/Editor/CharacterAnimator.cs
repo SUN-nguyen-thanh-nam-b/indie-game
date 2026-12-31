@@ -14,7 +14,7 @@ namespace Game.Editor
     /// </summary>
     public static partial class CharacterAnimator
     {
-        const string Path = "Assets/Game/Art/Animation/Survivor.controller";
+        const string SurvivorPath = "Assets/Game/Art/Animation/Survivor.controller";
         const string Hips = "Armature/Root/pelvis";
         const float StepBlend = 0.15f;
         const float ArmBlend = SurvivorPose.ArmBlend;
@@ -30,13 +30,8 @@ namespace Game.Editor
 
         public static AnimatorController Build()
         {
-            var controller = Emptied();
-            foreach (var number in new[] { "MoveX", "MoveY", "Turn", "LookPitch" })
-            {
-                controller.AddParameter(number, AnimatorControllerParameterType.Float);
-            }
-
-            controller.AddParameter(new AnimatorControllerParameter { name = "StepRate", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            var controller = Emptied(SurvivorPath);
+            Numbers(controller, "MoveX", "MoveY", "Turn", "LookPitch");
             controller.AddParameter("TorchUp", AnimatorControllerParameterType.Bool);
             controller.AddParameter("RadioUp", AnimatorControllerParameterType.Bool);
             controller.AddParameter("WalkieInHand", AnimatorControllerParameterType.Bool);
@@ -45,7 +40,7 @@ namespace Game.Editor
                 controller.AddParameter(trigger, AnimatorControllerParameterType.Trigger);
             }
 
-            Steps(controller);
+            StepsTurnsAndFall(controller);
             LeftArm(Layer(controller, "Left arm", bone => bone.Contains("/clavicle_l")), controller);
             RightArm(Layer(controller, "Right arm", bone => bone.Contains("/clavicle_r")));
             Jolt(Layer(controller, "Jolt", bone => bone.StartsWith(Hips) && !bone.Contains("/clavicle_l"), AnimatorLayerBlendingMode.Additive));
@@ -54,18 +49,18 @@ namespace Game.Editor
         }
 
         /// <summary>The same asset without anything in it, so that whoever points at it still does.</summary>
-        static AnimatorController Emptied()
+        static AnimatorController Emptied(string path)
         {
-            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Path);
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
             if (controller == null)
             {
-                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path));
-                controller = AnimatorController.CreateAnimatorControllerAtPath(Path);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                controller = AnimatorController.CreateAnimatorControllerAtPath(path);
             }
 
             controller.layers = Array.Empty<AnimatorControllerLayer>();
             controller.parameters = Array.Empty<AnimatorControllerParameter>();
-            foreach (var part in AssetDatabase.LoadAllAssetsAtPath(Path).Where(part => part != controller))
+            foreach (var part in AssetDatabase.LoadAllAssetsAtPath(path).Where(part => part != controller))
             {
                 UnityEngine.Object.DestroyImmediate(part, true);
             }
@@ -157,10 +152,10 @@ namespace Game.Editor
         static void When(AnimatorState from, AnimatorState to, string parameter, bool isOn, float seconds) =>
             Now(from.AddTransition(to), seconds).AddCondition(isOn ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0f, parameter);
 
-        static AnimatorState Gesture(AnimatorStateMachine layer, string trigger, string clip, float blend)
+        static AnimatorState Gesture(AnimatorStateMachine layer, string trigger, string clip, float blend, BodyBuild build = BodyBuild.Female)
         {
             var state = layer.AddState(clip);
-            state.motion = Clip(clip);
+            state.motion = Clip(clip, build);
             Now(layer.AddAnyStateTransition(state), blend).AddCondition(AnimatorConditionMode.If, 0f, trigger);
             return state;
         }

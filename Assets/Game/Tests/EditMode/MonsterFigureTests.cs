@@ -155,6 +155,17 @@ namespace Game.Tests.EditMode
             Assert.That(parts.SelectMany(part => part.bones).Select(bone => bone.name).Where(bone => !men.Contains(bone)), Is.Empty);
         }
 
+        /// <summary>A model that came in before the importer knew its folder faces backwards, and its skin tears under the clips.</summary>
+        [Test]
+        public void Portrait_rests_like_the_people_whose_clips_it_uses()
+        {
+            var bones = new[] { "Assets/Game/Prefabs/Figures/Portrait.prefab", CharacterModels.BodyPath("tomas") }
+                .Select(path => AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Transform>().Where(bone => bone.name is "Armature" or "pelvis" or "foot_l").ToArray()).ToArray();
+
+            Assert.That(bones[0].Select(bone => bone.name), Is.EqualTo(bones[1].Select(bone => bone.name)));
+            Assert.That(bones[0].Zip(bones[1], (own, theirs) => Quaternion.Angle(own.localRotation, theirs.localRotation)), Is.All.LessThan(0.5f));
+        }
+
         [Test]
         public void Portrait_has_a_lighter_mesh_for_a_distance()
         {

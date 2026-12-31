@@ -17,6 +17,7 @@ namespace Game.Haunt
         readonly List<(Vector3, bool, bool)> candidates = new();
         Monster monster;
         PsychicCaster caster;
+        PlayerGestures gestures;
         NavMeshAgent agent;
         float nextThink;
         float nextHitAt;
@@ -30,6 +31,7 @@ namespace Game.Haunt
         {
             monster = GetComponent<Monster>();
             caster = GetComponent<PsychicCaster>();
+            gestures = GetComponent<PlayerGestures>();
             agent = GetComponent<NavMeshAgent>();
             agent.enabled = false;
         }
@@ -104,6 +106,11 @@ namespace Game.Haunt
             if (Vector3.Distance(transform.position, target.transform.position) <= monster.Stats.Reach && Time.time >= nextHitAt)
             {
                 nextHitAt = Time.time + monster.Stats.Cooldown;
+                if (gestures != null)
+                {
+                    gestures.PlayServer(Gesture.Swing);
+                }
+
                 CombatHits.Resolve(target, monster.Stats.Dice, AttackKind.Physical, CombatHits.ServerRandom);
             }
         }

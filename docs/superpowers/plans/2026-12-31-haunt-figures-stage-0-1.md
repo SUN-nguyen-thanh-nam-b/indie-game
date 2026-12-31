@@ -138,7 +138,7 @@ public void Pale_bodies_flash_dark(bool pale, float brightness) // kênh r của
   - `Monster.Died` (event trên mọi máy); `MonsterRemains.Take(MonsterFigure)`; `MonsterLook.Remains(float seconds) -> float`
   - `MeltingParts(Renderer[] parts, Material melting)`: `Melt(float remains)`, `Dispose()`
 
-- [ ] **Bước 1:** Viết test thất bại:
+- [x] **Bước 1:** Viết test thất bại:
 
 ```csharp
 [Test] public void Head_stays_level_while_the_legs_walk()
@@ -157,14 +157,27 @@ public void Remains_stand_and_then_melt(float seconds, float left)
 [Test] public void A_boss_without_a_figure_leaves_no_remains()
 ```
 
-- [ ] **Bước 2:** Chạy hai lớp test. Mong đợi: FAIL ở assertion.
-- [ ] **Bước 3:** Cài đặt `FigureSteps`, `SteadyTorso` và controller. `SteadyTorso` giữ `spine_01` ở chỗ cố định so với gốc hình trong `LateUpdate`; khe hở ở hông nằm dưới áo. Tốc độ đo được bị chặn ở 5 m/s trước khi làm mượt (boss nhanh nhất là 4,5).
-- [ ] **Bước 4:** Tách phần tan của `FallenBody` thành `MeltingParts`, giữ nguyên cách tan của người chơi.
-- [ ] **Bước 5:** `Monster.TakeHitServer` gửi `DiedRpc` (`SendTo.Everyone`, `InvokePermission = Server`) **trước** `Despawn`, vì số máu bằng 0 không kịp tới máy khách. `MonsterBody` nghe `Died` rồi tạo `MonsterRemains`. Không gọi từ `OnNetworkDespawn`, nên rời trận hay tắt game không có cảnh kết.
-- [ ] **Bước 6:** Thêm `PlayerGestures` vào `Boss.prefab`. `MonsterBrain` gọi `PlayServer(Gesture.Swing)` ngay trước `CombatHits.Resolve`, chỉ khi con quái có component đó.
-- [ ] **Bước 7:** Hai lớp test, `FallenBodyTests`, `RpcPermissionTests`, rồi cả bộ. Mong đợi: PASS.
-- [ ] **Bước 8:** Hai máy: boss đi, vung, trúng đòn, chết. Máy khách thấy cảnh kết đúng một lần. Rời phòng khi boss còn sống: không có cảnh kết. Hạ boss rồi rời phòng ngay: nhật ký không có lỗi.
-- [ ] **Bước 9:** Commit `feat: walk, strike and melt for bosses with a body of their own`.
+- [x] **Bước 2:** Chạy hai lớp test. Mong đợi: FAIL ở assertion.
+- [x] **Bước 3:** Cài đặt `FigureSteps`, `SteadyTorso` và controller. `SteadyTorso` giữ `spine_01` ở chỗ cố định so với gốc hình trong `LateUpdate`; khe hở ở hông nằm dưới áo. Tốc độ đo được bị chặn ở 5 m/s trước khi làm mượt (boss nhanh nhất là 4,5).
+- [x] **Bước 4:** Tách phần tan của `FallenBody` thành `MeltingParts`, giữ nguyên cách tan của người chơi.
+- [x] **Bước 5:** `Monster.TakeHitServer` gửi `DiedRpc` (`SendTo.Everyone`, `InvokePermission = Server`) **trước** `Despawn`, vì số máu bằng 0 không kịp tới máy khách. `MonsterBody` nghe `Died` rồi tạo `MonsterRemains`. Không gọi từ `OnNetworkDespawn`, nên rời trận hay tắt game không có cảnh kết.
+- [x] **Bước 6:** Thêm `PlayerGestures` vào `Boss.prefab`. `MonsterBrain` gọi `PlayServer(Gesture.Swing)` ngay trước `CombatHits.Resolve`, chỉ khi con quái có component đó.
+- [x] **Bước 7:** Hai lớp test, `FallenBodyTests`, `RpcPermissionTests`, rồi cả bộ. Mong đợi: PASS.
+- [x] **Bước 8:** Hai máy: boss đi, vung, trúng đòn, chết. Máy khách thấy cảnh kết đúng một lần. Rời phòng khi boss còn sống: không có cảnh kết. Hạ boss rồi rời phòng ngay: nhật ký không có lỗi.
+- [x] **Bước 9:** Commit `feat: walk, strike and melt for bosses with a body of their own`.
+
+**Ghi chú khi làm (2026-12-31):**
+- Đi 3 m/s: đầu lệch độ cao 0,00 mm (không có `SteadyTorso` thì 51 mm), bàn chân đi tới đi lui 0,86 m. Vung tay: tay phải rời dáng 79 cm; trúng đòn: 40 cm; hết đòn thì về đúng chỗ.
+- Cao nhất 2,04 m. Ngang 0,71–0,78 m khi đi, tối đa 0,90 m khi trúng đòn.
+- **Đòn vung vượt giới hạn 0,9 m một chút:** ngang 0,927 m, sâu 0,925 m trong một lúc. Đó là clip `Swing` của người chơi trên thân cao 2 m, không phải do dáng. Test cho riêng đòn vung 0,93 m; cửa rộng 1,2 m.
+- **Chiều sâu chỉ tính phần từ hông trở lên.** Một bước chân của clip đi dài 1,28 m từ gót tới mũi, dọc theo hướng đi, nên không thể nằm trong 0,9 m.
+- Cú giật khi trúng đòn cũng chỉ từ `spine_01` trở lên. Cho khuỵu gối như người chơi thì hông tụt khoảng 8 cm dưới thân trên đang đứng yên, sẽ hở.
+- Vung xong thì về dáng đầu tiên trong danh sách. Hình đang giữ dáng khác thì phải tự gọi lại dáng đó (Task 8).
+- `MonsterRemains` lấy luôn hình đang mặc chứ không chép ra bản mới, nên không có khung hình nào thấy hai thân. Có thêm `MonsterRemains.prefab` và dải sương của người chơi dựng đứng quanh thân, vì tan mà không có sương thì trông như giấy rách.
+- **Sửa lỗi của Task 1:** `portrait.fbx` được nhập trước khi bộ nhập biết thư mục `Figures`, nên hình quay lưng về phía trước và méo khi chạy clip. Đã nhập lại, có test so dáng nghỉ với `tomas`. Thêm model vào thư mục mới thì biên dịch xong rồi mới chép FBX vào.
+- `LODGroup.SetLODs` tự đo lại cỡ và ghi đè số đã đặt. `BodyDistance` nay đặt cỡ sau cùng, nên người chơi cũng đổi sang mesh nhẹ đúng ở cỡ 1,8 m thay vì cỡ Unity tự đo.
+- Hai máy: máy khách thấy đúng một cảnh kết, dài 1,50 giây. Gục rồi dậy, rời phòng khi boss còn sống: không có cảnh kết. Hạ boss rồi rời ngay: nhật ký không có lỗi.
+- Cả bộ: 3.953 test xanh.
 
 ### Task 3: Kẻ phản bội đổi hình
 

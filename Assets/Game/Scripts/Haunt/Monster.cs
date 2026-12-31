@@ -38,6 +38,9 @@ namespace Game.Haunt
         public event Action<Monster> FellServer;
         public event Action HealthChanged;
 
+        /// <summary>On every machine, while the monster is still there. Not for one that falls and rises again, nor for one that is cleared away.</summary>
+        public event Action Died;
+
         public override void OnNetworkSpawn()
         {
             Spawned.Add(this);
@@ -112,10 +115,15 @@ namespace Game.Haunt
             }
             else if (!IsAlive)
             {
+                DiedRpc();
                 DiedServer?.Invoke(this);
                 NetworkObject.Despawn();
             }
         }
+
+        // The health of zero would never arrive: despawning overtakes it.
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        void DiedRpc() => Died?.Invoke();
 
         void RequireServer()
         {
