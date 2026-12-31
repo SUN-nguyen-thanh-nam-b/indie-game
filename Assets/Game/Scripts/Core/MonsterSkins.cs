@@ -7,6 +7,8 @@ namespace Game.Core
         None,
         Ada,
         Edwin,
+        Portrait,
+        BackwardServant,
     }
 
     public static class MonsterSkins
@@ -17,6 +19,9 @@ namespace Game.Core
             MonsterSkin.Edwin => 0.76f,
             _ => 1f,
         };
+
+        /// <summary>So light that a white flash would not show on it.</summary>
+        public static bool IsPale(MonsterSkin skin) => skin == MonsterSkin.BackwardServant;
 
         public static Color? Eyes(MonsterSkin skin) => skin switch
         {

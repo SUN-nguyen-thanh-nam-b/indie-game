@@ -12,6 +12,7 @@ namespace Game.Player
 
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         static readonly Color White = new(3f, 3f, 3f, 1f);
+        static readonly Color Dark = new(0.05f, 0.05f, 0.05f, 1f);
 
         [SerializeField] Renderer[] parts = Array.Empty<Renderer>();
 
@@ -19,11 +20,14 @@ namespace Game.Player
         MaterialPropertyBlock block;
         float flashUntil;
 
+        /// <summary>A pale body flashes dark, for white would not show on it.</summary>
+        public bool IsPale { get; set; }
+
         public event Action Flashed;
 
         IEnumerable<Renderer> Parts => (dressed ?? parts).Where(part => part != null);
 
-        /// <summary>Flashes these from now on; the list may change while it is in use.</summary>
+        /// <summary>Flashes these from now on; the list may change while it is in use. Null goes back to the parts it was made with.</summary>
         public void SetRenderers(IReadOnlyList<Renderer> renderers)
         {
             EndFlash();
@@ -43,7 +47,7 @@ namespace Game.Player
         public void Flash()
         {
             block ??= new MaterialPropertyBlock();
-            block.SetColor(BaseColor, White);
+            block.SetColor(BaseColor, IsPale ? Dark : White);
             foreach (var part in Parts)
             {
                 part.SetPropertyBlock(block);

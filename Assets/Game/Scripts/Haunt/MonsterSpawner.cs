@@ -39,10 +39,10 @@ namespace Game.Haunt
             }
         }
 
-        public Monster SpawnServer(MonsterKind kind, Vector3 position, int heroCount) =>
-            SpawnServer(kind, position, MonsterKinds.StatsFor(kind, heroCount));
+        public Monster SpawnServer(MonsterKind kind, Vector3 position, int heroCount, MonsterSkin skin = MonsterSkin.None) =>
+            SpawnServer(kind, position, MonsterKinds.StatsFor(kind, heroCount), skin);
 
-        public Monster SpawnServer(MonsterKind kind, Vector3 position, MonsterStats stats)
+        public Monster SpawnServer(MonsterKind kind, Vector3 position, MonsterStats stats, MonsterSkin skin = MonsterSkin.None)
         {
             if (!IsServer)
             {
@@ -60,7 +60,7 @@ namespace Game.Haunt
             }
 
             var monster = Instantiate(kind == MonsterKind.Boss ? bossPrefab : shadePrefab, position, Quaternion.identity);
-            monster.Prepare(stats);
+            monster.Prepare(stats, skin);
             monster.NetworkObject.Spawn(destroyWithScene: true);
             monster.DiedServer += OnDied;
             monsters.Add(monster);

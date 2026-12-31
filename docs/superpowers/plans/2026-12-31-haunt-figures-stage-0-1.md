@@ -89,8 +89,8 @@
   - `HitFlash.IsPale { get; set; }`
   - `build_figure.py -- <id> <out.fbx>`: FBX trên bộ xương người chơi, mesh `near` và `far`. Model để ở `Art/Models/Figures/`, prefab ở `Prefabs/Figures/<MonsterSkin>.prefab`.
 
-- [ ] **Bước 1:** Dựng `portrait` bằng khối xám có quần áo hình hộp gắn vào xương nam, cao 2,0 m. Xuất FBX.
-- [ ] **Bước 2:** Viết test thất bại:
+- [x] **Bước 1:** Dựng `portrait` bằng khối xám có quần áo hình hộp gắn vào xương nam, cao 2,0 m. Xuất FBX.
+- [x] **Bước 2:** Viết test thất bại:
 
 ```csharp
 [Test] public void Boss_with_a_figure_hides_the_block_and_keeps_its_hit_volume()
@@ -108,11 +108,19 @@
 public void Pale_bodies_flash_dark(bool pale, float brightness) // kênh r của _BaseColor: nhạt < 0,2; sẫm = 3
 ```
 
-- [ ] **Bước 3:** Chạy `MonsterFigureTests`, `HitFlashTests`. Mong đợi: FAIL ở assertion, sau khi đã thêm khai báo rỗng cho đủ biên dịch.
-- [ ] **Bước 4:** Cài đặt. Máy chủ ghi `skin` trong `Monster.OnNetworkSpawn` từ giá trị của `Prepare`, để nó đi cùng gói sinh ra. `MonsterBody` bật tắt bằng `SetActive`, không đụng `Renderer.enabled` vì `CaughtInTheBeamScenario` dùng nó để giấu bóng. `MonsterSway` chỉ đung đưa hình có `Glides`. `MonsterSkinView` chỉ còn lo tỉ lệ và màu mắt của song sinh, Ada.
-- [ ] **Bước 5:** `PortraitGazeScenario` gọi `SpawnServer(..., MonsterSkin.Portrait)`. Chạy `CreateMonsterFigures`, rồi `CreateMonsterPrefabs`.
-- [ ] **Bước 6:** Cả bộ xanh. Mở trận `portrait_gaze` trên hai máy: máy khách thấy khối xám hình người ngay khung hình đầu, đánh trúng thì loé.
-- [ ] **Bước 7:** Commit `feat: let a haunt give its monsters a body of their own`.
+- [x] **Bước 3:** Chạy `MonsterFigureTests`, `HitFlashTests`. Mong đợi: FAIL ở assertion, sau khi đã thêm khai báo rỗng cho đủ biên dịch.
+- [x] **Bước 4:** Cài đặt. Máy chủ ghi `skin` trong `Monster.OnNetworkSpawn` từ giá trị của `Prepare`, để nó đi cùng gói sinh ra. `MonsterBody` bật tắt bằng `SetActive`, không đụng `Renderer.enabled` vì `CaughtInTheBeamScenario` dùng nó để giấu bóng. `MonsterSway` chỉ đung đưa hình có `Glides`. `MonsterSkinView` chỉ còn lo tỉ lệ và màu mắt của song sinh, Ada.
+- [x] **Bước 5:** `PortraitGazeScenario` gọi `SpawnServer(..., MonsterSkin.Portrait)`. Chạy `CreateMonsterFigures`, rồi `CreateMonsterPrefabs`.
+- [x] **Bước 6:** Cả bộ xanh. Mở trận `portrait_gaze` trên hai máy: máy khách thấy khối xám hình người ngay khung hình đầu, đánh trúng thì loé.
+- [x] **Bước 7:** Commit `feat: let a haunt give its monsters a body of their own`.
+
+**Ghi chú khi làm (2026-12-31):**
+- Hình xám: 264 tam giác nhìn gần, 192 nhìn xa. FBX giữ cỡ bộ xương nam (đỉnh đầu 1,79 m), prefab phóng 1,117 lần cho đủ 2,0 m. Không phóng trong FBX vì clip có khoá cả vị trí và tỉ lệ của nút `Armature`, chạy clip là mất.
+- Hình đứng ở dáng nghỉ của bộ xương nên hai tay dang rộng khoảng 1,33 m. Task 2 đặt dáng thì mới vào giới hạn 0,9 m.
+- Chạy `CreateMonsterPrefabs` khi Editor đang mở một scene trống. Mở `MainMenu` hay `GreyboxHouse` thì NGO coi quái là vật đặt sẵn trong scene và đổi `SceneMigrationSynchronization` từ 1 thành 0.
+- Hình chưa có trong danh mục thì khối vẫn loé trắng, kể cả khi `IsPale` là đúng.
+- Hai máy, `portrait_gaze`: khung hình đầu tiên máy khách vẽ đã là hình xám, không khung nào còn khối; đánh trúng thì loé trắng. `wexley_twins` giữ nguyên khối, cỡ và màu mắt.
+- Cả bộ: 3.925 test xanh.
 
 ### Task 2: Boss bước chân, giữ dáng, vung tay và tan khi chết
 

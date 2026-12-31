@@ -46,7 +46,7 @@ namespace Game.Haunt
             var positions = heroes.Select(life => life.transform.position).ToList();
             var rooms = house.Layout.Rooms.Select(room => room.Cell).ToList();
             var far = HauntRooms.Farthest(rooms, positions);
-            boss = spawner.SpawnServer(MonsterKind.Boss, HouseGrid.ToWorld(far), heroes.Count);
+            boss = spawner.SpawnServer(MonsterKind.Boss, HouseGrid.ToWorld(far), heroes.Count, MonsterSkin.Portrait);
             brain = boss.GetComponent<MonsterBrain>();
             gaze = PortraitBossRules.Start;
             lastTick = NetworkManager.Singleton.ServerTime.Time;

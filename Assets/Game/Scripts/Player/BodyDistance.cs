@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Game.Player
 {
     /// <summary>Draws the light version of every part that has one when the body is small on the screen.</summary>
-    static class BodyDistance
+    public static class BodyDistance
     {
         public const string Far = "Far";
         const float FigureHeight = 1.8f;

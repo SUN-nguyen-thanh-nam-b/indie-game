@@ -83,6 +83,10 @@ public static class CreateMonsterPrefabs
         flash.FindProperty("parts").arraySize = 1;
         flash.FindProperty("parts").GetArrayElementAtIndex(0).objectReferenceValue = renderer;
         flash.ApplyModifiedPropertiesWithoutUndo();
+        var worn = new SerializedObject(root.AddComponent<MonsterBody>());
+        worn.FindProperty("catalog").objectReferenceValue = AssetDatabase.LoadAssetAtPath<MonsterBodyCatalog>(MonsterFigureAssets.CatalogPath);
+        worn.FindProperty("block").objectReferenceValue = body;
+        worn.ApplyModifiedPropertiesWithoutUndo();
         root.AddComponent<HitPopup>();
         if (kind == MonsterKind.Boss)
         {

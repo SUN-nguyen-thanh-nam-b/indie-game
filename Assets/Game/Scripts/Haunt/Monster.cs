@@ -18,6 +18,8 @@ namespace Game.Haunt
         readonly NetworkVariable<double> risesAt = new();
         readonly NetworkVariable<MonsterSkin> skin = new();
 
+        MonsterSkin born;
+
         public static IReadOnlyList<Monster> Active => Spawned;
 
         public Func<PlayerLife, HitRuling> HitRule { get; set; }
@@ -41,9 +43,10 @@ namespace Game.Haunt
             Spawned.Add(this);
             health.OnValueChanged += OnHealthChanged;
             skin.OnValueChanged += OnSkinChanged;
-            MonsterSkinView.Apply(this, skin.Value);
+            Look(skin.Value);
             if (IsServer)
             {
+                skin.Value = born;
                 maxHealth.Value = Stats.Health;
                 health.Value = Stats.Health;
             }
@@ -56,7 +59,8 @@ namespace Game.Haunt
             skin.OnValueChanged -= OnSkinChanged;
         }
 
-        public void Prepare(MonsterStats stats) => Stats = stats;
+        /// <summary>Before it is spawned: the skin then goes out with it, and nobody sees the monster without.</summary>
+        public void Prepare(MonsterStats stats, MonsterSkin worn) => (Stats, born) = (stats, worn);
 
         public void SetSkinServer(MonsterSkin worn)
         {
@@ -121,7 +125,13 @@ namespace Game.Haunt
             }
         }
 
-        void OnSkinChanged(MonsterSkin previous, MonsterSkin current) => MonsterSkinView.Apply(this, current);
+        void OnSkinChanged(MonsterSkin previous, MonsterSkin current) => Look(current);
+
+        void Look(MonsterSkin worn)
+        {
+            GetComponent<MonsterBody>().Wear(worn);
+            MonsterSkinView.Apply(this, worn);
+        }
 
         void OnHealthChanged(int previous, int current)
         {

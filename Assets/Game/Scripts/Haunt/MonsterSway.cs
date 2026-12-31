@@ -14,6 +14,7 @@ namespace Game.Haunt
         [SerializeField] Transform body;
 
         Monster monster;
+        MonsterBody worn;
         Vector3 last;
         Vector3 velocity;
         float phase;
@@ -22,6 +23,7 @@ namespace Game.Haunt
         void Awake()
         {
             monster = GetComponent<Monster>();
+            worn = GetComponent<MonsterBody>();
             phase = Random.value * 2f;
         }
 
@@ -39,8 +41,15 @@ namespace Game.Haunt
             velocity = Vector3.Lerp(velocity, measured, 1f - Mathf.Exp(-Smoothing * Time.deltaTime));
             var forward = Vector3.Dot(velocity, transform.forward) >= 0f ? 1f : -1f;
             fallen = Mathf.MoveTowards(fallen, monster.RisesAt > 0 ? 1f : 0f, FallSpeed * Time.deltaTime);
-            body.localPosition = Vector3.up * Mathf.Lerp(MonsterLook.Bob(Time.time + phase, monster.Kind), 0.2f, fallen);
-            body.localRotation = Quaternion.Slerp(Quaternion.Euler(forward * MonsterLook.Lean(velocity), 0f, 0f), Lying, fallen);
+            var figure = worn.Figure;
+            if (figure != null && !figure.Glides)
+            {
+                return;
+            }
+
+            var swaying = figure != null ? figure.transform : body;
+            swaying.localPosition = Vector3.up * Mathf.Lerp(MonsterLook.Bob(Time.time + phase, monster.Kind), 0.2f, fallen);
+            swaying.localRotation = Quaternion.Slerp(Quaternion.Euler(forward * MonsterLook.Lean(velocity), 0f, 0f), Lying, fallen);
         }
     }
 }

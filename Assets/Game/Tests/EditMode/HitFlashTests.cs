@@ -65,5 +65,19 @@ namespace Game.Tests.EditMode
             flash.EndFlash();
             Assert.That(parts[1].HasPropertyBlock(), Is.False);
         }
+
+        [TestCase(true, 0.2f)]
+        [TestCase(false, 3f)]
+        public void Pale_bodies_flash_dark(bool pale, float brightness)
+        {
+            flash.IsPale = pale;
+
+            flash.Flash();
+
+            var block = new MaterialPropertyBlock();
+            parts[0].GetPropertyBlock(block);
+            var red = block.GetColor("_BaseColor").r;
+            Assert.That(red, pale ? Is.LessThan(brightness) : Is.EqualTo(brightness).Within(0.001f));
+        }
     }
 }

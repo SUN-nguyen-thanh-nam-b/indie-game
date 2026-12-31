@@ -12,6 +12,7 @@ namespace Game.Editor
         public const string BodyFolder = Root + "/Bodies";
         public const string ItemFolder = Root + "/Items";
         public const string HeldFolder = Root + "/Held";
+        public const string FigureFolder = "Assets/Game/Art/Models/Figures";
         public const string MaterialFolder = "Assets/Game/Art/Materials/characters/";
 
         static readonly string[] Loop =
@@ -30,7 +31,8 @@ namespace Game.Editor
         public static string MaterialPath(string name, string wearer = null) =>
             $"{MaterialFolder}{name}{(wearer == null ? "" : "_" + wearer)}.mat";
 
-        public static bool IsCharacterModel(string path) => path.StartsWith(Root + "/");
+        /// <summary>Everything that hangs on the skeleton of the players, the figures of the monsters too.</summary>
+        public static bool IsCharacterModel(string path) => path.StartsWith(Root + "/") || path.StartsWith(FigureFolder + "/");
 
         public static bool IsBody(string path) => path.StartsWith(BodyFolder + "/");
 
